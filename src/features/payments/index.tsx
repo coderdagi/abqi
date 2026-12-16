@@ -1,0 +1,136 @@
+import { CheckCircle2, Clock3, Info } from 'lucide-react'
+import { toast } from 'sonner'
+import { payments as seedPayments, type Payment } from '@/lib/db'
+import { useLive } from '@/lib/use-live'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+
+const stats = [
+  {
+    label: 'Paid this month',
+    value: 'ETB 1,650',
+    note: '3 bookings',
+    icon: CheckCircle2,
+    iconClass: 'text-success bg-[#dff4e8]',
+  },
+  {
+    label: 'Awaiting check',
+    value: 'ETB 600',
+    note: '1 receipt in review',
+    icon: Clock3,
+    iconClass: 'text-warning bg-[#fff1cf]',
+  },
+]
+
+function paymentHelp() {
+  toast.success('Opening payment help (preview)')
+}
+
+export function PaymentsPage() {
+  // Live payment history from the API, seed rows when offline.
+  const payments = useLive<Payment[]>('/payments', seedPayments)
+  return (
+    <>
+      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+        <div>
+          <p className='text-sm font-semibold text-teal'>Family</p>
+          <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+            Payments
+          </h1>
+          <p className='mt-1 text-sm text-muted-foreground'>
+            History, status and refunds for your bookings.
+          </p>
+        </div>
+      </header>
+
+      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+          {stats.map((stat) => (
+            <Card key={stat.label}>
+              <CardContent className='flex items-center gap-4 p-5'>
+                <span
+                  className={`grid size-11 shrink-0 place-items-center rounded-2xl ${stat.iconClass}`}
+                >
+                  <stat.icon className='size-5' />
+                </span>
+                <div className='min-w-0'>
+                  <p className='text-sm text-muted-foreground'>{stat.label}</p>
+                  <p className='mt-1 text-2xl font-semibold'>
+                    {stat.value}{' '}
+                    <span className='text-sm font-normal text-muted-foreground'>
+                      {stat.note}
+                    </span>
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Payment history</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className='overflow-x-auto'>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Subject</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Reference</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {payments.map((payment) => (
+                    <TableRow key={payment.id}>
+                      <TableCell className='font-medium'>
+                        {payment.subject}
+                      </TableCell>
+                      <TableCell className='text-muted-foreground'>
+                        {payment.date}
+                      </TableCell>
+                      <TableCell className='whitespace-nowrap'>
+                        {payment.amount}
+                      </TableCell>
+                      <TableCell>
+                        <span
+                          className={`text-sm font-medium ${payment.statusClass}`}
+                        >
+                          {payment.status}
+                        </span>
+                      </TableCell>
+                      <TableCell className='text-muted-foreground'>
+                        {payment.reference}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className='flex flex-wrap gap-2'>
+          <Button variant='outline' onClick={paymentHelp}>
+            <Info className='me-1 size-4' /> Payment help
+          </Button>
+        </div>
+
+        <p className='pb-2 text-center text-xs text-muted-foreground'>
+          Sample data · Phase 1 preview
+        </p>
+      </main>
+    </>
+  )
+}

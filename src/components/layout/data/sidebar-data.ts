@@ -1,0 +1,158 @@
+import {
+  Baby,
+  Bell,
+  BookOpenCheck,
+  CalendarDays,
+  Car,
+  ChartNoAxesCombined,
+  CircleHelp,
+  ClipboardList,
+  Coins,
+  Command,
+  CreditCard,
+  Flag,
+  GraduationCap,
+  History,
+  Inbox,
+  LayoutDashboard,
+  Search,
+  Settings,
+  ShieldCheck,
+  UserCheck,
+  UserRound,
+  UsersRound,
+  Video,
+  Wallet,
+} from 'lucide-react'
+import { type SidebarData } from '../types'
+
+/**
+ * Nav menus per role (spec §4–7).
+ *
+ * - Learning  → learner menu   (spec §4)
+ * - Family    → parent menu    (spec §5)
+ * - Teaching  → teacher menu   (spec §6)
+ * - Operations→ admin/owner    (spec §7)
+ * - Workspace → common parts   (spec §3)
+ *
+ * The command palette reads this data too; it dedupes titles and applies
+ * the same role filter.
+ */
+export const sidebarData: SidebarData = {
+  user: {
+    name: 'Hana M.',
+    email: 'hana@example.com',
+    avatar: '/avatars/shadcn.jpg',
+  },
+  teams: [
+    {
+      name: 'Abki',
+      logo: Command,
+      plan: 'Tutoring platform',
+    },
+    {
+      name: 'Learner space',
+      logo: GraduationCap,
+      plan: 'Personal learning',
+    },
+    {
+      name: 'Admin workspace',
+      logo: ShieldCheck,
+      plan: 'Operations',
+    },
+  ],
+  navGroups: [
+    {
+      title: 'Learning',
+      roles: ['learner'],
+      items: [
+        { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
+        { title: 'Find teachers', url: '/teachers', icon: Search },
+        { title: 'Bookings', url: '/bookings', icon: CalendarDays },
+        { title: 'Lessons', url: '/lessons', icon: Video },
+        { title: 'Materials', url: '/materials', icon: BookOpenCheck },
+        { title: 'Progress', url: '/progress', icon: ChartNoAxesCombined },
+      ],
+    },
+    {
+      title: 'Family',
+      roles: ['parent'],
+      items: [
+        { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
+        { title: 'Children', url: '/children', icon: Baby },
+        { title: 'Find teachers', url: '/teachers', icon: Search },
+        { title: 'Bookings', url: '/bookings', icon: CalendarDays },
+        { title: 'Payments', url: '/payments', icon: CreditCard },
+        { title: 'Progress', url: '/progress', icon: ChartNoAxesCombined },
+      ],
+    },
+    {
+      title: 'Teaching',
+      roles: ['teacher'],
+      items: [
+        { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
+        { title: 'Requests', url: '/requests', icon: Inbox },
+        { title: 'Schedule', url: '/schedule', icon: CalendarDays },
+        { title: 'Lessons', url: '/lessons', icon: Video },
+        { title: 'Materials', url: '/materials', icon: BookOpenCheck },
+        { title: 'Earnings', url: '/earnings', icon: Coins },
+        { title: 'Profile', url: '/settings', icon: UserRound },
+      ],
+    },
+    {
+      title: 'Operations',
+      roles: ['admin', 'owner'],
+      items: [
+        { title: 'Overview', url: '/admin', icon: LayoutDashboard },
+        { title: 'Teachers', url: '/admin/teachers', icon: UserCheck },
+        { title: 'Payments', url: '/admin/payments', icon: CreditCard },
+        { title: 'Bookings', url: '/admin/bookings', icon: CalendarDays },
+        { title: 'Rides', url: '/admin/rides', icon: Car },
+        { title: 'Payouts', url: '/admin/payouts', icon: Wallet },
+        { title: 'Users', url: '/users', icon: UsersRound },
+        {
+          title: 'Subjects & exams',
+          url: '/admin/subjects',
+          icon: BookOpenCheck,
+        },
+        { title: 'Reports', url: '/admin/reports', icon: Flag },
+        { title: 'Audit', url: '/admin/audit', icon: History },
+        {
+          title: 'Settings',
+          url: '/settings',
+          icon: Settings,
+          roles: ['owner'],
+        },
+      ],
+    },
+    {
+      title: 'Workspace',
+      items: [
+        {
+          title: 'Tasks',
+          url: '/tasks',
+          icon: ClipboardList,
+          roles: ['admin', 'owner'],
+        },
+        {
+          title: 'Settings',
+          icon: Settings,
+          items: [
+            { title: 'Account', url: '/settings/account' },
+            { title: 'Appearance', url: '/settings/appearance' },
+            { title: 'Display', url: '/settings/display' },
+            { title: 'Notifications', url: '/settings/notifications' },
+          ],
+        },
+        {
+          title: 'Teacher onboarding',
+          url: '/onboarding',
+          icon: UserCheck,
+          roles: ['teacher'],
+        },
+        { title: 'Notifications', url: '/notifications', icon: Bell },
+        { title: 'Help center', url: '/help-center', icon: CircleHelp },
+      ],
+    },
+  ],
+}

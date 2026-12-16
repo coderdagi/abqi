@@ -1,0 +1,108 @@
+import { Router } from 'express'
+import { hash } from 'bcryptjs'
+import { getDb, type Row } from '../db'
+import { requireAdmin } from '../auth'
+
+const router = Router()
+
+/** Admin directory — powers /users (roles: owner/admin/teacher/learner/parent). */
+function toUser(u: Row) {
+  const parts = String(u.name).split(' ')
+  return {
+    id: u.id,
+    firstName: parts[0] ?? u.name,
+    lastName: parts.slice(1).join(' '),
+    username: String(u.email).split('@')[0],
+    email: u.email,
+    phoneNumber: u.phone ?? '',
+    status: u.status,
+    role: u.role,
+    createdAt: u.created_at,
+    updatedAt: u.updated_at,
+  }
+}
+
+router.use(requireAdmin)
+
+/** GET /api/users — full directory. */
+router.get('/', async (_req, res) => {
+  const { rows } = await getDb().query(
+    'SELECT * FROM users ORDER BY created_at DESC',
+  )
+  res.json(rows.map(toUser))
+})
+
+/** POST /api/users — invite a new user (password: demo123 for the preview). */
+router.post('/', async (req, res) => {
+  const b = req.body ?? {}
+  const email = String(b.email ?? '').trim().toLowerCase()
+  const firstName = String(b.firstName ?? '').trim()
+  const lastName = String(b.lastName ?? '').trim()
+  if (!email || !firstName) {
+    return res.status(400).json({ error: 'firstName and email are required' })
+  }
+  const role = ['owner', 'admin', 'teacher', 'learner', 'parent'].includes(b.role)
+    ? b.role
+    : 'learner'
+  const status = ['active', 'inactive', 'invited', 'suspended'].includes(b.status)
+    ? b.status
+    : 'invited'
+
+  const { rows } = await getDb().query(
+    `INSERT INTO users (id, email, password_hash, name, role, status, phone)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     ON CONFLICT (email) DO NOTHING
+     RETURNING *`,
+    [
+      `u-${Date.now()}`,
+      email,
+      await hash('demo123', 10),
+      `${firstName} ${lastName}`.trim(),
+      role,
+      status,
+      b.phoneNumber ?? null,
+    ],
+  )
+  if (!rows[0]) return res.status(409).json({ error: 'Email already exists' })
+  res.status(201).json(toUser(rows[0]))
+})
+
+/** PATCH /api/users/:id — edit role, status, name, phone. */
+router.patch('/:id', async (req, res) => {
+  const b = req.body ?? {}
+  const current = await getDb().query('SELECT * FROM users WHERE id = $1', [
+    req.params.id,
+  ])
+  const user = current.rows[0]
+  if (!user) return res.status(404).json({ error: 'User not found' })
+
+  const role = ['owner', 'admin', 'teacher', 'learner', 'parent'].includes(b.role)
+    ? b.role
+    : user.role
+  const status = ['active', 'inactive', 'invited', 'suspended'].includes(b.status)
+    ? b.status
+    : user.status
+  const name =
+    typeof b.firstName === 'string' || typeof b.lastName === 'string'
+      ? `${b.firstName ?? String(user.name).split(' ')[0]} ${b.lastName ?? String(user.name).split(' ').slice(1).join(' ')}`.trim()
+      : user.name
+  const phone = typeof b.phoneNumber === 'string' ? b.phoneNumber : user.phone
+
+  const { rows } = await getDb().query(
+    `UPDATE users SET role = $1, status = $2, name = $3, phone = $4, updated_at = now()
+     WHERE id = $5 RETURNING *`,
+    [role, status, name, phone, req.params.id],
+  )
+  res.json(toUser(rows[0]))
+})
+
+/** DELETE /api/users/:id */
+router.delete('/:id', async (req, res) => {
+  const { rowCount } = await getDb().query('DELETE FROM users WHERE id = $1', [
+    req.params.id,
+  ])
+  if (!rowCount) return res.status(404).json({ error: 'User not found' })
+  res.json({ ok: true })
+})
+
+export default router

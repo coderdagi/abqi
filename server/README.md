@@ -1,0 +1,79 @@
+# Abki API server
+
+REST backend for the Abki SPA — Express 5 + PostgreSQL 17.
+
+```
+browser SPA  ──►  Express API (server/)  ──►  PostgreSQL (AletCloud or embedded PGlite)
+```
+
+The frontend never holds database credentials. It calls `/api/*` (Vite proxies
+`/api` → `http://localhost:4000` in dev) and falls back to the seed data in
+`src/lib/db.ts` when the API is offline, so the UI works either way.
+
+## Quick start
+
+```bash
+pnpm install          # root install already covers server/ (workspace-free, own lockfile)
+pnpm server           # boot API on :4000 (embedded PGlite — zero setup)
+```
+
+First boot runs `schema.sql` (idempotent) and seeds demo data from
+`src/lib/db.ts` + `src/lib/demo-accounts.ts` (bcrypt-hashed).
+
+```bash
+pnpm dev              # frontend on :5173 (proxies /api → :4000)
+```
+
+## Using your AletCloud PostgreSQL 17
+
+1. Reveal the connection string / password in the AletCloud panel and download
+   the **Managed Database CA** certificate (`.pem`).
+2. Enable **Public internet access** for the instance (the internal host
+   `abqi-rw.db-1098.svc.cluster.local` only resolves inside the cluster), or
+   connect over VPN.
+3. Copy `server/.env.example` → `server/.env` and fill in:
+
+```env
+DATABASE_URL=postgres://admin_abqi:PASSWORD@db.aletcloud.com:5432/abki
+PGSSLROOTCERT=./ca.pem
+JWT_SECRET=some-long-random-string
+```
+
+4. Prepare the schema + seed once, then start:
+
+```bash
+pnpm server:setup     # CREATE TABLE IF NOT EXISTS + seed (safe to re-run)
+pnpm server
+```
+
+`GET /api/health` reports which engine answered: `"db":"postgres"` or
+`"db":"pglite"`.
+
+## Endpoints
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/health` | engine + timestamp |
+| POST | `/api/auth/login` | bcrypt check, sets `abki_session` cookie (JWT, 7d) |
+| GET | `/api/auth/me` | current session or `null` |
+| POST | `/api/auth/logout` | clears cookie |
+| GET | `/api/teachers?q=&subject=&area=&format=&sort=` | SQL-side search |
+| GET | `/api/teachers/:id` | single teacher |
+| GET | `/api/bookings` `/api/lessons` `/api/payments` `/api/children` `/api/progress` | learner/parent reads |
+| GET/POST | `/api/requests` | lesson requests (learner asks teacher) |
+| PATCH | `/api/requests/:id` | `{status: pending\|accepted\|declined}` |
+| GET | `/api/notifications?email=` + `/:id/read` + `/read-all` | bell + page |
+| GET/POST/PATCH/DELETE | `/api/users` | admin directory (owner/admin roles) |
+| GET | `/api/admin/overview` `/rides` `/payouts` `/audit` `/materials` | admin section data |
+
+Auth is opt-in: set `REQUIRE_AUTH=true` to require the session cookie on all
+`/api` routes (admin/owner enforced on `/api/users` and `/api/admin`). Default
+`false` so the preview UI works without signing in.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `pnpm server` / `pnpm server:dev` | start / watch-start the API |
+| `pnpm server:setup` | schema + seed only (for a fresh AletCloud DB) |
+| `pnpm server:typecheck` | `tsc --noEmit` for `server/` |

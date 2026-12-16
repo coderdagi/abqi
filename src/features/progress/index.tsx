@@ -1,0 +1,221 @@
+import {
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  GraduationCap,
+} from 'lucide-react'
+import { progress, type ProgressSubject } from '@/lib/db'
+import { useLive } from '@/lib/use-live'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+
+const stats = [
+  {
+    label: 'Lessons completed',
+    value: '18',
+    note: 'since Sep 2026',
+    icon: GraduationCap,
+    iconClass: 'bg-primary/10 text-primary',
+  },
+  {
+    label: 'Attendance rate',
+    value: '92%',
+    note: '1 missed lesson',
+    icon: CalendarDays,
+    iconClass: 'text-success bg-[#dff4e8]',
+  },
+  {
+    label: 'Homework done',
+    value: '14/16',
+    note: '2 left this week',
+    icon: BookOpen,
+    iconClass: 'text-warning bg-[#fff1cf]',
+  },
+]
+
+function buildSubjects(list: ProgressSubject[]) {
+  return list.map((subject) => {
+    const barClassMap: Record<string, string> = {
+      Mathematics: 'bg-primary',
+      English: 'bg-teal',
+      Guitar: 'bg-highlight',
+    }
+    const barClass = barClassMap[subject.subject] ?? 'bg-muted'
+    return { name: subject.subject, percent: subject.percent, barClass }
+  })
+}
+
+const recentLessons = [
+  {
+    id: 'l1',
+    subject: 'Mathematics',
+    date: '10 Dec 2026',
+    attended: true,
+    homework: 'Done',
+  },
+  {
+    id: 'l2',
+    subject: 'English',
+    date: '8 Dec 2026',
+    attended: true,
+    homework: 'Done',
+  },
+  {
+    id: 'l3',
+    subject: 'Guitar',
+    date: '5 Dec 2026',
+    attended: false,
+    homework: 'Not set',
+  },
+  {
+    id: 'l4',
+    subject: 'Mathematics',
+    date: '3 Dec 2026',
+    attended: true,
+    homework: 'Done',
+  },
+  {
+    id: 'l5',
+    subject: 'English',
+    date: '1 Dec 2026',
+    attended: true,
+    homework: 'Pending',
+  },
+]
+
+export function ProgressPage() {
+  // Live progress rows from the API, seed subjects when offline.
+  const liveProgress = useLive<ProgressSubject[]>('/progress', progress)
+  const subjects = buildSubjects(liveProgress)
+
+  return (
+    <>
+      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+        <div>
+          <p className='text-sm font-semibold text-teal'>Progress</p>
+          <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+            Your progress
+          </h1>
+        </div>
+      </header>
+
+      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+          {stats.map((stat) => (
+            <Card key={stat.label}>
+              <CardContent className='flex items-center gap-4 p-5'>
+                <span
+                  className={`grid size-11 shrink-0 place-items-center rounded-2xl ${stat.iconClass}`}
+                >
+                  <stat.icon className='size-5' />
+                </span>
+                <div className='min-w-0'>
+                  <p className='text-sm text-muted-foreground'>{stat.label}</p>
+                  <p className='mt-1 text-2xl font-semibold'>
+                    {stat.value}{' '}
+                    <span className='text-sm font-normal text-muted-foreground'>
+                      {stat.note}
+                    </span>
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>By subject</CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-5'>
+            {subjects.map((subject) => (
+              <div key={subject.name}>
+                <div className='flex items-center justify-between gap-3 text-sm'>
+                  <span className='font-medium'>{subject.name}</span>
+                  <span className='text-muted-foreground'>
+                    {subject.percent}%
+                  </span>
+                </div>
+                <div
+                  className='mt-2 h-2 rounded-full bg-muted'
+                  role='progressbar'
+                  aria-valuenow={subject.percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`${subject.name} progress`}
+                >
+                  <div
+                    className={`h-2 rounded-full ${subject.barClass}`}
+                    style={{ width: `${subject.percent}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
+              <CheckCircle2 className='size-5 text-teal' /> Recent lessons
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className='overflow-x-auto'>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Subject</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Attended</TableHead>
+                    <TableHead>Homework</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {recentLessons.map((lesson) => (
+                    <TableRow key={lesson.id}>
+                      <TableCell className='font-medium'>
+                        {lesson.subject}
+                      </TableCell>
+                      <TableCell className='text-muted-foreground'>
+                        {lesson.date}
+                      </TableCell>
+                      <TableCell>
+                        {lesson.attended ? (
+                          <span className='text-success' aria-label='Attended'>
+                            ✓
+                          </span>
+                        ) : (
+                          <span
+                            className='text-muted-foreground'
+                            aria-label='Missed'
+                          >
+                            ✗
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell className='text-muted-foreground'>
+                        {lesson.homework}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+
+        <p className='pb-2 text-center text-xs text-muted-foreground'>
+          Sample data · Phase 1 preview
+        </p>
+      </main>
+    </>
+  )
+}

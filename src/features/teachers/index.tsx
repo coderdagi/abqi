@@ -1,0 +1,541 @@
+import { useMemo, useState } from 'react'
+import {
+  MapPin,
+  Search,
+  ShieldCheck,
+  Star,
+  Video,
+  Users,
+  X,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
+import { useRequestsStore } from '@/stores/requests-store'
+import {
+  areas,
+  subjects,
+  teachers as seedTeachers,
+  type Teacher,
+} from '@/lib/db'
+import { useLive } from '@/lib/use-live'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Button, buttonVariants } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+
+type SortKey = 'rating' | 'price_low' | 'price_high'
+
+function initials(name: string) {
+  return name
+    .split(' ')
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+}
+
+function Stars({ value }: { value: number }) {
+  return (
+    <span className='flex items-center gap-1 text-sm font-medium'>
+      <Star className='size-4 fill-highlight text-highlight' />
+      {value.toFixed(1)}
+    </span>
+  )
+}
+
+function TeacherProfile({
+  teacher,
+  onOpenChange,
+  startRequest = false,
+}: {
+  teacher: Teacher
+  onOpenChange: (open: boolean) => void
+  startRequest?: boolean
+}) {
+  const addRequest = useRequestsStore((s) => s.addRequest)
+  const user = useAuthStore((s) => s.auth.user)
+  const [showForm, setShowForm] = useState(startRequest)
+  const [subject, setSubject] = useState(teacher.subjects[0] ?? 'Homework help')
+  const [date, setDate] = useState('')
+  const [startTime, setStartTime] = useState('16:00')
+  const [endTime, setEndTime] = useState('17:00')
+  const [format, setFormat] = useState<'online' | 'in-person'>('online')
+  const [note, setNote] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  const today = new Date().toISOString().slice(0, 10)
+
+  function submitRequest() {
+    if (!date) return setError('Pick a date for the lesson.')
+    if (endTime <= startTime)
+      return setError('End time must be after start time.')
+    setError(null)
+    addRequest({
+      learnerName: user?.email?.split('@')[0] ?? 'You',
+      learnerEmail: user?.email ?? 'learner@abki.com',
+      teacherName: teacher.name,
+      subject: `${subject} · ${teacher.grades}`,
+      date,
+      startTime,
+      endTime,
+      format,
+      note,
+      area: format === 'online' ? 'Online' : 'Addis Ababa',
+      priceEtb: teacher.priceEtb,
+      mine: true,
+    })
+    toast.success(
+      `Request sent to ${teacher.name} — reply within 24h (preview)`
+    )
+    onOpenChange(false)
+  }
+  return (
+    <DialogContent className='max-h-[85svh] overflow-y-auto sm:max-w-lg'>
+      <DialogHeader>
+        <DialogTitle className='flex items-center gap-2'>
+          {teacher.name}
+          {teacher.verified && (
+            <ShieldCheck
+              className='size-4 text-teal'
+              aria-label='Verified teacher'
+            />
+          )}
+        </DialogTitle>
+        <DialogDescription>
+          {teacher.subjects.join(' · ')} · {teacher.grades}
+        </DialogDescription>
+      </DialogHeader>
+      <div className='space-y-4 text-sm'>
+        {showForm ? (
+          <>
+            <p className='font-medium'>Request a lesson with {teacher.name}</p>
+            <div className='space-y-1.5'>
+              <Label>Subject</Label>
+              <Select value={subject} onValueChange={setSubject}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {teacher.subjects.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className='grid gap-3 sm:grid-cols-3'>
+              <div className='space-y-1.5'>
+                <Label htmlFor='req-date'>Date</Label>
+                <Input
+                  id='req-date'
+                  type='date'
+                  min={today}
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+              </div>
+              <div className='space-y-1.5'>
+                <Label htmlFor='req-start'>Start</Label>
+                <Input
+                  id='req-start'
+                  type='time'
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                />
+              </div>
+              <div className='space-y-1.5'>
+                <Label htmlFor='req-end'>End</Label>
+                <Input
+                  id='req-end'
+                  type='time'
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className='space-y-1.5'>
+              <Label>Format</Label>
+              <div className='flex gap-2'>
+                {(['online', 'in-person'] as const).map((f) => (
+                  <button
+                    key={f}
+                    type='button'
+                    onClick={() => setFormat(f)}
+                    className={cn(
+                      'flex-1 rounded-xl border px-3 py-2 text-sm capitalize transition-colors',
+                      format === f
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-muted-foreground'
+                    )}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className='space-y-1.5'>
+              <Label htmlFor='req-note'>Note (optional)</Label>
+              <Textarea
+                id='req-note'
+                rows={3}
+                maxLength={300}
+                placeholder='What should the teacher focus on?'
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+              <p className='text-xs text-muted-foreground'>{note.length}/300</p>
+            </div>
+            {error && <p className='text-sm text-destructive'>{error}</p>}
+            <div className='flex flex-col gap-2 sm:flex-row'>
+              <Button className='flex-1' onClick={submitRequest}>
+                Send request
+              </Button>
+              <Button
+                variant='outline'
+                className='flex-1'
+                onClick={() => setShowForm(false)}
+              >
+                Back
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className='flex flex-wrap items-center gap-3'>
+              <Stars value={teacher.rating} />
+              <span className='text-muted-foreground'>
+                {teacher.reviews} reviews
+              </span>
+              <span className='font-semibold'>
+                ETB {teacher.priceEtb} / lesson
+              </span>
+            </div>
+            <p className='leading-6 text-muted-foreground'>{teacher.bio}</p>
+            <div className='flex flex-wrap gap-2'>
+              {teacher.subjects.map((subject) => (
+                <Badge key={subject} variant='secondary'>
+                  {subject}
+                </Badge>
+              ))}
+            </div>
+            <div className='space-y-2 rounded-xl border p-3'>
+              <p className='font-medium'>Free times</p>
+              <ul className='space-y-1 text-muted-foreground'>
+                {teacher.freeTimes.map((time) => (
+                  <li key={time}>{time}</li>
+                ))}
+              </ul>
+            </div>
+            <div className='space-y-2'>
+              <p className='font-medium'>Recent reviews</p>
+              {teacher.recentReviews.map((review) => (
+                <div key={review.by} className='rounded-xl border p-3'>
+                  <div className='flex items-center justify-between gap-2'>
+                    <span className='font-medium'>{review.by}</span>
+                    <span className='flex items-center gap-1 text-xs text-muted-foreground'>
+                      <Star className='size-3 fill-highlight text-highlight' />
+                      {review.stars}
+                    </span>
+                  </div>
+                  <p className='mt-1 text-muted-foreground'>{review.text}</p>
+                </div>
+              ))}
+            </div>
+            <div className='flex flex-col gap-2 sm:flex-row'>
+              <Button className='flex-1' onClick={() => setShowForm(true)}>
+                Request lesson
+              </Button>
+              <Button
+                variant='outline'
+                className='flex-1'
+                onClick={() => onOpenChange(false)}
+              >
+                Close
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+    </DialogContent>
+  )
+}
+
+export function TeachersPage() {
+  const [query, setQuery] = useState('')
+  const [subject, setSubject] = useState('all')
+  const [area, setArea] = useState('all')
+  const [format, setFormat] = useState('all')
+  const [sort, setSort] = useState<SortKey>('rating')
+  const [selected, setSelected] = useState<Teacher | null>(null)
+  const [requestOnOpen, setRequestOnOpen] = useState(false)
+
+  // Live directory from the API, seed data when the backend is offline.
+  const teachers = useLive<Teacher[]>('/teachers', seedTeachers)
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const filtered = teachers.filter((teacher) => {
+      if (
+        q &&
+        !teacher.name.toLowerCase().includes(q) &&
+        !teacher.subjects.some((s) => s.toLowerCase().includes(q))
+      ) {
+        return false
+      }
+      if (subject !== 'all' && !teacher.subjects.includes(subject)) return false
+      if (area !== 'all' && teacher.area !== area) return false
+      if (format === 'online' && !teacher.online) return false
+      if (format === 'in_person' && !teacher.inPerson) return false
+      return true
+    })
+
+    return filtered.sort((a, b) => {
+      if (sort === 'price_low') return a.priceEtb - b.priceEtb
+      if (sort === 'price_high') return b.priceEtb - a.priceEtb
+      return b.rating - a.rating
+    })
+  }, [teachers, query, subject, area, format, sort])
+
+  const hasFilters =
+    query !== '' || subject !== 'all' || area !== 'all' || format !== 'all'
+
+  function clearFilters() {
+    setQuery('')
+    setSubject('all')
+    setArea('all')
+    setFormat('all')
+  }
+
+  const selectClass = cn(
+    buttonVariants({ variant: 'outline' }),
+    'w-full justify-start bg-background font-normal sm:w-auto dark:bg-background'
+  )
+
+  return (
+    <>
+      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
+          <div>
+            <p className='text-sm font-semibold text-teal'>Find teachers</p>
+            <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+              Verified teachers near you
+            </h1>
+            <p className='mt-1 text-sm text-muted-foreground'>
+              Filter by subject, area and format — online or in person in Addis
+              Ababa.
+            </p>
+          </div>
+          <span className='text-sm text-muted-foreground'>
+            {results.length} of {teachers.length} teachers
+          </span>
+        </div>
+      </header>
+
+      <main className='space-y-5 p-4 sm:p-6 lg:p-10'>
+        {/* Search + filters */}
+        <div className='space-y-3 rounded-2xl border bg-card p-3 sm:p-4'>
+          <div className='relative'>
+            <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder='Search by name or subject…'
+              className='ps-9'
+              aria-label='Search teachers'
+            />
+          </div>
+          <div className='grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4'>
+            <select
+              className={selectClass}
+              value={subject}
+              onChange={(event) => setSubject(event.target.value)}
+              aria-label='Filter by subject'
+            >
+              <option value='all'>All subjects</option>
+              {subjects.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            <select
+              className={selectClass}
+              value={area}
+              onChange={(event) => setArea(event.target.value)}
+              aria-label='Filter by area'
+            >
+              <option value='all'>All areas</option>
+              {areas.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            <select
+              className={selectClass}
+              value={format}
+              onChange={(event) => setFormat(event.target.value)}
+              aria-label='Filter by format'
+            >
+              <option value='all'>Online & in person</option>
+              <option value='online'>Online only</option>
+              <option value='in_person'>In person only</option>
+            </select>
+            <select
+              className={selectClass}
+              value={sort}
+              onChange={(event) => setSort(event.target.value as SortKey)}
+              aria-label='Sort teachers'
+            >
+              <option value='rating'>Sort: highest rated</option>
+              <option value='price_low'>Sort: lowest price</option>
+              <option value='price_high'>Sort: highest price</option>
+            </select>
+          </div>
+          {hasFilters && (
+            <Button variant='ghost' size='sm' onClick={clearFilters}>
+              <X className='me-1 size-4' /> Clear filters
+            </Button>
+          )}
+        </div>
+
+        {/* Results */}
+        {results.length === 0 ? (
+          <div className='rounded-2xl border bg-card p-10 text-center'>
+            <Users className='mx-auto size-8 text-muted-foreground' />
+            <p className='mt-3 font-medium'>No teachers match your filters</p>
+            <p className='mt-1 text-sm text-muted-foreground'>
+              Try another subject or clear the filters.
+            </p>
+            <Button className='mt-4' variant='outline' onClick={clearFilters}>
+              Clear filters
+            </Button>
+          </div>
+        ) : (
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+            {results.map((teacher) => (
+              <article
+                key={teacher.id}
+                className='flex flex-col gap-3 rounded-2xl border bg-card p-4'
+              >
+                <div className='flex items-start gap-3'>
+                  <span className='grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary'>
+                    {initials(teacher.name)}
+                  </span>
+                  <div className='min-w-0 flex-1'>
+                    <div className='flex flex-wrap items-center gap-1.5'>
+                      <h2 className='truncate font-semibold'>{teacher.name}</h2>
+                      {teacher.verified && (
+                        <ShieldCheck
+                          className='size-4 shrink-0 text-teal'
+                          aria-label='Verified'
+                        />
+                      )}
+                    </div>
+                    <p className='text-sm text-muted-foreground'>
+                      {teacher.grades}
+                    </p>
+                  </div>
+                  <Stars value={teacher.rating} />
+                </div>
+
+                <div className='flex flex-wrap gap-1.5'>
+                  {teacher.subjects.map((item) => (
+                    <Badge key={item} variant='secondary'>
+                      {item}
+                    </Badge>
+                  ))}
+                </div>
+
+                <p className='line-clamp-2 text-sm leading-6 text-muted-foreground'>
+                  {teacher.bio}
+                </p>
+
+                <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground'>
+                  <span className='flex items-center gap-1'>
+                    <MapPin className='size-4' /> {teacher.area}
+                  </span>
+                  {teacher.online && (
+                    <span className='flex items-center gap-1'>
+                      <Video className='size-4' /> Online
+                    </span>
+                  )}
+                </div>
+
+                <div className='mt-auto flex items-center justify-between gap-2 border-t pt-3'>
+                  <span className='font-semibold'>
+                    ETB {teacher.priceEtb}{' '}
+                    <span className='text-xs font-normal text-muted-foreground'>
+                      / lesson
+                    </span>
+                  </span>
+                  <div className='flex gap-2'>
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      onClick={() => setSelected(teacher)}
+                    >
+                      View profile
+                    </Button>
+                    <Button
+                      size='sm'
+                      onClick={() => {
+                        setRequestOnOpen(true)
+                        setSelected(teacher)
+                      }}
+                    >
+                      Request lesson
+                    </Button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <p className='pb-2 text-center text-xs text-muted-foreground'>
+          Sample data · Phase 1 preview
+        </p>
+      </main>
+
+      <Dialog
+        open={selected !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelected(null)
+            setRequestOnOpen(false)
+          }
+        }}
+      >
+        {selected && (
+          <TeacherProfile
+            teacher={selected}
+            startRequest={requestOnOpen}
+            onOpenChange={(open) => {
+              if (!open) {
+                setSelected(null)
+                setRequestOnOpen(false)
+              }
+            }}
+          />
+        )}
+      </Dialog>
+    </>
+  )
+}

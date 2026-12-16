@@ -1,0 +1,178 @@
+-- ---------------------------------------------------------------------------
+-- Abki schema — PostgreSQL 17 (AletCloud) and PGlite compatible.
+-- Idempotent: every statement uses IF NOT EXISTS so it can run on every boot.
+--
+-- Naming notes (kept API-friendly):
+--   bookings.date/time  -> booking_date/booking_time  (reserved words)
+--   lessons.when/date   -> lesson_when/lesson_date
+--   payments.date       -> paid_on, amount stored as integer ETB
+--   notifications.read  -> is_read
+--   rides.from/to       -> from_loc/to_loc
+--   audit_log.at        -> acted_at
+-- Array columns are jsonb so both the `pg` driver and PGlite serialize
+-- JavaScript arrays identically.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS users (
+  id            text PRIMARY KEY,
+  email         text UNIQUE NOT NULL,
+  password_hash text NOT NULL,
+  name          text NOT NULL,
+  role          text NOT NULL DEFAULT 'learner'
+                CHECK (role IN ('visitor', 'user', 'learner', 'parent', 'teacher', 'admin', 'owner')),
+  status        text NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'inactive', 'invited', 'suspended')),
+  phone         text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS teachers (
+  id             text PRIMARY KEY,
+  user_id        text REFERENCES users (id) ON DELETE SET NULL,
+  name           text NOT NULL,
+  subjects       jsonb NOT NULL DEFAULT '[]',
+  grades         text,
+  rating         numeric NOT NULL DEFAULT 0,
+  reviews        integer NOT NULL DEFAULT 0,
+  price_etb      integer NOT NULL DEFAULT 0,
+  area           text,
+  online         boolean NOT NULL DEFAULT false,
+  in_person      boolean NOT NULL DEFAULT false,
+  verified       boolean NOT NULL DEFAULT false,
+  bio            text,
+  free_times     jsonb NOT NULL DEFAULT '[]',
+  recent_reviews jsonb NOT NULL DEFAULT '[]'
+);
+
+CREATE TABLE IF NOT EXISTS children (
+  id         text PRIMARY KEY,
+  parent_id  text REFERENCES users (id),
+  name       text NOT NULL,
+  grade      text,
+  birth_year integer,
+  subjects   jsonb NOT NULL DEFAULT '[]',
+  consent    text
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id            text PRIMARY KEY,
+  child_id      text REFERENCES children (id),
+  teacher_id    text REFERENCES teachers (id),
+  subject       text NOT NULL,
+  teacher       text NOT NULL,
+  booking_date  text NOT NULL,
+  booking_time  text,
+  format        text NOT NULL CHECK (format IN ('Online', 'In person')),
+  area          text,
+  price_etb     integer NOT NULL DEFAULT 0,
+  status        text NOT NULL,
+  note          text,
+  reject_reason text
+);
+
+CREATE TABLE IF NOT EXISTS lessons (
+  id          text PRIMARY KEY,
+  subject     text NOT NULL,
+  teacher     text NOT NULL,
+  lesson_when text,
+  lesson_date text,
+  format      text NOT NULL,
+  link        text,
+  place       text,
+  attended    boolean,
+  notes       text,
+  homework    text,
+  rated       integer NOT NULL DEFAULT 0,
+  can_dispute boolean NOT NULL DEFAULT false
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id         text PRIMARY KEY,
+  subject    text NOT NULL,
+  paid_on    text NOT NULL,
+  amount_etb integer NOT NULL,
+  status     text NOT NULL CHECK (status IN ('Verified', 'Checking receipt', 'Refunded')),
+  reference  text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS progress (
+  subject text PRIMARY KEY,
+  percent integer NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id         text PRIMARY KEY,
+  email      text NOT NULL,
+  title      text NOT NULL,
+  body       text NOT NULL,
+  kind       text NOT NULL CHECK (kind IN ('booking', 'payment', 'lesson', 'payout', 'system')),
+  is_read    boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS lesson_requests (
+  id            text PRIMARY KEY,
+  learner_name  text NOT NULL,
+  learner_email text NOT NULL,
+  teacher_name  text NOT NULL,
+  subject       text NOT NULL,
+  request_date  text NOT NULL,
+  start_time    text NOT NULL,
+  end_time      text NOT NULL,
+  format        text NOT NULL CHECK (format IN ('online', 'in-person')),
+  note          text,
+  area          text,
+  price_etb     integer,
+  status        text NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'accepted', 'declined')),
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS rides (
+  id           text PRIMARY KEY,
+  teacher_name text NOT NULL,
+  booking_ref  text NOT NULL,
+  from_loc     text,
+  to_loc       text,
+  km           numeric NOT NULL DEFAULT 0,
+  claim_etb    integer NOT NULL DEFAULT 0,
+  status       text NOT NULL CHECK (status IN ('requested', 'approved', 'rejected', 'paid')),
+  requested_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS payouts (
+  id           text PRIMARY KEY,
+  teacher_name text NOT NULL,
+  amount_etb   integer NOT NULL,
+  period       text,
+  status       text NOT NULL CHECK (status IN ('pending', 'processing', 'sent', 'failed')),
+  method       text,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS materials (
+  id           text PRIMARY KEY,
+  teacher_name text NOT NULL,
+  subject      text,
+  title        text NOT NULL,
+  kind         text NOT NULL CHECK (kind IN ('worksheet', 'notes', 'video', 'audio')),
+  uploaded_at  timestamptz NOT NULL DEFAULT now(),
+  next_due_at  timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id        text PRIMARY KEY,
+  action    text NOT NULL,
+  actor     text NOT NULL,
+  target    text,
+  acted_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_child    ON bookings (child_id);
+CREATE INDEX IF NOT EXISTS idx_children_parent   ON children (parent_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_usr ON notifications (email);
+CREATE INDEX IF NOT EXISTS idx_requests_learner  ON lesson_requests (learner_email);
+CREATE INDEX IF NOT EXISTS idx_requests_teacher  ON lesson_requests (teacher_name);
+CREATE INDEX IF NOT EXISTS idx_lessons_teacher   ON lessons (teacher);
+CREATE INDEX IF NOT EXISTS idx_audit_acted       ON audit_log (acted_at DESC);

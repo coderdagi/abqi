@@ -1,0 +1,173 @@
+import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { LogOut, Settings, CircleHelp, X } from 'lucide-react'
+import { useAuthStore } from '@/stores/auth-store'
+import { type Role } from '@/lib/permissions'
+import { cn } from '@/lib/utils'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import { sidebarData } from '@/components/layout/data/sidebar-data'
+import type { NavGroup, NavItem } from '@/components/layout/types'
+import { SignOutDialog } from '@/components/sign-out-dialog'
+
+function itemVisible(item: NavItem, role: Role | undefined) {
+  if (role && item.roles && !item.roles.includes(role)) return false
+  return true
+}
+
+function filterGroups(groups: NavGroup[], role: Role | undefined): NavGroup[] {
+  return groups
+    .filter((g) => !role || !g.roles || g.roles.includes(role))
+    .map((g) => ({
+      ...g,
+      items: g.items
+        .filter((item) => itemVisible(item, role))
+        .map((item) =>
+          item.items
+            ? {
+                ...item,
+                items: item.items.filter((sub) => itemVisible(sub, role)),
+              }
+            : item
+        )
+        .filter((item) => !item.items || item.items.length > 0),
+    }))
+    .filter((g) => g.items.length > 0)
+}
+
+interface MobileMoreSheetProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
+export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
+  const [signOut, setSignOut] = useState(false)
+  const role = useAuthStore((s) => {
+    const raw = s.auth.user?.role[0]
+    return (raw === 'user' ? 'learner' : raw) as Role | undefined
+  })
+  const user = useAuthStore((s) => s.auth.user)
+  const groups = filterGroups(sidebarData.navGroups, role)
+
+  const displayName = user?.email
+    ? user.email.split('@')[0].replace(/[._-]/g, ' ')
+    : 'Abki user'
+  const initials = displayName
+    .split(' ')
+    .map((p: string) => p[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+
+  return (
+    <>
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent
+          side='right'
+          className='flex w-[85%] max-w-sm flex-col gap-0 overflow-y-auto p-0'
+        >
+          <SheetHeader className='border-b border-border px-4 py-4'>
+            <SheetTitle className='flex items-center justify-between text-base'>
+              <span>Menu</span>
+              <button
+                type='button'
+                aria-label='Close menu'
+                onClick={() => onOpenChange(false)}
+                className='rounded-full p-1 text-muted-foreground hover:text-foreground'
+              >
+                <X className='size-4' />
+              </button>
+            </SheetTitle>
+          </SheetHeader>
+
+          <div className='flex items-center gap-3 border-b border-border px-4 py-4'>
+            <span className='grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground'>
+              {initials}
+            </span>
+            <div className='min-w-0'>
+              <p className='truncate text-sm font-semibold'>{displayName}</p>
+              <p className='truncate text-xs text-muted-foreground capitalize'>
+                {role ?? 'user'} · {user?.email}
+              </p>
+            </div>
+          </div>
+
+          <nav className='flex-1 overflow-y-auto px-2 py-3'>
+            {groups.map((group) => (
+              <div key={group.title} className='mb-4'>
+                <p className='px-2 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase'>
+                  {group.title}
+                </p>
+                <ul className='space-y-0.5'>
+                  {group.items.map((item) =>
+                    item.items ? (
+                      item.items.map((sub) =>
+                        sub.url ? (
+                          <li key={`${item.title}-${sub.title}`}>
+                            <Link
+                              to={sub.url}
+                              onClick={() => onOpenChange(false)}
+                              className='flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
+                            >
+                              {item.icon && <item.icon className='size-4' />}
+                              {sub.title}
+                            </Link>
+                          </li>
+                        ) : null
+                      )
+                    ) : (
+                      <li key={item.title}>
+                        <Link
+                          to={item.url ?? '/dashboard'}
+                          onClick={() => onOpenChange(false)}
+                          className='flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
+                        >
+                          {item.icon && <item.icon className='size-4' />}
+                          {item.title}
+                        </Link>
+                      </li>
+                    )
+                  )}
+                </ul>
+              </div>
+            ))}
+          </nav>
+
+          <div className='border-t border-border px-2 py-3'>
+            <Link
+              to='/settings'
+              onClick={() => onOpenChange(false)}
+              className='flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
+            >
+              <Settings className='size-4' /> Settings
+            </Link>
+            <Link
+              to='/help-center'
+              onClick={() => onOpenChange(false)}
+              className='flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
+            >
+              <CircleHelp className='size-4' /> Help center
+            </Link>
+            <button
+              type='button'
+              onClick={() => {
+                onOpenChange(false)
+                setSignOut(true)
+              }}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-sm text-destructive hover:bg-destructive/10'
+              )}
+            >
+              <LogOut className='size-4' /> Sign out
+            </button>
+          </div>
+        </SheetContent>
+      </Sheet>
+      <SignOutDialog open={signOut} onOpenChange={setSignOut} />
+    </>
+  )
+}

@@ -1,0 +1,148 @@
+import { toast } from 'sonner'
+import { rides as seedRides, type Ride, type RideStatus } from '@/lib/db'
+import { useLive } from '@/lib/use-live'
+import { Button } from '@/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { AdminHeader, PageMain, StatCard, StatusBadge } from './components'
+
+const RIDE_LIMIT = 300
+
+const statusByRide: Record<
+  RideStatus,
+  { status: string; tone: 'warning' | 'danger' | 'success' | 'muted' }
+> = {
+  requested: { status: 'pending', tone: 'warning' },
+  approved: { status: 'approved', tone: 'success' },
+  rejected: { status: 'rejected · no receipt', tone: 'muted' },
+  paid: { status: 'paid', tone: 'success' },
+}
+
+function buildClaims(list: Ride[]) {
+  return list.map((ride) => {
+    const overLimit = ride.claimEtb > RIDE_LIMIT
+    const base = statusByRide[ride.status]
+    return {
+      id: ride.id,
+      booking: ride.bookingRef,
+      teacher: ride.teacherName,
+      distance: `${ride.km} km`,
+      fare: `ETB ${ride.claimEtb}`,
+      limit: `ETB ${RIDE_LIMIT}`,
+      status:
+        ride.status === 'requested' && overLimit
+          ? `${base.status} · above limit`
+          : base.status,
+      tone:
+        ride.status === 'requested' && overLimit
+          ? ('danger' as const)
+          : base.tone,
+      pending: ride.status === 'requested',
+    }
+  })
+}
+
+export function AdminRides() {
+  // Live claims from the API, seed rides when the backend is offline.
+  const rides = useLive<Ride[]>('/admin/rides', seedRides)
+  const claims = buildClaims(rides)
+  const pendingClaims = claims.filter((row) => row.pending)
+  const aboveLimit = claims.filter((row) => row.tone === 'danger').length
+
+  return (
+    <>
+      <AdminHeader
+        title='Rides'
+        subtitle='Travel support for in-person lessons over 5 km.'
+      />
+      <PageMain>
+        <div className='grid gap-4 sm:grid-cols-3'>
+          <StatCard
+            label='Budget used'
+            value='41%'
+            hint='ETB 4,100 of 10,000 · warn at 80%'
+          />
+          <StatCard
+            label='Pending claims'
+            value={String(pendingClaims.length)}
+            hint={aboveLimit > 0 ? `${aboveLimit} above limit` : 'within limit'}
+          />
+          <StatCard
+            label='Ride limit'
+            value='ETB 300'
+            hint='Lower of 300 ETB and Abki share · owner may approve more'
+          />
+        </div>
+
+        <div className='overflow-x-auto rounded-2xl border bg-card'>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Booking</TableHead>
+                <TableHead>Teacher</TableHead>
+                <TableHead>Distance</TableHead>
+                <TableHead>Fare</TableHead>
+                <TableHead>Limit</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className='text-end'>Decision</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {claims.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className='font-mono text-sm'>
+                    {row.booking}
+                  </TableCell>
+                  <TableCell className='font-medium'>{row.teacher}</TableCell>
+                  <TableCell className='text-muted-foreground'>
+                    {row.distance}
+                  </TableCell>
+                  <TableCell>{row.fare}</TableCell>
+                  <TableCell className='text-muted-foreground'>
+                    {row.limit}
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge tone={row.tone}>{row.status}</StatusBadge>
+                  </TableCell>
+                  <TableCell>
+                    <div className='flex justify-end gap-2'>
+                      <Button
+                        size='sm'
+                        disabled={!row.status.startsWith('pending')}
+                        onClick={() =>
+                          toast.success(
+                            `${row.booking} ride approved (preview)`
+                          )
+                        }
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        disabled={!row.status.startsWith('pending')}
+                        onClick={() =>
+                          toast.success(
+                            `${row.booking} ride rejected (preview)`
+                          )
+                        }
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </PageMain>
+    </>
+  )
+}

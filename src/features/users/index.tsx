@@ -1,0 +1,113 @@
+import { getRouteApi } from '@tanstack/react-router'
+import { Activity, ShieldCheck, UserCheck, UsersRound } from 'lucide-react'
+import { useLive } from '@/lib/use-live'
+import { Card, CardContent } from '@/components/ui/card'
+import { ConfigDrawer } from '@/components/config-drawer'
+import { Header } from '@/components/layout/header'
+import { Main } from '@/components/layout/main'
+import { ProfileDropdown } from '@/components/profile-dropdown'
+import { Search } from '@/components/search'
+import { ThemeSwitch } from '@/components/theme-switch'
+import { UsersDialogs } from './components/users-dialogs'
+import { UsersPrimaryButtons } from './components/users-primary-buttons'
+import { UsersProvider } from './components/users-provider'
+import { UsersTable } from './components/users-table'
+import type { User } from './data/schema'
+import { users as seedUsers } from './data/users'
+
+const route = getRouteApi('/_authenticated/users/')
+
+function buildStats(list: User[]) {
+  return [
+    {
+      label: 'Total users',
+      value: list.length,
+      icon: UsersRound,
+      tone: 'bg-[#e9edff] text-primary',
+    },
+    {
+      label: 'Active',
+      value: list.filter((u) => u.status === 'active').length,
+      icon: Activity,
+      tone: 'bg-[#dff4e8] text-success',
+    },
+    {
+      label: 'Suspended',
+      value: list.filter((u) => u.status === 'suspended').length,
+      icon: ShieldCheck,
+      tone: 'bg-[#fff1cf] text-warning',
+    },
+    {
+      label: 'Admins & owner',
+      value: list.filter((u) => u.role === 'admin' || u.role === 'owner')
+        .length,
+      icon: UserCheck,
+      tone: 'bg-[#e9edff] text-primary',
+    },
+  ]
+}
+
+export function Users() {
+  const search = route.useSearch()
+  const navigate = route.useNavigate()
+
+  // Live directory from the API, faker preview rows when offline.
+  const users = useLive<User[]>('/users', seedUsers)
+  const stats = buildStats(users)
+
+  return (
+    <UsersProvider>
+      <Header fixed>
+        <Search className='me-auto' />
+        <ThemeSwitch />
+        <ConfigDrawer />
+        <ProfileDropdown />
+      </Header>
+
+      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
+        <div className='flex flex-wrap items-end justify-between gap-2'>
+          <div>
+            <p className='text-sm font-semibold text-teal'>Operations</p>
+            <h2 className='mt-1 text-2xl font-bold tracking-tight'>
+              Users &amp; roles
+            </h2>
+            <p className='text-muted-foreground'>
+              Manage Abki accounts, roles and access — admin and owner only.
+            </p>
+          </div>
+          <UsersPrimaryButtons />
+        </div>
+
+        <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+          {stats.map((s) => (
+            <Card key={s.label}>
+              <CardContent className='flex items-center gap-4 p-5'>
+                <span
+                  className={`grid size-11 shrink-0 place-items-center rounded-2xl ${s.tone}`}
+                >
+                  <s.icon className='size-5' />
+                </span>
+                <div className='min-w-0'>
+                  <p className='truncate text-sm text-muted-foreground'>
+                    {s.label}
+                  </p>
+                  <p className='text-2xl font-semibold tracking-tight'>
+                    {s.value}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <UsersTable data={users} search={search} navigate={navigate} />
+
+        <p className='pb-2 text-center text-xs text-muted-foreground'>
+          Sample data · Phase 1 preview
+        </p>
+      </Main>
+
+      <UsersDialogs />
+    </UsersProvider>
+  )
+}

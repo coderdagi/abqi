@@ -1,0 +1,75 @@
+import type { NextFunction, Request, Response } from 'express'
+import jwt from 'jsonwebtoken'
+import { config } from './config'
+
+export interface SessionUser {
+  email: string
+  role: string
+  name: string
+}
+
+const COOKIE_NAME = 'abki_session'
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: SessionUser
+    }
+  }
+}
+
+export function signSession(user: SessionUser): string {
+  return jwt.sign(user, config.jwtSecret, { expiresIn: '7d' })
+}
+
+export function setSessionCookie(res: Response, token: string): void {
+  res.cookie(COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    // Set to true when serving over HTTPS (AletCloud public endpoint).
+    secure: false,
+    path: '/',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  })
+}
+
+export function clearSessionCookie(res: Response): void {
+  res.clearCookie(COOKIE_NAME, { path: '/' })
+}
+
+export function readSession(req: Request): SessionUser | null {
+  const header = req.headers.cookie
+  if (!header) return null
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=')
+    if (idx === -1) continue
+    if (part.slice(0, idx).trim() !== COOKIE_NAME) continue
+    try {
+      return jwt.verify(part.slice(idx + 1).trim(), config.jwtSecret) as SessionUser
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+/** Attached to every /api route — no-op unless REQUIRE_AUTH=true. */
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  if (!config.requireAuth) return next()
+  const user = readSession(req)
+  if (!user) return res.status(401).json({ error: 'Sign in required' })
+  req.user = user
+  next()
+}
+
+/** Admin/owner only (active only when REQUIRE_AUTH=true). */
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!config.requireAuth) return next()
+  const user = readSession(req)
+  if (!user) return res.status(401).json({ error: 'Sign in required' })
+  if (user.role !== 'admin' && user.role !== 'owner') {
+    return res.status(403).json({ error: 'Admin or owner role required' })
+  }
+  req.user = user
+  next()
+}
