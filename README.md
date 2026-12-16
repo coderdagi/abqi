@@ -1,131 +1,282 @@
 # Abki
 
-Tutoring and training platform for learners, families, and teachers in Ethiopia. Built with React, Vite, TanStack Router, and shadcn/ui.
+Tutoring and training platform for learners, families, and teachers in Ethiopia. Built with **React 19**, **Vite**, **TanStack Router**, **shadcn/ui**, **Tailwind CSS**, and **Zustand**.
 
-![alt text](public/images/shadcn-admin.png)
+Abki is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring marketplace — learners book lessons, parents manage child accounts and payments, teachers manage availability and earnings, and admins/owners run operations. Supabase-backed auth and data are planned for phase 2.
 
-I've been creating dashboard UIs at work and for my personal projects. I always wanted to make a reusable collection of dashboard UI for future projects; and here it is now. While I've created a few custom components, some of the code is directly adapted from ShadcnUI examples.
+---
 
-> This is not a starter project (template) though. I'll probably make one in the future.
+## Table of Contents
+
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Database Structures](#database-structures)
+- [Routes](#routes)
+- [Roles & Permissions](#roles--permissions)
+- [Run Locally](#run-locally)
+- [Product Roadmap](#product-roadmap)
+- [License](#license)
+
+---
 
 ## Features
 
-- Light/dark mode
-- Responsive
-- Accessible
-- With built-in Sidebar component
-- Global search command
-- 10+ pages
-- Extra custom components
-- RTL support
+- **Role-aware dashboards**: Learner, Parent, Teacher, and Admin views with shared shell (`AuthenticatedLayout`)
+- **Parent workflow**: Manage child accounts (`/children`), view bookings (`/bookings`), payments (`/payments`), and progress (`/progress`)
+- **Teacher marketplace**: Browse verified teachers (`/teachers`) with filters for subject, area, and format (online / in-person in Addis Ababa)
+- **Lessons**: Upcoming class links and past lesson notes, homework, attendance, and ratings (`/lessons`)
+- **Bookings**: Full booking lifecycle — requested → accepted → payment → verification → confirmed → completed (`/bookings`)
+- **Admin operations**: Overview, teachers, subjects & exams, bookings, payments, payouts, rides, reports, audit, users (`/admin/*`)
+- **Teacher onboarding**: Six-step teacher application (account, application, documents, exam, admin review, availability) (`/onboarding`)
+- **Settings**: Account, appearance, display, and notifications (`/settings/*`)
+- **Supporting pages**: Earnings, schedule, requests, materials, chats, tasks, help center, apps
+- **Light/dark themes**, RTL support, responsive layout, accessible shadcn/ui components
+- **Global search** command palette
+- **Mock database layer** (`src/lib/db.ts`) powering all preview data until Supabase is added
 
-<details>
-<summary>Customized Components (click to expand)</summary>
-
-This project uses Shadcn UI components, but some have been slightly modified for better RTL (Right-to-Left) support and other improvements. These customized components differ from the original Shadcn UI versions.
-
-If you want to update components using the Shadcn CLI (e.g., `npx shadcn@latest add <component>`), it's generally safe for non-customized components. For the listed customized ones, you may need to manually merge changes to preserve the project's modifications and avoid overwriting RTL support or other updates.
-
-> If you don't require RTL support, you can safely update the 'RTL Updated Components' via the Shadcn CLI, as these changes are primarily for RTL compatibility. The 'Modified Components' may have other customizations to consider.
-
-### Modified Components
-
-- scroll-area
-- sonner
-- separator
-
-### RTL Updated Components
-
-- alert-dialog
-- calendar
-- command
-- dialog
-- dropdown-menu
-- select
-- table
-- sheet
-- sidebar
-- switch
-
-**Notes:**
-
-- **Modified Components**: These have general updates, potentially including RTL adjustments.
-- **RTL Updated Components**: These have specific changes for RTL language support (e.g., layout, positioning).
-- For implementation details, check the source files in `src/components/ui/`.
-- All other Shadcn UI components in the project are standard and can be safely updated via the CLI.
-
-</details>
+---
 
 ## Tech Stack
 
-**UI:** [ShadcnUI](https://ui.shadcn.com) (TailwindCSS + RadixUI)
+| Layer | Technology |
+|-------|------------|
+| **Framework** | React 19 + Vite |
+| **Routing** | TanStack Router (file-based) |
+| **UI** | shadcn/ui (Tailwind CSS + Radix UI) |
+| **Styling** | Tailwind CSS |
+| **State** | Zustand (auth + notifications stores) |
+| **Data fetching** | TanStack Query |
+| **Forms** | React Hook Form + Zod |
+| **Icons** | Lucide React, Tabler Icons (brand) |
+| **Charts** | Recharts |
+| **Type safety** | TypeScript (strict) |
+| **Lint/Format** | ESLint + Prettier |
+| **Tests** | Vitest |
 
-**Build Tool:** [Vite](https://vitejs.dev/)
+---
 
-**Routing:** [TanStack Router](https://tanstack.com/router/latest)
+## Project Structure
 
-**Type Checking:** [TypeScript](https://www.typescriptlang.org/)
+```
+src/
+├── main.tsx                      # App entry (QueryClient + Router + providers)
+├── routeTree.gen.ts              # TanStack Router generated route tree
+├── lib/
+│   ├── db.ts                     # Shared mock database layer + query helpers
+│   ├── demo-accounts.ts          # Demo sign-in accounts (5 roles)
+│   ├── permissions.ts            # Role permission matrix (spec §2)
+│   ├── cookies.ts                # Cookie helpers
+│   ├── current-user.ts           # Current role helpers
+│   └── utils.ts
+├── stores/
+│   ├── auth-store.ts             # Zustand auth state (cookies-backed)
+│   └── notifications-store.ts    # Zustand notifications state
+├── context/
+│   ├── theme-provider.tsx        # Light/dark theme
+│   ├── layout-provider.tsx       # Layout (collapsible/fixed)
+│   ├── direction-provider.tsx    # RTL/LTR direction
+│   ├── comfort-provider.tsx      # Comfort sizing
+│   ├── font-provider.tsx         # Font selection
+│   └── search-provider.tsx       # Global search
+├── components/
+│   ├── layout/                   # AppSidebar, Header, Main, NavGroup, etc.
+│   ├── ui/                       # shadcn/ui components (RTL-customized)
+│   ├── config-drawer.tsx         # Theme/layout/display settings drawer
+│   ├── command-menu.tsx          # Global search
+│   └── …
+├── features/                     # Feature modules (one per domain)
+│   ├── dashboard/                # role-based dashboards (parent, learner, teacher, admin)
+│   ├── children/                 # parent-managed child accounts
+│   ├── bookings/                 # booking lifecycle cards
+│   ├── lessons/                  # upcoming + past lessons
+│   ├── payments/                 # payment history
+│   ├── progress/                 # subject progress
+│   ├── teachers/                 # teacher search + profiles
+│   ├── onboarding/               # 6-step teacher application
+│   ├── admin/                    # admin operations (overview, subjects, etc.)
+│   ├── earnings, schedule, requests, materials, chats, tasks, help-center, users, …
+│   └── landing/                  # public landing page
+├── routes/
+│   ├── index.tsx                 # /  (landing)
+│   ├── _authenticated/           # authenticated shell + all app routes
+│   └── (auth)/, (errors)/        # auth + error pages
+├── assets/                       # logos, brand icons, custom icons
+└── styles/                       # index.css, theme.css
+```
 
-**Linting/Formatting:** [ESLint](https://eslint.org/) & [Prettier](https://prettier.io/)
+---
 
-**Icons:** [Lucide Icons](https://lucide.dev/icons/), [Tabler Icons](https://tabler.io/icons) (Brand icons only)
+## Database Structures
+
+Until Supabase is added (planned phase 2), all preview data lives in a single source of truth:
+
+**`src/lib/db.ts`** — shared mock database layer with stable IDs so records cross-reference across features (a booking links a child to a teacher; a lesson links to a booking).
+
+### Entities
+
+| Entity | Key fields |
+|--------|------------|
+| `Account` | id, email, role, name, label |
+| `Child` | id, parentId, name, grade, birthYear, subjects, consent |
+| `Teacher` | id, name, subjects, grades, rating, reviews, priceEtb, area, online, inPerson, verified, bio, freeTimes, recentReviews |
+| `Booking` | id, childId, teacherId, subject, teacher, date, time, format, area, priceEtb, status, note |
+| `Lesson` | id, subject, teacher, when/date, format, link/place, attended, notes, homework, rated, canDispute |
+| `Payment` | id, subject, date, amount, status, statusClass, reference |
+| `Notification` | id, title, body, kind, read, createdAt |
+
+### Booking statuses
+
+`requested` → `accepted` → `awaiting_verification` → `confirmed` → `completed` (plus `declined`, `cancelled`, `refunded`).
+
+### Query helpers
+
+`getAccount(id/email)`, `getCredential(email)`, `getChild(id)`, `getChildrenForParent(parentId)`, `getTeacher(id)`, `getBookingsForChild(childId)`, `getBookingsByStatus(status)`, `getUpcomingLessons()`, `getPastLessons()`.
+
+### Seed data included
+
+- 5 demo accounts: `learner@abki.com`, `teacher@abki.com`, `parent@abki.com`, `admin@abki.com`, `owner@abki.com` (passwords: `<role>123`)
+- 2 children (Hana — Grade 8, Mimi — Grade 5)
+- 10 teachers across Addis Ababa areas (Bole, Kazanchis, Sarbet, Piassa, Megenagna, Gerji, Summit, Kality, etc.)
+- 7 bookings covering every status
+- 5 lessons (upcoming + past)
+- 5 payments, 3 progress subjects, 4 notifications
+
+---
+
+## Routes
+
+All routes are file-based via TanStack Router (`src/routes/`).
+
+### Public
+
+| Route | Page |
+|-------|------|
+| `/` | Landing |
+
+### Auth (`/(auth)`)
+
+| Route | Page |
+|-------|------|
+| `/sign-in` | Sign in |
+| `/sign-up` | Sign up |
+| `/forgot-password` | Forgot password |
+| `/otp` | OTP verification |
+
+### Authenticated (`/_authenticated`)
+
+| Route | Page |
+|-------|------|
+| `/dashboard` | Role-based dashboard |
+| `/learn` | Learner learning hub |
+| `/teachers` | Teacher search |
+| `/bookings` | Booking lifecycle |
+| `/children` | Parent: child accounts |
+| `/payments` | Payment history |
+| `/progress` | Subject progress |
+| `/lessons` | Lessons (upcoming + past) |
+| `/materials` | Learning materials |
+| `/schedule` | Schedule |
+| `/requests` | Teacher requests |
+| `/earnings` | Teacher earnings |
+| `/chats` | Messaging |
+| `/tasks` | Tasks |
+| `/help-center` | Help center |
+| `/apps` | Apps |
+| `/notifications` | Notifications |
+| `/onboarding` | Teacher onboarding (6 steps) |
+| `/settings` | Settings (account, appearance, display, notifications) |
+| `/users` | Admin: users |
+| `/admin` | Admin overview |
+| `/admin/teachers` | Admin: teachers |
+| `/admin/subjects` | Admin: subjects & exams |
+| `/admin/bookings` | Admin: bookings |
+| `/admin/payments` | Admin: payments |
+| `/admin/payouts` | Admin: payouts |
+| `/admin/rides` | Admin: rides |
+| `/admin/reports` | Admin: reports |
+| `/admin/audit` | Admin: audit |
+| `/errors/$error` | Error boundary |
+
+### Errors (`/(errors)`)
+
+`401`, `403`, `404`, `500`, `503`
+
+---
+
+## Roles & Permissions
+
+Roles: `visitor`, `user`, `learner`, `parent`, `teacher`, `admin`, `owner`.
+
+Key permissions (full matrix in `src/lib/permissions.ts`):
+
+| Permission | Roles |
+|------------|-------|
+| `view_teachers` | learner, parent, teacher, admin, owner |
+| `create_booking` | learner, parent |
+| `answer_booking` | teacher |
+| `upload_payment_proof` | learner, parent |
+| `verify_payment` | admin, owner |
+| `approve_teacher` | admin, owner |
+| `record_lesson` | teacher |
+| `rate_lesson` | learner, parent |
+| `create_payout` | admin, owner |
+| `manage_admins_settings` | owner |
+
+Admin-only pages (`/admin`, `/users`): `admin`, `owner`.
+
+---
 
 ## Run Locally
 
-Clone the project
-
 ```bash
-  git clone https://github.com/YOUR-USERNAME/abki.git
+# Clone
+git clone https://github.com/coderdagi/abqi.git
+cd abqi
+
+# Install (pnpm 10+)
+pnpm install
+
+# Dev server
+pnpm run dev
+
+# Build
+pnpm run build
+
+# Type check
+pnpm exec tsc --noEmit
+
+# Tests
+pnpm run test
+
+# Lint
+pnpm run lint
 ```
 
-Go to the project directory
+**Demo sign-in** (mock auth, no backend):
+- `learner@abki.com` / `learner123`
+- `teacher@abki.com` / `teacher123`
+- `parent@abki.com` / `parent123`
+- `admin@abki.com` / `admin123`
+- `owner@abki.com` / `owner123`
 
-```bash
-  cd abki
-```
+---
 
-Install dependencies (pnpm 10 or newer)
+## Product Roadmap
 
-```bash
-  pnpm install
-```
+Per `requirements.md` (planned sequence):
 
-Start the server
+1. Complete Abki branding, remove demo pages
+2. Supabase authentication + role-specific areas
+3. Profiles, subjects, teacher applications, exams, admin approval
+4. Teacher search, availability, double-booking protection
+5. Payment receipt upload + verification
+6. Lessons, materials, follow-up, ratings, payouts, ride support
+7. PWA support, automated tests, pilot readiness
+8. Expo mobile apps (Phase 3)
 
-```bash
-  pnpm run dev
-```
-
-## Sponsoring this project ❤️
-
-If you find this project helpful or use this in your own work, consider [sponsoring me](https://github.com/sponsors/satnaing) to support development and maintenance. You can [buy me a coffee](https://buymeacoffee.com/satnaing) as well. Don’t worry, every penny helps. Thank you! 🙏
-
-For questions or sponsorship inquiries, feel free to reach out at [satnaingdev@gmail.com](mailto:satnaingdev@gmail.com).
-
-### Current Sponsors
-
-<table>
-  <tr>
-    <td align="center" width="140">
-      <a href="https://www.shadcnblocks.com/admin-dashboard">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset=".github/assets/sponsors/shadcnblocks-white.svg">
-          <img src=".github/assets/sponsors/shadcnblocks.svg" alt="" height="64">
-        </picture>
-        <br>
-        <b>Shadcnblocks</b>
-      </a>
-    </td>
-    <td align="center" width="140">
-      <a href="mailto:satnaingdev@gmail.com?subject=shadcn-admin%20sponsorship">Your logo here</a>
-    </td>
-  </tr>
-</table>
-
-## Author
-
-Crafted with 🤍 by [@satnaing](https://github.com/satnaing)
+---
 
 ## License
 
-Licensed under the [MIT License](https://choosealicense.com/licenses/mit/)
+MIT License. Crafted with 🤍 for Ethiopian learners, families, and teachers.
