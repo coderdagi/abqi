@@ -96,11 +96,11 @@ function mapLesson(l: Record<string, any>) {
     format: l.format,
     link: l.link ?? undefined,
     place: l.place ?? undefined,
-    attended: l.attended ?? undefined,
+    attended: l.attended == null ? undefined : Boolean(l.attended),
     notes: l.notes ?? undefined,
     homework: l.homework ?? undefined,
     rated: l.rated,
-    canDispute: l.can_dispute,
+    canDispute: Boolean(l.can_dispute),
   }
 }
 
@@ -116,14 +116,16 @@ router.patch('/bookings/:id/status', requireAuth, async (req, res) => {
   }
   const rejectReason =
     typeof req.body?.rejectReason === 'string' ? req.body.rejectReason : null
-  const { rows } = await getDb().query(
-    'UPDATE bookings SET status = $1, reject_reason = COALESCE($2, reject_reason) WHERE id = $3 RETURNING *',
-    [status, rejectReason, req.params.id],
+  const id = String(req.params.id)
+  await getDb().query(
+    'UPDATE bookings SET status = $1, reject_reason = COALESCE($2, reject_reason) WHERE id = $3',
+    [status, rejectReason, id],
   )
+  const { rows } = await getDb().query('SELECT * FROM bookings WHERE id = $1', [id])
   if (!rows[0]) return res.status(404).json({ error: 'Booking not found' })
-  await writeAudit('booking.status', actorOf(req), `${req.params.id} → ${status}`)
+  await writeAudit('booking.status', actorOf(req), `${id} → ${status}`)
   await notify(
-    await parentEmailForBooking(String(req.params.id)),
+    await parentEmailForBooking(id),
     'Booking updated',
     `Your ${rows[0].subject} booking is now "${status.replace('_', ' ')}".`,
     'booking',
@@ -153,10 +155,11 @@ router.post('/bookings/:id/payment', requireAuth, async (req, res) => {
      VALUES ($1, $2, $3, $4, 'Checking receipt', $5)`,
     [newId('pay'), booking.subject, new Date().toISOString().slice(0, 10), booking.price_etb, booking.id],
   )
-  const updated = await db.query('UPDATE bookings SET status = $1 WHERE id = $2 RETURNING *', [
+  await db.query('UPDATE bookings SET status = $1 WHERE id = $2', [
     'awaiting_verification',
     booking.id,
   ])
+  const fresh = await db.query('SELECT * FROM bookings WHERE id = $1', [booking.id])
   await writeAudit('booking.receipt', actorOf(req), booking.id)
   await notify(
     await parentEmailForBooking(booking.id),
@@ -164,7 +167,7 @@ router.post('/bookings/:id/payment', requireAuth, async (req, res) => {
     `We received your receipt for ${booking.subject} — verification target is 12 hours.`,
     'payment',
   )
-  res.status(201).json(mapBooking(updated.rows[0]))
+  res.status(201).json(mapBooking(fresh.rows[0]))
 })
 
 /* ------------------------------------------------------------------ */
@@ -207,15 +210,18 @@ router.patch('/lessons/:id', requireAuth, async (req, res) => {
   }
   if (!sets.length) return res.status(400).json({ error: 'No valid fields to update' })
 
-  const { rows } = await getDb().query(
-    `UPDATE lessons SET ${sets.join(', ')} WHERE id = $${values.length + 1} RETURNING *`,
-    [...values, req.params.id],
+  await getDb().query(
+    `UPDATE lessons SET ${sets.join(', ')} WHERE id = $${values.length + 1}`,
+    [...values, String(req.params.id)],
   )
-  if (!rows[0]) return res.status(404).json({ error: 'Lesson not found' })
+  const fresh = await getDb().query('SELECT * FROM lessons WHERE id = $1', [
+    String(req.params.id),
+  ])
+  if (!fresh.rows[0]) return res.status(404).json({ error: 'Lesson not found' })
 
   if (b.rated !== undefined) await writeAudit('lesson.rate', actorOf(req), `${req.params.id} → ${b.rated}★`)
   if (b.dispute === true) await writeAudit('lesson.dispute', actorOf(req), String(req.params.id))
-  res.json(mapLesson(rows[0]))
+  res.json(mapLesson(fresh.rows[0]))
 })
 
 /* ------------------------------------------------------------------ */
@@ -399,7 +405,7 @@ router.patch('/children/:id', requireAuth, async (req, res) => {
 /** DELETE /api/children/:id — remove a child (blocked while bookings exist). */
 router.delete('/children/:id', requireAuth, async (req, res) => {
   const db = getDb()
-  const referenced = await db.query('SELECT count(*)::int AS n FROM bookings WHERE child_id = $1', [
+  const referenced = await db.query('SELECT count(*) AS n FROM bookings WHERE child_id = $1', [
     req.params.id,
   ])
   if (referenced.rows[0].n > 0) {
@@ -547,7 +553,7 @@ router.patch('/admin/teachers/:id', requireAdmin, async (req, res) => {
     actorOf(req),
     `${req.params.id} → ${req.body.verified ? 'verified' : 'unverified'}`,
   )
-  res.json({ id: rows[0].id, name: rows[0].name, verified: rows[0].verified })
+  res.json({ id: rows[0].id, name: rows[0].name, verified: Boolean(rows[0].verified) })
 })
 
 export default router

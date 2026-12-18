@@ -1,9 +1,9 @@
 # Abki API server
 
-REST backend for the Abki SPA — Express 5 + PostgreSQL 17.
+REST backend for the Abki SPA — Express 5 + PostgreSQL 17 or MySQL 8.
 
 ```
-browser SPA  ──►  Express API (server/)  ──►  PostgreSQL (AletCloud or embedded PGlite)
+browser SPA  ──►  Express API (server/)  ──►  PostgreSQL (AletCloud / PGlite) or MySQL 8 (Plesk)
 ```
 
 The frontend never holds database credentials. It calls `/api/*` (Vite proxies
@@ -13,7 +13,7 @@ The frontend never holds database credentials. It calls `/api/*` (Vite proxies
 ## Quick start
 
 ```bash
-pnpm install          # root install already covers server/ (workspace-free, own lockfile)
+pnpm install          # root install covers both the SPA and server/ (shared lockfile)
 pnpm server           # boot API on :4000 (embedded PGlite — zero setup)
 ```
 
@@ -46,8 +46,38 @@ pnpm server:setup     # CREATE TABLE IF NOT EXISTS + seed (safe to re-run)
 pnpm server
 ```
 
-`GET /api/health` reports which engine answered: `"db":"postgres"` or
-`"db":"pglite"`.
+`GET /api/health` reports which engine answered: `"db":"postgres"`,
+`"db":"mysql"` or `"db":"pglite"`.
+
+## Using MySQL 8 (Plesk / Ethio Telecom)
+
+The engine is picked from `DATABASE_URL` — anything starting with `mysql://`
+uses MySQL, `postgres://` uses PostgreSQL, empty uses embedded PGlite. The
+dialect differences (`$n` → `?`, `RETURNING` → write + `SELECT`,
+`ON CONFLICT` → `INSERT IGNORE` / `ON DUPLICATE KEY UPDATE`, booleans → `1/0`)
+are translated in `server/src/db.ts`, so routes stay engine-agnostic.
+
+1. Create the database in **Plesk → Databases** (MySQL 8) and note
+   *database name*, *user*, *password*, *host* (`localhost` or `127.0.0.1`).
+2. Copy `server/.env.example` → `server/.env` and fill in:
+
+```env
+DATABASE_URL=mysql://abqi_user:PASSWORD@127.0.0.1:3306/abqi
+JWT_SECRET=some-long-random-string
+REQUIRE_AUTH=true
+```
+
+3. Start — `schema.mysql.sql` (20 statements) is applied automatically on
+   first boot, then the demo seed runs once:
+
+```bash
+pnpm server:setup     # optional: schema + seed only
+pnpm server
+```
+
+`GET /api/health` must report `"db":"mysql"`. Tables created: users,
+teachers, children, bookings, lessons, payments, progress, notifications,
+lesson_requests, rides, payouts, materials, audit_log.
 
 ## Endpoints
 

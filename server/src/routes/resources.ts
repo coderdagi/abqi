@@ -44,11 +44,11 @@ router.get('/lessons', async (_req, res) => {
       format: l.format,
       link: l.link ?? undefined,
       place: l.place ?? undefined,
-      attended: l.attended ?? undefined,
+      attended: l.attended == null ? undefined : Boolean(l.attended),
       notes: l.notes ?? undefined,
       homework: l.homework ?? undefined,
       rated: l.rated,
-      canDispute: l.can_dispute,
+      canDispute: Boolean(l.can_dispute),
     })),
   )
 })

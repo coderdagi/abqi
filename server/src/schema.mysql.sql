@@ -1,0 +1,185 @@
+-- ---------------------------------------------------------------------------
+-- Abki schema — MySQL 8.0 (Plesk / Ethio Telecom hosting).
+--
+-- Mirrors schema.sql (PostgreSQL) column-for-column; only types differ:
+--   jsonb            -> JSON (nullable, mappers tolerate NULL)
+--   boolean          -> TINYINT(1)
+--   timestamptz      -> DATETIME DEFAULT CURRENT_TIMESTAMP
+--   numeric          -> DECIMAL
+--   text (ids/names) -> VARCHAR (indexed lookups)
+--
+-- No IF NOT EXISTS for indexes (MySQL syntax) — db.ts swallows duplicate
+-- index error 1061 while ensuring the schema.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS users (
+  id            VARCHAR(64) PRIMARY KEY,
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  name          VARCHAR(255) NOT NULL,
+  role          VARCHAR(16) NOT NULL DEFAULT 'learner'
+                CHECK (role IN ('visitor', 'user', 'learner', 'parent', 'teacher', 'admin', 'owner')),
+  status        VARCHAR(16) NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'inactive', 'invited', 'suspended')),
+  phone         VARCHAR(64),
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS teachers (
+  id             VARCHAR(64) PRIMARY KEY,
+  user_id        VARCHAR(64),
+  name           VARCHAR(255) NOT NULL,
+  subjects       JSON,
+  grades         VARCHAR(255),
+  rating         DECIMAL(4,2) NOT NULL DEFAULT 0,
+  reviews        INT NOT NULL DEFAULT 0,
+  price_etb      INT NOT NULL DEFAULT 0,
+  area           VARCHAR(255),
+  online         TINYINT(1) NOT NULL DEFAULT 0,
+  in_person      TINYINT(1) NOT NULL DEFAULT 0,
+  verified       TINYINT(1) NOT NULL DEFAULT 0,
+  bio            TEXT,
+  free_times     JSON,
+  recent_reviews JSON,
+  CONSTRAINT fk_teachers_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS children (
+  id         VARCHAR(64) PRIMARY KEY,
+  parent_id  VARCHAR(64),
+  name       VARCHAR(255) NOT NULL,
+  grade      VARCHAR(64),
+  birth_year INT,
+  subjects   JSON,
+  consent    VARCHAR(255),
+  CONSTRAINT fk_children_parent FOREIGN KEY (parent_id) REFERENCES users (id)
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id            VARCHAR(64) PRIMARY KEY,
+  child_id      VARCHAR(64),
+  teacher_id    VARCHAR(64),
+  subject       VARCHAR(255) NOT NULL,
+  teacher       VARCHAR(255) NOT NULL,
+  booking_date  VARCHAR(32) NOT NULL,
+  booking_time  VARCHAR(32),
+  format        VARCHAR(16) NOT NULL CHECK (format IN ('Online', 'In person')),
+  area          VARCHAR(255),
+  price_etb     INT NOT NULL DEFAULT 0,
+  status        VARCHAR(32) NOT NULL,
+  note          TEXT,
+  reject_reason TEXT,
+  CONSTRAINT fk_bookings_child FOREIGN KEY (child_id) REFERENCES children (id),
+  CONSTRAINT fk_bookings_teacher FOREIGN KEY (teacher_id) REFERENCES teachers (id)
+);
+
+CREATE TABLE IF NOT EXISTS lessons (
+  id          VARCHAR(64) PRIMARY KEY,
+  subject     VARCHAR(255) NOT NULL,
+  teacher     VARCHAR(255) NOT NULL,
+  lesson_when VARCHAR(255),
+  lesson_date VARCHAR(32),
+  format      VARCHAR(16) NOT NULL,
+  link        VARCHAR(255),
+  place       VARCHAR(255),
+  attended    TINYINT(1),
+  notes       TEXT,
+  homework    TEXT,
+  rated       INT NOT NULL DEFAULT 0,
+  can_dispute TINYINT(1) NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id         VARCHAR(64) PRIMARY KEY,
+  subject    VARCHAR(255) NOT NULL,
+  paid_on    VARCHAR(32) NOT NULL,
+  amount_etb INT NOT NULL,
+  status     VARCHAR(32) NOT NULL
+             CHECK (status IN ('Verified', 'Checking receipt', 'Refunded')),
+  reference  VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS progress (
+  subject VARCHAR(128) PRIMARY KEY,
+  percent INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id         VARCHAR(64) PRIMARY KEY,
+  email      VARCHAR(255) NOT NULL,
+  title      VARCHAR(255) NOT NULL,
+  body       TEXT NOT NULL,
+  kind       VARCHAR(16) NOT NULL
+             CHECK (kind IN ('booking', 'payment', 'lesson', 'payout', 'system')),
+  is_read    TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS lesson_requests (
+  id            VARCHAR(64) PRIMARY KEY,
+  learner_name  VARCHAR(255) NOT NULL,
+  learner_email VARCHAR(255) NOT NULL,
+  teacher_name  VARCHAR(255) NOT NULL,
+  subject       VARCHAR(255) NOT NULL,
+  request_date  VARCHAR(32) NOT NULL,
+  start_time    VARCHAR(16) NOT NULL,
+  end_time      VARCHAR(16) NOT NULL,
+  format        VARCHAR(16) NOT NULL CHECK (format IN ('online', 'in-person')),
+  note          TEXT,
+  area          VARCHAR(255),
+  price_etb     INT,
+  status        VARCHAR(16) NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'accepted', 'declined')),
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS rides (
+  id           VARCHAR(64) PRIMARY KEY,
+  teacher_name VARCHAR(255) NOT NULL,
+  booking_ref  VARCHAR(64) NOT NULL,
+  from_loc     VARCHAR(255),
+  to_loc       VARCHAR(255),
+  km           DECIMAL(6,2) NOT NULL DEFAULT 0,
+  claim_etb    INT NOT NULL DEFAULT 0,
+  status       VARCHAR(16) NOT NULL
+               CHECK (status IN ('requested', 'approved', 'rejected', 'paid')),
+  requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS payouts (
+  id           VARCHAR(64) PRIMARY KEY,
+  teacher_name VARCHAR(255) NOT NULL,
+  amount_etb   INT NOT NULL,
+  period       VARCHAR(64),
+  status       VARCHAR(16) NOT NULL
+               CHECK (status IN ('pending', 'processing', 'sent', 'failed')),
+  method       VARCHAR(64),
+  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS materials (
+  id           VARCHAR(64) PRIMARY KEY,
+  teacher_name VARCHAR(255) NOT NULL,
+  subject      VARCHAR(255),
+  title        VARCHAR(255) NOT NULL,
+  kind         VARCHAR(16) NOT NULL CHECK (kind IN ('worksheet', 'notes', 'video', 'audio')),
+  uploaded_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  next_due_at  DATETIME
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id        VARCHAR(64) PRIMARY KEY,
+  action    VARCHAR(64) NOT NULL,
+  actor     VARCHAR(255) NOT NULL,
+  target    TEXT,
+  acted_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_bookings_child ON bookings (child_id);
+CREATE INDEX idx_children_parent ON children (parent_id);
+CREATE INDEX idx_notifications_usr ON notifications (email);
+CREATE INDEX idx_requests_learner ON lesson_requests (learner_email);
+CREATE INDEX idx_requests_teacher ON lesson_requests (teacher_name);
+CREATE INDEX idx_lessons_teacher ON lessons (teacher);
+CREATE INDEX idx_audit_acted ON audit_log (acted_at DESC);

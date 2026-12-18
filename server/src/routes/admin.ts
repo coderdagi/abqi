@@ -11,33 +11,35 @@ router.get('/overview', async (_req, res) => {
   const db = getDb()
   const [users, bookings, pendingRequests, pendingRides, unverified] =
     await Promise.all([
+      // Portable aggregates: SUM(CASE WHEN…) works on PostgreSQL and MySQL.
       db.query(
-        `SELECT count(*)::int AS total,
-                count(*) FILTER (WHERE status = 'active')::int AS active,
-                count(*) FILTER (WHERE status = 'suspended')::int AS suspended,
-                count(*) FILTER (WHERE role IN ('admin','owner'))::int AS admins
+        `SELECT count(*) AS total,
+                SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active,
+                SUM(CASE WHEN status = 'suspended' THEN 1 ELSE 0 END) AS suspended,
+                SUM(CASE WHEN role IN ('admin','owner') THEN 1 ELSE 0 END) AS admins
          FROM users`,
       ),
-      db.query('SELECT count(*)::int AS n FROM bookings'),
+      db.query('SELECT count(*) AS n FROM bookings'),
       db.query(
-        "SELECT count(*)::int AS n FROM lesson_requests WHERE status = 'pending'",
+        "SELECT count(*) AS n FROM lesson_requests WHERE status = 'pending'",
       ),
       db.query(
-        "SELECT count(*)::int AS n FROM rides WHERE status = 'requested'",
+        "SELECT count(*) AS n FROM rides WHERE status = 'requested'",
       ),
       db.query(
-        "SELECT count(*)::int AS n FROM teachers WHERE verified = false",
+        "SELECT count(*) AS n FROM teachers WHERE verified = false",
       ),
     ])
+  const n = (row: Record<string, any>, key: string) => Number(row[key] ?? 0)
   res.json({
-    totalUsers: users.rows[0].total,
-    activeUsers: users.rows[0].active,
-    suspendedUsers: users.rows[0].suspended,
-    adminUsers: users.rows[0].admins,
-    bookings: bookings.rows[0].n,
-    pendingRequests: pendingRequests.rows[0].n,
-    pendingRides: pendingRides.rows[0].n,
-    unverifiedTeachers: unverified.rows[0].n,
+    totalUsers: n(users.rows[0], 'total'),
+    activeUsers: n(users.rows[0], 'active'),
+    suspendedUsers: n(users.rows[0], 'suspended'),
+    adminUsers: n(users.rows[0], 'admins'),
+    bookings: n(bookings.rows[0], 'n'),
+    pendingRequests: n(pendingRequests.rows[0], 'n'),
+    pendingRides: n(pendingRides.rows[0], 'n'),
+    unverifiedTeachers: n(unverified.rows[0], 'n'),
   })
 })
 

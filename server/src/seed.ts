@@ -203,7 +203,7 @@ async function insertRows(
 
 /** Returns true when the database was empty and got seeded. */
 export async function seedIfEmpty(db: Db): Promise<boolean> {
-  const { rows } = await db.query('SELECT count(*)::int AS n FROM users')
+  const { rows } = await db.query('SELECT count(*) AS n FROM users')
   if (rows[0]?.n > 0) return false
 
   console.log('[seed] empty database — seeding demo data…')
@@ -367,7 +367,7 @@ export async function seedIfEmpty(db: Db): Promise<boolean> {
     auditLog.map((a) => [a.id, a.action, a.actor, a.target, a.at]),
   )
 
-  const { rows: final } = await db.query('SELECT count(*)::int AS n FROM users')
+  const { rows: final } = await db.query('SELECT count(*) AS n FROM users')
   console.log(`[seed] done — ${final[0].n} users, demo accounts ready`)
   return true
 }

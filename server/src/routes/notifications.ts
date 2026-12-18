@@ -9,7 +9,7 @@ function toNotification(n: Record<string, any>) {
     title: n.title,
     body: n.body,
     kind: n.kind,
-    read: n.is_read,
+    read: Boolean(n.is_read),
     createdAt: n.created_at,
   }
 }

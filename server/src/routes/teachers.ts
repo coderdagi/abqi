@@ -14,9 +14,9 @@ function toTeacher(row: Row) {
     reviews: row.reviews,
     priceEtb: row.price_etb,
     area: row.area,
-    online: row.online,
-    inPerson: row.in_person,
-    verified: row.verified,
+    online: Boolean(row.online),
+    inPerson: Boolean(row.in_person),
+    verified: Boolean(row.verified),
     bio: row.bio,
     freeTimes: row.free_times ?? [],
     recentReviews: row.recent_reviews ?? [],
@@ -41,12 +41,24 @@ router.get('/', async (req, res) => {
     where.push(clause.replace('?', `$${params.length}`))
   }
 
+  const mysql = getDb().dialect === 'mysql'
+
   if (q) {
     params.push(`%${q}%`)
     const p = `$${params.length}`
-    where.push(`(lower(name) LIKE ${p} OR lower(bio) LIKE ${p} OR lower(grades) LIKE ${p} OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(subjects) s WHERE s ILIKE ${p}))`)
+    // Subject search: PostgreSQL uses a jsonb array scan, MySQL greps the
+    // JSON text of the column (subjects is a JSON array in both schemas).
+    const subjectSearch = mysql
+      ? `LOWER(CAST(subjects AS CHAR)) LIKE ${p}`
+      : `EXISTS (SELECT 1 FROM jsonb_array_elements_text(subjects) s WHERE s ILIKE ${p})`
+    where.push(
+      `(lower(name) LIKE ${p} OR lower(bio) LIKE ${p} OR lower(grades) LIKE ${p} OR ${subjectSearch})`,
+    )
   }
-  if (subject) add('subjects @> ?::jsonb', JSON.stringify([subject]))
+  if (subject) {
+    if (mysql) add('JSON_CONTAINS(subjects, ?)', JSON.stringify([subject]))
+    else add('subjects @> ?::jsonb', JSON.stringify([subject]))
+  }
   if (area) add('area = ?', area)
   if (format === 'online') where.push('online = true')
   if (format === 'in-person') where.push('in_person = true')
