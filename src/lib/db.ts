@@ -116,6 +116,7 @@ export interface Teacher {
   id: string
   name: string
   subjects: string[]
+  courseName?: string // teacher-set course name
   grades: string
   rating: number
   reviews: number
@@ -125,8 +126,73 @@ export interface Teacher {
   inPerson: boolean
   verified: boolean
   bio: string
+  cvUrl?: string // link to teacher CV / resume
+  qualifications?: string // e.g. 'BSc Mathematics, Addis Ababa University'
+  experienceYears?: number
   freeTimes: string[]
   recentReviews: { by: string; stars: number; text: string }[]
+}
+
+export type DocumentKind =
+  | 'pdf'
+  | 'doc'
+  | 'docx'
+  | 'ppt'
+  | 'pptx'
+  | 'xls'
+  | 'xlsx'
+  | 'txt'
+  | 'zip'
+  | 'other'
+
+export interface Document {
+  id: string
+  title: string
+  kind: DocumentKind
+  fileUrl: string // download / preview URL
+  sizeBytes: number
+  mimeType: string
+  uploadedBy: string // teacher id
+  uploadedAt: string
+  courseId?: string
+  downloadCount: number
+}
+
+export interface Course {
+  id: string
+  teacherId: string
+  name: string // teacher-set course name
+  description?: string
+  subject: string
+  grades: string
+  priceEtb: number
+  format: 'Online' | 'In person'
+  area?: string
+  isActive: boolean
+  verified?: boolean // admin-verified course badge
+  createdAt: string
+  studentCount: number
+}
+
+export interface StudentEnrollment {
+  id: string
+  courseId: string
+  studentId: string // child id
+  enrolledAt: string
+  status: 'active' | 'completed' | 'dropped'
+}
+
+export type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused'
+
+export interface Attendance {
+  id: string
+  courseId: string
+  lessonId?: string
+  studentId: string // child id
+  date: string // YYYY-MM-DD
+  status: AttendanceStatus
+  markedBy: string // teacher id
+  note?: string
 }
 
 /* ------------------------------------------------------------------ */
@@ -729,6 +795,18 @@ export function getAccountByEmail(email: string): Account | undefined {
   return accounts.find((account) => account.email.toLowerCase() === normalized)
 }
 
+/**
+ * Maps a signed-in account to its teacher record id (preview only).
+ * The demo teacher account ("Dawit B.") corresponds to directory teacher
+ * t1 ("Dawit Bekele"); unknown teacher accounts get no linked record.
+ */
+export function getTeacherIdForUser(email: string): string | undefined {
+  const account = getAccountByEmail(email)
+  if (!account || account.role !== 'teacher') return undefined
+  const firstName = account.name.split(' ')[0]
+  return teachers.find((teacher) => teacher.name.startsWith(firstName))?.id
+}
+
 export function getCredential(email: string): MockCredential | undefined {
   const normalized = email.trim().toLowerCase()
   return mockCredentials.find(
@@ -937,6 +1015,225 @@ export const materials: Material[] = [
   },
 ]
 
+export const documents: Document[] = [
+  {
+    id: 'doc-001',
+    title: 'Mathematics Syllabus',
+    kind: 'pdf',
+    fileUrl: '/documents/sample-math-syllabus.pdf',
+    sizeBytes: 1_245_000,
+    mimeType: 'application/pdf',
+    uploadedBy: 't1',
+    uploadedAt: '2026-12-01T09:00:00.000Z',
+    courseId: 'c-101',
+    downloadCount: 14,
+  },
+  {
+    id: 'doc-002',
+    title: 'English Grammar Presentation',
+    kind: 'ppt',
+    fileUrl: '/documents/english-grammar.ppt',
+    sizeBytes: 2_310_000,
+    mimeType: 'application/vnd.ms-powerpoint',
+    uploadedBy: 't2',
+    uploadedAt: '2026-12-03T14:20:00.000Z',
+    courseId: 'c-102',
+    downloadCount: 9,
+  },
+  {
+    id: 'doc-003',
+    title: 'Physics Lab Notes',
+    kind: 'docx',
+    fileUrl: '/documents/physics-lab-notes.docx',
+    sizeBytes: 890_000,
+    mimeType:
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    uploadedBy: 't4',
+    uploadedAt: '2026-12-05T10:15:00.000Z',
+    courseId: 'c-104',
+    downloadCount: 6,
+  },
+  {
+    id: 'doc-004',
+    title: 'Guitar Chord Charts',
+    kind: 'pdf',
+    fileUrl: '/documents/guitar-chords.pdf',
+    sizeBytes: 1_560_000,
+    mimeType: 'application/pdf',
+    uploadedBy: 't3',
+    uploadedAt: '2026-12-07T16:40:00.000Z',
+    courseId: 'c-103',
+    downloadCount: 11,
+  },
+]
+
+export const courses: Course[] = [
+  {
+    id: 'c-101',
+    teacherId: 't1',
+    name: 'Mathematics — National Exam Prep',
+    description:
+      'Complete Grade 8–12 mathematics with worked examples and past papers.',
+    subject: 'Mathematics',
+    grades: 'Grades 6–12',
+    priceEtb: 450,
+    format: 'Online',
+    area: 'Bole, Addis Ababa',
+    isActive: true,
+    createdAt: '2026-09-01T08:00:00.000Z',
+    studentCount: 2,
+  },
+  {
+    id: 'c-102',
+    teacherId: 't2',
+    name: 'English — Conversation & Writing',
+    description:
+      'English conversation, essay structure and study habits for all levels.',
+    subject: 'English',
+    grades: 'Grades 4–12',
+    priceEtb: 400,
+    format: 'Online',
+    area: 'Kazanchis, Addis Ababa',
+    isActive: true,
+    createdAt: '2026-09-05T08:00:00.000Z',
+    studentCount: 2,
+  },
+  {
+    id: 'c-103',
+    teacherId: 't3',
+    name: 'Guitar — Beginner to Intermediate',
+    description:
+      'Posture, tuning, music theory and songs you actually want to play.',
+    subject: 'Guitar',
+    grades: 'All ages',
+    priceEtb: 500,
+    format: 'In person',
+    area: 'Sarbet, Addis Ababa',
+    isActive: true,
+    createdAt: '2026-09-10T08:00:00.000Z',
+    studentCount: 1,
+  },
+  {
+    id: 'c-104',
+    teacherId: 't4',
+    name: 'Science — Chemistry & Biology',
+    description:
+      'Past exam questions, diagrams and mark-loss tracking for senior students.',
+    subject: 'Chemistry',
+    grades: 'Grades 9–12',
+    priceEtb: 550,
+    format: 'Online',
+    area: 'Piassa, Addis Ababa',
+    isActive: true,
+    createdAt: '2026-09-12T08:00:00.000Z',
+    studentCount: 1,
+  },
+]
+
+export const enrollments: StudentEnrollment[] = [
+  {
+    id: 'e-1',
+    courseId: 'c-101',
+    studentId: 'hana',
+    enrolledAt: '2026-09-02T09:00:00.000Z',
+    status: 'active',
+  },
+  {
+    id: 'e-2',
+    courseId: 'c-102',
+    studentId: 'hana',
+    enrolledAt: '2026-09-06T09:00:00.000Z',
+    status: 'active',
+  },
+  {
+    id: 'e-3',
+    courseId: 'c-102',
+    studentId: 'mimi',
+    enrolledAt: '2026-09-06T09:00:00.000Z',
+    status: 'active',
+  },
+  {
+    id: 'e-4',
+    courseId: 'c-103',
+    studentId: 'mimi',
+    enrolledAt: '2026-09-11T09:00:00.000Z',
+    status: 'active',
+  },
+  {
+    id: 'e-5',
+    courseId: 'c-104',
+    studentId: 'hana',
+    enrolledAt: '2026-09-13T09:00:00.000Z',
+    status: 'active',
+  },
+]
+
+export const attendance: Attendance[] = [
+  {
+    id: 'att-1',
+    courseId: 'c-101',
+    studentId: 'hana',
+    date: '2026-12-08',
+    status: 'present',
+    markedBy: 't1',
+    note: 'On time',
+  },
+  {
+    id: 'att-2',
+    courseId: 'c-101',
+    studentId: 'hana',
+    date: '2026-12-10',
+    status: 'present',
+    markedBy: 't1',
+    note: 'Participated well',
+  },
+  {
+    id: 'att-3',
+    courseId: 'c-101',
+    studentId: 'hana',
+    date: '2026-12-12',
+    status: 'absent',
+    markedBy: 't1',
+    note: 'Family event',
+  },
+  {
+    id: 'att-4',
+    courseId: 'c-102',
+    studentId: 'hana',
+    date: '2026-12-09',
+    status: 'present',
+    markedBy: 't2',
+    note: 'Good discussion',
+  },
+  {
+    id: 'att-5',
+    courseId: 'c-102',
+    studentId: 'mimi',
+    date: '2026-12-09',
+    status: 'late',
+    markedBy: 't2',
+    note: 'Arrived 10 min late',
+  },
+  {
+    id: 'att-6',
+    courseId: 'c-103',
+    studentId: 'mimi',
+    date: '2026-12-11',
+    status: 'present',
+    markedBy: 't3',
+    note: 'Learned first song',
+  },
+  {
+    id: 'att-7',
+    courseId: 'c-104',
+    studentId: 'hana',
+    date: '2026-12-13',
+    status: 'absent',
+    markedBy: 't4',
+    note: 'Sick',
+  },
+]
+
 export const auditLog: AuditEntry[] = [
   {
     id: 'aud-1201',
@@ -990,4 +1287,165 @@ export function getMaterialsForTeacher(teacherName: string): Material[] {
 /** Spec R10: material must be refreshed at least every 15 days. */
 export function isMaterialOverdue(material: Material): boolean {
   return Date.now() > new Date(material.nextDueAt).getTime()
+}
+
+/* ------------------------------------------------------------------ */
+/* New entity query helpers                                           */
+/* ------------------------------------------------------------------ */
+
+export function getDocuments(): Document[] {
+  return documents
+}
+
+export function getDocumentsForCourse(courseId: string): Document[] {
+  return documents.filter((doc) => doc.courseId === courseId)
+}
+
+export function downloadDocument(id: string): void {
+  const doc = documents.find((d) => d.id === id)
+  if (!doc) return
+  // Increment download counter (preview-only in-memory).
+  const index = documents.findIndex((d) => d.id === id)
+  if (index !== -1) {
+    documents[index] = {
+      ...documents[index],
+      downloadCount: doc.downloadCount + 1,
+    }
+  }
+  // Open the file when a DOM is available — the server seeder imports this
+  // module too, where `window` does not exist.
+  const scope = globalThis as {
+    open?: (url: string, target?: string) => void
+  }
+  scope.open?.(doc.fileUrl, '_blank')
+}
+
+export function documentIcon(kind: DocumentKind): string {
+  switch (kind) {
+    case 'pdf':
+      return 'FileText'
+    case 'doc':
+    case 'docx':
+      return 'File'
+    case 'ppt':
+    case 'pptx':
+      return 'Presentation'
+    case 'xls':
+    case 'xlsx':
+      return 'FileSpreadsheet'
+    case 'zip':
+      return 'FileZip'
+    case 'txt':
+      return 'FileText'
+    default:
+      return 'File'
+  }
+}
+
+export function getCourses(): Course[] {
+  return courses
+}
+
+export function getCoursesForTeacher(teacherId: string): Course[] {
+  return courses.filter((course) => course.teacherId === teacherId)
+}
+
+export function getCourse(id: string): Course | undefined {
+  return courses.find((course) => course.id === id)
+}
+
+export function getEnrollmentsForCourse(courseId: string): StudentEnrollment[] {
+  return enrollments.filter(
+    (e) => e.courseId === courseId && e.status === 'active'
+  )
+}
+
+export function getEnrollmentsForStudent(
+  studentId: string
+): StudentEnrollment[] {
+  return enrollments.filter(
+    (e) => e.studentId === studentId && e.status === 'active'
+  )
+}
+
+export function getStudentsForCourse(courseId: string): Child[] {
+  const enrollmentIds = getEnrollmentsForCourse(courseId).map(
+    (e) => e.studentId
+  )
+  return children.filter((child) => enrollmentIds.includes(child.id))
+}
+
+export function getAttendanceForCourse(courseId: string): Attendance[] {
+  return attendance.filter((a) => a.courseId === courseId)
+}
+
+export function getAttendanceForStudent(studentId: string): Attendance[] {
+  return attendance.filter((a) => a.studentId === studentId)
+}
+
+export function getAttendanceStats(studentId: string): {
+  present: number
+  absent: number
+  late: number
+  excused: number
+  total: number
+  rate: number
+} {
+  const records = getAttendanceForStudent(studentId)
+  const present = records.filter((r) => r.status === 'present').length
+  const absent = records.filter((r) => r.status === 'absent').length
+  const late = records.filter((r) => r.status === 'late').length
+  const excused = records.filter((r) => r.status === 'excused').length
+  const total = records.length
+  const rate = total ? Math.round(((present + late) / total) * 100) : 0
+  return { present, absent, late, excused, total, rate }
+}
+
+export function markAttendance(record: Omit<Attendance, 'id'>): Attendance {
+  const next: Attendance = {
+    ...record,
+    id: `att-${Date.now()}`,
+  }
+  attendance.push(next)
+  return next
+}
+
+export function updateAttendance(
+  id: string,
+  status: AttendanceStatus,
+  note?: string
+): void {
+  const idx = attendance.findIndex((a) => a.id === id)
+  if (idx === -1) return
+  attendance[idx] = { ...attendance[idx], status, note }
+}
+
+export function getTeacherDashboardStats(teacherId: string): {
+  courses: number
+  students: number
+  lessons: number
+  attendanceRate: number
+} {
+  const teacherCourses = getCoursesForTeacher(teacherId)
+  let totalStudents = 0
+  let totalAttendance = 0
+  let presentCount = 0
+  for (const course of teacherCourses) {
+    const students = getStudentsForCourse(course.id)
+    totalStudents += students.length
+    for (const student of students) {
+      const stats = getAttendanceStats(student.id)
+      totalAttendance += stats.total
+      presentCount += stats.present
+    }
+  }
+  return {
+    courses: teacherCourses.length,
+    students: totalStudents,
+    lessons: lessons.filter((l) => l.teacher === getTeacher(teacherId)?.name)
+      .length,
+    attendanceRate: totalAttendance
+      ? Math.round((presentCount / totalAttendance) * 100)
+      : 0,
+  }
 }

@@ -1,26 +1,132 @@
+import { useState } from 'react'
 import { Pencil, Plus, ShieldCheck, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { apiDelete, apiPatch, apiPost } from '@/lib/api'
 import { children as seedChildren, type Child } from '@/lib/db'
+import { mutate } from '@/lib/mutate'
 import { useLive } from '@/lib/use-live'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 
-function editChild(name: string) {
-  toast.success(`Editing ${name}'s account (preview)`)
+type FormState = {
+  name: string
+  grade: string
+  birthYear: string
+  subjects: string
+  consent: string
 }
 
-function removeChild(name: string) {
-  toast.success(`Removing ${name}'s account (preview)`)
-}
-
-function addChild() {
-  toast.success('Add a child account (preview)')
+const emptyForm: FormState = {
+  name: '',
+  grade: '',
+  birthYear: '',
+  subjects: '',
+  consent: '',
 }
 
 export function ChildrenPage() {
+  // Bumped after every successful write so useLive refetches the list.
+  const [tick, setTick] = useState(0)
   // Live family accounts from the API, seed children when offline.
-  const children = useLive<Child[]>('/children', seedChildren)
+  const children = useLive<Child[]>(`/children?r=${tick}`, seedChildren)
+
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [form, setForm] = useState<FormState>(emptyForm)
+  const [pendingDelete, setPendingDelete] = useState<Child | null>(null)
+
+  function openAdd() {
+    setEditingId(null)
+    setForm(emptyForm)
+    setDialogOpen(true)
+  }
+
+  function openEdit(child: Child) {
+    setEditingId(child.id)
+    setForm({
+      name: child.name,
+      grade: child.grade ?? '',
+      birthYear: child.birthYear != null ? String(child.birthYear) : '',
+      subjects: (child.subjects ?? []).join(', '),
+      consent: child.consent ?? '',
+    })
+    setDialogOpen(true)
+  }
+
+  function save() {
+    const name = form.name.trim()
+    if (!name) return toast.error('Name is required')
+    const payload = {
+      name,
+      grade: form.grade.trim() || null,
+      birthYear: form.birthYear ? Number(form.birthYear) : null,
+      subjects: form.subjects
+        .split(',')
+        .map((subject) => subject.trim())
+        .filter(Boolean),
+      consent: form.consent.trim() || null,
+    }
+    const isEdit = editingId !== null
+    mutate(
+      () =>
+        isEdit
+          ? apiPatch(`/children/${editingId}`, payload)
+          : apiPost('/children', payload),
+      () =>
+        toast.success(
+          isEdit
+            ? `Editing ${name}'s account (preview)`
+            : 'Add a child account (preview)'
+        )
+    )
+      .then((result) => {
+        if (result) {
+          toast.success(
+            isEdit
+              ? `${name}'s account updated`
+              : `${name} added to your family`
+          )
+          setTick((t) => t + 1)
+        }
+        setDialogOpen(false)
+      })
+      .catch(() => toast.error('Could not save the account'))
+  }
+
+  function removeChild() {
+    const child = pendingDelete
+    if (!child) return
+    mutate(
+      () => apiDelete(`/children/${child.id}`),
+      () => toast.success(`Removing ${child.name}'s account (preview)`)
+    )
+      .then((result) => {
+        if (result) {
+          toast.success(`${child.name}'s account removed`)
+          setTick((t) => t + 1)
+        }
+      })
+      .catch((error) =>
+        toast.error(
+          error?.status === 409
+            ? 'This child has bookings — cancel them first'
+            : 'Could not remove this account'
+        )
+      )
+    setPendingDelete(null)
+  }
+
   return (
     <>
       <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
@@ -52,7 +158,7 @@ export function ChildrenPage() {
                       variant='ghost'
                       size='icon'
                       aria-label={`Edit ${child.name}`}
-                      onClick={() => editChild(child.name)}
+                      onClick={() => openEdit(child)}
                     >
                       <Pencil className='size-4' />
                     </Button>
@@ -60,7 +166,7 @@ export function ChildrenPage() {
                       variant='ghost'
                       size='icon'
                       aria-label={`Remove ${child.name}`}
-                      onClick={() => removeChild(child.name)}
+                      onClick={() => setPendingDelete(child)}
                     >
                       <X className='size-4' />
                     </Button>
@@ -69,7 +175,7 @@ export function ChildrenPage() {
               </CardHeader>
               <CardContent className='space-y-3'>
                 <p className='text-sm text-muted-foreground'>
-                  Born {child.birthYear} · {child.subjects.join(', ')}
+                  Born {child.birthYear} · {(child.subjects ?? []).join(', ')}
                 </p>
                 <Badge className='bg-[#dff4e8] text-success'>
                   {child.consent}
@@ -80,10 +186,10 @@ export function ChildrenPage() {
 
           <button
             type='button'
-            onClick={addChild}
+            onClick={openAdd}
             className='flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed p-5 text-muted-foreground transition-colors hover:border-teal/40 hover:text-foreground'
           >
-            <span className='grid size-10 place-items-center rounded-full bg-teal/5 text-teal'>
+            <span className='grid size-10 shrink-0 place-items-center rounded-full bg-teal/5 text-teal'>
               <Plus className='size-5' />
             </span>
             <span className='font-medium'>Add child</span>
@@ -110,6 +216,112 @@ export function ChildrenPage() {
           Sample data · Phase 1 preview
         </p>
       </main>
+
+      {/* Add / edit dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingId ? 'Edit child account' : 'Add a child'}
+            </DialogTitle>
+            <DialogDescription>
+              One account per child — used for bookings, lessons and consent
+              records.
+            </DialogDescription>
+          </DialogHeader>
+          <div className='space-y-3'>
+            <div className='space-y-1.5'>
+              <label className='text-sm font-medium' htmlFor='child-name'>
+                Full name
+              </label>
+              <Input
+                id='child-name'
+                value={form.name}
+                onChange={(event) =>
+                  setForm({ ...form, name: event.target.value })
+                }
+                placeholder='e.g. Hana Mekonnen'
+              />
+            </div>
+            <div className='grid gap-3 sm:grid-cols-2'>
+              <div className='space-y-1.5'>
+                <label className='text-sm font-medium' htmlFor='child-grade'>
+                  Grade
+                </label>
+                <Input
+                  id='child-grade'
+                  value={form.grade}
+                  onChange={(event) =>
+                    setForm({ ...form, grade: event.target.value })
+                  }
+                  placeholder='e.g. Grade 7'
+                />
+              </div>
+              <div className='space-y-1.5'>
+                <label className='text-sm font-medium' htmlFor='child-year'>
+                  Birth year
+                </label>
+                <Input
+                  id='child-year'
+                  inputMode='numeric'
+                  value={form.birthYear}
+                  onChange={(event) =>
+                    setForm({ ...form, birthYear: event.target.value })
+                  }
+                  placeholder='e.g. 2014'
+                />
+              </div>
+            </div>
+            <div className='space-y-1.5'>
+              <label className='text-sm font-medium' htmlFor='child-subjects'>
+                Subjects (comma separated)
+              </label>
+              <Input
+                id='child-subjects'
+                value={form.subjects}
+                onChange={(event) =>
+                  setForm({ ...form, subjects: event.target.value })
+                }
+                placeholder='Mathematics, English'
+              />
+            </div>
+            <div className='space-y-1.5'>
+              <label className='text-sm font-medium' htmlFor='child-consent'>
+                Consent record
+              </label>
+              <Input
+                id='child-consent'
+                value={form.consent}
+                onChange={(event) =>
+                  setForm({ ...form, consent: event.target.value })
+                }
+                placeholder='e.g. Consent recorded · 18 Dec 2026'
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant='outline' onClick={() => setDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={save}>
+              {editingId ? 'Save changes' : 'Add child'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Remove confirmation */}
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null)
+        }}
+        title={`Remove ${pendingDelete?.name ?? ''}?`}
+        desc='The account and its consent record are removed. Bookings must be cancelled before a child can be removed.'
+        confirmText='Remove account'
+        destructive
+        handleConfirm={removeChild}
+      />
     </>
   )
 }

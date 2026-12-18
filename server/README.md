@@ -65,10 +65,23 @@ pnpm server
 | GET | `/api/notifications?email=` + `/:id/read` + `/read-all` | bell + page |
 | GET/POST/PATCH/DELETE | `/api/users` | admin directory (owner/admin roles) |
 | GET | `/api/admin/overview` `/rides` `/payouts` `/audit` `/materials` | admin section data |
+| PATCH | `/api/bookings/:id/status` | `{status}` lifecycle (cancel, decline, …) + audit + notify |
+| POST | `/api/bookings/:id/payment` | "I have paid" → receipt row + `awaiting_verification` |
+| PATCH | `/api/lessons/:id` | `{rated\|dispute\|attended\|notes\|homework}` |
+| PATCH | `/api/payments/:id` | admin `{action: verify\|reject}` → confirms / reopens booking |
+| GET | `/api/admin/payments/queue` | receipts waiting for verification (joined learner name) |
+| POST/PATCH/DELETE | `/api/children` `/api/children/:id` | parent CRUD (delete blocked while bookings exist) |
+| PATCH | `/api/progress/:subject` | upsert mastery `{percent: 0-100}` |
+| PATCH | `/api/admin/rides/:id` | `{action: approve\|reject\|paid}` |
+| POST/PATCH | `/api/admin/payouts` `/api/admin/payouts/:id` | create + `{status: pending\|processing\|sent\|failed}` |
+| PATCH | `/api/admin/teachers/:id` | `{verified: bool}` teacher verification |
+
+Every mutation appends to `audit_log` (append-only) and, when an email can be
+resolved, creates a notification for the affected user.
 
 Auth is opt-in: set `REQUIRE_AUTH=true` to require the session cookie on all
-`/api` routes (admin/owner enforced on `/api/users` and `/api/admin`). Default
-`false` so the preview UI works without signing in.
+`/api` routes (admin/owner enforced on `/api/users`, `/api/admin` and the admin
+writes above). Default `false` so the preview UI works without signing in.
 
 ## Scripts
 

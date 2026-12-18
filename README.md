@@ -39,20 +39,20 @@ Abki is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| **Framework** | React 19 + Vite |
-| **Routing** | TanStack Router (file-based) |
-| **UI** | shadcn/ui (Tailwind CSS + Radix UI) |
-| **Styling** | Tailwind CSS |
-| **State** | Zustand (auth + notifications stores) |
-| **Data fetching** | TanStack Query |
-| **Forms** | React Hook Form + Zod |
-| **Icons** | Lucide React, Tabler Icons (brand) |
-| **Charts** | Recharts |
-| **Type safety** | TypeScript (strict) |
-| **Lint/Format** | ESLint + Prettier |
-| **Tests** | Vitest |
+| Layer             | Technology                            |
+| ----------------- | ------------------------------------- |
+| **Framework**     | React 19 + Vite                       |
+| **Routing**       | TanStack Router (file-based)          |
+| **UI**            | shadcn/ui (Tailwind CSS + Radix UI)   |
+| **Styling**       | Tailwind CSS                          |
+| **State**         | Zustand (auth + notifications stores) |
+| **Data fetching** | TanStack Query                        |
+| **Forms**         | React Hook Form + Zod                 |
+| **Icons**         | Lucide React, Tabler Icons (brand)    |
+| **Charts**        | Recharts                              |
+| **Type safety**   | TypeScript (strict)                   |
+| **Lint/Format**   | ESLint + Prettier                     |
+| **Tests**         | Vitest                                |
 
 ---
 
@@ -115,15 +115,15 @@ Until Supabase is added (planned phase 2), all preview data lives in a single so
 
 ### Entities
 
-| Entity | Key fields |
-|--------|------------|
-| `Account` | id, email, role, name, label |
-| `Child` | id, parentId, name, grade, birthYear, subjects, consent |
-| `Teacher` | id, name, subjects, grades, rating, reviews, priceEtb, area, online, inPerson, verified, bio, freeTimes, recentReviews |
-| `Booking` | id, childId, teacherId, subject, teacher, date, time, format, area, priceEtb, status, note |
-| `Lesson` | id, subject, teacher, when/date, format, link/place, attended, notes, homework, rated, canDispute |
-| `Payment` | id, subject, date, amount, status, statusClass, reference |
-| `Notification` | id, title, body, kind, read, createdAt |
+| Entity         | Key fields                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Account`      | id, email, role, name, label                                                                                           |
+| `Child`        | id, parentId, name, grade, birthYear, subjects, consent                                                                |
+| `Teacher`      | id, name, subjects, grades, rating, reviews, priceEtb, area, online, inPerson, verified, bio, freeTimes, recentReviews |
+| `Booking`      | id, childId, teacherId, subject, teacher, date, time, format, area, priceEtb, status, note                             |
+| `Lesson`       | id, subject, teacher, when/date, format, link/place, attended, notes, homework, rated, canDispute                      |
+| `Payment`      | id, subject, date, amount, status, statusClass, reference                                                              |
+| `Notification` | id, title, body, kind, read, createdAt                                                                                 |
 
 ### Booking statuses
 
@@ -150,53 +150,53 @@ All routes are file-based via TanStack Router (`src/routes/`).
 
 ### Public
 
-| Route | Page |
-|-------|------|
-| `/` | Landing |
+| Route | Page    |
+| ----- | ------- |
+| `/`   | Landing |
 
 ### Auth (`/(auth)`)
 
-| Route | Page |
-|-------|------|
-| `/sign-in` | Sign in |
-| `/sign-up` | Sign up |
-| `/forgot-password` | Forgot password |
-| `/otp` | OTP verification |
+| Route              | Page             |
+| ------------------ | ---------------- |
+| `/sign-in`         | Sign in          |
+| `/sign-up`         | Sign up          |
+| `/forgot-password` | Forgot password  |
+| `/otp`             | OTP verification |
 
 ### Authenticated (`/_authenticated`)
 
-| Route | Page |
-|-------|------|
-| `/dashboard` | Role-based dashboard |
-| `/learn` | Learner learning hub |
-| `/teachers` | Teacher search |
-| `/bookings` | Booking lifecycle |
-| `/children` | Parent: child accounts |
-| `/payments` | Payment history |
-| `/progress` | Subject progress |
-| `/lessons` | Lessons (upcoming + past) |
-| `/materials` | Learning materials |
-| `/schedule` | Schedule |
-| `/requests` | Teacher requests |
-| `/earnings` | Teacher earnings |
-| `/chats` | Messaging |
-| `/tasks` | Tasks |
-| `/help-center` | Help center |
-| `/apps` | Apps |
-| `/notifications` | Notifications |
-| `/onboarding` | Teacher onboarding (6 steps) |
-| `/settings` | Settings (account, appearance, display, notifications) |
-| `/users` | Admin: users |
-| `/admin` | Admin overview |
-| `/admin/teachers` | Admin: teachers |
-| `/admin/subjects` | Admin: subjects & exams |
-| `/admin/bookings` | Admin: bookings |
-| `/admin/payments` | Admin: payments |
-| `/admin/payouts` | Admin: payouts |
-| `/admin/rides` | Admin: rides |
-| `/admin/reports` | Admin: reports |
-| `/admin/audit` | Admin: audit |
-| `/errors/$error` | Error boundary |
+| Route             | Page                                                   |
+| ----------------- | ------------------------------------------------------ |
+| `/dashboard`      | Role-based dashboard                                   |
+| `/learn`          | Learner learning hub                                   |
+| `/teachers`       | Teacher search                                         |
+| `/bookings`       | Booking lifecycle                                      |
+| `/children`       | Parent: child accounts                                 |
+| `/payments`       | Payment history                                        |
+| `/progress`       | Subject progress                                       |
+| `/lessons`        | Lessons (upcoming + past)                              |
+| `/materials`      | Learning materials                                     |
+| `/schedule`       | Schedule                                               |
+| `/requests`       | Teacher requests                                       |
+| `/earnings`       | Teacher earnings                                       |
+| `/chats`          | Messaging                                              |
+| `/tasks`          | Tasks                                                  |
+| `/help-center`    | Help center                                            |
+| `/apps`           | Apps                                                   |
+| `/notifications`  | Notifications                                          |
+| `/onboarding`     | Teacher onboarding (6 steps)                           |
+| `/settings`       | Settings (account, appearance, display, notifications) |
+| `/users`          | Admin: users                                           |
+| `/admin`          | Admin overview                                         |
+| `/admin/teachers` | Admin: teachers                                        |
+| `/admin/subjects` | Admin: subjects & exams                                |
+| `/admin/bookings` | Admin: bookings                                        |
+| `/admin/payments` | Admin: payments                                        |
+| `/admin/payouts`  | Admin: payouts                                         |
+| `/admin/rides`    | Admin: rides                                           |
+| `/admin/reports`  | Admin: reports                                         |
+| `/admin/audit`    | Admin: audit                                           |
+| `/errors/$error`  | Error boundary                                         |
 
 ### Errors (`/(errors)`)
 
@@ -210,18 +210,18 @@ Roles: `visitor`, `user`, `learner`, `parent`, `teacher`, `admin`, `owner`.
 
 Key permissions (full matrix in `src/lib/permissions.ts`):
 
-| Permission | Roles |
-|------------|-------|
-| `view_teachers` | learner, parent, teacher, admin, owner |
-| `create_booking` | learner, parent |
-| `answer_booking` | teacher |
-| `upload_payment_proof` | learner, parent |
-| `verify_payment` | admin, owner |
-| `approve_teacher` | admin, owner |
-| `record_lesson` | teacher |
-| `rate_lesson` | learner, parent |
-| `create_payout` | admin, owner |
-| `manage_admins_settings` | owner |
+| Permission               | Roles                                  |
+| ------------------------ | -------------------------------------- |
+| `view_teachers`          | learner, parent, teacher, admin, owner |
+| `create_booking`         | learner, parent                        |
+| `answer_booking`         | teacher                                |
+| `upload_payment_proof`   | learner, parent                        |
+| `verify_payment`         | admin, owner                           |
+| `approve_teacher`        | admin, owner                           |
+| `record_lesson`          | teacher                                |
+| `rate_lesson`            | learner, parent                        |
+| `create_payout`          | admin, owner                           |
+| `manage_admins_settings` | owner                                  |
 
 Admin-only pages (`/admin`, `/users`): `admin`, `owner`.
 
@@ -254,6 +254,7 @@ pnpm run lint
 ```
 
 **Demo sign-in** (mock auth, no backend):
+
 - `learner@abki.com` / `learner123`
 - `teacher@abki.com` / `teacher123`
 - `parent@abki.com` / `parent123`

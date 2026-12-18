@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { Download, Plus } from 'lucide-react'
 import { toast } from 'sonner'
+import { apiPatch, apiPost } from '@/lib/api'
 import {
   payouts as seedPayouts,
   type Payout,
   type PayoutStatus,
 } from '@/lib/db'
+import { mutate } from '@/lib/mutate'
 import { useLive } from '@/lib/use-live'
 import { Button } from '@/components/ui/button'
 import {
@@ -47,6 +50,8 @@ function buildHistory(list: Payout[]) {
         : '—'
     const meta = statusByPayout[payout.status]
     return {
+      id: payout.id,
+      raw: payout.status,
       reference: payout.id,
       teacher: payout.teacherName,
       amount: `ETB ${payout.amountEtb.toLocaleString('en-US')}`,
@@ -58,9 +63,46 @@ function buildHistory(list: Payout[]) {
 }
 
 export function AdminPayouts() {
+  // Bumped after every successful write so useLive refetches the history.
+  const [tick, setTick] = useState(0)
   // Live payout rows from the API, seed history when offline.
-  const payouts = useLive<Payout[]>('/admin/payouts', seedPayouts)
+  const payouts = useLive<Payout[]>(`/admin/payouts?r=${tick}`, seedPayouts)
   const history = buildHistory(payouts)
+
+  function createPayout(teacher: string, amountLabel: string) {
+    const amountEtb = Number(amountLabel.replace(/\D/g, ''))
+    mutate(
+      () =>
+        apiPost('/admin/payouts', {
+          teacherName: teacher,
+          amountEtb,
+          period: 'Weekly run',
+        }),
+      () => toast.success(`Payout created for ${teacher} (preview)`)
+    )
+      .then((result) => {
+        if (result) {
+          toast.success(`Payout created for ${teacher}`)
+          setTick((t) => t + 1)
+        }
+      })
+      .catch(() => toast.error('Could not create the payout'))
+  }
+
+  function advance(id: string, status: PayoutStatus) {
+    const next: PayoutStatus = status === 'pending' ? 'processing' : 'sent'
+    mutate(
+      () => apiPatch(`/admin/payouts/${id}`, { status: next }),
+      () => toast.success('Payout updated (preview)')
+    )
+      .then((result) => {
+        if (result) {
+          toast.success(`Payout marked ${next === 'sent' ? 'paid' : next}`)
+          setTick((t) => t + 1)
+        }
+      })
+      .catch(() => toast.error('Could not update the payout'))
+  }
   return (
     <>
       <AdminHeader
@@ -96,11 +138,7 @@ export function AdminPayouts() {
                   <span className='font-semibold'>{row.amount}</span>
                   <Button
                     size='sm'
-                    onClick={() =>
-                      toast.success(
-                        `Payout created for ${row.teacher} (preview)`
-                      )
-                    }
+                    onClick={() => createPayout(row.teacher, row.amount)}
                   >
                     <Plus className='me-1 size-4' /> Create payout
                   </Button>
@@ -120,6 +158,7 @@ export function AdminPayouts() {
                   <TableHead>Amount</TableHead>
                   <TableHead>Paid</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className='text-end'>Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -135,6 +174,17 @@ export function AdminPayouts() {
                     </TableCell>
                     <TableCell>
                       <StatusBadge tone={row.tone}>{row.status}</StatusBadge>
+                    </TableCell>
+                    <TableCell className='text-end'>
+                      {row.raw === 'pending' || row.raw === 'processing' ? (
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          onClick={() => advance(row.id, row.raw)}
+                        >
+                          {row.raw === 'pending' ? 'Start' : 'Mark paid'}
+                        </Button>
+                      ) : null}
                     </TableCell>
                   </TableRow>
                 ))}

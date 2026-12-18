@@ -12,6 +12,7 @@ import requestsRoutes from './routes/requests'
 import resourcesRoutes from './routes/resources'
 import teachersRoutes from './routes/teachers'
 import usersRoutes from './routes/users'
+import writesRoutes from './routes/writes'
 
 async function main() {
   // 1. Connect (AletCloud Postgres via DATABASE_URL, else embedded PGlite)
@@ -34,6 +35,8 @@ async function main() {
   app.use('/api/notifications', notificationsRoutes)
   app.use('/api/users', usersRoutes)
   app.use('/api/admin', adminRoutes)
+  // Mutations: bookings, lessons, payments, children, progress, rides, payouts.
+  app.use('/api', writesRoutes)
 
   // Unknown API route → JSON 404 (never the SPA).
   app.use('/api', (_req, res) => {

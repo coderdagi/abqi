@@ -8,7 +8,9 @@ import {
   Star,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { apiPatch } from '@/lib/api'
 import { lessons as seedLessons, type Lesson } from '@/lib/db'
+import { mutate } from '@/lib/mutate'
 import { useLive } from '@/lib/use-live'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -52,11 +54,16 @@ export function LessonsPage() {
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const [disputeId, setDisputeId] = useState<string | null>(null)
+  // Bumped after every successful write so useLive refetches the list.
+  const [tick, setTick] = useState(0)
+  const [rateId, setRateId] = useState('')
 
   // Live lesson rows from the API, seed lessons when the backend is offline.
-  const allLessons = useLive<Lesson[]>('/lessons', seedLessons)
+  const allLessons = useLive<Lesson[]>(`/lessons?r=${tick}`, seedLessons)
   const upcoming = allLessons.filter((lesson) => lesson.when !== undefined)
   const pastLessons = allLessons.filter((lesson) => lesson.date !== undefined)
+  const unrated = pastLessons.filter((lesson) => (lesson.rated ?? 0) === 0)
+  const targetId = rateId || unrated[0]?.id || ''
 
   function copyLink(link: string) {
     navigator.clipboard
@@ -70,11 +77,28 @@ export function LessonsPage() {
       toast.error('Choose 1 to 5 stars first')
       return
     }
-    toast.success(
-      `Rating submitted: ${rating} star${rating > 1 ? 's' : ''} (preview)`
+    if (!targetId) {
+      toast.error('No unrated lesson left')
+      return
+    }
+    mutate(
+      () => apiPatch(`/lessons/${targetId}`, { rated: rating }),
+      () =>
+        toast.success(
+          `Rating submitted: ${rating} star${rating > 1 ? 's' : ''} (preview)`
+        )
     )
-    setRating(0)
-    setComment('')
+      .then((result) => {
+        if (result) {
+          toast.success(
+            `Rating submitted: ${rating} star${rating > 1 ? 's' : ''}`
+          )
+          setTick((t) => t + 1)
+        }
+        setRating(0)
+        setComment('')
+      })
+      .catch(() => toast.error('Could not submit the rating'))
   }
 
   return (
@@ -238,6 +262,25 @@ export function LessonsPage() {
               </p>
             </CardHeader>
             <CardContent className='space-y-4'>
+              {unrated.length > 0 && (
+                <div className='space-y-1.5'>
+                  <label className='text-sm font-medium' htmlFor='rate-lesson'>
+                    Lesson to rate
+                  </label>
+                  <select
+                    id='rate-lesson'
+                    value={targetId}
+                    onChange={(event) => setRateId(event.target.value)}
+                    className='block w-full rounded-xl border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none'
+                  >
+                    {unrated.map((lesson) => (
+                      <option key={lesson.id} value={lesson.id}>
+                        {lesson.subject} · {lesson.date} · {lesson.teacher}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div className='flex flex-wrap items-center gap-4'>
                 <StarPicker value={rating} onChange={setRating} />
                 <span className='text-sm text-muted-foreground'>
@@ -282,7 +325,19 @@ export function LessonsPage() {
         confirmText='Open dispute'
         destructive
         handleConfirm={() => {
-          toast.success('Dispute opened (preview)')
+          if (disputeId) {
+            mutate(
+              () => apiPatch(`/lessons/${disputeId}`, { dispute: true }),
+              () => toast.success('Dispute opened (preview)')
+            )
+              .then((result) => {
+                if (result) {
+                  toast.success('Dispute opened')
+                  setTick((t) => t + 1)
+                }
+              })
+              .catch(() => toast.error('Could not open the dispute'))
+          }
           setDisputeId(null)
         }}
       />

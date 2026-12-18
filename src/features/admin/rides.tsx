@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import { toast } from 'sonner'
+import { apiPatch } from '@/lib/api'
 import { rides as seedRides, type Ride, type RideStatus } from '@/lib/db'
+import { mutate } from '@/lib/mutate'
 import { useLive } from '@/lib/use-live'
 import { Button } from '@/components/ui/button'
 import {
@@ -49,11 +52,28 @@ function buildClaims(list: Ride[]) {
 }
 
 export function AdminRides() {
+  // Bumped after every successful decision so useLive refetches the list.
+  const [tick, setTick] = useState(0)
   // Live claims from the API, seed rides when the backend is offline.
-  const rides = useLive<Ride[]>('/admin/rides', seedRides)
+  const rides = useLive<Ride[]>(`/admin/rides?r=${tick}`, seedRides)
   const claims = buildClaims(rides)
   const pendingClaims = claims.filter((row) => row.pending)
   const aboveLimit = claims.filter((row) => row.tone === 'danger').length
+
+  function decide(id: string, booking: string, action: 'approve' | 'reject') {
+    const label = action === 'approve' ? 'approved' : 'rejected'
+    mutate(
+      () => apiPatch(`/admin/rides/${id}`, { action }),
+      () => toast.success(`${booking} ride ${label} (preview)`)
+    )
+      .then((result) => {
+        if (result) {
+          toast.success(`${booking} ride ${label}`)
+          setTick((t) => t + 1)
+        }
+      })
+      .catch(() => toast.error(`Could not ${action} this ride`))
+  }
 
   return (
     <>
@@ -115,11 +135,7 @@ export function AdminRides() {
                       <Button
                         size='sm'
                         disabled={!row.status.startsWith('pending')}
-                        onClick={() =>
-                          toast.success(
-                            `${row.booking} ride approved (preview)`
-                          )
-                        }
+                        onClick={() => decide(row.id, row.booking, 'approve')}
                       >
                         Approve
                       </Button>
@@ -127,11 +143,7 @@ export function AdminRides() {
                         size='sm'
                         variant='outline'
                         disabled={!row.status.startsWith('pending')}
-                        onClick={() =>
-                          toast.success(
-                            `${row.booking} ride rejected (preview)`
-                          )
-                        }
+                        onClick={() => decide(row.id, row.booking, 'reject')}
                       >
                         Reject
                       </Button>

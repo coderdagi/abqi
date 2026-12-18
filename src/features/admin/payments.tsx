@@ -1,5 +1,9 @@
+import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
+import { apiPatch } from '@/lib/api'
+import { mutate } from '@/lib/mutate'
+import { useLive } from '@/lib/use-live'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -11,8 +15,19 @@ import {
 } from '@/components/ui/table'
 import { AdminHeader, PageMain, StatusBadge } from './components'
 
-const queue = [
+type QueueRow = {
+  id: string
+  learner: string
+  amount: string
+  txn: string
+  proof: string
+  age: string
+}
+
+// Seed rows shown while the backend is offline (mirror the API queue shape).
+const seedQueue: QueueRow[] = [
   {
+    id: 'seed-txn-48213',
     learner: 'Hana M.',
     amount: 'ETB 450',
     txn: 'TXN-48213',
@@ -20,6 +35,7 @@ const queue = [
     age: '2h',
   },
   {
+    id: 'seed-txn-48210',
     learner: 'Yonas G.',
     amount: 'ETB 500',
     txn: 'TXN-48210',
@@ -27,6 +43,7 @@ const queue = [
     age: '3h',
   },
   {
+    id: 'seed-txn-48205',
     learner: 'Miki A.',
     amount: 'ETB 550',
     txn: 'TXN-48205',
@@ -34,6 +51,7 @@ const queue = [
     age: '5h',
   },
   {
+    id: 'seed-txn-48201',
     learner: 'Selam T.',
     amount: 'ETB 400',
     txn: 'TXN-48201',
@@ -41,6 +59,7 @@ const queue = [
     age: '6h',
   },
   {
+    id: 'seed-txn-48198',
     learner: 'Lia K.',
     amount: 'ETB 300',
     txn: 'TXN-48198',
@@ -50,6 +69,27 @@ const queue = [
 ]
 
 export function AdminPayments() {
+  // Bumped after every decision so useLive refetches the queue.
+  const [tick, setTick] = useState(0)
+  const queue = useLive<QueueRow[]>(
+    `/admin/payments/queue?r=${tick}`,
+    seedQueue
+  )
+
+  function decide(id: string, txn: string, action: 'verify' | 'reject') {
+    const label = action === 'verify' ? 'verified' : 'rejected'
+    mutate(
+      () => apiPatch(`/payments/${id}`, { action }),
+      () => toast.success(`${txn} ${label} (preview)`)
+    )
+      .then((result) => {
+        if (result) {
+          toast.success(`${txn} ${label}`)
+          setTick((t) => t + 1)
+        }
+      })
+      .catch(() => toast.error(`Could not ${action} this receipt`))
+  }
   return (
     <>
       <AdminHeader
@@ -82,7 +122,7 @@ export function AdminPayments() {
             </TableHeader>
             <TableBody>
               {queue.map((row) => (
-                <TableRow key={row.txn}>
+                <TableRow key={row.id}>
                   <TableCell className='font-medium'>{row.learner}</TableCell>
                   <TableCell>{row.amount}</TableCell>
                   <TableCell className='font-mono text-sm'>{row.txn}</TableCell>
@@ -91,7 +131,11 @@ export function AdminPayments() {
                   </TableCell>
                   <TableCell>
                     <StatusBadge
-                      tone={row.age === '11h' ? 'danger' : 'warning'}
+                      tone={
+                        row.age.endsWith('h') && parseInt(row.age) >= 8
+                          ? 'danger'
+                          : 'warning'
+                      }
                     >
                       {row.age}
                     </StatusBadge>
@@ -100,18 +144,14 @@ export function AdminPayments() {
                     <div className='flex justify-end gap-2'>
                       <Button
                         size='sm'
-                        onClick={() =>
-                          toast.success(`${row.txn} verified (preview)`)
-                        }
+                        onClick={() => decide(row.id, row.txn, 'verify')}
                       >
                         Verify
                       </Button>
                       <Button
                         size='sm'
                         variant='outline'
-                        onClick={() =>
-                          toast.success(`${row.txn} rejected (preview)`)
-                        }
+                        onClick={() => decide(row.id, row.txn, 'reject')}
                       >
                         Reject
                       </Button>

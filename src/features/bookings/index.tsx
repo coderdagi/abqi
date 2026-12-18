@@ -14,7 +14,9 @@ import {
   useRequestsStore,
   hydrateRequestsFromApi,
 } from '@/stores/requests-store'
+import { apiPatch, apiPost } from '@/lib/api'
 import { bookings } from '@/lib/db'
+import { mutate } from '@/lib/mutate'
 import { useLive } from '@/lib/use-live'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -131,7 +133,13 @@ function Timeline({ status }: { status: Status }) {
   )
 }
 
-function BookingCard({ booking }: { booking: Booking }) {
+function BookingCard({
+  booking,
+  onChanged,
+}: {
+  booking: Booking
+  onChanged: () => void
+}) {
   const badge = STATUS_BADGE[booking.status]
   const [disputeOpen, setDisputeOpen] = useState(false)
 
@@ -195,7 +203,21 @@ function BookingCard({ booking }: { booking: Booking }) {
               <Button
                 size='sm'
                 variant='outline'
-                onClick={() => toast.success('Receipt submitted (preview)')}
+                onClick={() =>
+                  mutate(
+                    () => apiPost(`/bookings/${booking.id}/payment`),
+                    () => toast.success('Receipt submitted (preview)')
+                  )
+                    .then((result) => {
+                      if (result) {
+                        toast.success(
+                          'Receipt submitted — verification target 12 hours'
+                        )
+                        onChanged()
+                      }
+                    })
+                    .catch(() => toast.error('Could not submit the receipt'))
+                }
               >
                 I have paid
               </Button>
@@ -265,7 +287,26 @@ function BookingCard({ booking }: { booking: Booking }) {
         confirmText='Cancel request'
         destructive
         handleConfirm={() => {
-          toast.success('Request cancelled (preview)')
+          if (booking.id.startsWith('req-')) {
+            // Learner's own request lives in the store, not the bookings table.
+            useRequestsStore.getState().setStatus(booking.id, 'declined')
+            toast.success('Request cancelled')
+          } else {
+            mutate(
+              () =>
+                apiPatch(`/bookings/${booking.id}/status`, {
+                  status: 'cancelled',
+                }),
+              () => toast.success('Request cancelled (preview)')
+            )
+              .then((result) => {
+                if (result) {
+                  toast.success('Request cancelled')
+                  onChanged()
+                }
+              })
+              .catch(() => toast.error('Could not cancel this request'))
+          }
           setDisputeOpen(false)
         }}
       />
@@ -275,10 +316,12 @@ function BookingCard({ booking }: { booking: Booking }) {
 
 export function BookingsPage() {
   const [tab, setTab] = useState<string>('waiting')
+  // Bumped after every successful write so useLive refetches the list.
+  const [tick, setTick] = useState(0)
   const storeRequests = useRequestsStore((s) => s.requests)
 
   // Live bookings from the API, seed rows when the backend is offline.
-  const apiBookings = useLive<Booking[]>('/bookings', bookings)
+  const apiBookings = useLive<Booking[]>(`/bookings?r=${tick}`, bookings)
   hydrateRequestsFromApi()
 
   const all = useMemo(() => {
@@ -357,7 +400,11 @@ export function BookingsPage() {
                 ) : (
                   <div className='space-y-4'>
                     {list.map((booking) => (
-                      <BookingCard key={booking.id} booking={booking} />
+                      <BookingCard
+                        key={booking.id}
+                        booking={booking}
+                        onChanged={() => setTick((t) => t + 1)}
+                      />
                     ))}
                   </div>
                 )}
