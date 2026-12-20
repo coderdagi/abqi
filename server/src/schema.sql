@@ -244,6 +244,42 @@ CREATE TABLE IF NOT EXISTS need_offers (
                CHECK (status IN ('sent', 'accepted', 'declined', 'withdrawn')),
   created_at   timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS support_posts (
+  id                text PRIMARY KEY,
+  room              text NOT NULL CHECK (room IN ('students', 'teachers')),
+  kind              text NOT NULL
+                    CHECK (kind IN ('question', 'buddy', 'tip', 'cover', 'mentor', 'resource')),
+  title             text NOT NULL,
+  body              text NOT NULL,
+  subject           text,
+  stage             text,
+  place             text,
+  schedule          text,
+  author_name       text NOT NULL,
+  author_email      text NOT NULL,
+  author_role       text NOT NULL,
+  anonymous         boolean NOT NULL DEFAULT false,
+  status            text NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open', 'resolved', 'closed')),
+  accepted_reply_id text,
+  helpful_by        text[],
+  flagged           boolean NOT NULL DEFAULT false,
+  hidden            boolean NOT NULL DEFAULT false,
+  created_at        timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS support_replies (
+  id           text PRIMARY KEY,
+  post_id      text NOT NULL,
+  body         text NOT NULL,
+  author_name  text NOT NULL,
+  author_email text NOT NULL,
+  author_role  text NOT NULL,
+  anonymous    boolean NOT NULL DEFAULT false,
+  helpful_by   text[],
+  hidden       boolean NOT NULL DEFAULT false,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS thread_messages (
   id         text PRIMARY KEY,
   thread_id  text NOT NULL,
@@ -287,3 +323,5 @@ CREATE INDEX IF NOT EXISTS idx_offers_need       ON need_offers (need_id);
 CREATE INDEX IF NOT EXISTS idx_offers_teacher    ON need_offers (teacher_email);
 CREATE INDEX IF NOT EXISTS idx_reviews_teacher   ON need_reviews (teacher_name);
 CREATE INDEX IF NOT EXISTS idx_thread_messages_thread ON thread_messages (thread_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_support_room    ON support_posts (room, status);
+CREATE INDEX IF NOT EXISTS idx_support_replies ON support_replies (post_id);

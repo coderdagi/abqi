@@ -27,6 +27,7 @@ Abki is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring
 - **Parent workflow**: Manage child accounts (`/children`), view bookings (`/bookings`), payments (`/payments`), and progress (`/progress`)
 - **Teacher marketplace**: Browse verified teachers (`/teachers`) with filters for subject, area, and format (online / in-person in Addis Ababa)
 - **Messages** (`/messages`): one private thread per match — learner (or parent) and teacher share price, first slot, class links and notes; admins get a read-only support view. Unread counts in the header, sidebar and mobile tab bar
+- **Peer support** (`/support`): two separate circles — **students helping students** (questions, study buddies, tips that worked) and **teachers supporting teachers** (cover requests, mentoring, resources). Answers can be marked helpful and accepted by the author; helpful points build a small reputation. Ops can read both rooms and flag, hide or close anything
 - **Review lifecycle**: learners rate a matched teacher after the lesson, the teacher replies publicly from `Reviews` on the needs page, and ops can flag or hide a review from the request board
 - **Student needs** (`/needs`): the reverse marketplace — a learner posts what they want to learn (“a vocal teacher”, “grade 11 mechanics”, “guitar for a 10-year-old”), teachers read the board and approach with a price, a first slot and a plan, the learner accepts one, and the lesson is reviewed afterwards
 - **Lessons**: Upcoming class links and past lesson notes, homework, attendance, and ratings (`/lessons`)
@@ -181,6 +182,37 @@ conversation (the landing page links the first two).
 
 ---
 
+## Peer Support Circles
+
+Two rooms, deliberately separate — students never share a board with adults.
+
+| Room       | Who posts                  | Kinds                                     | Examples from the seed data                                                |
+| ---------- | -------------------------- | ----------------------------------------- | -------------------------------------------------------------------------- |
+| `students` | learners and their parents | `question`, `buddy`, `tip`                | “Sine vs cosine — when do I use which?”, grade-8 study buddy, English tip  |
+| `teachers` | verified teachers          | `question`, `cover`, `mentor`, `resource` | cover for a physics lesson in Bole, mentoring for a new teacher, worksheet |
+
+**How it works**
+
+1. **Ask** — a learner or parent opens a question, a study-buddy ask (place + when) or a tip; a teacher opens a question, a cover request (date + area), a mentoring offer/ask, or a resource share. Students may post anonymously.
+2. **Answer** — anyone in the same room replies. Quick replies cover the common cases (“I can cover that”, “Free Sunday morning”, “Here is the worksheet”).
+3. **Accept & thank** — the author accepts the answer that helped, which resolves the thread and pins the solution; anyone can tap _Helpful_, and the points land on the helper's tally.
+4. **Keep it safe** — no phone numbers or addresses on the board (share them in `/messages` once matched); ops read both rooms and can flag, hide or close a post or a single reply. Hidden content leaves the room but stays in the record.
+
+**Files** — `src/features/support/{index,components,lib}.tsx`, state in
+`src/stores/support-store.ts` (cookie `abki_support_v1`, so the preview works
+offline), route in `src/routes/_authenticated/support/index.tsx`.
+
+**API** — `GET /api/support?room=teachers`, `POST /api/support`,
+`PATCH /api/support/:id` (status, accepted answer, flag, hide),
+`POST /api/support/:id/replies` (`server/src/routes/support.ts`, tables
+`support_posts`, `support_replies`).
+
+**Deep links** — `/support?room=teachers` opens the teacher lounge,
+`/support?post=sp-1` opens that thread. The help center links both rooms, and
+the sidebar shows the room that fits the signed-in role.
+
+---
+
 ## Database Structures
 
 Until Supabase is added (planned phase 2), all preview data lives in a single source of truth:
@@ -239,40 +271,41 @@ All routes are file-based via TanStack Router (`src/routes/`).
 
 ### Authenticated (`/_authenticated`)
 
-| Route             | Page                                                   |
-| ----------------- | ------------------------------------------------------ |
-| `/dashboard`      | Role-based dashboard                                   |
-| `/learn`          | Learner learning hub                                   |
-| `/teachers`       | Teacher search                                         |
-| `/needs`          | Student needs board (post, approach, match, review)    |
-| `/messages`       | Matched-request conversations (learner ↔ teacher)      |
-| `/bookings`       | Booking lifecycle                                      |
-| `/children`       | Parent: child accounts                                 |
-| `/payments`       | Payment history                                        |
-| `/progress`       | Subject progress                                       |
-| `/lessons`        | Lessons (upcoming + past)                              |
-| `/materials`      | Learning materials                                     |
-| `/schedule`       | Schedule                                               |
-| `/requests`       | Teacher requests                                       |
-| `/earnings`       | Teacher earnings                                       |
-| `/chats`          | Messaging                                              |
-| `/tasks`          | Tasks                                                  |
-| `/help-center`    | Help center                                            |
-| `/apps`           | Apps                                                   |
-| `/notifications`  | Notifications                                          |
-| `/onboarding`     | Teacher onboarding (6 steps)                           |
-| `/settings`       | Settings (account, appearance, display, notifications) |
-| `/users`          | Admin: users                                           |
-| `/admin`          | Admin overview                                         |
-| `/admin/teachers` | Admin: teachers                                        |
-| `/admin/subjects` | Admin: subjects & exams                                |
-| `/admin/bookings` | Admin: bookings                                        |
-| `/admin/payments` | Admin: payments                                        |
-| `/admin/payouts`  | Admin: payouts                                         |
-| `/admin/rides`    | Admin: rides                                           |
-| `/admin/reports`  | Admin: reports                                         |
-| `/admin/audit`    | Admin: audit                                           |
-| `/errors/$error`  | Error boundary                                         |
+| Route             | Page                                                            |
+| ----------------- | --------------------------------------------------------------- |
+| `/dashboard`      | Role-based dashboard                                            |
+| `/learn`          | Learner learning hub                                            |
+| `/teachers`       | Teacher search                                                  |
+| `/needs`          | Student needs board (post, approach, match, review)             |
+| `/messages`       | Matched-request conversations (learner ↔ teacher)               |
+| `/support`        | Peer support circles (students ↔ students, teachers ↔ teachers) |
+| `/bookings`       | Booking lifecycle                                               |
+| `/children`       | Parent: child accounts                                          |
+| `/payments`       | Payment history                                                 |
+| `/progress`       | Subject progress                                                |
+| `/lessons`        | Lessons (upcoming + past)                                       |
+| `/materials`      | Learning materials                                              |
+| `/schedule`       | Schedule                                                        |
+| `/requests`       | Teacher requests                                                |
+| `/earnings`       | Teacher earnings                                                |
+| `/chats`          | Messaging                                                       |
+| `/tasks`          | Tasks                                                           |
+| `/help-center`    | Help center                                                     |
+| `/apps`           | Apps                                                            |
+| `/notifications`  | Notifications                                                   |
+| `/onboarding`     | Teacher onboarding (6 steps)                                    |
+| `/settings`       | Settings (account, appearance, display, notifications)          |
+| `/users`          | Admin: users                                                    |
+| `/admin`          | Admin overview                                                  |
+| `/admin/teachers` | Admin: teachers                                                 |
+| `/admin/subjects` | Admin: subjects & exams                                         |
+| `/admin/bookings` | Admin: bookings                                                 |
+| `/admin/payments` | Admin: payments                                                 |
+| `/admin/payouts`  | Admin: payouts                                                  |
+| `/admin/rides`    | Admin: rides                                                    |
+| `/admin/reports`  | Admin: reports                                                  |
+| `/admin/audit`    | Admin: audit                                                    |
+| `/errors/$error`  | Error boundary                                                  |
 
 ### Errors (`/(errors)`)
 

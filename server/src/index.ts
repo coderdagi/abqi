@@ -17,6 +17,7 @@ import requestsRoutes from './routes/requests'
 import resourcesRoutes from './routes/resources'
 import teachersRoutes from './routes/teachers'
 import threadsRoutes from './routes/threads'
+import supportRoutes from './routes/support'
 import usersRoutes from './routes/users'
 import writesRoutes from './routes/writes'
 
@@ -45,6 +46,7 @@ async function main() {
   app.use('/api/requests', requestsRoutes)
   app.use('/api/needs', needsRoutes)
   app.use('/api/threads', threadsRoutes)
+  app.use('/api/support', supportRoutes)
   app.use('/api/notifications', notificationsRoutes)
   app.use('/api/users', usersRoutes)
   app.use('/api/admin', adminRoutes)

@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import {
+  ArrowRight,
   ChevronDown,
   Clock,
+  GraduationCap,
+  HeartHandshake,
   Mail,
   MapPin,
   Phone,
@@ -102,6 +106,48 @@ export function HelpCenterPage() {
               {query.trim()}”
             </p>
           )}
+        </div>
+
+        {/* Peer support circles */}
+        <div className='grid gap-3 sm:grid-cols-2'>
+          <Link
+            to='/support'
+            search={{ room: 'students' }}
+            className='group flex items-start gap-3 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-soft transition-colors hover:border-brand/40'
+          >
+            <span className='grid size-10 shrink-0 place-items-center rounded-full bg-tint-lilac text-brand'>
+              <GraduationCap className='size-5' />
+            </span>
+            <span className='min-w-0'>
+              <span className='block font-semibold'>
+                Students helping students
+              </span>
+              <span className='mt-0.5 block text-xs leading-5 text-muted-foreground'>
+                Ask another learner about a tricky topic, find a study buddy or
+                read the tip that made it click.
+              </span>
+            </span>
+            <ArrowRight className='ms-auto size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5' />
+          </Link>
+          <Link
+            to='/support'
+            search={{ room: 'teachers' }}
+            className='group flex items-start gap-3 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-soft transition-colors hover:border-brand/40'
+          >
+            <span className='grid size-10 shrink-0 place-items-center rounded-full bg-tint-mint text-success'>
+              <HeartHandshake className='size-5' />
+            </span>
+            <span className='min-w-0'>
+              <span className='block font-semibold'>
+                Teachers supporting teachers
+              </span>
+              <span className='mt-0.5 block text-xs leading-5 text-muted-foreground'>
+                Cover a lesson, find a mentor, share a worksheet or ask how
+                colleagues handle a hard class.
+              </span>
+            </span>
+            <ArrowRight className='ms-auto size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5' />
+          </Link>
         </div>
 
         {/* FAQ */}

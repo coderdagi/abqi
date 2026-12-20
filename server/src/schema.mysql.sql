@@ -213,6 +213,44 @@ CREATE TABLE IF NOT EXISTS need_offers (
   CHECK (status IN ('sent', 'accepted', 'declined', 'withdrawn'))
 );
 
+CREATE TABLE IF NOT EXISTS support_posts (
+  id                VARCHAR(64) PRIMARY KEY,
+  room              VARCHAR(16) NOT NULL,
+  kind              VARCHAR(16) NOT NULL,
+  title             VARCHAR(255) NOT NULL,
+  body              TEXT NOT NULL,
+  subject           VARCHAR(255),
+  stage             VARCHAR(64),
+  place             VARCHAR(255),
+  schedule          VARCHAR(255),
+  author_name       VARCHAR(255) NOT NULL,
+  author_email      VARCHAR(255) NOT NULL,
+  author_role       VARCHAR(16) NOT NULL,
+  anonymous         BOOLEAN NOT NULL DEFAULT FALSE,
+  status            VARCHAR(16) NOT NULL DEFAULT 'open',
+  accepted_reply_id VARCHAR(64),
+  helpful_by        JSON,
+  flagged           BOOLEAN NOT NULL DEFAULT FALSE,
+  hidden            BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK (room IN ('students', 'teachers')),
+  CHECK (kind IN ('question', 'buddy', 'tip', 'cover', 'mentor', 'resource')),
+  CHECK (status IN ('open', 'resolved', 'closed'))
+);
+
+CREATE TABLE IF NOT EXISTS support_replies (
+  id           VARCHAR(64) PRIMARY KEY,
+  post_id      VARCHAR(64) NOT NULL,
+  body         TEXT NOT NULL,
+  author_name  VARCHAR(255) NOT NULL,
+  author_email VARCHAR(255) NOT NULL,
+  author_role  VARCHAR(16) NOT NULL,
+  anonymous    BOOLEAN NOT NULL DEFAULT FALSE,
+  helpful_by   JSON,
+  hidden       BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS thread_messages (
   id         VARCHAR(64) PRIMARY KEY,
   thread_id  VARCHAR(64) NOT NULL,
@@ -293,3 +331,5 @@ CREATE INDEX idx_offers_need ON need_offers (need_id);
 CREATE INDEX idx_offers_teacher ON need_offers (teacher_email);
 CREATE INDEX idx_reviews_teacher ON need_reviews (teacher_name);
 CREATE INDEX idx_thread_messages_thread ON thread_messages (thread_id, created_at);
+CREATE INDEX idx_support_room ON support_posts (room, status);
+CREATE INDEX idx_support_replies ON support_replies (post_id);
