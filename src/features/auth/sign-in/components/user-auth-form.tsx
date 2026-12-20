@@ -162,7 +162,7 @@ export function UserAuthForm({
                 <FormControl>
                   <Input
                     placeholder='name@example.com'
-                    className='ps-11'
+                    className='h-12 ps-11'
                     {...field}
                   />
                 </FormControl>

@@ -28,7 +28,7 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
               '@container/content',
 
               // Room for the mobile bottom bar
-              'pb-16 sm:pb-0',
+              'pb-24 sm:pb-0',
 
               // If layout is fixed, set the height
               // to 100svh to prevent overflow

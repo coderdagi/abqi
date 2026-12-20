@@ -94,7 +94,11 @@ export function LearningPreview() {
               </span>
             </div>
 
-            <ol className='relative space-y-3 ps-7 before:absolute before:inset-y-4 before:start-[0.4375rem] before:w-px before:bg-border'>
+            <ol className='relative space-y-3 ps-7'>
+              <span
+                aria-hidden
+                className='absolute inset-y-5 start-[0.4375rem] w-[3px] rounded-full dotted-rail'
+              />
               {lessons.map((lesson, index) => (
                 <li key={lesson.title} className='relative'>
                   <span

@@ -19,7 +19,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       </div>
 
       {/* Art panel */}
-      <aside className='relative hidden overflow-hidden lg:block'>
+      <aside className='relative hidden overflow-hidden bg-tint-lilac lg:block'>
         <img
           src='/images/brand/auth-light.webp'
           alt=''
