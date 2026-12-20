@@ -3,6 +3,9 @@
   "private": false,
   "version": "2.2.1",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "vite",
@@ -95,10 +98,5 @@
     "vite": "^8.1.6",
     "vitest": "^4.1.4",
     "vitest-browser-react": "^2.2.0"
-  },
-  "pnpm": {
-    "overrides": {
-      "@types/express-serve-static-core": "5.1.4"
-    }
   }
 }
