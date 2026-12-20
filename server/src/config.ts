@@ -29,6 +29,9 @@ export const config = {
   /** Persisted directory for the embedded database. */
   dataDir: path.resolve(dir, '..', 'data'),
 
+  /** Uploaded files (PDFs, images) — served through /api/documents/:id/file. */
+  filesDir: path.resolve(dir, '..', 'uploads'),
+
   /** Frontend production build served by this server when present. */
   distDir: path.resolve(dir, '..', '..', 'dist'),
 }

@@ -1,9 +1,13 @@
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { fonts } from '@/config/fonts'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
+import { fetchMe, savePrefs } from '@/lib/me'
+import { mutate } from '@/lib/mutate'
 import { cn } from '@/lib/utils'
 import { useFont } from '@/context/font-provider'
 import { useTheme } from '@/context/theme-provider'
@@ -29,6 +33,7 @@ type AppearanceFormValues = z.infer<typeof appearanceFormSchema>
 export function AppearanceForm() {
   const { font, setFont } = useFont()
   const { theme, setTheme } = useTheme()
+  const authEmail = useAuthStore((s) => s.auth.user?.email)
 
   // This can come from your database or API.
   const defaultValues: Partial<AppearanceFormValues> = {
@@ -41,11 +46,50 @@ export function AppearanceForm() {
     defaultValues,
   })
 
+  useEffect(() => {
+    if (!authEmail) return
+    let cancelled = false
+    fetchMe(authEmail)
+      .then((me) => {
+        if (cancelled) return
+        const appearance = me.prefs.appearance as
+          { theme?: string; font?: string } | undefined
+        const nextTheme =
+          appearance?.theme === 'light' || appearance?.theme === 'dark'
+            ? appearance.theme
+            : undefined
+        const nextFont =
+          typeof appearance?.font === 'string' &&
+          fonts.includes(appearance.font as (typeof fonts)[number])
+            ? (appearance.font as (typeof fonts)[number])
+            : undefined
+        if (nextTheme || nextFont) {
+          form.reset({
+            theme: nextTheme ?? form.getValues('theme'),
+            font: nextFont ?? form.getValues('font'),
+          })
+        }
+      })
+      .catch(() => {
+        // Offline preview — keep defaults.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [authEmail, form])
+
   function onSubmit(data: AppearanceFormValues) {
     if (data.font != font) setFont(data.font)
     if (data.theme != theme) setTheme(data.theme)
 
-    showSubmittedData(data)
+    mutate(
+      () => savePrefs('appearance', data, authEmail),
+      () => toast.success('Appearance updated (preview)')
+    )
+      .then((result) => {
+        if (result) toast.success('Appearance updated')
+      })
+      .catch(() => toast.error('Could not save appearance settings'))
   }
 
   return (

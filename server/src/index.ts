@@ -5,8 +5,12 @@ import express from 'express'
 import { config } from './config'
 import { initDb } from './db'
 import { seedIfEmpty } from './seed'
+import { ensureFeatureSamples } from './sample-data'
 import adminRoutes from './routes/admin'
 import authRoutes from './routes/auth'
+import documentsRoutes from './routes/documents'
+import liveRoutes from './routes/live'
+import meRoutes from './routes/me'
 import notificationsRoutes from './routes/notifications'
 import requestsRoutes from './routes/requests'
 import resourcesRoutes from './routes/resources'
@@ -19,16 +23,21 @@ async function main() {
   //    + ensure schema + seed demo data on first run.
   const db = await initDb()
   await seedIfEmpty(db)
+  await ensureFeatureSamples(db)
 
   const app = express()
   app.use(cors({ origin: true, credentials: true }))
-  app.use(express.json())
+  // Document uploads arrive as base64 JSON (15 MB file ≈ 20 MB payload).
+  app.use(express.json({ limit: '22mb' }))
 
   // 2. API
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, db: db.engine, time: new Date().toISOString() })
   })
   app.use('/api/auth', authRoutes)
+  app.use('/api/me', meRoutes)
+  app.use('/api/documents', documentsRoutes)
+  app.use('/api/live', liveRoutes)
   app.use('/api/teachers', teachersRoutes)
   app.use('/api', resourcesRoutes) // /bookings /lessons /payments /children /progress
   app.use('/api/requests', requestsRoutes)

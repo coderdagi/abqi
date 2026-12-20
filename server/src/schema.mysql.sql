@@ -182,4 +182,42 @@ CREATE INDEX idx_notifications_usr ON notifications (email);
 CREATE INDEX idx_requests_learner ON lesson_requests (learner_email);
 CREATE INDEX idx_requests_teacher ON lesson_requests (teacher_name);
 CREATE INDEX idx_lessons_teacher ON lessons (teacher);
+CREATE TABLE IF NOT EXISTS documents (
+  id               VARCHAR(64) PRIMARY KEY,
+  title            VARCHAR(255) NOT NULL,
+  kind             VARCHAR(16) NOT NULL,
+  mime_type        VARCHAR(128) NOT NULL DEFAULT 'application/octet-stream',
+  size_bytes       INT NOT NULL DEFAULT 0,
+  file_name        VARCHAR(255),
+  file_url         VARCHAR(512) NOT NULL,
+  uploaded_by      VARCHAR(64),
+  uploaded_by_name VARCHAR(255),
+  uploaded_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  course_id        VARCHAR(64),
+  subject          VARCHAR(255),
+  download_count   INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS user_prefs (
+  email      VARCHAR(255) PRIMARY KEY,
+  data       JSON,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS live_sessions (
+  id            VARCHAR(64) PRIMARY KEY,
+  title         VARCHAR(255) NOT NULL,
+  subject       VARCHAR(255),
+  teacher_name  VARCHAR(255) NOT NULL,
+  teacher_email VARCHAR(255),
+  stream_url    VARCHAR(1024) NOT NULL,
+  starts_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  status        VARCHAR(16) NOT NULL DEFAULT 'scheduled',
+  description   TEXT,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_live_starts ON live_sessions (starts_at);
+CREATE INDEX idx_documents_uploaded ON documents (uploaded_at);
 CREATE INDEX idx_audit_acted ON audit_log (acted_at DESC);
+

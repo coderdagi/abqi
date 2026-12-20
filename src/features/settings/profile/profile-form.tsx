@@ -1,8 +1,11 @@
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from '@tanstack/react-router'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
+import { fetchMe, patchMe } from '@/lib/me'
+import { mutate } from '@/lib/mutate'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,13 +18,6 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
 const profileFormSchema = z.object({
@@ -35,7 +31,7 @@ const profileFormSchema = z.object({
         ? 'Please select an email to display.'
         : undefined,
   }),
-  bio: z.string().max(160).min(4),
+  bio: z.string().max(160),
   urls: z
     .array(
       z.object({
@@ -47,16 +43,15 @@ const profileFormSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
 
-// This can come from your database or API.
 const defaultValues: Partial<ProfileFormValues> = {
-  bio: 'I own a computer.',
-  urls: [
-    { value: 'https://shadcn.com' },
-    { value: 'http://twitter.com/shadcn' },
-  ],
+  username: '',
+  email: '',
+  bio: '',
+  urls: [],
 }
 
 export function ProfileForm() {
+  const authEmail = useAuthStore((s) => s.auth.user?.email)
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues,
@@ -68,12 +63,69 @@ export function ProfileForm() {
     control: form.control,
   })
 
+  useEffect(() => {
+    if (!authEmail) return
+    let cancelled = false
+    fetchMe(authEmail)
+      .then((me) => {
+        if (cancelled) return
+        const profile = (me.prefs.profile ?? {}) as {
+          username?: string
+          bio?: string
+          urls?: string[]
+        }
+        const urls = Array.isArray(profile.urls)
+          ? profile.urls
+              .filter((u): u is string => typeof u === 'string' && !!u)
+              .map((value) => ({ value }))
+          : []
+        form.reset({
+          username: profile.username ?? me.email.split('@')[0],
+          email: me.email,
+          bio: profile.bio ?? '',
+          urls,
+        })
+      })
+      .catch(() => {
+        // Offline preview — keep local values, fill the email we know.
+        if (!cancelled && authEmail) {
+          form.setValue('email', authEmail)
+          if (!form.getValues('username')) {
+            form.setValue('username', authEmail.split('@')[0])
+          }
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [authEmail, form])
+
+  function onSubmit(data: ProfileFormValues) {
+    mutate(
+      () =>
+        patchMe(
+          {
+            prefs: {
+              profile: {
+                username: data.username,
+                bio: data.bio,
+                urls: (data.urls ?? []).map((u) => u.value).filter((v) => !!v),
+              },
+            },
+          },
+          authEmail
+        ),
+      () => toast.success('Profile updated (preview)')
+    )
+      .then((result) => {
+        if (result) toast.success('Profile updated')
+      })
+      .catch(() => toast.error('Could not update your profile'))
+  }
+
   return (
     <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
-        className='space-y-8'
-      >
+      <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-8'>
         <FormField
           control={form.control}
           name='username'
@@ -81,11 +133,11 @@ export function ProfileForm() {
             <FormItem>
               <FormLabel>Username</FormLabel>
               <FormControl>
-                <Input placeholder='shadcn' {...field} />
+                <Input placeholder='e.g. hana' {...field} />
               </FormControl>
               <FormDescription>
-                This is your public display name. It can be your real name or a
-                pseudonym. You can only change this once every 30 days.
+                This is your public display name on Abki. It can be your real
+                name or a pseudonym.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -97,21 +149,12 @@ export function ProfileForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Email</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder='Select a verified email to display' />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value='m@example.com'>m@example.com</SelectItem>
-                  <SelectItem value='m@google.com'>m@google.com</SelectItem>
-                  <SelectItem value='m@support.com'>m@support.com</SelectItem>
-                </SelectContent>
-              </Select>
+              <FormControl>
+                <Input type='email' readOnly disabled {...field} />
+              </FormControl>
               <FormDescription>
-                You can manage verified email addresses in your{' '}
-                <Link to='/'>email settings</Link>.
+                This is the email you signed in with. Contact support to change
+                it.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -131,8 +174,7 @@ export function ProfileForm() {
                 />
               </FormControl>
               <FormDescription>
-                You can <span>@mention</span> other users and organizations to
-                link to them.
+                A short introduction shown on your profile.
               </FormDescription>
               <FormMessage />
             </FormItem>

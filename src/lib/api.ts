@@ -18,7 +18,7 @@ export class ApiError extends Error {
 
 async function request<T>(
   path: string,
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE' = 'GET',
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET',
   body?: unknown
 ): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -43,6 +43,10 @@ export function apiPost<T>(path: string, body?: unknown): Promise<T> {
 
 export function apiPatch<T>(path: string, body?: unknown): Promise<T> {
   return request<T>(path, 'PATCH', body)
+}
+
+export function apiPut<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>(path, 'PUT', body)
 }
 
 export function apiDelete<T>(path: string): Promise<T> {

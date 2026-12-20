@@ -1,8 +1,12 @@
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
+import { fetchMe, savePrefs } from '@/lib/me'
+import { mutate } from '@/lib/mutate'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -35,6 +39,7 @@ type NotificationsFormValues = z.infer<typeof notificationsFormSchema>
 
 // This can come from your database or API.
 const defaultValues: Partial<NotificationsFormValues> = {
+  type: 'all',
   communication_emails: false,
   marketing_emails: false,
   social_emails: true,
@@ -42,17 +47,48 @@ const defaultValues: Partial<NotificationsFormValues> = {
 }
 
 export function NotificationsForm() {
+  const authEmail = useAuthStore((s) => s.auth.user?.email)
   const form = useForm<NotificationsFormValues>({
     resolver: zodResolver(notificationsFormSchema),
     defaultValues,
   })
 
+  useEffect(() => {
+    if (!authEmail) return
+    let cancelled = false
+    fetchMe(authEmail)
+      .then((me) => {
+        if (cancelled) return
+        const saved = me.prefs.notifications
+        if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+          form.reset({
+            ...defaultValues,
+            ...(saved as Partial<NotificationsFormValues>),
+          })
+        }
+      })
+      .catch(() => {
+        // Offline preview — keep defaults.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [authEmail, form])
+
+  function onSubmit(data: NotificationsFormValues) {
+    mutate(
+      () => savePrefs('notifications', data, authEmail),
+      () => toast.success('Notification preferences saved (preview)')
+    )
+      .then((result) => {
+        if (result) toast.success('Notification preferences saved')
+      })
+      .catch(() => toast.error('Could not save notification preferences'))
+  }
+
   return (
     <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
-        className='space-y-8'
-      >
+      <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-8'>
         <FormField
           control={form.control}
           name='type'

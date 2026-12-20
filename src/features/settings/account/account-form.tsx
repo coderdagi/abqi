@@ -1,8 +1,12 @@
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { CaretSortIcon, CheckIcon } from '@radix-ui/react-icons'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
+import { fetchMe, patchMe } from '@/lib/me'
+import { mutate } from '@/lib/mutate'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -32,6 +36,7 @@ import { DatePicker } from '@/components/date-picker'
 
 const languages = [
   { label: 'English', value: 'en' },
+  { label: 'Amharic', value: 'am' },
   { label: 'French', value: 'fr' },
   { label: 'German', value: 'de' },
   { label: 'Spanish', value: 'es' },
@@ -47,26 +52,74 @@ const accountFormSchema = z.object({
     .string()
     .min(1, 'Please enter your name.')
     .min(2, 'Name must be at least 2 characters.')
-    .max(30, 'Name must not be longer than 30 characters.'),
+    .max(80, 'Name must not be longer than 80 characters.'),
   dob: z.date('Please select your date of birth.'),
   language: z.string('Please select a language.'),
 })
 
 type AccountFormValues = z.infer<typeof accountFormSchema>
 
-// This can come from your database or API.
 const defaultValues: Partial<AccountFormValues> = {
   name: '',
+  language: 'en',
 }
 
 export function AccountForm() {
+  const authEmail = useAuthStore((s) => s.auth.user?.email)
   const form = useForm<AccountFormValues>({
     resolver: zodResolver(accountFormSchema),
     defaultValues,
   })
 
+  useEffect(() => {
+    if (!authEmail) return
+    let cancelled = false
+    fetchMe(authEmail)
+      .then((me) => {
+        if (cancelled) return
+        const account = (me.prefs.account ?? {}) as {
+          dob?: string
+          language?: string
+        }
+        const dob =
+          typeof account.dob === 'string' && account.dob
+            ? new Date(account.dob)
+            : undefined
+        form.reset({
+          name: me.name,
+          dob: dob && !Number.isNaN(dob.getTime()) ? dob : undefined,
+          language: account.language ?? 'en',
+        })
+      })
+      .catch(() => {
+        // Offline preview — keep defaults.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [authEmail, form])
+
   function onSubmit(data: AccountFormValues) {
-    showSubmittedData(data)
+    mutate(
+      () =>
+        patchMe(
+          {
+            name: data.name,
+            prefs: {
+              account: {
+                dob: data.dob.toISOString(),
+                language: data.language,
+              },
+            },
+          },
+          authEmail
+        ),
+      () => toast.success('Account updated (preview)')
+    )
+      .then((result) => {
+        if (result) toast.success('Account updated')
+      })
+      .catch(() => toast.error('Could not update your account'))
   }
 
   return (

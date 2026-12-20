@@ -53,23 +53,27 @@ export function readSession(req: Request): SessionUser | null {
   return null
 }
 
-/** Attached to every /api route — no-op unless REQUIRE_AUTH=true. */
+/**
+ * Attached to every /api route — no-op unless REQUIRE_AUTH=true.
+ * The session is still read (when present) so handlers can know who is acting
+ * even in preview mode.
+ */
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  if (!config.requireAuth) return next()
   const user = readSession(req)
+  if (user) req.user = user
+  if (!config.requireAuth) return next()
   if (!user) return res.status(401).json({ error: 'Sign in required' })
-  req.user = user
   next()
 }
 
 /** Admin/owner only (active only when REQUIRE_AUTH=true). */
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
-  if (!config.requireAuth) return next()
   const user = readSession(req)
+  if (user) req.user = user
+  if (!config.requireAuth) return next()
   if (!user) return res.status(401).json({ error: 'Sign in required' })
   if (user.role !== 'admin' && user.role !== 'owner') {
     return res.status(403).json({ error: 'Admin or owner role required' })
   }
-  req.user = user
   next()
 }

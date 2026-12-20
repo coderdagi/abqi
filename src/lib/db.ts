@@ -155,6 +155,7 @@ export interface Document {
   uploadedBy: string // teacher id
   uploadedAt: string
   courseId?: string
+  subject?: string
   downloadCount: number
 }
 
@@ -1020,8 +1021,8 @@ export const documents: Document[] = [
     id: 'doc-001',
     title: 'Mathematics Syllabus',
     kind: 'pdf',
-    fileUrl: '/documents/sample-math-syllabus.pdf',
-    sizeBytes: 1_245_000,
+    fileUrl: '/api/documents/doc-001/file',
+    sizeBytes: 2_400,
     mimeType: 'application/pdf',
     uploadedBy: 't1',
     uploadedAt: '2026-12-01T09:00:00.000Z',
@@ -1030,11 +1031,11 @@ export const documents: Document[] = [
   },
   {
     id: 'doc-002',
-    title: 'English Grammar Presentation',
-    kind: 'ppt',
-    fileUrl: '/documents/english-grammar.ppt',
-    sizeBytes: 2_310_000,
-    mimeType: 'application/vnd.ms-powerpoint',
+    title: 'English Grammar Notes',
+    kind: 'pdf',
+    fileUrl: '/api/documents/doc-002/file',
+    sizeBytes: 2_300,
+    mimeType: 'application/pdf',
     uploadedBy: 't2',
     uploadedAt: '2026-12-03T14:20:00.000Z',
     courseId: 'c-102',
@@ -1043,11 +1044,10 @@ export const documents: Document[] = [
   {
     id: 'doc-003',
     title: 'Physics Lab Notes',
-    kind: 'docx',
-    fileUrl: '/documents/physics-lab-notes.docx',
-    sizeBytes: 890_000,
-    mimeType:
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    kind: 'pdf',
+    fileUrl: '/api/documents/doc-003/file',
+    sizeBytes: 2_200,
+    mimeType: 'application/pdf',
     uploadedBy: 't4',
     uploadedAt: '2026-12-05T10:15:00.000Z',
     courseId: 'c-104',
@@ -1057,13 +1057,69 @@ export const documents: Document[] = [
     id: 'doc-004',
     title: 'Guitar Chord Charts',
     kind: 'pdf',
-    fileUrl: '/documents/guitar-chords.pdf',
-    sizeBytes: 1_560_000,
+    fileUrl: '/api/documents/doc-004/file',
+    sizeBytes: 2_100,
     mimeType: 'application/pdf',
     uploadedBy: 't3',
     uploadedAt: '2026-12-07T16:40:00.000Z',
     courseId: 'c-103',
     downloadCount: 11,
+  },
+]
+
+export interface LiveSession {
+  id: string
+  title: string
+  subject?: string
+  teacherName: string
+  teacherEmail?: string
+  streamUrl: string
+  startsAt: string
+  status: 'scheduled' | 'live' | 'ended'
+  description?: string
+  createdAt?: string
+}
+
+/** Live classes — embedded streams play right inside /live. */
+export const liveSessions: LiveSession[] = [
+  {
+    id: 'live-001',
+    title: 'Linear equations — live clinic',
+    subject: 'Mathematics · Grade 8',
+    teacherName: 'Dawit Tesfaye',
+    teacherEmail: 'dawit@abki.com',
+    // Public sample MP4 — plays in the native <video> element.
+    streamUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+    startsAt: '2026-12-20T15:00:00.000Z',
+    status: 'live',
+    description:
+      'Step-by-step practice on solving one-variable equations. Ask questions in the chat.',
+    createdAt: '2026-12-18T09:00:00.000Z',
+  },
+  {
+    id: 'live-002',
+    title: 'English reading comprehension',
+    subject: 'English · Grade 6',
+    teacherName: 'Selamawit Girma',
+    teacherEmail: 'selamawit@abki.com',
+    // Jitsi rooms embed directly in an iframe.
+    streamUrl: 'https://meet.jit.si/Abki-English-Grade6',
+    startsAt: '2026-12-21T17:00:00.000Z',
+    status: 'scheduled',
+    description: 'Unit 2 reading passage and vocabulary review.',
+    createdAt: '2026-12-18T10:30:00.000Z',
+  },
+  {
+    id: 'live-003',
+    title: 'Guitar open chords — replay',
+    subject: 'Guitar · Beginner',
+    teacherName: 'Yonas Kebede',
+    teacherEmail: 'yonas@abki.com',
+    streamUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
+    startsAt: '2026-12-15T18:00:00.000Z',
+    status: 'ended',
+    description: 'First lesson: C, G, Am and F chord shapes.',
+    createdAt: '2026-12-12T08:00:00.000Z',
   },
 ]
 

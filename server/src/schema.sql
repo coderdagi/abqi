@@ -161,6 +161,46 @@ CREATE TABLE IF NOT EXISTS materials (
   next_due_at  timestamptz
 );
 
+-- Uploaded documents (real PDFs and friends). `file_name` is the stored file
+-- under server/data/files/; `file_url` is what the browser opens.
+CREATE TABLE IF NOT EXISTS documents (
+  id             text PRIMARY KEY,
+  title          text NOT NULL,
+  kind           text NOT NULL,
+  mime_type      text NOT NULL DEFAULT 'application/octet-stream',
+  size_bytes     integer NOT NULL DEFAULT 0,
+  file_name      text,
+  file_url       text NOT NULL,
+  uploaded_by    text,
+  uploaded_by_name text,
+  uploaded_at    timestamptz NOT NULL DEFAULT now(),
+  course_id      text,
+  subject        text,
+  download_count integer NOT NULL DEFAULT 0
+);
+
+-- Per-user UI preferences (notification toggles, display settings…).
+CREATE TABLE IF NOT EXISTS user_prefs (
+  email      text PRIMARY KEY,
+  data       jsonb NOT NULL DEFAULT '{}',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Live classes / embedded streams (YouTube, Jitsi, mp4…).
+CREATE TABLE IF NOT EXISTS live_sessions (
+  id           text PRIMARY KEY,
+  title        text NOT NULL,
+  subject      text,
+  teacher_name text NOT NULL,
+  teacher_email text,
+  stream_url   text NOT NULL,
+  starts_at    timestamptz NOT NULL DEFAULT now(),
+  status       text NOT NULL DEFAULT 'scheduled'
+               CHECK (status IN ('scheduled', 'live', 'ended')),
+  description  text,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id        text PRIMARY KEY,
   action    text NOT NULL,
@@ -175,4 +215,6 @@ CREATE INDEX IF NOT EXISTS idx_notifications_usr ON notifications (email);
 CREATE INDEX IF NOT EXISTS idx_requests_learner  ON lesson_requests (learner_email);
 CREATE INDEX IF NOT EXISTS idx_requests_teacher  ON lesson_requests (teacher_name);
 CREATE INDEX IF NOT EXISTS idx_lessons_teacher   ON lessons (teacher);
+CREATE INDEX IF NOT EXISTS idx_live_starts       ON live_sessions (starts_at);
+CREATE INDEX IF NOT EXISTS idx_documents_uploaded ON documents (uploaded_at);
 CREATE INDEX IF NOT EXISTS idx_audit_acted       ON audit_log (acted_at DESC);

@@ -67,7 +67,7 @@ JWT_SECRET=some-long-random-string
 REQUIRE_AUTH=true
 ```
 
-3. Start — `schema.mysql.sql` (20 statements) is applied automatically on
+3. Start — `schema.mysql.sql` (25 statements) is applied automatically on
    first boot, then the demo seed runs once:
 
 ```bash
@@ -77,7 +77,28 @@ pnpm server
 
 `GET /api/health` must report `"db":"mysql"`. Tables created: users,
 teachers, children, bookings, lessons, payments, progress, notifications,
-lesson_requests, rides, payouts, materials, audit_log.
+lesson_requests, rides, payouts, materials, documents, live_sessions,
+user_prefs, audit_log.
+
+Uploaded files are stored under `server/uploads/` (git-ignored). Make sure that
+directory is writable by the Node app user on Plesk.
+
+## Documents, live classes & settings
+
+- **Documents** (`server/uploads/`): `POST /api/documents` accepts JSON
+  `{ title, subject?, fileName, mimeType, dataBase64 }` (max 15 MB) and writes
+  the real file to disk. `GET /api/documents/:id/file` streams it inline for
+  in-browser PDF reading; append `?download=1` for an attachment download (and
+  increments `download_count`). On boot the server seeds four real sample PDFs
+  when the table is empty.
+- **Live classes**: teachers/admins schedule sessions (`streamUrl` can be a
+  YouTube/Vimeo/Jitsi/Twitch link or a direct mp4/webm URL); students and
+  parents watch them embedded inside `/live`. `PATCH /api/live/:id` updates the
+  status (`scheduled` → `live` → `ended`) or details.
+- **Settings**: `GET/PATCH /api/me` returns/updates the signed-in user's
+  profile, and `GET/PUT/PATCH /api/me/prefs` persists notification, appearance,
+  display, account and profile preferences in `user_prefs` (restored on login
+  by `PrefsSync`).
 
 ## Endpoints
 
@@ -87,6 +108,11 @@ lesson_requests, rides, payouts, materials, audit_log.
 | POST | `/api/auth/login` | bcrypt check, sets `abki_session` cookie (JWT, 7d) |
 | GET | `/api/auth/me` | current session or `null` |
 | POST | `/api/auth/logout` | clears cookie |
+| GET/PATCH | `/api/me` | current user profile + saved preferences |
+| GET/PUT/PATCH | `/api/me/prefs` | per-user settings (notifications, appearance, display…) |
+| GET/POST/DELETE | `/api/documents` `/api/documents/:id` | real file list, upload (base64 JSON, ≤15 MB), delete |
+| GET | `/api/documents/:id/file` | inline file stream (`?download=1` = attachment + count) |
+| GET/POST/PATCH/DELETE | `/api/live` `/api/live/:id` | embedded live classes (schedule, go live, end) |
 | GET | `/api/teachers?q=&subject=&area=&format=&sort=` | SQL-side search |
 | GET | `/api/teachers/:id` | single teacher |
 | GET | `/api/bookings` `/api/lessons` `/api/payments` `/api/children` `/api/progress` | learner/parent reads |

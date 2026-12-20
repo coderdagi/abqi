@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -5,9 +6,13 @@ import {
   comfortDescriptions,
   comfortLabels,
   comfortLevels,
+  type ComfortLevel,
 } from '@/config/comfort-levels'
+import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
 import { useI18n } from '@/lib/i18n'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { fetchMe, savePrefsPatch } from '@/lib/me'
+import { mutate } from '@/lib/mutate'
 import { useComfortLevel } from '@/context/comfort-provider'
 import { Button } from '@/components/ui/button'
 import {
@@ -30,7 +35,9 @@ type DisplayFormValues = z.infer<typeof displayFormSchema>
 
 export function DisplayForm() {
   const { comfort, setComfort } = useComfortLevel()
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
+  const authEmail = useAuthStore((s) => s.auth.user?.email)
+  const lastLang = useRef(lang)
 
   function tr(key: string, fallback: string) {
     const value = t(key)
@@ -44,9 +51,48 @@ export function DisplayForm() {
     defaultValues,
   })
 
+  useEffect(() => {
+    if (!authEmail) return
+    let cancelled = false
+    fetchMe(authEmail)
+      .then((me) => {
+        if (cancelled) return
+        const display = me.prefs.display as { comfort?: string } | undefined
+        if (
+          display &&
+          comfortLevels.includes(display.comfort as ComfortLevel)
+        ) {
+          form.reset({ comfort: display.comfort as ComfortLevel })
+        }
+      })
+      .catch(() => {
+        // Offline preview — keep defaults.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [authEmail, form])
+
+  // Persist language switches immediately (the switcher updates the UI).
+  useEffect(() => {
+    if (lastLang.current === lang) return
+    lastLang.current = lang
+    if (!authEmail) return
+    savePrefsPatch({ language: lang }, authEmail).catch(() => {
+      // Offline preview — the language still applies locally.
+    })
+  }, [lang, authEmail])
+
   function onSubmit(data: DisplayFormValues) {
     if (data.comfort !== comfort) setComfort(data.comfort)
-    showSubmittedData(data)
+    mutate(
+      () => savePrefsPatch({ display: data, language: lang }, authEmail),
+      () => toast.success('Display updated (preview)')
+    )
+      .then((result) => {
+        if (result) toast.success('Display updated')
+      })
+      .catch(() => toast.error('Could not save display settings'))
   }
 
   return (

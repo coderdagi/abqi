@@ -4,8 +4,8 @@
   File,
   Presentation,
   FileSpreadsheet,
+  ExternalLink,
 } from 'lucide-react'
-import { downloadDocument } from '@/lib/db'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -75,8 +75,18 @@ export function DocumentViewer({
   const isPdf = document.kind === 'pdf'
 
   function handleDownload() {
-    onDownload?.()
-    downloadDocument(document.id)
+    if (onDownload) {
+      onDownload()
+      return
+    }
+    // Fallback: ask the API for the file as a real attachment.
+    const a = window.document.createElement('a')
+    a.href = `${document.fileUrl}?download=1`
+    a.download = document.title
+    a.rel = 'noopener'
+    window.document.body.appendChild(a)
+    a.click()
+    a.remove()
   }
 
   const previewable = isPdf || document.kind === 'txt'
@@ -101,15 +111,19 @@ export function DocumentViewer({
               </p>
             </div>
           </div>
-          <div className='flex items-center gap-2'>
-            <Button
-              size='sm'
-              variant='outline'
-              onClick={() => {
-                onDownload?.()
-                downloadDocument(document.id)
-              }}
-            >
+          <div className='flex flex-wrap items-center gap-2'>
+            {previewable && (
+              <Button size='sm' variant='ghost' asChild>
+                <a
+                  href={document.fileUrl}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
+                  <ExternalLink className='me-1.5 size-4' /> Open
+                </a>
+              </Button>
+            )}
+            <Button size='sm' variant='outline' onClick={handleDownload}>
               <Download className='me-1.5 size-4' /> Download
             </Button>
           </div>
@@ -119,7 +133,7 @@ export function DocumentViewer({
             <div className='flex min-h-[400px] items-center justify-center rounded-2xl border border-border bg-background'>
               <iframe
                 src={document.fileUrl}
-                className='h-[500px] w-full rounded-xl border-0'
+                className='h-[60svh] min-h-[400px] w-full rounded-xl border-0 sm:h-[560px]'
                 title={document.title}
               />
             </div>

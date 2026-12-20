@@ -1,5 +1,5 @@
 /* Abki service worker — offline shell + stale-while-revalidate assets */
-const CACHE = 'abki-v1'
+const CACHE = 'abki-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg']
 
 self.addEventListener('install', (event) => {
@@ -27,6 +27,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  // Never intercept the API — PDFs, streams and live data must stay fresh.
+  if (url.pathname.startsWith('/api/')) return
 
   if (request.mode === 'navigate') {
     event.respondWith(
