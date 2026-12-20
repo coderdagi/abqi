@@ -456,7 +456,9 @@ export function LandingPage() {
                     </div>
 
                     <Button asChild variant='soft' className='mt-4 w-full'>
-                      <Link to='/teachers'>View profile</Link>
+                      <Link to='/teachers' search={{ teacher: teacher.id }}>
+                        View profile
+                      </Link>
                     </Button>
                   </div>
                 </article>

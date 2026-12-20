@@ -141,6 +141,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
               </span>
             </button>
             <div
+              aria-hidden={!expanded}
               className={cn(
                 'grid transition-all duration-300 ease-out motion-reduce:transition-none',
                 expanded

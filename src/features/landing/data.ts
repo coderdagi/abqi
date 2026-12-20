@@ -73,6 +73,7 @@ export const subjectCards: SubjectCard[] = [
 ]
 
 export type FeaturedTeacher = {
+  id: string
   name: string
   subject: string
   rating: number
@@ -86,6 +87,7 @@ export type FeaturedTeacher = {
 
 export const featuredTeachers: FeaturedTeacher[] = [
   {
+    id: 't1',
     name: 'Dawit Bekele',
     subject: 'Mathematics · Physics',
     rating: 4.9,
@@ -97,6 +99,7 @@ export const featuredTeachers: FeaturedTeacher[] = [
     badge: 'Exam prep',
   },
   {
+    id: 't2',
     name: 'Selamawit Girma',
     subject: 'English · Psychology',
     rating: 4.8,
@@ -108,6 +111,7 @@ export const featuredTeachers: FeaturedTeacher[] = [
     badge: 'Conversation',
   },
   {
+    id: 't4',
     name: 'Ruth Hailu',
     subject: 'Chemistry · Biology',
     rating: 4.9,

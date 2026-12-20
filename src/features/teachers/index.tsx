@@ -274,7 +274,7 @@ export function TeachersPage() {
   const route = getRouteApi('/_authenticated/teachers/')
   const navigate = route.useNavigate()
   // Landing subject cards link in as /teachers?subject=Physics.
-  const { subject: subjectParam } = route.useSearch()
+  const { subject: subjectParam, teacher: teacherParam } = route.useSearch()
 
   const [query, setQuery] = useState('')
   const [subject, setSubject] = useState(() =>
@@ -285,7 +285,10 @@ export function TeachersPage() {
   const [area, setArea] = useState('all')
   const [format, setFormat] = useState('all')
   const [sort, setSort] = useState<SortKey>('rating')
-  const [selected, setSelected] = useState<Teacher | null>(null)
+  // ?teacher=t1 (from the landing page) opens that profile straight away.
+  const [selected, setSelected] = useState<Teacher | null>(
+    () => seedTeachers.find((item) => item.id === teacherParam) ?? null
+  )
   const [requestOnOpen, setRequestOnOpen] = useState(false)
 
   // Live directory from the API, seed data when the backend is offline.
@@ -323,6 +326,7 @@ export function TeachersPage() {
     setSubject('all')
     setArea('all')
     setFormat('all')
+    navigate({ search: {}, replace: true })
   }
 
   const selectClass = cn(
