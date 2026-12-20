@@ -68,13 +68,13 @@
   --sidebar-ring: var(--ring);
 
   /* Elevation */
-  --shadow-soft:
+  --elev-soft:
     0 1px 2px rgb(23 22 29 / 0.04), 0 12px 30px -20px rgb(23 22 29 / 0.28);
-  --shadow-card:
+  --elev-card:
     0 1px 1px rgb(23 22 29 / 0.04), 0 22px 45px -32px rgb(23 22 29 / 0.35);
-  --shadow-float: 0 30px 70px -38px rgb(23 22 29 / 0.45);
-  --shadow-pill: 0 10px 24px -14px rgb(23 22 29 / 0.5);
-  --shadow-neon: 0 20px 50px -28px rgb(74 61 240 / 0.65);
+  --elev-float: 0 30px 70px -38px rgb(23 22 29 / 0.45);
+  --elev-pill: 0 10px 24px -14px rgb(23 22 29 / 0.5);
+  --elev-neon: 0 20px 50px -28px rgb(74 61 240 / 0.65);
 }
 
 .dark {
@@ -131,14 +131,14 @@
   --sidebar-border: #24242c;
   --sidebar-ring: var(--ring);
 
-  --shadow-soft:
+  --elev-soft:
     0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 45px -34px rgb(0 0 0 / 0.95);
-  --shadow-card:
+  --elev-card:
     0 1px 0 rgb(255 255 255 / 0.05) inset, 0 30px 60px -40px rgb(0 0 0 / 1);
-  --shadow-float:
+  --elev-float:
     0 40px 90px -40px rgb(0 0 0 / 1), 0 1px 0 rgb(255 255 255 / 0.06) inset;
-  --shadow-pill: 0 14px 30px -16px rgb(0 0 0 / 0.9);
-  --shadow-neon: 0 24px 60px -30px rgb(140 123 255 / 0.55);
+  --elev-pill: 0 14px 30px -16px rgb(0 0 0 / 0.9);
+  --elev-neon: 0 24px 60px -30px rgb(140 123 255 / 0.55);
 }
 
 @theme inline {
@@ -210,9 +210,9 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --shadow-soft: var(--shadow-soft);
-  --shadow-card: var(--shadow-card);
-  --shadow-float: var(--shadow-float);
-  --shadow-pill: var(--shadow-pill);
-  --shadow-neon: var(--shadow-neon);
+  --shadow-soft: var(--elev-soft);
+  --shadow-card: var(--elev-card);
+  --shadow-float: var(--elev-float);
+  --shadow-pill: var(--elev-pill);
+  --shadow-neon: var(--elev-neon);
 }
