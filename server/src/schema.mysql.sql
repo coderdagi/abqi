@@ -213,6 +213,16 @@ CREATE TABLE IF NOT EXISTS need_offers (
   CHECK (status IN ('sent', 'accepted', 'declined', 'withdrawn'))
 );
 
+CREATE TABLE IF NOT EXISTS thread_messages (
+  id         VARCHAR(64) PRIMARY KEY,
+  thread_id  VARCHAR(64) NOT NULL,
+  need_id    VARCHAR(64),
+  author     VARCHAR(16) NOT NULL,
+  body       TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK (author IN ('learner', 'teacher', 'system'))
+);
+
 CREATE TABLE IF NOT EXISTS need_reviews (
   id           VARCHAR(64) PRIMARY KEY,
   need_id      VARCHAR(64) NOT NULL,
@@ -282,3 +292,4 @@ CREATE INDEX idx_needs_subject ON learning_needs (subject);
 CREATE INDEX idx_offers_need ON need_offers (need_id);
 CREATE INDEX idx_offers_teacher ON need_offers (teacher_email);
 CREATE INDEX idx_reviews_teacher ON need_reviews (teacher_name);
+CREATE INDEX idx_thread_messages_thread ON thread_messages (thread_id, created_at);

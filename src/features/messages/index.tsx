@@ -1,0 +1,508 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, getRouteApi } from '@tanstack/react-router'
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarClock,
+  CheckCheck,
+  Coins,
+  Info,
+  MessageSquare,
+  Search,
+  Send,
+  Video,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth-store'
+import {
+  lastMessage,
+  sideForRole,
+  sortThreads,
+  threadsForUser,
+  unreadFor,
+  useThreadsStore,
+  type Thread,
+  type ThreadMessage,
+} from '@/stores/threads-store'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { initials, relativeTime, tintFor } from '@/features/needs/lib'
+
+function timeLabel(iso: string) {
+  return new Date(iso).toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+function dayLabel(iso: string) {
+  const date = new Date(iso)
+  const today = new Date()
+  const yesterday = new Date(Date.now() - 86_400_000)
+  const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
+  if (sameDay(date, today)) return 'Today'
+  if (sameDay(date, yesterday)) return 'Yesterday'
+  return date.toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
+}
+
+function groupByDay(messages: ThreadMessage[]) {
+  const groups: { day: string; items: ThreadMessage[] }[] = []
+  for (const message of messages) {
+    const day = dayLabel(message.at)
+    const last = groups[groups.length - 1]
+    if (last && last.day === day) last.items.push(message)
+    else groups.push({ day, items: [message] })
+  }
+  return groups
+}
+
+const QUICK_REPLIES: Record<'learner' | 'teacher', string[]> = {
+  learner: [
+    'Can we move this week’s lesson?',
+    'Which materials should I prepare?',
+    'Thank you — see you then!',
+  ],
+  teacher: [
+    'Here is the class link for our first lesson.',
+    'I sent the worksheet to your documents.',
+    'Can we move this week’s lesson?',
+  ],
+}
+
+function Bubble({
+  message,
+  mine,
+  otherName,
+}: {
+  message: ThreadMessage
+  mine: boolean
+  otherName: string
+}) {
+  if (message.from === 'system') {
+    return (
+      <div className='my-3 flex justify-center'>
+        <p className='max-w-[85%] rounded-full border border-border/70 bg-muted/60 px-3.5 py-1.5 text-center text-[0.72rem] text-muted-foreground'>
+          {message.body}
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className={cn('flex', mine ? 'justify-end' : 'justify-start')}>
+      <div className={cn('max-w-[85%] sm:max-w-[75%]', mine ? 'text-end' : 'text-start')}>
+        {!mine && (
+          <p className='mb-1 text-[0.68rem] font-semibold tracking-wide text-muted-foreground uppercase'>
+            {message.from === 'teacher' ? otherName : otherName}
+          </p>
+        )}
+        <div
+          className={cn(
+            'inline-block rounded-[1.25rem] px-4 py-2.5 text-sm leading-6 shadow-soft',
+            mine
+              ? 'rounded-br-md bg-primary text-primary-foreground'
+              : 'rounded-bl-md border border-border/70 bg-card text-foreground'
+          )}
+        >
+          {message.body}
+        </div>
+        <p className='mt-1 text-[0.68rem] text-muted-foreground'>{timeLabel(message.at)}</p>
+      </div>
+    </div>
+  )
+}
+
+function Conversation({
+  thread,
+  side,
+  isOps,
+  onBack,
+}: {
+  thread: Thread
+  side: 'learner' | 'teacher'
+  isOps: boolean
+  onBack: () => void
+}) {
+  const sendMessage = useThreadsStore((s) => s.sendMessage)
+  const markRead = useThreadsStore((s) => s.markRead)
+  const [draft, setDraft] = useState('')
+  const scroller = useRef<HTMLDivElement>(null)
+  const otherName = side === 'teacher' ? thread.learnerName : thread.teacherName
+  const groups = useMemo(() => groupByDay(thread.messages), [thread.messages])
+
+  useEffect(() => {
+    if (!isOps) markRead(thread.id, side)
+  }, [thread.id, side, isOps, markRead])
+
+  useEffect(() => {
+    const node = scroller.current
+    if (node) node.scrollTop = node.scrollHeight
+  }, [thread.messages.length, thread.id])
+
+  function send(body: string) {
+    if (isOps) return
+    if (!body.trim()) return
+    sendMessage(thread.id, side, body)
+    setDraft('')
+  }
+
+  return (
+    <div className='flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-border/70 bg-card shadow-soft'>
+      {/* header */}
+      <div className='flex items-start gap-3 border-b border-border/70 p-3 sm:p-4'>
+        <button
+          type='button'
+          onClick={onBack}
+          aria-label='Back to conversations'
+          className='grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted md:hidden'
+        >
+          <ArrowLeft className='size-4' />
+        </button>
+        <span
+          className={cn(
+            'grid size-10 shrink-0 place-items-center rounded-full text-xs font-semibold',
+            tintFor(otherName)
+          )}
+          aria-hidden
+        >
+          {initials(otherName)}
+        </span>
+        <div className='min-w-0 flex-1'>
+          <p className='truncate font-semibold'>{otherName}</p>
+          <p className='truncate text-xs text-muted-foreground'>{thread.needTitle}</p>
+          <div className='mt-1.5 flex flex-wrap items-center gap-1.5'>
+            <span
+              className={cn(
+                'rounded-full px-2 py-0.5 text-[0.65rem] font-semibold',
+                tintFor(thread.subject)
+              )}
+            >
+              {thread.subject}
+            </span>
+            <Badge variant='outline' className='gap-1 text-[0.65rem]'>
+              <Coins className='size-3' /> ETB {thread.priceEtb}
+            </Badge>
+            <Badge variant='outline' className='gap-1 text-[0.65rem]'>
+              <CalendarClock className='size-3' /> {thread.availability}
+            </Badge>
+          </div>
+        </div>
+        <Button asChild size='sm' variant='outline' className='hidden sm:inline-flex'>
+          <Link to='/needs' search={{ need: thread.needId }}>
+            View request
+          </Link>
+        </Button>
+      </div>
+
+      {isOps && (
+        <p className='flex items-center gap-2 border-b border-border/70 bg-tint-butter/50 px-4 py-2 text-xs text-warning'>
+          <Info className='size-3.5' /> Support view — conversations stay private between the
+          learner, the teacher and the parent. Posting is disabled.
+        </p>
+      )}
+
+      {/* messages */}
+      <div ref={scroller} className='min-h-0 flex-1 space-y-1 overflow-y-auto p-3 sm:p-4'>
+        {groups.map((group) => (
+          <div key={group.day}>
+            <div className='my-3 flex items-center gap-3'>
+              <span className='h-px flex-1 bg-border/70' />
+              <span className='text-[0.68rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase'>
+                {group.day}
+              </span>
+              <span className='h-px flex-1 bg-border/70' />
+            </div>
+            {group.items.map((message) => (
+              <Bubble
+                key={message.id}
+                message={message}
+                mine={message.from === side}
+                otherName={otherName}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+
+      {/* composer */}
+      {!isOps && (
+        <div className='space-y-2 border-t border-border/70 p-3 sm:p-4'>
+          <div className='flex flex-wrap gap-1.5'>
+            {QUICK_REPLIES[side].map((reply) => (
+              <button
+                key={reply}
+                type='button'
+                onClick={() => send(reply)}
+                className='rounded-full border border-border/70 bg-background px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground'
+              >
+                {reply}
+              </button>
+            ))}
+          </div>
+          <div className='flex items-end gap-2'>
+            <Textarea
+              rows={2}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault()
+                  send(draft)
+                  toast.success('Message sent')
+                }
+              }}
+              placeholder={`Message ${otherName.split(' ')[0]}…`}
+              className='min-h-11 flex-1 resize-none'
+              aria-label='Message'
+            />
+            <Button
+              onClick={() => {
+                send(draft)
+                toast.success('Message sent')
+              }}
+              disabled={!draft.trim()}
+              aria-label='Send message'
+              className='size-11 shrink-0 rounded-full p-0'
+            >
+              <Send className='size-4' />
+            </Button>
+          </div>
+          <p className='flex items-center gap-1.5 text-[0.68rem] text-muted-foreground'>
+            <CheckCheck className='size-3.5' /> Private to you, the other side and the Abki support
+            team. Never shared publicly.
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function MessagesPage() {
+  const route = getRouteApi('/_authenticated/messages/')
+  const { thread: threadParam } = route.useSearch()
+  const user = useAuthStore((s) => s.auth.user)
+  const threads = useThreadsStore((s) => s.threads)
+  const role = user?.role[0] ?? 'learner'
+  const email = user?.email
+  const isOps = role === 'admin' || role === 'owner'
+  const side = sideForRole(role)
+
+  const [query, setQuery] = useState('')
+  const [selectedId, setSelectedId] = useState<string | null>(threadParam ?? null)
+
+  const visible = useMemo(
+    () => sortThreads(threadsForUser(threads, email, role)),
+    [threads, email, role]
+  )
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return visible
+    return visible.filter(
+      (thread) =>
+        thread.needTitle.toLowerCase().includes(q) ||
+        thread.subject.toLowerCase().includes(q) ||
+        thread.learnerName.toLowerCase().includes(q) ||
+        thread.teacherName.toLowerCase().includes(q) ||
+        thread.messages.some((message) => message.body.toLowerCase().includes(q))
+    )
+  }, [visible, query])
+
+  const selected = visible.find((thread) => thread.id === selectedId) ?? null
+  const unread = unreadFor(visible, role)
+
+  return (
+    <>
+      <PageHeader
+        art='learning'
+        eyebrow='Messages'
+        title='One private thread per match'
+        description='Everything you agreed — price, first slot, class links and notes — stays in one conversation. Learners, parents and teachers only; never public.'
+        actions={
+          <>
+            {unread > 0 && (
+              <span className='rounded-full bg-tint-lilac px-3.5 py-1.5 text-sm font-semibold text-brand shadow-soft'>
+                {unread} unread
+              </span>
+            )}
+            <Link
+              to='/needs'
+              className='inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft transition-colors hover:text-foreground'
+            >
+              <MessageSquare className='size-4' /> Learning requests
+              <ArrowRight className='size-3.5' />
+            </Link>
+          </>
+        }
+      />
+
+      <main className='mx-auto w-full max-w-[92rem] p-4 sm:p-6 lg:p-8'>
+        <div className='grid gap-4 md:grid-cols-[20rem_1fr] lg:grid-cols-[23rem_1fr]'>
+          {/* thread list */}
+          <div
+            className={cn(
+              'flex min-h-0 flex-col gap-3 rounded-[1.75rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur',
+              selected && 'max-md:hidden'
+            )}
+          >
+            <div className='relative'>
+              <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder='Search conversations…'
+                className='ps-9'
+                aria-label='Search conversations'
+              />
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className='rounded-2xl border border-dashed border-border p-6 text-center'>
+                <p className='font-medium'>No conversations yet</p>
+                <p className='mt-1 text-sm text-muted-foreground'>
+                  A thread opens automatically the moment a learning request is matched.
+                </p>
+                <Button asChild size='sm' variant='outline' className='mt-3'>
+                  <Link to='/needs'>Go to requests</Link>
+                </Button>
+              </div>
+            ) : (
+              <ul className='max-h-[60svh] space-y-1 overflow-y-auto md:max-h-none'>
+                {filtered.map((thread) => {
+                  const last = lastMessage(thread)
+                  const other = side === 'teacher' ? thread.learnerName : thread.teacherName
+                  const unreadCount = isOps
+                    ? 0
+                    : side === 'teacher'
+                      ? thread.unread.teacher
+                      : thread.unread.learner
+                  const active = thread.id === selectedId
+                  return (
+                    <li key={thread.id}>
+                      <button
+                        type='button'
+                        onClick={() => setSelectedId(thread.id)}
+                        aria-current={active ? 'true' : undefined}
+                        className={cn(
+                          'flex w-full items-start gap-3 rounded-2xl p-2.5 text-start transition-colors',
+                          active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            'grid size-10 shrink-0 place-items-center rounded-full text-xs font-semibold',
+                            tintFor(other)
+                          )}
+                          aria-hidden
+                        >
+                          {initials(other)}
+                        </span>
+                        <span className='min-w-0 flex-1'>
+                          <span className='flex items-baseline justify-between gap-2'>
+                            <span className='truncate text-sm font-semibold'>{other}</span>
+                            <span
+                              className={cn(
+                                'shrink-0 text-[0.65rem]',
+                                active ? 'text-primary-foreground/70' : 'text-muted-foreground'
+                              )}
+                            >
+                              {last ? relativeTime(last.at) : ''}
+                            </span>
+                          </span>
+                          <span
+                            className={cn(
+                              'mt-0.5 line-clamp-1 block text-xs',
+                              active ? 'text-primary-foreground/75' : 'text-muted-foreground'
+                            )}
+                          >
+                            {last?.body}
+                          </span>
+                          <span className='mt-1 flex items-center gap-1.5'>
+                            <span
+                              className={cn(
+                                'rounded-full px-2 py-0.5 text-[0.6rem] font-semibold',
+                                active ? 'bg-primary-foreground/15 text-primary-foreground' : tintFor(thread.subject)
+                              )}
+                            >
+                              {thread.subject}
+                            </span>
+                            {unreadCount > 0 && (
+                              <span className='ms-auto grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-[0.6rem] font-bold text-white'>
+                                {unreadCount}
+                              </span>
+                            )}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+
+          {/* conversation */}
+          <div className={cn('flex min-h-[70svh] flex-col', !selected && 'max-md:hidden')}>
+            {selected ? (
+              <Conversation
+                key={selected.id}
+                thread={selected}
+                side={side}
+                isOps={isOps}
+                onBack={() => setSelectedId(null)}
+              />
+            ) : (
+              <div className='flex flex-1 flex-col items-center justify-center rounded-[1.75rem] border border-border/70 bg-card p-8 text-center shadow-soft'>
+                <img
+                  src='/images/brand/empty-state.webp'
+                  alt=''
+                  aria-hidden
+                  className='w-36 rounded-[1.5rem]'
+                />
+                <p className='mt-3 font-display text-lg font-semibold'>
+                  Pick a conversation
+                </p>
+                <p className='mt-1 max-w-sm text-sm text-muted-foreground'>
+                  Conversations open automatically when a teacher and learner agree on a request.
+                  {side === 'teacher'
+                    ? ' Approach a learner from the student-needs board to start one.'
+                    : ' Post a request and accept an approach to start one.'}
+                </p>
+                <div className='mt-4 flex flex-wrap justify-center gap-2'>
+                  <Button asChild variant='outline'>
+                    <Link to='/needs'>Open requests</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link to={side === 'teacher' ? '/needs' : '/teachers'}>
+                      {side === 'teacher' ? 'Find learners' : 'Find a teacher'}
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {!isOps && (
+          <p className='mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground'>
+            <span className='inline-flex items-center gap-1.5'>
+              <Video className='size-3.5' /> Class links are shared inside the thread, never in a
+              public feed.
+            </span>
+            <span className='inline-flex items-center gap-1.5'>
+              <CheckCheck className='size-3.5' /> A guardian added to the account sees the same
+              thread.
+            </span>
+          </p>
+        )}
+      </main>
+    </>
+  )
+}

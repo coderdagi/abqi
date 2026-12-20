@@ -150,4 +150,41 @@ describe('useNeedsStore', () => {
     expect(review.teacherName).toBe('Meron Tadesse')
     expect(review.stars).toBe(5)
   })
+
+  it('lets the teacher reply to a review and ops moderate it', async () => {
+    const store = await importNeedsStore()
+    const need = store.getState().postNeed(newNeed)
+    const offer = store.getState().sendOffer({ ...baseOffer, needId: need.id })
+    store.getState().acceptOffer(offer.id)
+
+    store.getState().leaveReview({
+      needId: need.id,
+      teacherId: 't11',
+      teacherName: 'Meron Tadesse',
+      by: 'Test Learner',
+      stars: 5,
+      text: 'Breathing technique fixed in three lessons.',
+    })
+
+    const review = store.getState().reviews[0]
+
+    store
+      .getState()
+      .replyToReview(review.id, 'Thank you — keep practising the warm-ups!')
+    const replied = store
+      .getState()
+      .reviews.find((item) => item.id === review.id)
+    expect(replied?.reply).toContain('warm-ups')
+    expect(replied?.replyAt).toBeTruthy()
+
+    store.getState().flagReview(review.id)
+    expect(
+      store.getState().reviews.find((item) => item.id === review.id)?.flagged
+    ).toBe(true)
+
+    store.getState().toggleReviewHidden(review.id)
+    expect(
+      store.getState().reviews.find((item) => item.id === review.id)?.hidden
+    ).toBe(true)
+  })
 })

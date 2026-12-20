@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { getRouteApi } from '@tanstack/react-router'
+import { Link, getRouteApi, useNavigate } from '@tanstack/react-router'
 import {
   Bookmark,
   ChevronRight,
@@ -7,6 +7,7 @@ import {
   Inbox,
   MapPin,
   Megaphone,
+  MessageSquare,
   Plus,
   Search,
   Send,
@@ -25,6 +26,7 @@ import {
   type LearningNeed,
 } from '@/stores/needs-store'
 import { useNotificationsStore } from '@/stores/notifications-store'
+import { useThreadsStore } from '@/stores/threads-store'
 import { areas, teachers } from '@/lib/db'
 import { DEMO_ACCOUNTS } from '@/lib/demo-accounts'
 import { cn } from '@/lib/utils'
@@ -44,6 +46,7 @@ import {
   OffersDialog,
   OfferStatusPill,
   PostNeedDialog,
+  ReviewCard,
   ReviewDialog,
 } from './components'
 import {
@@ -457,11 +460,14 @@ function TeacherView({
 }) {
   const needs = useNeedsStore((s) => s.needs)
   const offers = useNeedsStore((s) => s.offers)
+  const reviews = useNeedsStore((s) => s.reviews)
   const withdrawOffer = useNeedsStore((s) => s.withdrawOffer)
+  const ensureThread = useThreadsStore((s) => s.ensureThread)
+  const navigate = useNavigate()
   const teacher = useCurrentTeacher(email)
   const teacherEmail = email ?? 'teacher@abki.com'
 
-  const [tab, setTab] = useState<'board' | 'mine'>('board')
+  const [tab, setTab] = useState<'board' | 'mine' | 'reviews'>('board')
   const [query, setQuery] = useState('')
   const [subject, setSubject] = useState(() =>
     subjectParam && (needSubjects as readonly string[]).includes(subjectParam)
@@ -509,6 +515,40 @@ function TeacherView({
       need.status === 'open' && subjectMatches(need.subject, teacher.subjects)
   )
   const wonOffers = myOffers.filter((offer) => offer.status === 'accepted')
+  const myReviews = reviews
+    .filter(
+      (review) =>
+        review.teacherId === teacher.id || review.teacherName === teacher.name
+    )
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    )
+  const averageStars = myReviews.length
+    ? (
+        myReviews.reduce((sum, review) => sum + review.stars, 0) /
+        myReviews.length
+      ).toFixed(1)
+    : teacher.rating.toFixed(1)
+
+  /** Open (or create) the private thread for a matched request. */
+  function openThread(offerId: string) {
+    const offer = myOffers.find((item) => item.id === offerId)
+    const need = needs.find((item) => item.id === offer?.needId)
+    if (!offer || !need) return
+    const thread = ensureThread({
+      needId: need.id,
+      needTitle: need.title,
+      subject: need.subject,
+      learnerName: need.learnerName,
+      learnerEmail: need.learnerEmail,
+      teacherName: offer.teacherName,
+      teacherEmail: offer.teacherEmail,
+      priceEtb: offer.priceEtb,
+      availability: offer.availability,
+    })
+    navigate({ to: '/messages', search: { thread: thread.id } })
+  }
   const repliedRate = myOffers.length
     ? Math.round((wonOffers.length / myOffers.length) * 100)
     : 0
@@ -569,6 +609,12 @@ function TeacherView({
                 My approaches
                 <span className='rounded-full bg-background/70 px-1.5 text-xs'>
                   {myOffers.length}
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value='reviews' className='gap-1.5'>
+                Reviews
+                <span className='rounded-full bg-background/70 px-1.5 text-xs'>
+                  {myReviews.length}
                 </span>
               </TabsTrigger>
             </TabsList>
@@ -683,8 +729,17 @@ function TeacherView({
                           {offer.availability}
                         </p>
                       </div>
-                      <div className='flex items-center gap-2'>
+                      <div className='flex flex-wrap items-center gap-2'>
                         <OfferStatusPill status={offer.status} />
+                        {offer.status === 'accepted' && (
+                          <Button
+                            size='sm'
+                            className='gap-1.5'
+                            onClick={() => openThread(offer.id)}
+                          >
+                            <MessageSquare className='size-4' /> Message learner
+                          </Button>
+                        )}
                         {offer.status === 'sent' && (
                           <Button
                             size='sm'
@@ -702,6 +757,41 @@ function TeacherView({
                   )
                 })}
               </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value='reviews' className='mt-4 space-y-3'>
+            {myReviews.length === 0 ? (
+              <NeedsEmptyState
+                title='No reviews yet'
+                description='Reviews arrive after a matched learner finishes a lesson. Reply publicly to build trust with the next parent.'
+                action={
+                  <Button onClick={() => setTab('board')} className='gap-1.5'>
+                    Find a learner <ChevronRight className='size-4' />
+                  </Button>
+                }
+              />
+            ) : (
+              <>
+                <div className='flex flex-wrap items-center justify-between gap-2 rounded-[1.35rem] border border-border/70 bg-tint-lilac/40 p-4'>
+                  <p className='text-sm'>
+                    <span className='font-display text-xl font-semibold'>
+                      {averageStars}★
+                    </span>{' '}
+                    average from {myReviews.length} review
+                    {myReviews.length === 1 ? '' : 's'} · replies appear on your
+                    public profile
+                  </p>
+                  <Button asChild size='sm' variant='outline'>
+                    <Link to='/teachers' search={{ teacher: teacher.id }}>
+                      View public profile
+                    </Link>
+                  </Button>
+                </div>
+                {myReviews.map((review) => (
+                  <ReviewCard key={review.id} review={review} mode='teacher' />
+                ))}
+              </>
             )}
           </TabsContent>
         </Tabs>
@@ -761,6 +851,7 @@ function OpsView({
       : 'all'
   )
   const [selectedId, setSelectedId] = useState<string | null>(needParam ?? null)
+  const [tab, setTab] = useState<'requests' | 'reviews'>('requests')
 
   // /needs?need=need-1 (deep link) opens the moderation dialog.
   const selected = needs.find((need) => need.id === selectedId) ?? null
@@ -837,150 +928,194 @@ function OpsView({
           ]}
         />
 
-        <div className='flex flex-col gap-2 rounded-[1.5rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur lg:flex-row'>
-          <div className='relative flex-1'>
-            <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder='Search by learner, email, subject or title…'
-              className='ps-9'
-              aria-label='Search requests'
-            />
-          </div>
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value as typeof status)}
-            aria-label='Filter by status'
-            className='flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm lg:h-10 lg:w-44'
-          >
-            <option value='all'>All statuses</option>
-            <option value='open'>Open</option>
-            <option value='matched'>Matched</option>
-            <option value='closed'>Closed</option>
-          </select>
-          <select
-            value={subject}
-            onChange={(event) => setSubject(event.target.value)}
-            aria-label='Filter by subject'
-            className='flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm lg:h-10 lg:w-52'
-          >
-            <option value='all'>All subjects</option>
-            {needSubjects.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setTab(value as 'requests' | 'reviews')}
+        >
+          <TabsList className='h-auto max-w-full justify-start'>
+            <TabsTrigger value='requests' className='gap-1.5'>
+              Requests
+              <span className='rounded-full bg-background/70 px-1.5 text-xs'>
+                {needs.length}
+              </span>
+            </TabsTrigger>
+            <TabsTrigger value='reviews' className='gap-1.5'>
+              Reviews
+              <span className='rounded-full bg-background/70 px-1.5 text-xs'>
+                {reviews.length}
+              </span>
+            </TabsTrigger>
+          </TabsList>
 
-        {rows.length === 0 ? (
-          <NeedsEmptyState
-            title='No requests match'
-            description='Clear the filters or widen the status to see the full board.'
-            action={
-              <Button
-                variant='outline'
-                onClick={() => {
-                  setQuery('')
-                  setStatus('all')
-                  setSubject('all')
-                }}
+          <TabsContent value='requests' className='mt-4 space-y-4'>
+            <div className='flex flex-col gap-2 rounded-[1.5rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur lg:flex-row'>
+              <div className='relative flex-1'>
+                <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+                <Input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder='Search by learner, email, subject or title…'
+                  className='ps-9'
+                  aria-label='Search requests'
+                />
+              </div>
+              <select
+                value={status}
+                onChange={(event) =>
+                  setStatus(event.target.value as typeof status)
+                }
+                aria-label='Filter by status'
+                className='flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm lg:h-10 lg:w-44'
               >
-                Clear filters
-              </Button>
-            }
-          />
-        ) : (
-          <div className='grid gap-3 lg:grid-cols-2'>
-            {rows.map((need) => {
-              const count = offersFor(need.id, offers).filter(
-                (offer) => offer.status !== 'withdrawn'
-              ).length
-              return (
-                <article
-                  key={need.id}
-                  className='flex flex-col gap-3 rounded-[1.35rem] border border-border/70 bg-card p-4 shadow-soft'
-                >
-                  <div className='flex items-start justify-between gap-2'>
-                    <div className='flex min-w-0 items-start gap-3'>
-                      <span
-                        className={cn(
-                          'grid size-10 shrink-0 place-items-center rounded-full text-xs font-semibold',
-                          tintFor(need.learnerName)
-                        )}
-                        aria-hidden
-                      >
-                        {initials(need.learnerName)}
-                      </span>
-                      <div className='min-w-0'>
-                        <p className='truncate text-sm font-semibold'>
-                          {need.learnerName}
+                <option value='all'>All statuses</option>
+                <option value='open'>Open</option>
+                <option value='matched'>Matched</option>
+                <option value='closed'>Closed</option>
+              </select>
+              <select
+                value={subject}
+                onChange={(event) => setSubject(event.target.value)}
+                aria-label='Filter by subject'
+                className='flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm lg:h-10 lg:w-52'
+              >
+                <option value='all'>All subjects</option>
+                {needSubjects.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {rows.length === 0 ? (
+              <NeedsEmptyState
+                title='No requests match'
+                description='Clear the filters or widen the status to see the full board.'
+                action={
+                  <Button
+                    variant='outline'
+                    onClick={() => {
+                      setQuery('')
+                      setStatus('all')
+                      setSubject('all')
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                }
+              />
+            ) : (
+              <div className='grid gap-3 lg:grid-cols-2'>
+                {rows.map((need) => {
+                  const count = offersFor(need.id, offers).filter(
+                    (offer) => offer.status !== 'withdrawn'
+                  ).length
+                  return (
+                    <article
+                      key={need.id}
+                      className='flex flex-col gap-3 rounded-[1.35rem] border border-border/70 bg-card p-4 shadow-soft'
+                    >
+                      <div className='flex items-start justify-between gap-2'>
+                        <div className='flex min-w-0 items-start gap-3'>
+                          <span
+                            className={cn(
+                              'grid size-10 shrink-0 place-items-center rounded-full text-xs font-semibold',
+                              tintFor(need.learnerName)
+                            )}
+                            aria-hidden
+                          >
+                            {initials(need.learnerName)}
+                          </span>
+                          <div className='min-w-0'>
+                            <p className='truncate text-sm font-semibold'>
+                              {need.learnerName}
+                            </p>
+                            <p className='truncate text-xs text-muted-foreground'>
+                              {need.learnerEmail} · {need.forName}
+                            </p>
+                          </div>
+                        </div>
+                        <NeedStatusPill need={need} />
+                      </div>
+
+                      <div>
+                        <div className='flex flex-wrap items-center gap-2'>
+                          <span
+                            className={cn(
+                              'rounded-full px-2.5 py-1 text-[0.68rem] font-semibold',
+                              tintFor(need.subject)
+                            )}
+                          >
+                            {need.subject}
+                          </span>
+                          {need.urgent && (
+                            <Badge
+                              variant='outline'
+                              className='bg-tint-blush text-destructive'
+                            >
+                              Urgent
+                            </Badge>
+                          )}
+                          <span className='text-[0.68rem] text-muted-foreground'>
+                            {expiryLabel(need.expiresAt)}
+                          </span>
+                        </div>
+                        <p className='mt-1.5 line-clamp-2 text-sm font-semibold'>
+                          {need.title}
                         </p>
-                        <p className='truncate text-xs text-muted-foreground'>
-                          {need.learnerEmail} · {need.forName}
+                        <p className='mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground'>
+                          {need.goal}
                         </p>
                       </div>
-                    </div>
-                    <NeedStatusPill need={need} />
-                  </div>
 
-                  <div>
-                    <div className='flex flex-wrap items-center gap-2'>
-                      <span
-                        className={cn(
-                          'rounded-full px-2.5 py-1 text-[0.68rem] font-semibold',
-                          tintFor(need.subject)
-                        )}
-                      >
-                        {need.subject}
-                      </span>
-                      {need.urgent && (
-                        <Badge
+                      <div className='flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs'>
+                        <span className='inline-flex items-center gap-3 text-muted-foreground'>
+                          <span className='inline-flex items-center gap-1'>
+                            <Send className='size-3.5' /> {count} approaches
+                          </span>
+                          <span className='inline-flex items-center gap-1'>
+                            <UserRound className='size-3.5' />{' '}
+                            {LEVEL_LABEL[need.level]}
+                          </span>
+                          <span className='inline-flex items-center gap-1 font-semibold text-foreground'>
+                            ETB {need.budgetEtb}
+                          </span>
+                        </span>
+                        <Button
+                          size='sm'
                           variant='outline'
-                          className='bg-tint-blush text-destructive'
+                          onClick={() => setSelectedId(need.id)}
                         >
-                          Urgent
-                        </Badge>
-                      )}
-                      <span className='text-[0.68rem] text-muted-foreground'>
-                        {expiryLabel(need.expiresAt)}
-                      </span>
-                    </div>
-                    <p className='mt-1.5 line-clamp-2 text-sm font-semibold'>
-                      {need.title}
-                    </p>
-                    <p className='mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground'>
-                      {need.goal}
-                    </p>
-                  </div>
+                          Review
+                        </Button>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            )}
+          </TabsContent>
 
-                  <div className='flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs'>
-                    <span className='inline-flex items-center gap-3 text-muted-foreground'>
-                      <span className='inline-flex items-center gap-1'>
-                        <Send className='size-3.5' /> {count} approaches
-                      </span>
-                      <span className='inline-flex items-center gap-1'>
-                        <UserRound className='size-3.5' />{' '}
-                        {LEVEL_LABEL[need.level]}
-                      </span>
-                      <span className='inline-flex items-center gap-1 font-semibold text-foreground'>
-                        ETB {need.budgetEtb}
-                      </span>
-                    </span>
-                    <Button
-                      size='sm'
-                      variant='outline'
-                      onClick={() => setSelectedId(need.id)}
-                    >
-                      Review
-                    </Button>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        )}
+          <TabsContent value='reviews' className='mt-4 space-y-3'>
+            {reviews.length === 0 ? (
+              <NeedsEmptyState
+                title='No reviews on the board yet'
+                description='Reviews appear after a matched learner finishes a lesson. Flag a review to hold it for a human decision, or hide one that breaks the rules.'
+              />
+            ) : (
+              reviews
+                .slice()
+                .sort(
+                  (a, b) =>
+                    new Date(b.createdAt).getTime() -
+                    new Date(a.createdAt).getTime()
+                )
+                .map((review) => (
+                  <ReviewCard key={review.id} review={review} mode='ops' />
+                ))
+            )}
+          </TabsContent>
+        </Tabs>
       </main>
 
       <ModerateNeedDialog

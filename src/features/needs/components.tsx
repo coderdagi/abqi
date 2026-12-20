@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
   BadgeCheck,
@@ -21,8 +22,10 @@ import {
   useNeedsStore,
   type LearningNeed,
   type NeedOffer,
+  type NeedReview,
 } from '@/stores/needs-store'
 import { useNotificationsStore } from '@/stores/notifications-store'
+import { useThreadsStore } from '@/stores/threads-store'
 import type { Teacher } from '@/lib/db'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -213,6 +216,13 @@ export function MyNeedCard({
               : '—'}
         </span>
         <div className='flex flex-wrap gap-2'>
+          {need.status === 'matched' && need.threadId && (
+            <Button asChild size='sm' variant='outline' className='gap-1.5'>
+              <Link to='/messages' search={{ thread: need.threadId }}>
+                <MessageSquare className='size-4' /> Message
+              </Link>
+            </Button>
+          )}
           {reviewDue && (
             <Button
               size='sm'
@@ -355,6 +365,9 @@ export function OffersDialog({
   const acceptOffer = useNeedsStore((s) => s.acceptOffer)
   const declineOffer = useNeedsStore((s) => s.declineOffer)
   const completeNeed = useNeedsStore((s) => s.completeNeed)
+  const closeNeed = useNeedsStore((s) => s.closeNeed)
+  const updateNeed = useNeedsStore((s) => s.updateNeed)
+  const ensureThread = useThreadsStore((s) => s.ensureThread)
   const addNotification = useNotificationsStore((s) => s.addNotification)
 
   if (!need) return null
@@ -364,9 +377,22 @@ export function OffersDialog({
 
   function accept(offer: NeedOffer) {
     acceptOffer(offer.id)
+    // A match opens the private thread both sides use from now on.
+    const thread = ensureThread({
+      needId: need!.id,
+      needTitle: need!.title,
+      subject: need!.subject,
+      learnerName: need!.learnerName,
+      learnerEmail: need!.learnerEmail,
+      teacherName: offer.teacherName,
+      teacherEmail: offer.teacherEmail,
+      priceEtb: offer.priceEtb,
+      availability: offer.availability,
+    })
+    updateNeed(need!.id, { threadId: thread.id })
     addNotification({
       title: `${offer.teacherName} is your teacher`,
-      body: `You accepted their approach for “${need?.title}”. They will confirm the first lesson slot.`,
+      body: `You accepted their approach for “${need?.title}”. A private thread is open — confirm the first lesson there.`,
       kind: 'need',
       createdAt: new Date().toISOString(),
     })
@@ -407,6 +433,11 @@ export function OffersDialog({
                 bookings.
               </p>
               <div className='flex flex-wrap gap-2'>
+                <Button asChild size='sm' className='gap-1.5'>
+                  <Link to='/messages' search={{ thread: need.threadId }}>
+                    <MessageSquare className='size-4' /> Open conversation
+                  </Link>
+                </Button>
                 <Button
                   size='sm'
                   variant='outline'
@@ -419,20 +450,40 @@ export function OffersDialog({
                 >
                   Mark lesson completed
                 </Button>
-                <Button size='sm' onClick={onReview} className='gap-1.5'>
+                <Button
+                  size='sm'
+                  variant='outline'
+                  onClick={onReview}
+                  className='gap-1.5'
+                >
                   <Star className='size-4' /> Review{' '}
                   {accepted.teacherName.split(' ')[0]}
                 </Button>
               </div>
             </div>
           ) : (
-            <div className='flex items-center justify-between gap-2'>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
               <p className='text-sm font-semibold'>
                 {live.length} approach{live.length === 1 ? '' : 'es'} received
               </p>
-              <span className='text-xs text-muted-foreground'>
-                Teachers reply fastest in the first 24h
-              </span>
+              <div className='flex items-center gap-2'>
+                <span className='text-xs text-muted-foreground'>
+                  Teachers reply fastest in the first 24h
+                </span>
+                <Button
+                  size='sm'
+                  variant='ghost'
+                  onClick={() => {
+                    closeNeed(need.id)
+                    toast.success(
+                      'Request closed — teachers can no longer approach'
+                    )
+                    onOpenChange(false)
+                  }}
+                >
+                  Close request
+                </Button>
+              </div>
             </div>
           )}
 
@@ -1247,5 +1298,149 @@ export function NeedsStats({
         </div>
       ))}
     </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Review lifecycle: teacher reply + ops moderation                   */
+/* ------------------------------------------------------------------ */
+
+export function ReviewCard({
+  review,
+  mode,
+}: {
+  review: NeedReview
+  mode: 'teacher' | 'ops'
+}) {
+  const replyToReview = useNeedsStore((s) => s.replyToReview)
+  const flagReview = useNeedsStore((s) => s.flagReview)
+  const addNotification = useNotificationsStore((s) => s.addNotification)
+  const toggleReviewHidden = useNeedsStore((s) => s.toggleReviewHidden)
+  const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState(review.reply ?? '')
+
+  return (
+    <article className='rounded-[1.35rem] border border-border/70 bg-card p-4 shadow-soft'>
+      <div className='flex flex-wrap items-start justify-between gap-2'>
+        <div>
+          <p className='text-sm font-semibold'>{review.by}</p>
+          <div className='mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
+            <Stars value={review.stars} />
+            <span>· {relativeTime(review.createdAt)}</span>
+            <span>· about “{review.teacherName}”</span>
+          </div>
+        </div>
+        <div className='flex flex-wrap items-center gap-1.5'>
+          {review.hidden && (
+            <Badge variant='outline' className='bg-muted text-muted-foreground'>
+              Hidden
+            </Badge>
+          )}
+          {review.flagged && (
+            <Badge variant='outline' className='bg-tint-blush text-destructive'>
+              Flagged
+            </Badge>
+          )}
+          {review.reply && (
+            <Badge variant='outline' className='bg-tint-mint text-success'>
+              Replied
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      <p className='mt-2 text-sm leading-6'>{review.text}</p>
+
+      {review.reply && (
+        <div className='mt-3 rounded-xl border-s-2 border-brand/40 bg-muted/40 p-3'>
+          <p className='text-[0.68rem] font-semibold tracking-[0.12em] text-brand uppercase'>
+            Reply from {review.teacherName} ·{' '}
+            {relativeTime(review.replyAt ?? review.createdAt)}
+          </p>
+          <p className='mt-1 text-sm leading-6'>{review.reply}</p>
+        </div>
+      )}
+
+      {mode === 'teacher' && !review.reply && (
+        <div className='mt-3 space-y-2'>
+          {open ? (
+            <>
+              <Textarea
+                rows={3}
+                maxLength={280}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder='Reply publicly — thank the learner, explain what changed, or invite them back.'
+                aria-label='Reply to review'
+              />
+              <div className='flex flex-wrap gap-2'>
+                <Button
+                  size='sm'
+                  onClick={() => {
+                    if (draft.trim().length < 8) {
+                      toast.error('Write a short reply first')
+                      return
+                    }
+                    replyToReview(review.id, draft)
+                    addNotification({
+                      title: 'Your teacher replied to your review',
+                      body: `${review.teacherName} answered the review you left after your lesson.`,
+                      kind: 'need',
+                      createdAt: new Date().toISOString(),
+                    })
+                    setOpen(false)
+                    toast.success('Reply published on your profile')
+                  }}
+                >
+                  Publish reply
+                </Button>
+                <Button
+                  size='sm'
+                  variant='ghost'
+                  onClick={() => setOpen(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </>
+          ) : (
+            <Button size='sm' variant='outline' onClick={() => setOpen(true)}>
+              Reply publicly
+            </Button>
+          )}
+        </div>
+      )}
+
+      {mode === 'ops' && (
+        <div className='mt-3 flex flex-wrap gap-2'>
+          <Button
+            size='sm'
+            variant='outline'
+            onClick={() => {
+              flagReview(review.id)
+              toast.success(
+                review.flagged ? 'Flag cleared' : 'Flagged for moderation'
+              )
+            }}
+          >
+            {review.flagged ? 'Clear flag' : 'Flag review'}
+          </Button>
+          <Button
+            size='sm'
+            variant='outline'
+            onClick={() => {
+              toggleReviewHidden(review.id)
+              toast.success(
+                review.hidden
+                  ? 'Review restored to the profile'
+                  : 'Review hidden from the profile'
+              )
+            }}
+          >
+            {review.hidden ? 'Restore review' : 'Hide from profile'}
+          </Button>
+        </div>
+      )}
+    </article>
   )
 }

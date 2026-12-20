@@ -4,6 +4,7 @@ import {
   Bell,
   ChevronsUpDown,
   LogOut,
+  MessagesSquare,
   Settings,
   Sparkles,
 } from 'lucide-react'
@@ -24,6 +25,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { MessagesButton } from '@/components/messages-button'
 import { NotificationBell } from '@/components/notification-bell'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
@@ -109,6 +111,12 @@ export function NavUser({ user }: NavUserProps) {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
+                    <Link to='/messages'>
+                      <MessagesSquare />
+                      Messages
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
                     <Link to='/settings/notifications'>
                       <Bell />
                       Notifications
@@ -127,6 +135,7 @@ export function NavUser({ user }: NavUserProps) {
             </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
+        <MessagesButton />
         <NotificationBell />
       </div>
 

@@ -3,18 +3,19 @@ import { Link, useLocation } from '@tanstack/react-router'
 import {
   Baby,
   Bell,
-  CalendarDays,
   FileText,
   Flag,
   Inbox,
   LayoutDashboard,
   Megaphone,
+  MessagesSquare,
   MoreHorizontal,
   Search,
   UsersRound,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useNotificationsStore } from '@/stores/notifications-store'
+import { unreadFor, useThreadsStore } from '@/stores/threads-store'
 import { cn } from '@/lib/utils'
 import { MobileMoreSheet } from '@/components/mobile-more-sheet'
 
@@ -26,25 +27,24 @@ const ITEMS: Record<
     { label: 'Home', url: '/dashboard', icon: LayoutDashboard },
     { label: 'Teachers', url: '/teachers', icon: Search },
     { label: 'Needs', url: '/needs', icon: Megaphone },
-    { label: 'Alerts', url: '/notifications', icon: Bell },
+    { label: 'Messages', url: '/messages', icon: MessagesSquare },
   ],
   teacher: [
     { label: 'Home', url: '/dashboard', icon: LayoutDashboard },
-    { label: 'Requests', url: '/requests', icon: Inbox },
     { label: 'Needs', url: '/needs', icon: Megaphone },
-    { label: 'Alerts', url: '/notifications', icon: Bell },
+    { label: 'Requests', url: '/requests', icon: Inbox },
+    { label: 'Messages', url: '/messages', icon: MessagesSquare },
   ],
   parent: [
     { label: 'Home', url: '/dashboard', icon: LayoutDashboard },
     { label: 'Children', url: '/children', icon: Baby },
     { label: 'Needs', url: '/needs', icon: Megaphone },
-    { label: 'Alerts', url: '/notifications', icon: Bell },
+    { label: 'Messages', url: '/messages', icon: MessagesSquare },
   ],
   admin: [
     { label: 'Overview', url: '/admin', icon: LayoutDashboard },
-    { label: 'Bookings', url: '/admin/bookings', icon: CalendarDays },
     { label: 'Needs', url: '/needs', icon: Megaphone },
-    { label: 'Alerts', url: '/notifications', icon: Bell },
+    { label: 'Messages', url: '/messages', icon: MessagesSquare },
   ],
   owner: [
     { label: 'Overview', url: '/admin', icon: Flag },
@@ -62,6 +62,8 @@ export function MobileBottomBar() {
     return raw === 'user' ? 'learner' : raw
   })
   const unread = useNotificationsStore((s) => s.unreadCount)
+  const threads = useThreadsStore((s) => s.threads)
+  const unreadMessages = unreadFor(threads, role ?? undefined)
 
   if (!role) return null
   const items = ITEMS[role] ?? ITEMS.learner
@@ -97,6 +99,11 @@ export function MobileBottomBar() {
                     {item.url === '/notifications' && unread > 0 && (
                       <span className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white shadow-sm'>
                         {unread > 9 ? '9+' : unread}
+                      </span>
+                    )}
+                    {item.url === '/messages' && unreadMessages > 0 && (
+                      <span className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white shadow-sm'>
+                        {unreadMessages > 9 ? '9+' : unreadMessages}
                       </span>
                     )}
                   </span>

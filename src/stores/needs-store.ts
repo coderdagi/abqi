@@ -45,6 +45,8 @@ export type LearningNeed = {
   reviewed?: boolean
   urgent?: boolean
   views: number
+  /** Conversation opened when the request was matched. */
+  threadId?: string
 }
 
 export type NeedOffer = {
@@ -71,6 +73,13 @@ export type NeedReview = {
   stars: number
   text: string
   createdAt: string
+  /** The teacher's public answer to the review. */
+  reply?: string
+  replyAt?: string
+  /** Ops moderation: flagged reviews wait for a human decision. */
+  flagged?: boolean
+  /** Hidden reviews stay on the record but leave the public profile. */
+  hidden?: boolean
 }
 
 /** Subjects a need can be posted under — wider than the directory list. */
@@ -299,6 +308,28 @@ const seedNeeds: LearningNeed[] = [
     views: 23,
   },
   {
+    id: 'need-10',
+    title: 'Grade 9 maths — weekly catch-up after school',
+    subject: 'Mathematics',
+    level: 'intermediate',
+    goal: 'Selam’s daughter needs a steady weekly lesson for grade 9 maths. Fractions and word problems are the weak spots, and we want the worksheet marked before the next class.',
+    format: 'online',
+    area: 'Sarbet, Addis Ababa',
+    budgetEtb: 450,
+    frequency: 'Once a week',
+    schedule: 'Tuesdays 6:30–7:30 PM',
+    learnerName: 'Selam T.',
+    learnerEmail: 'parent@abki.com',
+    forName: 'Hana (age 14)',
+    status: 'matched',
+    createdAt: hoursAgo(120),
+    expiresAt: daysFromNow(3),
+    matchedOfferId: 'offer-10a',
+    matchedTeacherName: 'Dawit Bekele',
+    threadId: 'th-2',
+    views: 19,
+  },
+  {
     id: 'need-9',
     title: 'Chemistry grade 12 — organic chemistry revision',
     subject: 'Chemistry',
@@ -460,6 +491,21 @@ const seedOffers: NeedOffer[] = [
     createdAt: hoursAgo(11),
   },
   {
+    id: 'offer-10a',
+    needId: 'need-10',
+    teacherId: 't1',
+    teacherName: 'Dawit Bekele',
+    teacherEmail: 'teacher@abki.com',
+    rating: 4.9,
+    priceEtb: 450,
+    availability: 'Tuesdays 6:30–7:30 PM · online',
+    message:
+      'I teach grade 9 maths every week and always mark the worksheet before the next lesson. We start with fractions, then word problems with past-paper questions.',
+    format: 'online',
+    status: 'accepted',
+    createdAt: hoursAgo(118),
+  },
+  {
     id: 'offer-9a',
     needId: 'need-9',
     teacherId: 't4',
@@ -616,6 +662,9 @@ type NeedsState = Persisted & {
   declineOffer: (offerId: string) => void
   completeNeed: (needId: string) => void
   leaveReview: (input: Omit<NeedReview, 'id' | 'createdAt'>) => void
+  replyToReview: (reviewId: string, reply: string) => void
+  flagReview: (reviewId: string) => void
+  toggleReviewHidden: (reviewId: string) => void
   reset: () => void
 }
 
@@ -753,6 +802,38 @@ export const useNeedsStore = create<NeedsState>()((set, get) => {
       set({ reviews: [review, ...get().reviews], needs })
       snapshot()
       syncReview(review)
+    },
+
+    replyToReview: (reviewId, reply) => {
+      const reviews = get().reviews.map((review) =>
+        review.id === reviewId
+          ? {
+              ...review,
+              reply: reply.trim(),
+              replyAt: new Date().toISOString(),
+            }
+          : review
+      )
+      set({ reviews })
+      snapshot()
+    },
+
+    flagReview: (reviewId) => {
+      const reviews = get().reviews.map((review) =>
+        review.id === reviewId
+          ? { ...review, flagged: !review.flagged }
+          : review
+      )
+      set({ reviews })
+      snapshot()
+    },
+
+    toggleReviewHidden: (reviewId) => {
+      const reviews = get().reviews.map((review) =>
+        review.id === reviewId ? { ...review, hidden: !review.hidden } : review
+      )
+      set({ reviews })
+      snapshot()
     },
 
     reset: () => {

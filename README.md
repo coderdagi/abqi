@@ -26,6 +26,8 @@ Abki is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring
 - **Role-aware dashboards**: Learner, Parent, Teacher, and Admin views with shared shell (`AuthenticatedLayout`)
 - **Parent workflow**: Manage child accounts (`/children`), view bookings (`/bookings`), payments (`/payments`), and progress (`/progress`)
 - **Teacher marketplace**: Browse verified teachers (`/teachers`) with filters for subject, area, and format (online / in-person in Addis Ababa)
+- **Messages** (`/messages`): one private thread per match — learner (or parent) and teacher share price, first slot, class links and notes; admins get a read-only support view. Unread counts in the header, sidebar and mobile tab bar
+- **Review lifecycle**: learners rate a matched teacher after the lesson, the teacher replies publicly from `Reviews` on the needs page, and ops can flag or hide a review from the request board
 - **Student needs** (`/needs`): the reverse marketplace — a learner posts what they want to learn (“a vocal teacher”, “grade 11 mechanics”, “guitar for a 10-year-old”), teachers read the board and approach with a price, a first slot and a plan, the learner accepts one, and the lesson is reviewed afterwards
 - **Lessons**: Upcoming class links and past lesson notes, homework, attendance, and ratings (`/lessons`)
 - **Bookings**: Full booking lifecycle — requested → accepted → payment → verification → confirmed → completed (`/bookings`)
@@ -169,10 +171,13 @@ route in `src/routes/_authenticated/needs/index.tsx`.
 **API** — `GET/POST /api/needs`, `PATCH /api/needs/:id`,
 `POST /api/needs/:id/offers`, `PATCH /api/needs/:id/offers/:offerId`,
 `POST /api/needs/:id/reviews` (`server/src/routes/needs.ts`, tables
-`learning_needs`, `need_offers`, `need_reviews`).
+`learning_needs`, `need_offers`, `need_reviews`); `GET /api/threads/:threadId`
+and `POST /api/threads/:needId/messages` (`server/src/routes/threads.ts`, table
+`thread_messages`).
 
 **Deep links** — `/needs?subject=Vocal%20%26%20singing` pre-fills the subject,
-`/needs?need=need-2` opens that request (the landing page links both).
+`/needs?need=need-2` opens that request, `/messages?thread=th-1` opens that
+conversation (the landing page links the first two).
 
 ---
 
@@ -240,6 +245,7 @@ All routes are file-based via TanStack Router (`src/routes/`).
 | `/learn`          | Learner learning hub                                   |
 | `/teachers`       | Teacher search                                         |
 | `/needs`          | Student needs board (post, approach, match, review)    |
+| `/messages`       | Matched-request conversations (learner ↔ teacher)      |
 | `/bookings`       | Booking lifecycle                                      |
 | `/children`       | Parent: child accounts                                 |
 | `/payments`       | Payment history                                        |

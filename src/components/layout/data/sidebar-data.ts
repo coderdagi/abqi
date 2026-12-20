@@ -17,6 +17,7 @@ import {
   History,
   Inbox,
   LayoutDashboard,
+  MessagesSquare,
   Megaphone,
   Radio,
   Search,
@@ -148,6 +149,7 @@ export const sidebarData: SidebarData = {
     {
       title: 'Workspace',
       items: [
+        { title: 'Messages', url: '/messages', icon: MessagesSquare },
         {
           title: 'Tasks',
           url: '/tasks',

@@ -273,6 +273,16 @@ function TeacherProfile({
                     </span>
                   </div>
                   <p className='mt-1 text-muted-foreground'>{review.text}</p>
+                  {review.reply && (
+                    <div className='mt-2 rounded-lg border-s-2 border-brand/40 bg-card/70 p-2.5'>
+                      <p className='text-[0.65rem] font-semibold tracking-[0.12em] text-brand uppercase'>
+                        {teacher.name.split(' ')[0]} replied
+                      </p>
+                      <p className='mt-0.5 text-sm text-muted-foreground'>
+                        {review.reply}
+                      </p>
+                    </div>
+                  )}
                   <p className='mt-1 text-[0.68rem] font-semibold tracking-wide text-brand uppercase'>
                     From a matched request
                   </p>
