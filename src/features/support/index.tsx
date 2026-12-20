@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import {
-  ArrowRight,
   Flag,
+  HeartHandshake,
   Inbox,
   MessageSquare,
   Plus,
@@ -17,7 +17,6 @@ import {
   repliesFor,
   useSupportStore,
   type SupportKind,
-  type SupportPost,
   type SupportRoom,
 } from '@/stores/support-store'
 import { subjects } from '@/lib/db'
@@ -25,7 +24,6 @@ import { DEMO_ACCOUNTS } from '@/lib/demo-accounts'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHeader } from '@/components/dashboard/page-header'
 import {
   AskDialog,
@@ -83,10 +81,12 @@ function RoomView({
   room,
   viewer,
   postParam,
+  switcher,
 }: {
   room: SupportRoom
   viewer: Viewer
   postParam?: string
+  switcher?: React.ReactNode
 }) {
   const posts = useSupportStore((s) => s.posts)
   const replies = useSupportStore((s) => s.replies)
@@ -149,6 +149,7 @@ function RoomView({
         description={meta.description}
         actions={
           <>
+            {switcher}
             <Button onClick={() => setAskOpen(true)} className='gap-1.5'>
               <Plus className='size-4' />
               {room === 'students' ? 'Ask your circle' : 'Post to the lounge'}
@@ -436,41 +437,38 @@ export function SupportPage() {
 
   if (isOps) {
     return (
-      <>
-        <div className='mx-auto w-full max-w-[92rem] px-4 sm:px-6 lg:px-8'>
-          <Tabs
-            value={room}
-            onValueChange={(value) => setRoom(value as SupportRoom)}
-          >
-            <TabsList className='mt-4 h-auto max-w-full justify-start'>
-              <TabsTrigger value='students' className='gap-1.5'>
-                <Users className='size-4' /> Students helping students
-              </TabsTrigger>
-              <TabsTrigger value='teachers' className='gap-1.5'>
-                <Flag className='size-4' /> Teachers supporting teachers
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value={room} className='mt-0'>
-              <RoomView room={room} viewer={viewer} postParam={postParam} />
-            </TabsContent>
-          </Tabs>
-        </div>
-      </>
+      <RoomView
+        room={room}
+        viewer={viewer}
+        postParam={postParam}
+        switcher={
+          <div className='inline-flex rounded-full border border-border/70 bg-card/80 p-1 shadow-soft'>
+            {(['students', 'teachers'] as const).map((option) => (
+              <button
+                key={option}
+                type='button'
+                onClick={() => setRoom(option)}
+                aria-pressed={room === option}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
+                  room === option
+                    ? 'bg-brand text-brand-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {option === 'students' ? (
+                  <Users className='size-3.5' />
+                ) : (
+                  <HeartHandshake className='size-3.5' />
+                )}
+                {option === 'students' ? 'Students' : 'Teachers'}
+              </button>
+            ))}
+          </div>
+        }
+      />
     )
   }
 
   return <RoomView room={room} viewer={viewer} postParam={postParam} />
 }
-
-/** Inline link used by the help centre and the dashboards. */
-export function SupportLink({ room }: { room?: SupportRoom }) {
-  return (
-    <Button asChild size='sm' variant='outline' className='gap-1.5'>
-      <a href={`/support${room ? `?room=${room}` : ''}`}>
-        Peer support <ArrowRight className='size-4' />
-      </a>
-    </Button>
-  )
-}
-
-export type { SupportPost }
