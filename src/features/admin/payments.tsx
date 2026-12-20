@@ -97,7 +97,7 @@ export function AdminPayments() {
         subtitle='Receipts waiting for verification — target 12 hours.'
       />
       <PageMain>
-        <div className='flex items-start gap-3 rounded-2xl border border-warning/30 bg-[#fff1cf]/40 p-4 text-sm'>
+        <div className='flex items-start gap-3 rounded-2xl border border-warning/30 bg-tint-butter/40 p-4 text-sm'>
           <ShieldCheck className='mt-0.5 size-4 shrink-0 text-warning' />
           <p>
             Check the real account statement before verifying.{' '}

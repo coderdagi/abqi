@@ -37,7 +37,7 @@ function AdminLayout() {
   return (
     <div className='min-h-svh'>
       <nav
-        className='flex gap-1 overflow-x-auto border-b bg-background/90 px-4 py-2 backdrop-blur sm:px-6 lg:px-10'
+        className='flex gap-1 overflow-x-auto border-b border-border/60 bg-background/70 px-4 py-2 backdrop-blur sm:px-6 lg:px-10'
         aria-label='Admin sections'
       >
         {sections.map((section) => (

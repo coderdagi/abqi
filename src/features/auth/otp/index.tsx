@@ -13,9 +13,9 @@ import { OtpForm } from './components/otp-form'
 export function Otp() {
   return (
     <AuthLayout>
-      <Card className='max-w-md gap-4'>
+      <Card className='w-full max-w-md gap-5 rounded-[1.75rem] border-0 shadow-none glass-panel'>
         <CardHeader>
-          <CardTitle className='text-base tracking-tight'>
+          <CardTitle className='text-2xl tracking-tight'>
             Two-factor Authentication
           </CardTitle>
           <CardDescription>
@@ -31,7 +31,7 @@ export function Otp() {
             Haven't received it?{' '}
             <Link
               to='/sign-in'
-              className='underline underline-offset-4 hover:text-primary'
+              className='font-semibold text-brand underline-offset-4 hover:underline'
             >
               Resend a new code.
             </Link>

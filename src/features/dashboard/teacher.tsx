@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   ClipboardList,
   Clock3,
@@ -9,13 +10,14 @@ import {
   Star,
   Users,
   Video,
+  Wallet,
 } from 'lucide-react'
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
-  Area,
-  AreaChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -29,6 +31,14 @@ import {
   CHART_TOOLTIP,
   InsightCard,
 } from '@/components/charts/insight-card'
+import {
+  LessonHero,
+  ListRow,
+  NoteCard,
+  StatusBadge,
+} from '@/components/dashboard/cards'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { StatTile } from '@/components/dashboard/stat-tile'
 
 const earningsTrend = [
   { week: 'W1', etb: 3200 },
@@ -53,351 +63,315 @@ const lessonsPerWeek = [
 ]
 
 const lessons = [
-  ['Hana', 'Mathematics', '15 Dec', 'Confirmed', 'bg-[#dff4e8] text-success'],
-  [
-    'Mimi',
-    'English',
-    '18 Dec',
-    'Awaiting payment',
-    'bg-[#fff1cf] text-warning',
-  ],
-  ['Miki', 'Guitar', '12 Dec', 'Completed', 'bg-muted text-muted-foreground'],
-]
+  ['Hana', 'Mathematics', '15 Dec', 'Confirmed', 'success'],
+  ['Mimi', 'English', '18 Dec', 'Awaiting payment', 'warning'],
+  ['Miki', 'Guitar', '12 Dec', 'Completed', 'muted'],
+] as const
 
 const submissions = [
-  ['Hana · Worksheet 3', 'Due today'],
-  ['Miki · Worksheet 2', 'Due Friday'],
-  ['Mimi · Reading log', 'Submitted · review'],
-]
+  ['Hana · Worksheet 3', 'Due today', 'warning'],
+  ['Miki · Worksheet 2', 'Due Friday', 'muted'],
+  ['Mimi · Reading log', 'Submitted · review', 'success'],
+] as const
 
 export function TeacherDashboard({ name }: { name: string }) {
   return (
-    <>
-      <header className='border-b bg-background/90 px-6 py-5 backdrop-blur lg:px-10'>
-        <div className='flex items-center justify-between gap-4'>
-          <div>
-            <p className='text-sm font-semibold text-teal'>Teacher dashboard</p>
-            <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
-              Welcome back, {name}
-            </h1>
-          </div>
-          <Button
-            asChild
-            className='rounded-full bg-primary hover:bg-primary/90'
-          >
-            <Link to='/tasks'>
-              Open tasks <ArrowRight className='ms-2 size-4' />
-            </Link>
-          </Button>
-        </div>
-      </header>
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
-        <div className='grid gap-4 sm:grid-cols-3'>
-          <Card>
-            <CardContent className='flex items-center gap-4 p-5'>
-              <span className='grid size-11 place-items-center rounded-2xl bg-[#e9edff] text-primary'>
-                <Clock3 className='size-5' />
-              </span>
-              <div>
-                <p className='text-sm text-muted-foreground'>
-                  Lessons this week
-                </p>
-                <p className='mt-1 text-2xl font-semibold'>
-                  12{' '}
-                  <span className='text-sm font-normal text-muted-foreground'>
-                    3 today
-                  </span>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className='flex items-center gap-4 p-5'>
-              <span className='grid size-11 place-items-center rounded-2xl bg-[#dff4e8] text-success'>
-                <Users className='size-5' />
-              </span>
-              <div>
-                <p className='text-sm text-muted-foreground'>Active students</p>
-                <p className='mt-1 text-2xl font-semibold'>
-                  8{' '}
-                  <span className='text-sm font-normal text-success'>
-                    2 new this month
-                  </span>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className='flex items-center gap-4 p-5'>
-              <span className='grid size-11 place-items-center rounded-2xl bg-[#fff1cf] text-warning'>
-                <Star className='size-5' />
-              </span>
-              <div>
-                <p className='text-sm text-muted-foreground'>Average rating</p>
-                <p className='mt-1 text-2xl font-semibold'>
-                  4.9{' '}
-                  <span className='text-sm font-normal text-muted-foreground'>
-                    from 26 reviews
-                  </span>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        <div className='grid gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
-          <div className='space-y-6'>
-            <Card className='overflow-hidden border-0 bg-primary text-primary-foreground'>
-              <CardContent className='p-6'>
-                <div className='flex items-start justify-between gap-4'>
-                  <div>
-                    <p className='text-sm opacity-80'>Next lesson to teach</p>
-                    <h2 className='mt-2 text-2xl font-semibold'>
-                      Mathematics, Grade 8
-                    </h2>
-                    <p className='mt-1 text-sm opacity-80'>
-                      Student Hana · Today 4:00 PM
-                    </p>
-                  </div>
-                  <span className='rounded-full bg-white/15 px-3 py-1 text-xs font-medium'>
-                    Confirmed
-                  </span>
-                </div>
-                <div className='mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4'>
-                  <span className='flex items-center gap-2 text-sm'>
-                    <Clock3 className='size-4' /> 60 minutes · Online
-                  </span>
-                  <Button variant='secondary' className='rounded-full'>
-                    <Link to='/learn'>Start class</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Upcoming lessons</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className='overflow-x-auto'>
-                  <table className='w-full text-left text-sm'>
-                    <thead className='text-muted-foreground'>
-                      <tr>
-                        <th className='pb-3 font-medium'>Student</th>
-                        <th className='pb-3 font-medium'>Subject</th>
-                        <th className='pb-3 font-medium'>Date</th>
-                        <th className='pb-3 font-medium'>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {lessons.map(
-                        ([student, subject, date, status, statusClass]) => (
-                          <tr key={`${student}-${date}`} className='border-t'>
-                            <td className='py-3 font-medium'>{student}</td>
-                            <td className='py-3'>{subject}</td>
-                            <td className='py-3 text-muted-foreground'>
-                              {date}
-                            </td>
-                            <td className='py-3'>
-                              <span
-                                className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusClass}`}
-                              >
-                                {status}
-                              </span>
-                            </td>
-                          </tr>
-                        )
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Today's schedule</CardTitle>
-                <p className='text-sm text-muted-foreground'>
-                  Your lessons for today and where they happen.
-                </p>
-              </CardHeader>
-              <CardContent className='space-y-3'>
-                <div className='flex items-start gap-3 rounded-xl border p-3'>
-                  <span className='grid size-9 place-items-center rounded-xl bg-[#e9edff] text-primary'>
-                    <Video className='size-4' />
-                  </span>
-                  <div className='min-w-0 flex-1'>
-                    <p className='font-medium'>Mathematics with Hana</p>
-                    <p className='text-sm text-muted-foreground'>
-                      Today · 4:00 PM · Online
-                    </p>
-                    <p className='mt-1 text-xs text-success'>
-                      Parent has the join link
-                    </p>
-                  </div>
-                </div>
-                <div className='flex items-start gap-3 rounded-xl border p-3'>
-                  <span className='grid size-9 place-items-center rounded-xl bg-[#fff1cf] text-warning'>
-                    <MapPin className='size-4' />
-                  </span>
-                  <div className='min-w-0 flex-1'>
-                    <p className='font-medium'>English with Mimi</p>
-                    <p className='text-sm text-muted-foreground'>
-                      Today · 6:00 PM · Addis Ababa
-                    </p>
-                    <p className='mt-1 text-xs text-muted-foreground'>
-                      Verify your identity on arrival
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <div className='space-y-6'>
-            <Card>
-              <CardHeader>
-                <CardTitle className='flex items-center gap-2'>
-                  <CheckCircle2 className='size-5 text-teal' /> Earnings
-                </CardTitle>
-              </CardHeader>
-              <CardContent className='space-y-3'>
-                <div className='flex items-center justify-between text-sm'>
-                  <span className='text-muted-foreground'>Paid this month</span>
-                  <span className='font-semibold'>ETB 4,200</span>
-                </div>
-                <div className='flex items-center justify-between text-sm'>
-                  <span className='text-muted-foreground'>
-                    Awaiting verification
-                  </span>
-                  <span className='font-medium text-warning'>ETB 800</span>
-                </div>
-                <div className='flex items-center justify-between text-sm'>
-                  <span className='text-muted-foreground'>
-                    Ride claims covered
-                  </span>
-                  <span className='font-medium text-success'>ETB 350</span>
-                </div>
-                <Button
-                  asChild
-                  variant='outline'
-                  className='mt-2 w-full rounded-full'
-                >
-                  <Link to='/help-center'>Payout help</Link>
-                </Button>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className='flex items-center gap-2'>
-                  <ClipboardList className='size-5 text-primary' /> Homework to
-                  review
-                </CardTitle>
-              </CardHeader>
-              <CardContent className='space-y-3'>
-                {submissions.map(([task, state]) => (
-                  <div
-                    key={task}
-                    className='flex items-center justify-between gap-3 rounded-xl border p-3 text-sm'
-                  >
-                    <span className='font-medium'>{task}</span>
-                    <span className='text-muted-foreground'>{state}</span>
-                  </div>
-                ))}
-                <Button
-                  asChild
-                  variant='outline'
-                  className='w-full rounded-full'
-                >
-                  <Link to='/tasks'>Open tasks</Link>
-                </Button>
-              </CardContent>
-            </Card>
-            <Card className='bg-[#faf9f5]'>
-              <CardHeader>
-                <CardTitle className='flex items-center gap-2'>
-                  <Star className='size-5 text-warning' /> New feedback
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className='text-sm leading-6 text-muted-foreground'>
-                  “Dawit explains fractions clearly and sends the worksheet
-                  before class.” — parent of Hana, 2 days ago
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-        <Card className='border-teal/20 bg-teal/5'>
-          <CardContent className='flex flex-col gap-4 p-5 sm:flex-row sm:items-start'>
-            <ShieldCheck className='mt-0.5 size-5 shrink-0 text-teal' />
-            <div>
-              <p className='font-medium'>Teaching safely</p>
-              <p className='mt-1 text-sm leading-6 text-muted-foreground'>
-                Keep your identity verified for in-person lessons, make sure an
-                adult is nearby for child accounts, and never record a lesson
-                without consent.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        <section aria-label='Insights' className='grid gap-4 lg:grid-cols-2'>
-          <InsightCard
-            title='Weekly earnings'
-            description='Cleared payout amounts over 8 weeks (ETB)'
-          >
-            <ResponsiveContainer width='100%' height='100%'>
-              <AreaChart data={earningsTrend}>
-                <defs>
-                  <linearGradient id='earn' x1='0' y1='0' x2='0' y2='1'>
-                    <stop
-                      offset='50%'
-                      stopColor='var(--primary)'
-                      stopOpacity={0.35}
-                    />
-                    <stop
-                      offset='100%'
-                      stopColor='var(--primary)'
-                      stopOpacity={0.02}
-                    />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid {...CHART_GRID} />
-                <XAxis dataKey='week' {...CHART_AXIS} />
-                <YAxis {...CHART_AXIS} width={44} />
-                <Tooltip {...CHART_TOOLTIP} />
-                <Area
-                  type='monotone'
-                  dataKey='etb'
-                  name='ETB'
-                  stroke='var(--primary)'
-                  strokeWidth={2}
-                  fill='url(#earn)'
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </InsightCard>
-          <InsightCard
-            title='Lessons per week'
-            description='Delivered lessons — target is 8 per week'
-          >
-            <ResponsiveContainer width='100%' height='100%'>
-              <BarChart data={lessonsPerWeek}>
-                <CartesianGrid {...CHART_GRID} />
-                <XAxis dataKey='week' {...CHART_AXIS} />
-                <YAxis {...CHART_AXIS} width={30} />
-                <Tooltip {...CHART_TOOLTIP} cursor={{ fill: 'var(--muted)' }} />
-                <Bar
-                  dataKey='lessons'
-                  name='Lessons'
-                  fill='var(--teal)'
-                  radius={[6, 6, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </InsightCard>
-        </section>
+    <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+      <PageHeader
+        eyebrow='Teacher dashboard'
+        title={
+          <>
+            Good to see you, {name}{' '}
+            <span className='animate-float-slow inline-block'>🎓</span>
+          </>
+        }
+        description='Three lessons today, two worksheets to review, and one payout clearing this week.'
+        actions={
+          <>
+            <Button asChild variant='outline'>
+              <Link to='/schedule'>Open schedule</Link>
+            </Button>
+            <Button asChild variant='brand'>
+              <Link to='/requests'>
+                View requests <ArrowRight className='size-4' />
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
-        </p>
-      </main>
-    </>
+      <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
+        <StatTile
+          tint='mint'
+          icon={Wallet}
+          label='Paid this month'
+          value={
+            <>
+              <span className='text-base font-medium'>ETB</span> 4,200
+            </>
+          }
+          hint='Next payout Friday'
+        />
+        <StatTile
+          tint='butter'
+          icon={Clock3}
+          label='Awaiting verification'
+          value={
+            <>
+              <span className='text-base font-medium'>ETB</span> 800
+            </>
+          }
+          hint='Receipt checked within 12 hours'
+        />
+        <StatTile
+          tint='lilac'
+          icon={Users}
+          label='Active students'
+          value='9'
+          hint='2 new this month'
+        />
+        <StatTile
+          tint='peach'
+          icon={Star}
+          label='Lesson rating'
+          value='4.9'
+          hint='From 32 reviewed lessons'
+        />
+      </div>
+
+      <div className='grid gap-6 xl:grid-cols-[1.4fr_1fr]'>
+        <div className='space-y-6'>
+          <LessonHero
+            kicker='Next lesson to teach'
+            title='Mathematics · Grade 8'
+            subtitle='Student Hana · Today, 4:00 PM'
+            status='Confirmed'
+            meta={
+              <>
+                <span className='flex items-center gap-2'>
+                  <Clock3 className='size-4' /> 60 minutes
+                </span>
+                <span className='flex items-center gap-2'>
+                  <Video className='size-4' /> Online
+                </span>
+                <span className='flex items-center gap-2'>
+                  <CheckCircle2 className='size-4' /> Parent has the link
+                </span>
+              </>
+            }
+            action={
+              <Button asChild variant='secondary' size='lg'>
+                <Link to='/learn'>
+                  Start class <ArrowUpRight className='size-4' />
+                </Link>
+              </Button>
+            }
+          />
+
+          <Card>
+            <CardHeader className='flex flex-row items-center justify-between gap-3'>
+              <CardTitle>Upcoming lessons</CardTitle>
+              <Button asChild variant='ghost' size='sm'>
+                <Link to='/lessons'>All lessons</Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <div className='overflow-x-auto'>
+                <table className='w-full text-left text-sm'>
+                  <thead className='text-muted-foreground'>
+                    <tr className='text-[0.65rem] tracking-[0.12em] uppercase'>
+                      <th className='pb-3 font-semibold'>Student</th>
+                      <th className='pb-3 font-semibold'>Subject</th>
+                      <th className='pb-3 font-semibold'>Date</th>
+                      <th className='pb-3 font-semibold'>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lessons.map(([student, subject, date, status, tone]) => (
+                      <tr
+                        key={`${student}-${date}`}
+                        className='border-t border-border/60'
+                      >
+                        <td className='py-3 font-medium'>{student}</td>
+                        <td className='py-3 text-muted-foreground'>
+                          {subject}
+                        </td>
+                        <td className='py-3 text-muted-foreground'>{date}</td>
+                        <td className='py-3'>
+                          <StatusBadge tone={tone}>{status}</StatusBadge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Today&apos;s schedule</CardTitle>
+              <p className='text-sm text-muted-foreground'>
+                Your lessons for today and where they happen.
+              </p>
+            </CardHeader>
+            <CardContent className='space-y-2.5'>
+              <ListRow
+                icon={Video}
+                title='Mathematics with Hana'
+                meta='Today · 4:00 PM · Online'
+                hint={
+                  <span className='font-medium text-success'>
+                    Parent has the join link
+                  </span>
+                }
+              />
+              <ListRow
+                icon={MapPin}
+                title='English with Mimi'
+                meta='Today · 6:00 PM · Addis Ababa'
+                hint='Verify your identity on arrival'
+              />
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className='space-y-6'>
+          <Card>
+            <CardHeader>
+              <CardTitle className='flex items-center gap-2'>
+                <Wallet className='size-4 text-brand' /> Earnings
+              </CardTitle>
+            </CardHeader>
+            <CardContent className='space-y-3 text-sm'>
+              <div className='flex items-center justify-between rounded-2xl bg-muted/45 px-3.5 py-3'>
+                <span className='text-muted-foreground'>Paid this month</span>
+                <span className='font-semibold'>ETB 4,200</span>
+              </div>
+              <div className='flex items-center justify-between rounded-2xl bg-muted/45 px-3.5 py-3'>
+                <span className='text-muted-foreground'>
+                  Awaiting verification
+                </span>
+                <span className='font-medium text-warning'>ETB 800</span>
+              </div>
+              <div className='flex items-center justify-between rounded-2xl bg-muted/45 px-3.5 py-3'>
+                <span className='text-muted-foreground'>
+                  Ride claims covered
+                </span>
+                <span className='font-medium text-success'>ETB 350</span>
+              </div>
+              <Button
+                asChild
+                variant='outline'
+                size='sm'
+                className='mt-1 w-full'
+              >
+                <Link to='/earnings'>Open earnings</Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className='flex items-center gap-2'>
+                <ClipboardList className='size-4 text-brand' /> Homework to
+                review
+              </CardTitle>
+            </CardHeader>
+            <CardContent className='space-y-2'>
+              {submissions.map(([task, state, tone]) => (
+                <div
+                  key={task}
+                  className='flex items-center justify-between gap-3 rounded-2xl bg-muted/45 px-3.5 py-3 text-sm'
+                >
+                  <span className='min-w-0 truncate font-medium'>{task}</span>
+                  <StatusBadge tone={tone}>{state}</StatusBadge>
+                </div>
+              ))}
+              <Button
+                asChild
+                variant='outline'
+                size='sm'
+                className='mt-1 w-full'
+              >
+                <Link to='/tasks'>Open tasks</Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <NoteCard tint='peach' icon={Star} title='New feedback'>
+            “Dawit explains fractions clearly and sends the worksheet before
+            class.” — parent of Hana, 2 days ago
+          </NoteCard>
+
+          <NoteCard tint='mint' icon={ShieldCheck} title='Teaching safely'>
+            Keep your identity verified for in-person lessons, make sure an
+            adult is nearby for child accounts, and never record a lesson
+            without consent.
+          </NoteCard>
+        </div>
+      </div>
+
+      <section aria-label='Insights' className='grid gap-4 lg:grid-cols-2'>
+        <InsightCard
+          title='Weekly earnings'
+          description='Cleared payout amounts over 8 weeks (ETB)'
+        >
+          <ResponsiveContainer width='100%' height='100%'>
+            <AreaChart data={earningsTrend}>
+              <defs>
+                <linearGradient id='earn' x1='0' y1='0' x2='0' y2='1'>
+                  <stop
+                    offset='0%'
+                    stopColor='var(--chart-1)'
+                    stopOpacity={0.35}
+                  />
+                  <stop
+                    offset='100%'
+                    stopColor='var(--chart-1)'
+                    stopOpacity={0.02}
+                  />
+                </linearGradient>
+              </defs>
+              <CartesianGrid {...CHART_GRID} />
+              <XAxis dataKey='week' {...CHART_AXIS} />
+              <YAxis {...CHART_AXIS} width={44} />
+              <Tooltip {...CHART_TOOLTIP} />
+              <Area
+                type='monotone'
+                dataKey='etb'
+                name='ETB'
+                stroke='var(--chart-1)'
+                strokeWidth={2.5}
+                fill='url(#earn)'
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </InsightCard>
+        <InsightCard
+          title='Lessons per week'
+          description='Delivered lessons — target is 8 per week'
+        >
+          <ResponsiveContainer width='100%' height='100%'>
+            <BarChart data={lessonsPerWeek}>
+              <CartesianGrid {...CHART_GRID} />
+              <XAxis dataKey='week' {...CHART_AXIS} />
+              <YAxis {...CHART_AXIS} width={30} />
+              <Tooltip {...CHART_TOOLTIP} cursor={{ fill: 'var(--muted)' }} />
+              <Bar
+                dataKey='lessons'
+                name='Lessons'
+                fill='var(--chart-3)'
+                radius={[999, 999, 6, 6]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </InsightCard>
+      </section>
+
+      <p className='pb-2 text-center text-xs text-muted-foreground'>
+        Sample data · Phase 1 preview
+      </p>
+    </main>
   )
 }

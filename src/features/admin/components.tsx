@@ -12,11 +12,13 @@ export function AdminHeader({
   action?: ReactNode
 }) {
   return (
-    <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+    <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
       <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
         <div>
-          <p className='text-sm font-semibold text-teal'>Operations</p>
-          <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+          <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+            Operations
+          </p>
+          <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
             {title}
           </h1>
           {subtitle && (
@@ -31,7 +33,7 @@ export function AdminHeader({
 
 export function PageMain({ children }: { children: ReactNode }) {
   return (
-    <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+    <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
       {children}
       <p className='pb-2 text-center text-xs text-muted-foreground'>
         Sample data · Phase 1 preview
@@ -77,10 +79,10 @@ export function StatusBadge({
 }) {
   const tones = {
     muted: 'bg-muted text-muted-foreground',
-    success: 'bg-[#dff4e8] text-success',
-    warning: 'bg-[#fff1cf] text-warning',
+    success: 'bg-tint-mint text-success',
+    warning: 'bg-tint-butter text-warning',
     danger: 'bg-destructive/10 text-destructive',
-    primary: 'bg-[#e9edff] text-primary',
+    primary: 'bg-tint-lilac text-primary',
   }
   return (
     <span

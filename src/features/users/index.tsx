@@ -23,26 +23,26 @@ function buildStats(list: User[]) {
       label: 'Total users',
       value: list.length,
       icon: UsersRound,
-      tone: 'bg-[#e9edff] text-primary',
+      tone: 'bg-tint-lilac text-primary',
     },
     {
       label: 'Active',
       value: list.filter((u) => u.status === 'active').length,
       icon: Activity,
-      tone: 'bg-[#dff4e8] text-success',
+      tone: 'bg-tint-mint text-success',
     },
     {
       label: 'Suspended',
       value: list.filter((u) => u.status === 'suspended').length,
       icon: ShieldCheck,
-      tone: 'bg-[#fff1cf] text-warning',
+      tone: 'bg-tint-butter text-warning',
     },
     {
       label: 'Admins & owner',
       value: list.filter((u) => u.role === 'admin' || u.role === 'owner')
         .length,
       icon: UserCheck,
-      tone: 'bg-[#e9edff] text-primary',
+      tone: 'bg-tint-lilac text-primary',
     },
   ]
 }
@@ -67,7 +67,9 @@ export function Users() {
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
         <div className='flex flex-wrap items-end justify-between gap-2'>
           <div>
-            <p className='text-sm font-semibold text-teal'>Operations</p>
+            <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+              Operations
+            </p>
             <h2 className='mt-1 text-2xl font-bold tracking-tight'>
               Users &amp; roles
             </h2>

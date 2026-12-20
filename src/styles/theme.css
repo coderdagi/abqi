@@ -1,88 +1,163 @@
-:root {
-  --radius: 0.625rem;
-  --background: #f7f8fc;
-  --foreground: #172033;
-  --card: #ffffff;
-  --card-foreground: #172033;
-  --popover: #ffffff;
-  --popover-foreground: #172033;
-  --primary: #3142a8;
-  --primary-foreground: #ffffff;
-  --secondary: #eef0f8;
-  --secondary-foreground: #172033;
-  --muted: #eef0f8;
-  --muted-foreground: #515b70;
-  --accent: #e9edff;
-  --accent-foreground: #172033;
-  --destructive: #b3261e;
-  --border: #dfe3ef;
-  --input: #dfe3ef;
-  --ring: #6c7be0;
-  --highlight: #f5b327;
-  --highlight-foreground: #172033;
-  --teal: #0b7268;
-  --success: #1b7a45;
-  --warning: #855400;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+/* ==========================================================================
+   Abki design tokens — "Paper & Ink"
+   Light: warm paper canvas, soft pastel tiles, ink-coloured controls.
+   Dark:  near-black canvas, deep pastel tiles, cream-coloured controls.
+   Every colour used by the UI is defined here so both themes stay in sync.
+   ========================================================================== */
 
-  --sidebar: var(--background);
-  --sidebar-foreground: var(--foreground);
+:root {
+  --radius: 1rem;
+
+  /* Surfaces */
+  --background: #f4f1ea;
+  --foreground: #17161d;
+  --card: #fffdf9;
+  --card-foreground: #17161d;
+  --popover: #fffdf9;
+  --popover-foreground: #17161d;
+
+  /* Controls */
+  --primary: #17161d;
+  --primary-foreground: #faf7f0;
+  --secondary: #ebe6dc;
+  --secondary-foreground: #17161d;
+  --muted: #ede8df;
+  --muted-foreground: #6d6862;
+  --accent: #ece7ff;
+  --accent-foreground: #1d1935;
+  --destructive: #c23b2e;
+  --border: #e3ddd1;
+  --input: #e3ddd1;
+  --ring: #6f5cff;
+
+  /* Brand + semantic accents */
+  --brand: #4a3df0;
+  --brand-foreground: #ffffff;
+  --brand-soft: #ece7ff;
+  --highlight: #cdf27a;
+  --highlight-foreground: #1b2410;
+  --teal: #0f6f62;
+  --success: #12805a;
+  --warning: #8a5300;
+
+  /* Pastel tiles (course cards, stat tiles, sticky notes) */
+  --tint-peach: #ffe1cf;
+  --tint-lilac: #e5ddff;
+  --tint-mint: #d1f0dd;
+  --tint-butter: #ffeaa8;
+  --tint-sky: #d6e8ff;
+  --tint-blush: #ffdbe4;
+  --on-tint: #17161d;
+  --on-tint-muted: #544e46;
+
+  /* Data visualisation */
+  --chart-1: #4a3df0;
+  --chart-2: #0f8f7c;
+  --chart-3: #a78bfa;
+  --chart-4: #f0a878;
+  --chart-5: #cdf27a;
+
+  /* Shell */
+  --sidebar: #efeae1;
+  --sidebar-foreground: #17161d;
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--border);
+  --sidebar-accent: #e5dfd4;
+  --sidebar-accent-foreground: #17161d;
+  --sidebar-border: #e0d9cd;
   --sidebar-ring: var(--ring);
+
+  /* Elevation */
+  --shadow-soft:
+    0 1px 2px rgb(23 22 29 / 0.04), 0 12px 30px -20px rgb(23 22 29 / 0.28);
+  --shadow-card:
+    0 1px 1px rgb(23 22 29 / 0.04), 0 22px 45px -32px rgb(23 22 29 / 0.35);
+  --shadow-float: 0 30px 70px -38px rgb(23 22 29 / 0.45);
+  --shadow-pill: 0 10px 24px -14px rgb(23 22 29 / 0.5);
+  --shadow-neon: 0 20px 50px -28px rgb(74 61 240 / 0.65);
 }
 
 .dark {
-  --background: #000000;
-  --foreground: #ffffff;
-  --card: #0a0a0a;
-  --card-foreground: #ffffff;
-  --popover: #0a0a0a;
-  --popover-foreground: #ffffff;
-  --primary: #3142a8;
-  --primary-foreground: #ffffff;
-  --secondary: #111111;
-  --secondary-foreground: #ffffff;
-  --muted: #111111;
-  --muted-foreground: #888888;
-  --accent: #111111;
-  --accent-foreground: #ffffff;
-  --destructive: #ff4d4d;
-  --border: #222222;
-  --input: #222222;
-  --ring: #3142a8;
-  --highlight: #f5b327;
-  --highlight-foreground: #000000;
-  --teal: #00d9a5;
-  --success: #00ff88;
-  --warning: #ffcc00;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --background: #08080b;
+  --foreground: #f2efe8;
+  --card: #111116;
+  --card-foreground: #f2efe8;
+  --popover: #15151b;
+  --popover-foreground: #f2efe8;
+
+  --primary: #f2efe8;
+  --primary-foreground: #14131a;
+  --secondary: #1b1b22;
+  --secondary-foreground: #f2efe8;
+  --muted: #17171d;
+  --muted-foreground: #a29d95;
+  --accent: #23222e;
+  --accent-foreground: #f2efe8;
+  --destructive: #ff6b5e;
+  --border: #26262f;
+  --input: #2b2b35;
+  --ring: #a78bfa;
+
+  --brand: #8c7bff;
+  --brand-foreground: #0d0b18;
+  --brand-soft: #211f36;
+  --highlight: #d7ff6b;
+  --highlight-foreground: #161d09;
+  --teal: #2dd4bf;
+  --success: #4ade80;
+  --warning: #fbbf24;
+
+  --tint-peach: #2e211c;
+  --tint-lilac: #241f3a;
+  --tint-mint: #14291f;
+  --tint-butter: #2c2714;
+  --tint-sky: #16243a;
+  --tint-blush: #2f1d26;
+  --on-tint: #f5f2eb;
+  --on-tint-muted: #b6b1a8;
+
+  --chart-1: #8c7bff;
+  --chart-2: #2dd4bf;
+  --chart-3: #c4b5fd;
+  --chart-4: #fbbf8a;
+  --chart-5: #d7ff6b;
+
+  --sidebar: #0c0c10;
+  --sidebar-foreground: #f2efe8;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #1b1b22;
+  --sidebar-accent-foreground: #f2efe8;
+  --sidebar-border: #24242c;
+  --sidebar-ring: var(--ring);
+
+  --shadow-soft:
+    0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 45px -34px rgb(0 0 0 / 0.95);
+  --shadow-card:
+    0 1px 0 rgb(255 255 255 / 0.05) inset, 0 30px 60px -40px rgb(0 0 0 / 1);
+  --shadow-float:
+    0 40px 90px -40px rgb(0 0 0 / 1), 0 1px 0 rgb(255 255 255 / 0.06) inset;
+  --shadow-pill: 0 14px 30px -16px rgb(0 0 0 / 0.9);
+  --shadow-neon: 0 24px 60px -30px rgb(140 123 255 / 0.55);
 }
 
 @theme inline {
-  /* Default body font: Figtree with Noto Sans Ethiopic fallback (spec §16) */
+  /* Typography */
   --font-sans:
     'Figtree', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
   --font-figtree: 'Figtree', 'Noto Sans Ethiopic', sans-serif;
   --font-inter: 'Inter', 'Noto Sans Ethiopic', sans-serif;
   --font-manrope: 'Manrope', 'Noto Sans Ethiopic', sans-serif;
   --font-system: ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    'Bricolage Grotesque', 'Figtree', 'Noto Sans Ethiopic', ui-sans-serif,
+    system-ui, sans-serif;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -101,16 +176,31 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-teal: var(--teal);
   --color-success: var(--success);
   --color-warning: var(--warning);
+
+  --color-tint-peach: var(--tint-peach);
+  --color-tint-lilac: var(--tint-lilac);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-butter: var(--tint-butter);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-blush: var(--tint-blush);
+  --color-on-tint: var(--on-tint);
+  --color-on-tint-muted: var(--on-tint-muted);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -119,4 +209,10 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  --shadow-soft: var(--shadow-soft);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+  --shadow-pill: var(--shadow-pill);
+  --shadow-neon: var(--shadow-neon);
 }

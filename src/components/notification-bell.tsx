@@ -97,7 +97,7 @@ export function NotificationBell() {
               ? `Notifications, ${unreadCount} unread`
               : 'Notifications'
           }
-          className='relative text-muted-foreground'
+          className='relative rounded-full border border-border/70 bg-card/60 text-muted-foreground shadow-soft'
         >
           <Bell className='size-4' />
           {unreadCount > 0 && (
@@ -110,7 +110,7 @@ export function NotificationBell() {
       <DropdownMenuContent
         align='end'
         sideOffset={8}
-        className='w-80 rounded-xl p-2'
+        className='w-80 rounded-[1.25rem] p-2'
       >
         <div className='flex items-center justify-between px-2 py-1.5'>
           <p className='text-sm font-semibold'>Notifications</p>

@@ -1,19 +1,86 @@
-import { Logo } from '@/assets/logo'
+import { Link } from '@tanstack/react-router'
+import { Sparkles, Star } from 'lucide-react'
+import { LogoMark } from '@/assets/logo'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 type AuthLayoutProps = {
   children: React.ReactNode
 }
 
+/**
+ * Split auth shell: generated art panel on the wide screen, form on the right.
+ * Both themes are first class — the artwork swaps with the theme.
+ */
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <div className='container grid h-svh max-w-none items-center justify-center'>
-      <div className='mx-auto flex w-full flex-col justify-center space-y-2 py-8 sm:p-8'>
-        <div className='mb-4 flex items-center justify-center'>
-          <Logo className='me-2' />
-          <h1 className='text-xl font-medium'>Abki</h1>
-        </div>
-        {children}
+    <div className='relative grid min-h-svh lg:grid-cols-[1.02fr_1fr]'>
+      <div className='absolute end-4 top-4 z-30 sm:end-6 sm:top-6'>
+        <ThemeToggle />
       </div>
+
+      {/* Art panel */}
+      <aside className='relative hidden overflow-hidden lg:block'>
+        <img
+          src='/images/brand/auth-light.webp'
+          alt=''
+          aria-hidden
+          className='absolute inset-0 size-full object-cover dark:hidden'
+        />
+        <img
+          src='/images/brand/auth-dark.webp'
+          alt=''
+          aria-hidden
+          className='absolute inset-0 hidden size-full object-cover dark:block'
+        />
+        <div className='relative flex h-full flex-col justify-between p-10 xl:p-14'>
+          <Link to='/' className='flex items-center gap-3'>
+            <LogoMark className='size-11' />
+            <span className='font-display text-xl font-semibold tracking-tight'>
+              Abki
+            </span>
+          </Link>
+
+          <div className='max-w-sm'>
+            <p className='inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/70 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase backdrop-blur'>
+              <Sparkles className='size-3.5 text-brand' /> Tutoring in Ethiopia
+            </p>
+            <h2 className='mt-5 font-display text-[2.6rem] leading-[1.05] font-semibold tracking-tight'>
+              Play. Compete.
+              <br />
+              <span className='text-gradient'>Grow together.</span>
+            </h2>
+            <p className='mt-4 text-sm leading-6 text-muted-foreground'>
+              Verified teachers, checked payments and progress you can see after
+              every lesson — online or in person across Addis Ababa.
+            </p>
+          </div>
+
+          <div className='flex items-center gap-3 rounded-2xl border border-border/60 bg-card/70 p-3.5 backdrop-blur-md'>
+            <span className='grid size-10 shrink-0 place-items-center rounded-full bg-tint-butter text-warning'>
+              <Star className='size-4 fill-current' />
+            </span>
+            <div className='min-w-0 text-xs leading-5'>
+              <p className='font-semibold'>
+                “My daughter finally enjoys maths.”
+              </p>
+              <p className='text-muted-foreground'>Selam · parent of Hana</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Form panel */}
+      <main className='aurora flex min-h-svh items-center justify-center px-4 py-12 sm:px-8'>
+        <div className='w-full max-w-[26rem]'>
+          <Link to='/' className='mb-8 flex items-center gap-2.5 lg:hidden'>
+            <LogoMark className='size-10' />
+            <span className='font-display text-lg font-semibold tracking-tight'>
+              Abki
+            </span>
+          </Link>
+          {children}
+        </div>
+      </main>
     </div>
   )
 }

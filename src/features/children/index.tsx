@@ -129,10 +129,12 @@ export function ChildrenPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
         <div>
-          <p className='text-sm font-semibold text-teal'>Family</p>
-          <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+          <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+            Family
+          </p>
+          <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
             Children accounts
           </h1>
           <p className='mt-1 text-sm text-muted-foreground'>
@@ -141,7 +143,7 @@ export function ChildrenPage() {
         </div>
       </header>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
           {children.map((child) => (
             <Card key={child.id}>
@@ -177,7 +179,7 @@ export function ChildrenPage() {
                 <p className='text-sm text-muted-foreground'>
                   Born {child.birthYear} · {(child.subjects ?? []).join(', ')}
                 </p>
-                <Badge className='bg-[#dff4e8] text-success'>
+                <Badge className='bg-tint-mint text-success'>
                   {child.consent}
                 </Badge>
               </CardContent>

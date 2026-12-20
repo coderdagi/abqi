@@ -13,9 +13,9 @@ import { ForgotPasswordForm } from './components/forgot-password-form'
 export function ForgotPassword() {
   return (
     <AuthLayout>
-      <Card className='max-w-sm gap-4 sm:min-w-sm'>
+      <Card className='w-full max-w-md gap-5 rounded-[1.75rem] border-0 shadow-none glass-panel'>
         <CardHeader>
-          <CardTitle className='text-lg tracking-tight'>
+          <CardTitle className='text-2xl tracking-tight'>
             Forgot Password
           </CardTitle>
           <CardDescription>
@@ -31,7 +31,7 @@ export function ForgotPassword() {
             Don't have an account?{' '}
             <Link
               to='/sign-up'
-              className='underline underline-offset-4 hover:text-primary'
+              className='font-semibold text-brand underline-offset-4 hover:underline'
             >
               Sign up
             </Link>

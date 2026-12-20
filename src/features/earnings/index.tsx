@@ -73,15 +73,19 @@ function etb(amount: number) {
 export function EarningsPage() {
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <p className='text-sm font-semibold text-teal'>Teaching</p>
-        <h1 className='mt-1 text-2xl font-semibold tracking-tight'>Earnings</h1>
+      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+        <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+          Teaching
+        </p>
+        <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
+          Earnings
+        </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
           Per lesson share, payouts and ride claims.
         </p>
       </header>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <div className='grid gap-4 sm:grid-cols-3'>
           {stats.map((stat) => (
             <Card key={stat.label}>
@@ -89,8 +93,8 @@ export function EarningsPage() {
                 <span
                   className={cn(
                     'grid size-11 shrink-0 place-items-center rounded-2xl',
-                    stat.tone === 'success' && 'bg-[#dff4e8] text-success',
-                    stat.tone === 'warning' && 'bg-[#fff1cf] text-warning',
+                    stat.tone === 'success' && 'bg-tint-mint text-success',
+                    stat.tone === 'warning' && 'bg-tint-butter text-warning',
                     stat.tone === 'primary' && 'bg-primary/10 text-primary'
                   )}
                 >
@@ -233,8 +237,8 @@ export function EarningsPage() {
                       className={cn(
                         'font-medium',
                         claim.status === 'Approved'
-                          ? 'bg-[#dff4e8] text-success'
-                          : 'bg-[#fff1cf] text-warning'
+                          ? 'bg-tint-mint text-success'
+                          : 'bg-tint-butter text-warning'
                       )}
                     >
                       {claim.status}

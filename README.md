@@ -10,6 +10,7 @@ Abki is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring
 
 - [Features](#features)
 - [Tech Stack](#tech-stack)
+- [Design System](#design-system)
 - [Project Structure](#project-structure)
 - [Database Structures](#database-structures)
 - [Routes](#routes)
@@ -53,6 +54,32 @@ Abki is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring
 | **Type safety**   | TypeScript (strict)                   |
 | **Lint/Format**   | ESLint + Prettier                     |
 | **Tests**         | Vitest                                |
+
+## Design System
+
+The interface follows one shared visual language — **“Paper & Ink”** — and every
+screen is designed for both themes at once.
+
+| Token                                | Light                | Dark                 | Used for                        |
+| ------------------------------------ | -------------------- | -------------------- | ------------------------------- |
+| `--background`                       | `#f4f1ea` warm paper | `#08080b` near-black | App canvas                      |
+| `--card`                             | `#fffdf9`            | `#111116`            | Cards, sheets, popovers         |
+| `--primary`                          | `#17161d` ink        | `#f2efe8` cream      | Pills, CTAs, active nav         |
+| `--brand`                            | `#4a3df0`            | `#8c7bff`            | Links, charts, focus rings      |
+| `--tint-*`                           | soft pastels         | deep pastel washes   | Stat tiles, course cards, notes |
+| `--shadow-soft/card/float/pill/neon` | warm shadows         | inset + deep shadows | Elevation                       |
+
+Highlights:
+
+- **Display type** — `Bricolage Grotesque` for headings (`font-display`), `Figtree` for body text.
+- **Pill geometry** — buttons, inputs, sidebar rows and tabs are fully rounded; cards sit at `1.5rem`.
+- **Pastel tiles** — `bg-tint-peach | lilac | mint | butter | sky | blush` with `text-on-tint` and `text-on-tint-muted`, so the same markup is legible in both themes.
+- **One-tap theme switch** — `ThemeToggle` in the sidebar footer, auth screen and landing nav; full control in `/settings/appearance`.
+- **Generated brand art** — `public/images/brand/*.webp` (logo mark, auth artwork for both themes, hero learner, subject covers, empty state, PWA icons).
+
+Shared building blocks live in `src/components/dashboard/` (`PageHeader`,
+`StatTile`, `ProgressRing`, `SubjectCard`, `LessonHero`, `NoteCard`, `ListRow`)
+and are reused by the learner, parent, teacher and admin dashboards.
 
 ---
 

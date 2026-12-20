@@ -71,9 +71,9 @@ export function MobileBottomBar() {
     <>
       <nav
         aria-label='Primary'
-        className='fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden'
+        className='fixed inset-x-0 bottom-0 z-50 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden'
       >
-        <ul className='grid grid-cols-5'>
+        <ul className='mx-3 grid grid-cols-5 gap-1 rounded-[1.5rem] border border-border/70 bg-card/90 p-1.5 shadow-float backdrop-blur-xl'>
           {items.map((item) => {
             const active =
               item.url === '/dashboard'
@@ -85,17 +85,16 @@ export function MobileBottomBar() {
                 <Link
                   to={item.url}
                   className={cn(
-                    'relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium',
-                    active ? 'text-primary' : 'text-muted-foreground'
+                    'relative flex flex-col items-center gap-1 rounded-[1.1rem] py-2 text-[10px] font-medium transition-colors',
+                    active
+                      ? 'bg-primary text-primary-foreground shadow-pill'
+                      : 'text-muted-foreground'
                   )}
                 >
-                  {active && (
-                    <span className='absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary' />
-                  )}
                   <span className='relative'>
                     <Icon className='size-5' />
                     {item.url === '/notifications' && unread > 0 && (
-                      <span className='text-destructive-foreground absolute -end-1.5 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold'>
+                      <span className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white shadow-sm'>
                         {unread > 9 ? '9+' : unread}
                       </span>
                     )}
@@ -109,7 +108,7 @@ export function MobileBottomBar() {
             <button
               type='button'
               onClick={() => setOpen(true)}
-              className='flex w-full flex-col items-center gap-0.5 py-2 text-[10px] font-medium text-muted-foreground'
+              className='flex w-full flex-col items-center gap-1 rounded-[1.1rem] py-2 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-muted'
             >
               <MoreHorizontal className='size-5' />
               More

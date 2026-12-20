@@ -40,7 +40,7 @@ function StarPicker({
           <Star
             className={
               star <= value
-                ? 'size-6 fill-highlight text-highlight'
+                ? 'size-6 fill-warning text-warning'
                 : 'size-6 text-muted-foreground/40'
             }
           />
@@ -103,9 +103,11 @@ export function LessonsPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <p className='text-sm font-semibold text-teal'>Lessons</p>
-        <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+        <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+          Lessons
+        </p>
+        <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
           Your lessons
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
@@ -113,7 +115,7 @@ export function LessonsPage() {
         </p>
       </header>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         {/* Upcoming */}
         <section className='space-y-4'>
           <h2 className='text-lg font-semibold'>Upcoming</h2>
@@ -135,13 +137,13 @@ export function LessonsPage() {
                     </p>
                     <p className='text-sm opacity-80'>{lesson.when}</p>
                   </div>
-                  <span className='rounded-full bg-white/15 px-3 py-1 text-xs font-medium'>
+                  <span className='rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-medium'>
                     Confirmed
                   </span>
                 </div>
 
                 {lesson.format === 'Online' ? (
-                  <div className='flex flex-col gap-2 rounded-xl bg-white/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between'>
+                  <div className='flex flex-col gap-2 rounded-xl bg-primary-foreground/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between'>
                     <span className='truncate font-mono text-xs sm:text-sm'>
                       {lesson.link}
                     </span>
@@ -155,7 +157,7 @@ export function LessonsPage() {
                     </Button>
                   </div>
                 ) : (
-                  <div className='flex items-center gap-2 rounded-xl bg-white/10 p-3 text-sm'>
+                  <div className='flex items-center gap-2 rounded-xl bg-primary-foreground/10 p-3 text-sm'>
                     <MapPin className='size-4 shrink-0' />
                     {lesson.place}
                   </div>
@@ -187,8 +189,8 @@ export function LessonsPage() {
                     <Badge
                       className={
                         lesson.attended
-                          ? 'bg-[#dff4e8] text-success'
-                          : 'bg-[#fff1cf] text-warning'
+                          ? 'bg-tint-mint text-success'
+                          : 'bg-tint-butter text-warning'
                       }
                     >
                       {lesson.attended ? 'Attended' : 'Not attended'}
@@ -214,7 +216,7 @@ export function LessonsPage() {
                     {(lesson.rated ?? 0) > 0 ? (
                       <span className='flex items-center gap-1 text-sm text-muted-foreground'>
                         Your rating:
-                        <Star className='size-4 fill-highlight text-highlight' />
+                        <Star className='size-4 fill-warning text-warning' />
                         {lesson.rated ?? 0}
                       </span>
                     ) : (

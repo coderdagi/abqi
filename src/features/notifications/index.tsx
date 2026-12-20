@@ -80,7 +80,7 @@ function NotificationCard({
               'rounded-full px-2 py-0.5 text-xs font-medium',
               item.read
                 ? 'bg-muted text-muted-foreground'
-                : 'bg-[#dff4e8] text-success'
+                : 'bg-tint-mint text-success'
             )}
           >
             {item.read ? 'Read' : 'Unread'}
@@ -133,11 +133,13 @@ export function NotificationsPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
         <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
           <div>
-            <p className='text-sm font-semibold text-teal'>Notifications</p>
-            <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+            <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+              Notifications
+            </p>
+            <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
               Your updates in one place
             </h1>
             <p className='mt-1 text-sm text-muted-foreground'>
@@ -156,7 +158,7 @@ export function NotificationsPage() {
         </div>
       </header>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <Tabs
           value={tab}
           onValueChange={(value) => setTab(value as 'all' | 'unread')}

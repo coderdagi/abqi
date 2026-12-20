@@ -12,6 +12,8 @@
   }
   html {
     @apply overflow-x-hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     /* Default body font (spec §16) — the font-* class from FontProvider
        takes precedence once it mounts. */
     font-family:
@@ -19,6 +21,25 @@
   }
   body {
     @apply min-h-svh w-full bg-background text-foreground has-[div[data-variant='inset']]:bg-sidebar;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 22%, transparent);
+    color: var(--foreground);
+  }
+
+  h1:focus-visible,
+  h2:focus-visible {
+    outline: none;
   }
 
   /* Override Radix scroll locking for sticky headers */
@@ -59,6 +80,108 @@
 
 @utility faded-bottom {
   @apply after:pointer-events-none after:absolute after:inset-s-0 after:bottom-0 after:hidden after:h-32 after:w-full after:rounded-b-2xl after:bg-[linear-gradient(180deg,transparent_10%,var(--background)_70%)] md:after:block;
+}
+
+/* --------------------------------------------------------------------------
+   Abki surface helpers
+   -------------------------------------------------------------------------- */
+
+/* Frosted panel used on auth screens and marketing hero */
+@utility glass-panel {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--card) 60%, var(--border));
+  box-shadow: var(--shadow-float);
+}
+
+/* Soft neumorphic input / tile */
+@utility neu {
+  background: color-mix(in srgb, var(--card) 88%, var(--muted));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -1px 0 rgb(0 0 0 / 0.03),
+    var(--shadow-soft);
+}
+.dark .neu {
+  background: color-mix(in srgb, var(--card) 82%, var(--muted));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    var(--shadow-soft);
+}
+
+/* Dreamy background wash */
+@utility aurora {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      60rem 40rem at 12% -10%,
+      color-mix(in srgb, var(--brand) 16%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      45rem 32rem at 92% 8%,
+      color-mix(in srgb, var(--tint-peach) 70%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      48rem 34rem at 20% 108%,
+      color-mix(in srgb, var(--tint-mint) 70%, transparent),
+      transparent 60%
+    ),
+    var(--background);
+}
+.dark .aurora {
+  background:
+    radial-gradient(
+      60rem 40rem at 12% -10%,
+      color-mix(in srgb, var(--brand) 26%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      45rem 32rem at 92% 6%,
+      color-mix(in srgb, var(--brand) 14%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      52rem 36rem at 12% 108%,
+      color-mix(in srgb, var(--teal) 12%, transparent),
+      transparent 60%
+    ),
+    var(--background);
+}
+
+/* Brand gradient fill (primary call-to-action buttons) */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(
+    105deg,
+    var(--brand) 0%,
+    color-mix(in srgb, var(--brand) 55%, #a855f7) 100%
+  );
+}
+
+/* Brand gradient text */
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--brand),
+    color-mix(in srgb, var(--brand) 55%, var(--teal)) 55%,
+    var(--warning)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Dotted connector used by the learning-plan timeline */
+@utility dotted-rail {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--muted-foreground) 45%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 6px 10px;
+  background-repeat: repeat-y;
 }
 
 /* Comfort levels (spec §16): scale body text without touching layout
@@ -109,5 +232,25 @@ html.comfort-comfort {
   }
   to {
     height: 0;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(2deg);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow {
+    animation: none;
   }
 }

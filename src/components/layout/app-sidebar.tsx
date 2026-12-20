@@ -9,6 +9,7 @@ import {
   SidebarHeader,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { ThemeToggle } from '@/components/theme-toggle'
 // import { AppTitle } from './app-title'
 import { sidebarData } from './data/sidebar-data'
 import { NavGroup } from './nav-group'
@@ -71,6 +72,12 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter>
+        <div className='hidden items-center justify-between gap-2 px-2 pb-1 group-data-[collapsible=icon]:hidden'>
+          <span className='text-[0.65rem] font-semibold tracking-[0.16em] text-sidebar-foreground/55 uppercase'>
+            Theme
+          </span>
+          <ThemeToggle className='size-8' />
+        </div>
         <SidebarSponsors />
         <NavUser user={navUser} />
       </SidebarFooter>

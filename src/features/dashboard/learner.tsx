@@ -1,14 +1,15 @@
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpenCheck,
   CalendarDays,
   CheckCircle2,
   Clock3,
   FileText,
-  GraduationCap,
   MapPin,
   ShieldCheck,
+  Sparkles,
   Star,
   Video,
 } from 'lucide-react'
@@ -31,6 +32,16 @@ import {
   CHART_TOOLTIP,
   InsightCard,
 } from '@/components/charts/insight-card'
+import {
+  ListRow,
+  LessonHero,
+  NoteCard,
+  StatusBadge,
+  SubjectCard,
+} from '@/components/dashboard/cards'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { ProgressRing } from '@/components/dashboard/progress-ring'
+import { StatTile } from '@/components/dashboard/stat-tile'
 
 const progressTrend = [
   { week: 'W1', math: 54, english: 46, guitar: 20 },
@@ -50,352 +61,373 @@ const minutesStudied = [
   { week: 'W6', min: 210 },
 ]
 
-const progress = [
-  ['Mathematics', '72%', 'bg-primary'],
-  ['English', '58%', 'bg-teal'],
-  ['Guitar', '35%', 'bg-highlight'],
-]
+const subjects = [
+  {
+    title: 'Mathematics',
+    meta: 'Dawit B. · Grade 8',
+    progress: 72,
+    cover: '/images/brand/subject-math.webp',
+    tint: 'lilac',
+    badge: '72%',
+  },
+  {
+    title: 'English',
+    meta: 'Sara M. · Grade 8',
+    progress: 58,
+    cover: '/images/brand/subject-english.webp',
+    tint: 'peach',
+    badge: '58%',
+  },
+  {
+    title: 'Guitar',
+    meta: 'Yonas T. · Beginner',
+    progress: 35,
+    cover: '/images/brand/subject-music.webp',
+    tint: 'butter',
+    badge: '35%',
+  },
+] as const
 
 const bookings = [
-  ['Dawit', 'Mathematics', '15 Dec', 'Confirmed', 'bg-[#dff4e8] text-success'],
-  [
-    'Sara',
-    'English',
-    '18 Dec',
-    'Checking payment',
-    'bg-[#fff1cf] text-warning',
-  ],
-  ['Yonas', 'Guitar', '12 Dec', 'Completed', 'bg-muted text-muted-foreground'],
-]
+  ['Dawit', 'Mathematics', '15 Dec', 'Confirmed', 'success'],
+  ['Sara', 'English', '18 Dec', 'Checking payment', 'warning'],
+  ['Yonas', 'Guitar', '12 Dec', 'Completed', 'muted'],
+] as const
 
 export function LearnerDashboard({ name }: { name: string }) {
   return (
-    <>
-      <header className='border-b bg-background/90 px-6 py-5 backdrop-blur lg:px-10'>
-        <div className='flex items-center justify-between gap-4'>
-          <div>
-            <p className='text-sm font-semibold text-teal'>Learner dashboard</p>
-            <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
-              Welcome back, {name}
-            </h1>
-          </div>
-          <Button
-            asChild
-            className='rounded-full bg-primary hover:bg-primary/90'
-          >
-            <Link to='/teachers'>
-              Find a teacher <ArrowRight className='ms-2 size-4' />
-            </Link>
-          </Button>
-        </div>
-      </header>
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
-        <div className='grid gap-4 sm:grid-cols-3'>
-          <Card>
-            <CardContent className='flex items-center gap-4 p-5'>
-              <span className='grid size-11 place-items-center rounded-2xl bg-[#e9edff] text-primary'>
-                <CalendarDays className='size-5' />
-              </span>
-              <div>
-                <p className='text-sm text-muted-foreground'>
-                  Lessons this month
-                </p>
-                <p className='mt-1 text-2xl font-semibold'>
-                  2{' '}
-                  <span className='text-sm font-normal text-muted-foreground'>
-                    coming up
-                  </span>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className='flex items-center gap-4 p-5'>
-              <span className='grid size-11 place-items-center rounded-2xl bg-[#dff4e8] text-success'>
-                <CheckCircle2 className='size-5' />
-              </span>
-              <div>
-                <p className='text-sm text-muted-foreground'>Attendance</p>
-                <p className='mt-1 text-2xl font-semibold'>
-                  92%{' '}
-                  <span className='text-sm font-normal text-success'>
-                    up this month
-                  </span>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className='flex items-center gap-4 p-5'>
-              <span className='grid size-11 place-items-center rounded-2xl bg-[#fff1cf] text-warning'>
-                <BookOpenCheck className='size-5' />
-              </span>
-              <div>
-                <p className='text-sm text-muted-foreground'>Homework done</p>
-                <p className='mt-1 text-2xl font-semibold'>
-                  6 / 7{' '}
-                  <span className='text-sm font-normal text-muted-foreground'>
-                    1 due Friday
-                  </span>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        <div className='grid gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
-          <div className='space-y-6'>
-            <Card className='overflow-hidden border-0 bg-primary text-primary-foreground'>
-              <CardContent className='p-6'>
-                <div className='flex items-start justify-between gap-4'>
-                  <div>
-                    <p className='text-sm opacity-80'>Next lesson</p>
-                    <h2 className='mt-2 text-2xl font-semibold'>
-                      Mathematics, Grade 8
-                    </h2>
-                    <p className='mt-1 text-sm opacity-80'>
-                      Teacher Dawit · Today 4:00 PM
-                    </p>
-                  </div>
-                  <span className='rounded-full bg-white/15 px-3 py-1 text-xs font-medium'>
-                    Confirmed
-                  </span>
-                </div>
-                <div className='mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4'>
-                  <span className='flex items-center gap-2 text-sm'>
-                    <Clock3 className='size-4' /> 60 minutes
-                  </span>
-                  <Button variant='secondary' className='rounded-full'>
-                    <Link to='/learn'>Join class</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Recent bookings</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className='overflow-x-auto'>
-                  <table className='w-full text-left text-sm'>
-                    <thead className='text-muted-foreground'>
-                      <tr>
-                        <th className='pb-3 font-medium'>Teacher</th>
-                        <th className='pb-3 font-medium'>Subject</th>
-                        <th className='pb-3 font-medium'>Date</th>
-                        <th className='pb-3 font-medium'>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {bookings.map(
-                        ([teacher, subject, date, status, statusClass]) => (
-                          <tr key={`${teacher}-${date}`} className='border-t'>
-                            <td className='py-3 font-medium'>{teacher}</td>
-                            <td className='py-3'>{subject}</td>
-                            <td className='py-3 text-muted-foreground'>
-                              {date}
-                            </td>
-                            <td className='py-3'>
-                              <span
-                                className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusClass}`}
-                              >
-                                {status}
-                              </span>
-                            </td>
-                          </tr>
-                        )
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>My schedule</CardTitle>
-                <p className='text-sm text-muted-foreground'>
-                  Your next two lessons and how to prepare.
-                </p>
-              </CardHeader>
-              <CardContent className='space-y-3'>
-                <div className='flex items-start gap-3 rounded-xl border p-3'>
-                  <span className='grid size-9 place-items-center rounded-xl bg-[#e9edff] text-primary'>
-                    <Video className='size-4' />
-                  </span>
-                  <div className='min-w-0 flex-1'>
-                    <p className='font-medium'>Mathematics with Dawit</p>
-                    <p className='text-sm text-muted-foreground'>
-                      Today · 4:00 PM · Online
-                    </p>
-                    <p className='mt-1 text-xs text-success'>
-                      Payment confirmed · Join link ready
-                    </p>
-                  </div>
-                </div>
-                <div className='flex items-start gap-3 rounded-xl border p-3'>
-                  <span className='grid size-9 place-items-center rounded-xl bg-[#fff1cf] text-warning'>
-                    <MapPin className='size-4' />
-                  </span>
-                  <div className='min-w-0 flex-1'>
-                    <p className='font-medium'>English with Sara</p>
-                    <p className='text-sm text-muted-foreground'>
-                      18 Dec · 3:30 PM · Addis Ababa
-                    </p>
-                    <p className='mt-1 text-xs text-muted-foreground'>
-                      Agreed area shown after confirmation
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <div className='space-y-6'>
-            <Card>
-              <CardHeader>
-                <CardTitle className='flex items-center gap-2'>
-                  <GraduationCap className='size-5 text-teal' /> Progress
-                </CardTitle>
-              </CardHeader>
-              <CardContent className='space-y-5'>
-                {progress.map(([subject, value, color]) => (
-                  <div key={subject}>
-                    <div className='mb-2 flex items-center justify-between text-sm'>
-                      <span className='font-medium'>{subject}</span>
-                      <span className='text-muted-foreground'>{value}</span>
-                    </div>
-                    <div className='h-2 rounded-full bg-muted'>
-                      <div
-                        className={`h-full rounded-full ${color}`}
-                        style={{ width: value }}
-                      />
-                    </div>
-                  </div>
-                ))}
-                <Button
-                  asChild
-                  variant='outline'
-                  className='mt-2 w-full rounded-full'
-                >
-                  <Link to='/learn'>View learning plan</Link>
-                </Button>
-              </CardContent>
-            </Card>
-            <Card className='bg-[#faf9f5]'>
-              <CardHeader>
-                <CardTitle>Keep your momentum</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className='text-sm leading-6 text-muted-foreground'>
-                  Your next worksheet is ready. Small, steady practice makes the
-                  next lesson easier.
-                </p>
-                <div className='mt-4 flex flex-wrap gap-2'>
-                  <Button asChild variant='outline' className='rounded-full'>
-                    <Link to='/learn'>
-                      <BookOpenCheck className='me-2 size-4' /> Open materials
-                    </Link>
-                  </Button>
-                  <Button asChild variant='ghost' className='rounded-full'>
-                    <Link to='/learn'>
-                      <FileText className='me-2 size-4' /> Read notes
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className='flex items-center gap-2'>
-                  <Star className='size-5 text-warning' /> Feedback
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className='text-sm leading-6 text-muted-foreground'>
-                  Rate your completed lesson or report a problem so Abki can
-                  follow up.
-                </p>
-                <Button asChild variant='outline' className='mt-4 rounded-full'>
-                  <Link to='/learn'>Review last lesson</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-        <Card className='border-teal/20 bg-teal/5'>
-          <CardContent className='flex flex-col gap-4 p-5 sm:flex-row sm:items-start'>
-            <ShieldCheck className='mt-0.5 size-5 shrink-0 text-teal' />
-            <div>
-              <p className='font-medium'>Learning safety reminder</p>
-              <p className='mt-1 text-sm leading-6 text-muted-foreground'>
-                For a child account, a parent receives the class link and an
-                adult stays nearby. Lessons are not recorded without consent,
-                and teacher contact stays visible to the parent.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        <section aria-label='Insights' className='grid gap-4 lg:grid-cols-2'>
-          <InsightCard
-            title='Progress trend'
-            description='Average mastery per subject over 6 weeks (%)'
-          >
-            <ResponsiveContainer width='100%' height='100%'>
-              <LineChart data={progressTrend}>
-                <CartesianGrid {...CHART_GRID} />
-                <XAxis dataKey='week' {...CHART_AXIS} />
-                <YAxis domain={[0, 100]} {...CHART_AXIS} width={34} />
-                <Tooltip {...CHART_TOOLTIP} />
-                <Line
-                  type='monotone'
-                  dataKey='math'
-                  name='Mathematics'
-                  stroke='var(--primary)'
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  type='monotone'
-                  dataKey='english'
-                  name='English'
-                  stroke='var(--teal)'
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  type='monotone'
-                  dataKey='guitar'
-                  name='Guitar'
-                  stroke='var(--highlight)'
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </InsightCard>
-          <InsightCard
-            title='Minutes studied per week'
-            description='Focused study time across all subjects'
-          >
-            <ResponsiveContainer width='100%' height='100%'>
-              <BarChart data={minutesStudied}>
-                <CartesianGrid {...CHART_GRID} />
-                <XAxis dataKey='week' {...CHART_AXIS} />
-                <YAxis {...CHART_AXIS} width={34} />
-                <Tooltip {...CHART_TOOLTIP} cursor={{ fill: 'var(--muted)' }} />
-                <Bar
-                  dataKey='min'
-                  name='Minutes'
-                  fill='var(--teal)'
-                  radius={[6, 6, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </InsightCard>
-        </section>
+    <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+      <PageHeader
+        eyebrow='Learner dashboard'
+        title={
+          <>
+            Welcome back, {name}{' '}
+            <span className='animate-float-slow inline-block'>👋</span>
+          </>
+        }
+        description='Two lessons this week and one worksheet due Friday. Small steps, steady progress.'
+        actions={
+          <>
+            <Button asChild variant='outline'>
+              <Link to='/lessons'>My lessons</Link>
+            </Button>
+            <Button asChild variant='brand'>
+              <Link to='/teachers'>
+                Find a teacher <ArrowRight className='size-4' />
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
-        </p>
-      </main>
-    </>
+      <div className='grid gap-3 sm:grid-cols-3'>
+        <StatTile
+          tint='lilac'
+          icon={CalendarDays}
+          label='Lessons this month'
+          value={
+            <>
+              2{' '}
+              <span className='text-sm font-normal text-on-tint-muted'>
+                coming up
+              </span>
+            </>
+          }
+          hint='Next one starts today at 4:00 PM'
+        />
+        <StatTile
+          tint='mint'
+          icon={CheckCircle2}
+          label='Attendance'
+          value={
+            <>
+              92%{' '}
+              <span className='text-sm font-normal text-on-tint-muted'>
+                this month
+              </span>
+            </>
+          }
+          hint='Up 4% from November'
+        />
+        <StatTile
+          tint='butter'
+          icon={BookOpenCheck}
+          label='Homework done'
+          value={
+            <>
+              6 / 7{' '}
+              <span className='text-sm font-normal text-on-tint-muted'>
+                done
+              </span>
+            </>
+          }
+          hint='1 worksheet due Friday'
+        />
+      </div>
+
+      <div className='grid gap-6 xl:grid-cols-[1.4fr_1fr]'>
+        <div className='space-y-6'>
+          <LessonHero
+            kicker='Next lesson'
+            title='Mathematics · Grade 8'
+            subtitle='Teacher Dawit · Today, 4:00 PM'
+            status='Confirmed'
+            image='/images/brand/hero-learner.webp'
+            meta={
+              <>
+                <span className='flex items-center gap-2'>
+                  <Clock3 className='size-4' /> 60 minutes
+                </span>
+                <span className='flex items-center gap-2'>
+                  <Video className='size-4' /> Online
+                </span>
+                <span className='flex items-center gap-2'>
+                  <CheckCircle2 className='size-4' /> Payment confirmed
+                </span>
+              </>
+            }
+            action={
+              <Button asChild variant='secondary' size='lg'>
+                <Link to='/learn'>
+                  Join class <ArrowUpRight className='size-4' />
+                </Link>
+              </Button>
+            }
+          />
+
+          <section className='space-y-3'>
+            <div className='flex items-end justify-between gap-3'>
+              <div>
+                <h2 className='font-display text-xl font-semibold tracking-tight'>
+                  Your subjects
+                </h2>
+                <p className='text-sm text-muted-foreground'>
+                  Mastery is updated after every lesson.
+                </p>
+              </div>
+              <Button asChild variant='ghost' size='sm'>
+                <Link to='/progress'>View all</Link>
+              </Button>
+            </div>
+            <div className='grid gap-3 sm:grid-cols-3'>
+              {subjects.map((subject) => (
+                <SubjectCard
+                  key={subject.title}
+                  title={subject.title}
+                  meta={subject.meta}
+                  progress={subject.progress}
+                  cover={subject.cover}
+                  tint={subject.tint}
+                  badge={subject.badge}
+                />
+              ))}
+            </div>
+          </section>
+
+          <Card>
+            <CardHeader className='flex flex-row items-center justify-between gap-3'>
+              <CardTitle>Recent bookings</CardTitle>
+              <Button asChild variant='ghost' size='sm'>
+                <Link to='/bookings'>All bookings</Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <div className='overflow-x-auto'>
+                <table className='w-full text-left text-sm'>
+                  <thead className='text-muted-foreground'>
+                    <tr className='text-[0.65rem] tracking-[0.12em] uppercase'>
+                      <th className='pb-3 font-semibold'>Teacher</th>
+                      <th className='pb-3 font-semibold'>Subject</th>
+                      <th className='pb-3 font-semibold'>Date</th>
+                      <th className='pb-3 font-semibold'>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bookings.map(([teacher, subject, date, status, tone]) => (
+                      <tr
+                        key={`${teacher}-${date}`}
+                        className='border-t border-border/60'
+                      >
+                        <td className='py-3 font-medium'>{teacher}</td>
+                        <td className='py-3 text-muted-foreground'>
+                          {subject}
+                        </td>
+                        <td className='py-3 text-muted-foreground'>{date}</td>
+                        <td className='py-3'>
+                          <StatusBadge tone={tone}>{status}</StatusBadge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>My schedule</CardTitle>
+              <p className='text-sm text-muted-foreground'>
+                Your next two lessons and how to prepare.
+              </p>
+            </CardHeader>
+            <CardContent className='space-y-2.5'>
+              <ListRow
+                icon={Video}
+                title='Mathematics with Dawit'
+                meta='Today · 4:00 PM · Online'
+                hint={
+                  <span className='font-medium text-success'>
+                    Payment confirmed · join link ready
+                  </span>
+                }
+              />
+              <ListRow
+                icon={MapPin}
+                title='English with Sara'
+                meta='18 Dec · 3:30 PM · Addis Ababa'
+                hint='Agreed area is shown after confirmation'
+              />
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className='space-y-6'>
+          <Card>
+            <CardHeader className='flex flex-row items-center justify-between gap-3'>
+              <CardTitle className='flex items-center gap-2'>
+                <Sparkles className='size-4 text-brand' /> Progress
+              </CardTitle>
+              <Button asChild variant='ghost' size='sm'>
+                <Link to='/progress'>Details</Link>
+              </Button>
+            </CardHeader>
+            <CardContent className='space-y-4'>
+              <ProgressRing
+                value={72}
+                size={84}
+                label='Mathematics'
+                caption='Fractions and decimals · strong'
+              />
+              <ProgressRing
+                value={58}
+                size={84}
+                color='var(--teal)'
+                label='English'
+                caption='Reading comprehension'
+              />
+              <ProgressRing
+                value={35}
+                size={84}
+                color='var(--warning)'
+                label='Guitar'
+                caption='Chords in C major'
+              />
+            </CardContent>
+          </Card>
+
+          <NoteCard
+            tint='butter'
+            icon={BookOpenCheck}
+            title='Keep your momentum'
+            action={
+              <Button asChild variant='outline' size='sm'>
+                <Link to='/learn'>
+                  Open materials <FileText className='size-4' />
+                </Link>
+              </Button>
+            }
+          >
+            Your next worksheet is ready. Fifteen focused minutes today makes
+            tomorrow's lesson much easier.
+          </NoteCard>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className='flex items-center gap-2'>
+                <Star className='size-4 text-warning' /> Feedback
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className='text-sm leading-6 text-muted-foreground'>
+                Rate your completed lesson or report a problem so Abki can
+                follow up within 48 hours.
+              </p>
+              <Button asChild variant='outline' size='sm' className='mt-4'>
+                <Link to='/learn'>Review last lesson</Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <NoteCard tint='mint' icon={ShieldCheck} title='Learning safety'>
+            For a child account a parent receives every class link and an adult
+            stays nearby. Lessons are never recorded without consent.
+          </NoteCard>
+        </div>
+      </div>
+
+      <section aria-label='Insights' className='grid gap-4 lg:grid-cols-2'>
+        <InsightCard
+          title='Progress trend'
+          description='Average mastery per subject over 6 weeks (%)'
+        >
+          <ResponsiveContainer width='100%' height='100%'>
+            <LineChart data={progressTrend}>
+              <CartesianGrid {...CHART_GRID} />
+              <XAxis dataKey='week' {...CHART_AXIS} />
+              <YAxis domain={[0, 100]} {...CHART_AXIS} width={34} />
+              <Tooltip {...CHART_TOOLTIP} />
+              <Line
+                type='monotone'
+                dataKey='math'
+                name='Mathematics'
+                stroke='var(--chart-1)'
+                strokeWidth={2.5}
+                dot={false}
+              />
+              <Line
+                type='monotone'
+                dataKey='english'
+                name='English'
+                stroke='var(--chart-2)'
+                strokeWidth={2.5}
+                dot={false}
+              />
+              <Line
+                type='monotone'
+                dataKey='guitar'
+                name='Guitar'
+                stroke='var(--chart-4)'
+                strokeWidth={2.5}
+                dot={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </InsightCard>
+        <InsightCard
+          title='Minutes studied per week'
+          description='Focused study time across all subjects'
+        >
+          <ResponsiveContainer width='100%' height='100%'>
+            <BarChart data={minutesStudied}>
+              <CartesianGrid {...CHART_GRID} />
+              <XAxis dataKey='week' {...CHART_AXIS} />
+              <YAxis {...CHART_AXIS} width={34} />
+              <Tooltip {...CHART_TOOLTIP} cursor={{ fill: 'var(--muted)' }} />
+              <Bar
+                dataKey='min'
+                name='Minutes'
+                fill='var(--chart-2)'
+                radius={[999, 999, 6, 6]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </InsightCard>
+      </section>
+
+      <p className='pb-2 text-center text-xs text-muted-foreground'>
+        Sample data · Phase 1 preview
+      </p>
+    </main>
   )
 }

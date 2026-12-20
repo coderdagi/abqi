@@ -59,9 +59,11 @@ export function HelpCenterPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <p className='text-sm font-semibold text-teal'>Help center</p>
-        <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+        <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+          Help center
+        </p>
+        <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
           How can we help?
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
@@ -70,7 +72,7 @@ export function HelpCenterPage() {
         </p>
       </header>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         {/* Search */}
         <div className='space-y-3'>
           <div className='relative'>

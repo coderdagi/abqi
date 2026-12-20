@@ -253,11 +253,11 @@ export function OnboardingPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <p className='text-sm font-semibold text-teal'>
+      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+        <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
           Teach on Abki · business rule R01
         </p>
-        <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+        <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
           Teacher onboarding
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
@@ -266,7 +266,7 @@ export function OnboardingPage() {
         </p>
       </header>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         {/* Status overview */}
         <Card>
           <CardHeader className='pb-3'>
@@ -276,8 +276,8 @@ export function OnboardingPage() {
                 className={cn(
                   'rounded-full px-3 py-1 text-xs font-semibold',
                   status === 'Draft' && 'bg-muted text-muted-foreground',
-                  status === 'Submitted' && 'bg-[#dff4e8] text-success',
-                  status === 'Rejected' && 'bg-[#fff1cf] text-warning'
+                  status === 'Submitted' && 'bg-tint-mint text-success',
+                  status === 'Rejected' && 'bg-tint-butter text-warning'
                 )}
               >
                 {status}
@@ -306,7 +306,7 @@ export function OnboardingPage() {
               ))}
             </ul>
             {!passed && examSubmitted && (
-              <p className='mt-3 rounded-xl bg-[#fff1cf] px-3 py-2 text-sm text-warning'>
+              <p className='mt-3 rounded-xl bg-tint-butter px-3 py-2 text-sm text-warning'>
                 Below the pass mark — retry available after 30 days (
                 {formatRetryDate(30)}).
               </p>
@@ -601,7 +601,7 @@ export function OnboardingPage() {
                   <div
                     className={cn(
                       'rounded-2xl p-6 text-center',
-                      passed ? 'bg-[#dff4e8]' : 'bg-[#fff1cf]'
+                      passed ? 'bg-tint-mint' : 'bg-tint-butter'
                     )}
                   >
                     {passed ? (

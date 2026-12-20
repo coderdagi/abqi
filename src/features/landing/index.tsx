@@ -10,11 +10,14 @@ import {
   MessageSquareOff,
   Receipt,
   ShieldCheck,
+  Sparkles,
   Star,
   Video,
 } from 'lucide-react'
+import { LogoMark } from '@/assets/logo'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 const stats = [
   ['4.9', 'Average lesson rating'],
@@ -39,16 +42,19 @@ const proofPoints = [
     icon: ShieldCheck,
     title: 'Tested teachers',
     copy: 'Every teacher passes an ID check and a subject exam.',
+    tint: 'bg-tint-mint text-success',
   },
   {
     icon: MapPin,
     title: 'Online or in person',
     copy: 'Join on Zoom or Meet, or meet a tutor in Addis Ababa.',
+    tint: 'bg-tint-sky text-brand',
   },
   {
     icon: BookOpenCheck,
     title: 'See the progress',
-    copy: 'Attendance, notes, homework, and progress after each lesson.',
+    copy: 'Attendance, notes, homework and progress after each lesson.',
+    tint: 'bg-tint-butter text-warning',
   },
 ]
 
@@ -56,14 +62,17 @@ const steps = [
   {
     title: 'Find a teacher',
     copy: 'Filter by subject, area, online or in-person, and price until the right match appears.',
+    tint: 'bg-tint-lilac',
   },
   {
     title: 'Book & pay',
     copy: 'The teacher answers within 24 hours. Pay within 24 hours — the receipt is checked by hand within 12 hours.',
+    tint: 'bg-tint-peach',
   },
   {
     title: 'Learn safely',
     copy: 'The class link appears after confirmation. Notes and a worksheet follow every lesson.',
+    tint: 'bg-tint-mint',
   },
 ]
 
@@ -86,7 +95,7 @@ const safetyRules = [
   {
     icon: MessageSquareOff,
     title: 'No public chat',
-    copy: 'Conversations stay private between learner, teacher, and parent.',
+    copy: 'Conversations stay private between learner, teacher and parent.',
   },
   {
     icon: Ban,
@@ -116,170 +125,159 @@ const footerColumns = [
 export function LandingPage() {
   return (
     <main className='min-h-svh bg-background text-foreground'>
-      <nav className='sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur'>
-        <div className='mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 sm:py-4 lg:px-8'>
-          <Link
-            to='/'
-            className='flex items-center gap-2.5 font-semibold tracking-tight'
-          >
-            <span className='grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm'>
-              <GraduationCap className='size-5' aria-hidden />
+      <nav className='sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4'>
+        <div className='mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-full border border-border/70 bg-card/80 px-3 py-2 shadow-soft backdrop-blur-xl sm:px-4'>
+          <Link to='/' className='flex items-center gap-2.5'>
+            <LogoMark className='size-9' />
+            <span className='font-display text-lg font-semibold tracking-tight'>
+              Abki
             </span>
-            <span className='text-lg'>Abki</span>
           </Link>
-          <div className='order-3 flex w-full flex-wrap items-center gap-x-1 gap-y-1 text-sm font-medium text-muted-foreground sm:order-none sm:w-auto'>
+          <div className='order-3 flex w-full flex-wrap items-center gap-1 text-sm font-medium text-muted-foreground sm:order-none sm:w-auto'>
             <a
-              className='rounded-full px-3 py-1.5 hover:bg-muted hover:text-foreground'
+              className='rounded-full px-3 py-1.5 transition-colors hover:bg-muted hover:text-foreground'
               href='#how-it-works'
             >
               How it works
             </a>
             <a
-              className='rounded-full px-3 py-1.5 hover:bg-muted hover:text-foreground'
+              className='rounded-full px-3 py-1.5 transition-colors hover:bg-muted hover:text-foreground'
               href='#safety'
             >
               Safety
             </a>
             <a
-              className='rounded-full px-3 py-1.5 hover:bg-muted hover:text-foreground'
+              className='rounded-full px-3 py-1.5 transition-colors hover:bg-muted hover:text-foreground'
               href='#teach'
             >
               Teach on Abki
             </a>
           </div>
           <div className='flex items-center gap-2'>
+            <ThemeToggle className='hidden sm:inline-flex' />
             <Button asChild variant='ghost' size='sm'>
               <Link to='/sign-in'>Sign in</Link>
             </Button>
-            <Button
-              asChild
-              size='sm'
-              className='rounded-full bg-primary px-4 hover:bg-primary/90'
-            >
-              <Link to='/teachers'>Find a teacher</Link>
+            <Button asChild size='sm' className='px-4'>
+              <Link to='/teachers'>
+                Find a teacher <ArrowRight className='size-3.5' />
+              </Link>
             </Button>
           </div>
         </div>
       </nav>
 
-      <section className='mx-auto grid max-w-6xl gap-10 px-4 pt-10 pb-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-8 lg:pt-16 lg:pb-24'>
-        <div>
-          <p className='mb-5 inline-flex items-center gap-2 rounded-full bg-[#fff1cf] px-4 py-2 text-sm font-semibold text-warning'>
-            <Star className='size-4 fill-current' /> Tutoring &amp; training in
-            Ethiopia
-          </p>
-          <h1 className='max-w-3xl text-4xl leading-[1.06] font-semibold tracking-tight sm:text-5xl lg:text-6xl'>
-            Learn anything, from anyone you trust.
-          </h1>
-          <p className='mt-6 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl'>
-            School subjects and practical skills — online or in person across
-            Addis Ababa, with teachers who are tested, rated, and reviewed by
-            real families.
-          </p>
-          <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
-            <Button
-              asChild
-              size='lg'
-              className='rounded-full bg-primary px-6 hover:bg-primary/90'
-            >
-              <Link to='/teachers'>
-                Find a teacher <ArrowRight className='ms-2 size-4' />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size='lg'
-              variant='outline'
-              className='rounded-full border-primary/25 px-6 text-primary'
-            >
-              <Link to='/sign-up'>Teach on Abki</Link>
-            </Button>
+      <section className='aurora mx-3 mt-3 overflow-hidden rounded-[2rem] border border-border/60 sm:mx-5'>
+        <div className='mx-auto grid max-w-6xl gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20'>
+          <div>
+            <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-xs font-semibold tracking-[0.1em] text-muted-foreground uppercase shadow-soft backdrop-blur'>
+              <Star className='size-3.5 fill-current text-warning' /> Tutoring
+              &amp; training in Ethiopia
+            </p>
+            <h1 className='mt-6 max-w-3xl font-display text-[2.75rem] leading-[1.02] font-semibold tracking-tight sm:text-6xl'>
+              Learn anything, from{' '}
+              <span className='text-gradient'>anyone you trust.</span>
+            </h1>
+            <p className='mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8'>
+              School subjects and practical skills — online or in person across
+              Addis Ababa, with teachers who are tested, rated and reviewed by
+              real families.
+            </p>
+            <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
+              <Button asChild size='lg' variant='brand'>
+                <Link to='/teachers'>
+                  Find a teacher <ArrowRight className='size-4' />
+                </Link>
+              </Button>
+              <Button asChild size='lg' variant='outline'>
+                <Link to='/sign-up'>Teach on Abki</Link>
+              </Button>
+            </div>
+            <ul className='mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground'>
+              <li className='inline-flex items-center gap-1.5'>
+                <ShieldCheck className='size-4 text-teal' /> Verified teachers
+              </li>
+              <li className='inline-flex items-center gap-1.5'>
+                <Receipt className='size-4 text-teal' /> Payments checked by
+                hand
+              </li>
+              <li className='inline-flex items-center gap-1.5'>
+                <CalendarCheck className='size-4 text-teal' /> Parents get every
+                class link
+              </li>
+            </ul>
           </div>
-          <ul className='mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground'>
-            <li className='inline-flex items-center gap-1.5'>
-              <ShieldCheck className='size-4 text-teal' /> Verified teachers
-            </li>
-            <li className='inline-flex items-center gap-1.5'>
-              <Receipt className='size-4 text-teal' /> Payments checked by hand
-            </li>
-            <li className='inline-flex items-center gap-1.5'>
-              <CalendarCheck className='size-4 text-teal' /> Parents get every
-              class link
-            </li>
-          </ul>
-          <dl className='mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4'>
-            {stats.map(([value, label]) => (
-              <div
-                key={label}
-                className='rounded-2xl border border-border bg-muted/40 p-4'
-              >
-                <dt className='text-2xl font-semibold tracking-tight'>
-                  {value}
-                </dt>
-                <dd className='mt-1 text-xs leading-5 text-muted-foreground'>
-                  {label}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
 
-        <Card className='overflow-hidden rounded-[2rem] border-0 bg-primary text-primary-foreground shadow-2xl shadow-primary/20'>
-          <CardContent className='p-6 sm:p-9'>
-            <div className='flex items-center justify-between text-sm text-primary-foreground/70'>
-              <span>Abki learning snapshot</span>
-              <span className='rounded-full bg-primary-foreground/10 px-3 py-1'>
-                Today
-              </span>
+          <div className='relative'>
+            <div
+              aria-hidden
+              className='absolute -inset-6 -z-10 rounded-[3rem] bg-brand/10 blur-3xl'
+            />
+            <div className='overflow-hidden rounded-[2rem] border border-border/70 bg-card p-3 shadow-float'>
+              <img
+                src='/images/brand/hero-learner.webp'
+                alt='Illustration of a learner studying with books and a laptop'
+                className='w-full rounded-[1.5rem] object-cover'
+              />
             </div>
-            <div className='mt-10 rounded-3xl bg-background p-5 text-foreground shadow-lg'>
-              <div className='flex items-start justify-between gap-4'>
-                <div>
-                  <p className='text-sm text-muted-foreground'>Next lesson</p>
-                  <h2 className='mt-1 text-xl font-semibold'>
-                    Mathematics, Grade 8
-                  </h2>
-                  <p className='mt-1 text-sm text-muted-foreground'>
-                    Teacher Dawit · Today 4:00 PM
-                  </p>
-                </div>
-                <span className='rounded-full bg-[#dff4e8] px-3 py-1 text-xs font-semibold text-success'>
-                  Confirmed
+            <div className='absolute -start-4 -bottom-5 hidden rounded-2xl border border-border/70 bg-card/95 p-3.5 shadow-float backdrop-blur sm:block'>
+              <p className='flex items-center gap-2 text-xs font-semibold'>
+                <span className='grid size-7 place-items-center rounded-full bg-tint-mint text-success'>
+                  <CalendarCheck className='size-4' />
                 </span>
-              </div>
-              <div className='mt-6 flex items-center justify-between border-t border-border pt-4'>
-                <span className='text-sm font-medium'>Payment confirmed</span>
-                <Button
-                  size='sm'
-                  className='rounded-full bg-teal hover:bg-teal/90'
-                >
-                  Join class
-                </Button>
-              </div>
+                Next lesson confirmed
+              </p>
+              <p className='mt-1 ps-9 text-xs text-muted-foreground'>
+                Mathematics · Today 4:00 PM
+              </p>
             </div>
-            <div className='mt-5 grid grid-cols-2 gap-3'>
-              <div className='rounded-2xl bg-primary-foreground/10 p-4'>
-                <p className='text-sm text-primary-foreground/70'>Attendance</p>
-                <p className='mt-2 text-3xl font-semibold'>92%</p>
-              </div>
-              <div className='rounded-2xl bg-primary-foreground/10 p-4'>
-                <p className='text-sm text-primary-foreground/70'>Homework</p>
-                <p className='mt-2 text-3xl font-semibold'>6 / 7</p>
-              </div>
+            <div className='absolute -end-3 -top-4 hidden rounded-2xl border border-border/70 bg-card/95 p-3.5 shadow-float backdrop-blur md:block'>
+              <p className='text-xs text-muted-foreground'>Attendance</p>
+              <p className='mt-0.5 font-display text-xl font-semibold'>92%</p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </section>
 
-      <section className='border-y border-border bg-background/70'>
-        <div className='mx-auto grid max-w-6xl gap-5 px-4 py-9 sm:grid-cols-3 sm:px-6 lg:px-8'>
-          {proofPoints.map(({ icon: Icon, title, copy }) => (
-            <div key={title} className='flex gap-4 rounded-2xl p-3'>
-              <span className='grid size-11 shrink-0 place-items-center rounded-2xl bg-accent text-primary'>
+      <section className='mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8'>
+        <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
+          {stats.map(([value, label], index) => (
+            <div
+              key={label}
+              className={`rounded-[1.5rem] p-5 text-on-tint ${
+                [
+                  'bg-tint-lilac',
+                  'bg-tint-peach',
+                  'bg-tint-mint',
+                  'bg-tint-butter',
+                ][index]
+              }`}
+            >
+              <dt className='font-display text-3xl font-semibold tracking-tight'>
+                {value}
+              </dt>
+              <dd className='mt-1 text-xs leading-5 text-on-tint-muted'>
+                {label}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className='mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8'>
+        <div className='grid gap-4 sm:grid-cols-3'>
+          {proofPoints.map(({ icon: Icon, title, copy, tint }) => (
+            <div
+              key={title}
+              className='flex gap-4 rounded-[1.5rem] border border-border/70 bg-card p-5 shadow-soft'
+            >
+              <span
+                className={`grid size-11 shrink-0 place-items-center rounded-2xl ${tint}`}
+              >
                 <Icon className='size-5' />
               </span>
               <div>
-                <h3 className='font-semibold'>{title}</h3>
+                <h3 className='font-display font-semibold'>{title}</h3>
                 <p className='mt-1 text-sm leading-6 text-muted-foreground'>
                   {copy}
                 </p>
@@ -289,15 +287,25 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className='mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8'>
+      <section className='mx-auto max-w-6xl px-4 pb-4 sm:px-6 lg:px-8'>
         <div className='flex flex-wrap items-center gap-2'>
-          {subjects.map((subject) => (
-            <span
+          {subjects.map((subject, index) => (
+            <Badge
               key={subject}
-              className='rounded-full border border-teal/20 bg-teal/5 px-4 py-1.5 text-sm font-medium text-teal'
+              variant='outline'
+              className={`border-transparent px-4 py-1.5 text-sm ${
+                [
+                  'bg-tint-lilac text-brand',
+                  'bg-tint-peach text-on-tint',
+                  'bg-tint-mint text-success',
+                  'bg-tint-butter text-warning',
+                  'bg-tint-sky text-brand',
+                  'bg-tint-blush text-on-tint',
+                ][index % 6]
+              }`}
             >
               {subject}
-            </span>
+            </Badge>
           ))}
         </div>
         <p className='mt-4 text-sm text-muted-foreground'>
@@ -311,25 +319,27 @@ export function LandingPage() {
         className='mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8'
       >
         <div className='max-w-2xl'>
-          <p className='text-sm font-semibold tracking-[0.18em] text-teal uppercase'>
-            How it works
+          <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase'>
+            <Sparkles className='size-3.5 text-brand' /> How it works
           </p>
-          <h2 className='mt-3 text-3xl font-semibold tracking-tight sm:text-4xl'>
+          <h2 className='mt-4 font-display text-3xl font-semibold tracking-tight sm:text-4xl'>
             A clearer path from first search to steady progress.
           </h2>
         </div>
-        <div className='mt-10 grid gap-5 sm:grid-cols-3'>
+        <div className='mt-10 grid gap-4 sm:grid-cols-3'>
           {steps.map((step, index) => (
             <div
               key={step.title}
-              className='rounded-3xl border border-border bg-card p-6'
+              className={`relative overflow-hidden rounded-[1.75rem] p-6 ${step.tint}`}
             >
-              <span className='text-sm font-semibold text-primary'>
+              <span className='font-display text-sm font-semibold text-on-tint-muted'>
                 0{index + 1}
               </span>
-              <h3 className='mt-6 text-xl font-semibold'>{step.title}</h3>
-              <div className='mt-4 h-1 w-12 rounded-full bg-highlight' />
-              <p className='mt-4 text-sm leading-6 text-muted-foreground'>
+              <h3 className='mt-6 font-display text-xl font-semibold text-on-tint'>
+                {step.title}
+              </h3>
+              <div className='mt-4 h-1 w-12 rounded-full bg-on-tint/30' />
+              <p className='mt-4 text-sm leading-6 text-on-tint-muted'>
                 {step.copy}
               </p>
             </div>
@@ -341,26 +351,26 @@ export function LandingPage() {
         id='safety'
         className='mx-auto max-w-6xl px-4 pb-14 sm:px-6 lg:px-8'
       >
-        <div className='rounded-[2rem] border border-teal/20 bg-teal/5 p-6 sm:p-10'>
+        <div className='overflow-hidden rounded-[2rem] bg-tint-mint p-6 sm:p-10'>
           <div className='max-w-2xl'>
-            <p className='text-sm font-semibold tracking-[0.18em] text-teal uppercase'>
+            <p className='text-[0.68rem] font-semibold tracking-[0.18em] text-success uppercase'>
               Safety first
             </p>
-            <h2 className='mt-3 text-3xl font-semibold tracking-tight sm:text-4xl'>
+            <h2 className='mt-3 font-display text-3xl font-semibold tracking-tight text-on-tint sm:text-4xl'>
               Built for learners of every age — and the parents behind them.
             </h2>
           </div>
-          <div className='mt-8 grid gap-5 sm:grid-cols-2'>
+          <div className='mt-8 grid gap-3 sm:grid-cols-2'>
             {safetyRules.map(({ icon: Icon, title, copy }) => (
               <div
                 key={title}
-                className='flex gap-4 rounded-2xl bg-background p-5'
+                className='flex gap-4 rounded-2xl bg-card/80 p-5 backdrop-blur dark:bg-card/40'
               >
-                <span className='grid size-11 shrink-0 place-items-center rounded-2xl bg-[#dff4e8] text-success'>
+                <span className='grid size-10 shrink-0 place-items-center rounded-full bg-tint-mint text-success'>
                   <Icon className='size-5' />
                 </span>
                 <div>
-                  <h3 className='font-semibold'>{title}</h3>
+                  <h3 className='font-display font-semibold'>{title}</h3>
                   <p className='mt-1 text-sm leading-6 text-muted-foreground'>
                     {copy}
                   </p>
@@ -375,48 +385,58 @@ export function LandingPage() {
         id='teach'
         className='mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8'
       >
-        <div className='flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-primary px-6 py-10 text-primary-foreground sm:flex-row sm:items-center sm:px-10'>
-          <div>
-            <h2 className='text-3xl font-semibold tracking-tight'>
+        <div className='relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[2rem] bg-primary px-6 py-12 text-primary-foreground shadow-float sm:flex-row sm:items-center sm:px-12'>
+          <div
+            aria-hidden
+            className='pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-brand/30 blur-3xl'
+          />
+          <div className='relative max-w-lg'>
+            <h2 className='font-display text-3xl font-semibold tracking-tight sm:text-4xl'>
               Ready to start?
             </h2>
-            <p className='mt-2 max-w-md text-sm leading-6 text-primary-foreground/80'>
+            <p className='mt-3 text-sm leading-6 opacity-80'>
               Book your first lesson in minutes — or teach on Abki and reach
               families across Addis Ababa.
             </p>
+            <div className='mt-7 flex flex-col gap-3 sm:flex-row'>
+              <Button
+                asChild
+                size='lg'
+                className='bg-background text-foreground hover:bg-background/90'
+              >
+                <Link to='/teachers'>
+                  Find a teacher <ArrowRight className='size-4' />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size='lg'
+                variant='outline'
+                className='border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground'
+              >
+                <Link to='/sign-up'>
+                  <GraduationCap className='size-4' /> Sign up
+                </Link>
+              </Button>
+            </div>
           </div>
-          <div className='flex flex-col gap-3 sm:flex-row'>
-            <Button
-              asChild
-              size='lg'
-              className='rounded-full bg-background px-6 text-foreground hover:bg-background/90'
-            >
-              <Link to='/teachers'>
-                Find a teacher <ArrowRight className='ms-2 size-4' />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size='lg'
-              variant='outline'
-              className='rounded-full border-primary-foreground/30 bg-primary-foreground/10 px-6 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground'
-            >
-              <Link to='/sign-up'>
-                <GraduationCap className='ms-2 size-4' /> Sign up
-              </Link>
-            </Button>
-          </div>
+          <img
+            src='/images/brand/empty-state.webp'
+            alt=''
+            aria-hidden
+            className='relative hidden w-52 rounded-[1.75rem] sm:block'
+          />
         </div>
       </section>
 
-      <footer className='border-t border-border'>
+      <footer className='border-t border-border/70'>
         <div className='mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-5 lg:px-8'>
           <div className='lg:col-span-2'>
-            <div className='flex items-center gap-2.5 font-semibold tracking-tight'>
-              <span className='grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm'>
-                <GraduationCap className='size-5' aria-hidden />
+            <div className='flex items-center gap-2.5'>
+              <LogoMark className='size-9' />
+              <span className='font-display text-lg font-semibold tracking-tight'>
+                Abki
               </span>
-              <span className='text-lg'>Abki</span>
             </div>
             <p className='mt-3 max-w-sm text-sm leading-6 text-muted-foreground'>
               Tutoring &amp; training in Ethiopia — verified teachers, checked
@@ -429,7 +449,10 @@ export function LandingPage() {
               <ul className='mt-3 space-y-2 text-sm text-muted-foreground'>
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <Link to={link.to} className='hover:text-foreground'>
+                    <Link
+                      to={link.to}
+                      className='transition-colors hover:text-foreground'
+                    >
                       {link.label}
                     </Link>
                   </li>
@@ -441,19 +464,19 @@ export function LandingPage() {
             <h3 className='text-sm font-semibold'>Legal</h3>
             <ul className='mt-3 space-y-2 text-sm text-muted-foreground'>
               <li>
-                <a href='#' className='hover:text-foreground'>
+                <a href='#' className='transition-colors hover:text-foreground'>
                   Terms
                 </a>
               </li>
               <li>
-                <a href='#' className='hover:text-foreground'>
+                <a href='#' className='transition-colors hover:text-foreground'>
                   Privacy
                 </a>
               </li>
             </ul>
           </div>
         </div>
-        <div className='border-t border-border'>
+        <div className='border-t border-border/70'>
           <p className='mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6 lg:px-8'>
             © 2026 Abki · Addis Ababa, Ethiopia
           </p>

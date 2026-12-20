@@ -22,3 +22,41 @@ export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
     </svg>
   )
 }
+
+/**
+ * Rendered brand mark (generated artwork).
+ * The artwork already includes its own squircle tile, so we only soften the
+ * corners and let it sit on any background — light or dark.
+ */
+export function LogoMark({
+  className,
+  alt = '',
+}: {
+  className?: string
+  alt?: string
+}) {
+  return (
+    <img
+      src='/images/brand/logo-mark.webp'
+      alt={alt}
+      aria-hidden={alt === '' ? true : undefined}
+      draggable={false}
+      className={cn(
+        'size-9 shrink-0 rounded-[28%] object-cover shadow-soft select-none',
+        className
+      )}
+    />
+  )
+}
+
+/** Logo lockup used on marketing + auth screens. */
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cn('flex items-center gap-2.5', className)}>
+      <LogoMark className='size-9' />
+      <span className='font-display text-lg font-semibold tracking-tight'>
+        Abki
+      </span>
+    </span>
+  )
+}

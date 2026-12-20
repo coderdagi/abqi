@@ -1,13 +1,5 @@
 import { useMemo, useState } from 'react'
-import {
-  MapPin,
-  Search,
-  ShieldCheck,
-  Star,
-  Video,
-  Users,
-  X,
-} from 'lucide-react'
+import { MapPin, Search, ShieldCheck, Star, Video, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { useRequestsStore } from '@/stores/requests-store'
@@ -38,6 +30,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { PageHeader } from '@/components/dashboard/page-header'
 
 type SortKey = 'rating' | 'price_low' | 'price_high'
 
@@ -52,7 +45,7 @@ function initials(name: string) {
 function Stars({ value }: { value: number }) {
   return (
     <span className='flex items-center gap-1 text-sm font-medium'>
-      <Star className='size-4 fill-highlight text-highlight' />
+      <Star className='size-4 fill-warning text-warning' />
       {value.toFixed(1)}
     </span>
   )
@@ -249,7 +242,7 @@ function TeacherProfile({
                   <div className='flex items-center justify-between gap-2'>
                     <span className='font-medium'>{review.by}</span>
                     <span className='flex items-center gap-1 text-xs text-muted-foreground'>
-                      <Star className='size-3 fill-highlight text-highlight' />
+                      <Star className='size-3 fill-warning text-warning' />
                       {review.stars}
                     </span>
                   </div>
@@ -329,27 +322,19 @@ export function TeachersPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
-          <div>
-            <p className='text-sm font-semibold text-teal'>Find teachers</p>
-            <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
-              Verified teachers near you
-            </h1>
-            <p className='mt-1 text-sm text-muted-foreground'>
-              Filter by subject, area and format — online or in person in Addis
-              Ababa.
-            </p>
-          </div>
-          <span className='text-sm text-muted-foreground'>
-            {results.length} of {teachers.length} teachers
-          </span>
-        </div>
-      </header>
-
-      <main className='space-y-5 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        <PageHeader
+          eyebrow='Find teachers'
+          title='Verified teachers near you'
+          description='Filter by subject, area and format — online or in person in Addis Ababa. Every teacher passes an ID check and a subject exam.'
+          actions={
+            <span className='rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft'>
+              {results.length} of {teachers.length} teachers
+            </span>
+          }
+        />
         {/* Search + filters */}
-        <div className='space-y-3 rounded-2xl border bg-card p-3 sm:p-4'>
+        <div className='space-y-3 rounded-[1.75rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur sm:p-4'>
           <div className='relative'>
             <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
             <Input
@@ -417,9 +402,16 @@ export function TeachersPage() {
 
         {/* Results */}
         {results.length === 0 ? (
-          <div className='rounded-2xl border bg-card p-10 text-center'>
-            <Users className='mx-auto size-8 text-muted-foreground' />
-            <p className='mt-3 font-medium'>No teachers match your filters</p>
+          <div className='rounded-[1.75rem] border border-border/70 bg-card p-8 text-center shadow-soft'>
+            <img
+              src='/images/brand/empty-state.webp'
+              alt=''
+              aria-hidden
+              className='mx-auto w-40 rounded-[1.5rem]'
+            />
+            <p className='mt-3 font-display text-lg font-semibold'>
+              No teachers match your filters
+            </p>
             <p className='mt-1 text-sm text-muted-foreground'>
               Try another subject or clear the filters.
             </p>
@@ -429,13 +421,27 @@ export function TeachersPage() {
           </div>
         ) : (
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-            {results.map((teacher) => (
+            {results.map((teacher, index) => (
               <article
                 key={teacher.id}
-                className='flex flex-col gap-3 rounded-2xl border bg-card p-4'
+                className={cn(
+                  'flex flex-col gap-3 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card',
+                  index % 3 === 1 && 'sm:mt-4',
+                  index % 3 === 2 && 'sm:mt-8'
+                )}
               >
                 <div className='flex items-start gap-3'>
-                  <span className='grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary'>
+                  <span
+                    className={cn(
+                      'grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold',
+                      [
+                        'bg-tint-lilac text-brand',
+                        'bg-tint-peach text-on-tint',
+                        'bg-tint-mint text-success',
+                        'bg-tint-butter text-warning',
+                      ][index % 4]
+                    )}
+                  >
                     {initials(teacher.name)}
                   </span>
                   <div className='min-w-0 flex-1'>

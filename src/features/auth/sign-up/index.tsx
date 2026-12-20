@@ -13,9 +13,9 @@ import { SignUpForm } from './components/sign-up-form'
 export function SignUp() {
   return (
     <AuthLayout>
-      <Card className='max-w-sm gap-4'>
+      <Card className='w-full max-w-md gap-5 rounded-[1.75rem] border-0 shadow-none glass-panel'>
         <CardHeader>
-          <CardTitle className='text-lg tracking-tight'>
+          <CardTitle className='text-2xl tracking-tight'>
             Create an account
           </CardTitle>
           <CardDescription>
@@ -23,7 +23,7 @@ export function SignUp() {
             Already have an account?{' '}
             <Link
               to='/sign-in'
-              className='underline underline-offset-4 hover:text-primary'
+              className='font-semibold text-brand underline-offset-4 hover:underline'
             >
               Sign In
             </Link>
@@ -37,14 +37,14 @@ export function SignUp() {
             By creating an account, you agree to our{' '}
             <a
               href='/terms'
-              className='underline underline-offset-4 hover:text-primary'
+              className='font-semibold text-brand underline-offset-4 hover:underline'
             >
               Terms of Service
             </a>{' '}
             and{' '}
             <a
               href='/privacy'
-              className='underline underline-offset-4 hover:text-primary'
+              className='font-semibold text-brand underline-offset-4 hover:underline'
             >
               Privacy Policy
             </a>

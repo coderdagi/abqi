@@ -73,12 +73,12 @@ const STATUS_BADGE: Record<Status, { label: string; className: string }> = {
     label: 'Waiting for answer',
     className: 'bg-muted text-muted-foreground',
   },
-  accepted: { label: 'To pay', className: 'bg-[#fff1cf] text-warning' },
+  accepted: { label: 'To pay', className: 'bg-tint-butter text-warning' },
   awaiting_verification: {
     label: 'Checking receipt',
-    className: 'bg-[#fff1cf] text-warning',
+    className: 'bg-tint-butter text-warning',
   },
-  confirmed: { label: 'Confirmed', className: 'bg-[#dff4e8] text-success' },
+  confirmed: { label: 'Confirmed', className: 'bg-tint-mint text-success' },
   completed: {
     label: 'Completed',
     className: 'bg-muted text-muted-foreground',
@@ -91,7 +91,7 @@ const STATUS_BADGE: Record<Status, { label: string; className: string }> = {
     label: 'Cancelled',
     className: 'bg-muted text-muted-foreground',
   },
-  refunded: { label: 'Refunded', className: 'bg-[#dff4e8] text-success' },
+  refunded: { label: 'Refunded', className: 'bg-tint-mint text-success' },
 }
 
 const TIMELINE: Status[] = [
@@ -179,7 +179,7 @@ function BookingCard({
         <Timeline status={booking.status} />
 
         {booking.status === 'accepted' && (
-          <div className='space-y-2 rounded-xl border bg-[#fff1cf]/40 p-3 text-sm'>
+          <div className='space-y-2 rounded-xl border bg-tint-butter/40 p-3 text-sm'>
             <p className='flex items-center gap-1.5 font-medium'>
               <Clock3 className='size-4 text-warning' /> Pay within 24 hours
             </p>
@@ -363,9 +363,11 @@ export function BookingsPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <p className='text-sm font-semibold text-teal'>Bookings</p>
-        <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+        <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+          Bookings
+        </p>
+        <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
           Your lesson bookings
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
@@ -374,7 +376,7 @@ export function BookingsPage() {
         </p>
       </header>
 
-      <main className='space-y-5 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-5 p-4 sm:p-6 lg:p-8'>
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className='flex h-auto w-full flex-wrap justify-start gap-1'>
             {TABS.map((def) => (
