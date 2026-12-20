@@ -422,13 +422,17 @@ export function SupportPage() {
     isOps,
   }
 
-  const [room, setRoom] = useState<SupportRoom>(() =>
-    roomParam === 'teachers' || roomParam === 'students'
-      ? roomParam
-      : role === 'teacher'
-        ? 'teachers'
-        : 'students'
-  )
+  // A deep link wins: `?post=sp-6` opens the teacher lounge it belongs to.
+  const postRoom = useSupportStore((s) =>
+    s.posts.find((post) => post.id === postParam)
+  )?.room
+
+  const [room, setRoom] = useState<SupportRoom>(() => {
+    if (isOps) return postRoom ?? roomParam ?? 'students'
+    // Students never land in the teachers room, even by URL.
+    if (role === 'teacher') return 'teachers'
+    return 'students'
+  })
 
   if (isOps) {
     return (
