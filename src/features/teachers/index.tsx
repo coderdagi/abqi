@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { getRouteApi } from '@tanstack/react-router'
 import { MapPin, Search, ShieldCheck, Star, Video, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
@@ -270,8 +271,17 @@ function TeacherProfile({
 }
 
 export function TeachersPage() {
+  const route = getRouteApi('/_authenticated/teachers/')
+  const navigate = route.useNavigate()
+  // Landing subject cards link in as /teachers?subject=Physics.
+  const { subject: subjectParam } = route.useSearch()
+
   const [query, setQuery] = useState('')
-  const [subject, setSubject] = useState('all')
+  const [subject, setSubject] = useState(() =>
+    subjectParam && (subjects as readonly string[]).includes(subjectParam)
+      ? subjectParam
+      : 'all'
+  )
   const [area, setArea] = useState('all')
   const [format, setFormat] = useState('all')
   const [sort, setSort] = useState<SortKey>('rating')
@@ -350,7 +360,17 @@ export function TeachersPage() {
             <select
               className={selectClass}
               value={subject}
-              onChange={(event) => setSubject(event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value
+                setSubject(next)
+                navigate({
+                  search: (prev) => ({
+                    ...prev,
+                    subject: next === 'all' ? undefined : next,
+                  }),
+                  replace: true,
+                })
+              }}
               aria-label='Filter by subject'
             >
               <option value='all'>All subjects</option>

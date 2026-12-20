@@ -75,7 +75,8 @@ Highlights:
 - **Pill geometry** — buttons, inputs, sidebar rows and tabs are fully rounded; cards sit at `1.5rem`.
 - **Pastel tiles** — `bg-tint-peach | lilac | mint | butter | sky | blush` with `text-on-tint` and `text-on-tint-muted`, so the same markup is legible in both themes.
 - **One-tap theme switch** — `ThemeToggle` in the sidebar footer, auth screen and landing nav; full control in `/settings/appearance`.
-- **Generated brand art** — `public/images/brand/*.webp` (logo mark, auth artwork for both themes, hero learner, subject covers, empty state, PWA icons).
+- **Generated brand art** — `public/images/brand/*.webp`: logo mark, auth artwork for both themes, hero learner, eight subject covers, three tutor portraits, a parent-and-child safety photo, the four role washes, empty state and PWA icons.
+- **Landing interactions** — scroll-reveal blocks (`Reveal`), a subject ticker, an accordion FAQ and subject cards that deep-link to `/teachers?subject=…`. All animation respects `prefers-reduced-motion`.
 - **Role page heroes** — `PageHero` frames **every** inner page with the generated
   wash art of its audience: `wash-learning`, `wash-family`, `wash-teaching`,
   `wash-operations`. Pass `art` to `PageHeader`/`AdminHeader` to opt in; the same

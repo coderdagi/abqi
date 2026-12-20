@@ -1,13 +1,13 @@
+import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
-  Baby,
-  Ban,
-  BookOpenCheck,
+  ArrowUpRight,
+  BadgeCheck,
   CalendarCheck,
-  GraduationCap,
+  Check,
+  Clock3,
   MapPin,
-  MessageSquareOff,
   Receipt,
   ShieldCheck,
   Sparkles,
@@ -15,18 +15,32 @@ import {
   Video,
 } from 'lucide-react'
 import { LogoMark } from '@/assets/logo'
-import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { Faq, Reveal, SectionHeading } from './components'
+import {
+  faqs,
+  featuredTeachers,
+  footerColumns,
+  proofPoints,
+  roles,
+  safetyRules,
+  stats,
+  steps,
+  subjectCards,
+  testimonials,
+} from './data'
 
-const stats = [
-  ['4.9', 'Average lesson rating'],
-  ['10+', 'Verified teachers'],
-  ['12h', 'Receipt check target'],
-  ['24h', 'Teacher reply window'],
+const navLinks = [
+  { href: '#subjects', label: 'Subjects' },
+  { href: '#teachers', label: 'Teachers' },
+  { href: '#how-it-works', label: 'How it works' },
+  { href: '#safety', label: 'Safety' },
+  { href: '#faq', label: 'FAQ' },
 ]
 
-const subjects = [
+const ticker = [
   'Mathematics',
   'Physics',
   'Chemistry',
@@ -35,127 +49,59 @@ const subjects = [
   'Guitar',
   'Music theory',
   'Homework help',
-]
-
-const proofPoints = [
-  {
-    icon: ShieldCheck,
-    title: 'Tested teachers',
-    copy: 'Every teacher passes an ID check and a subject exam.',
-    tint: 'bg-tint-mint text-success',
-  },
-  {
-    icon: MapPin,
-    title: 'Online or in person',
-    copy: 'Join on Zoom or Meet, or meet a tutor in Addis Ababa.',
-    tint: 'bg-tint-sky text-brand',
-  },
-  {
-    icon: BookOpenCheck,
-    title: 'See the progress',
-    copy: 'Attendance, notes, homework and progress after each lesson.',
-    tint: 'bg-tint-butter text-warning',
-  },
-]
-
-const steps = [
-  {
-    title: 'Find a teacher',
-    copy: 'Filter by subject, area, online or in-person, and price until the right match appears.',
-    tint: 'bg-tint-lilac',
-  },
-  {
-    title: 'Book & pay',
-    copy: 'The teacher answers within 24 hours. Pay within 24 hours — the receipt is checked by hand within 12 hours.',
-    tint: 'bg-tint-peach',
-  },
-  {
-    title: 'Learn safely',
-    copy: 'The class link appears after confirmation. Notes and a worksheet follow every lesson.',
-    tint: 'bg-tint-mint',
-  },
-]
-
-const safetyRules = [
-  {
-    icon: Baby,
-    title: 'Parent consent for children',
-    copy: 'A parent approves the account and every booking for under-18 learners.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'An adult nearby',
-    copy: 'For in-person lessons with children, an adult stays in the house or nearby.',
-  },
-  {
-    icon: Video,
-    title: 'No recording without consent',
-    copy: 'No lesson is recorded unless everyone in the room agrees first.',
-  },
-  {
-    icon: MessageSquareOff,
-    title: 'No public chat',
-    copy: 'Conversations stay private between learner, teacher and parent.',
-  },
-  {
-    icon: Ban,
-    title: 'No ads, ever',
-    copy: 'Abki shows no ads — families browse and book in peace.',
-  },
-]
-
-const footerColumns = [
-  {
-    title: 'Product',
-    links: [
-      { label: 'Find teachers', to: '/teachers' as const },
-      { label: 'Sign in', to: '/sign-in' as const },
-      { label: 'Teach on Abki', to: '/sign-up' as const },
-    ],
-  },
-  {
-    title: 'Help',
-    links: [
-      { label: 'Help center', to: '/help-center' as const },
-      { label: 'Report a problem', to: '/help-center' as const },
-    ],
-  },
+  'Psychology',
+  'Exam prep',
+  'Online & in person',
+  'Addis Ababa',
 ]
 
 export function LandingPage() {
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
     <main className='min-h-svh bg-background text-foreground'>
+      {/* ── Navigation ───────────────────────────────────────────── */}
       <nav className='sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4'>
-        <div className='mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-full border border-border/70 bg-card/80 px-3 py-2 shadow-soft backdrop-blur-xl sm:px-4'>
+        <div
+          className={cn(
+            'mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-full border px-3 py-2 backdrop-blur-xl transition-shadow sm:px-4',
+            scrolled
+              ? 'border-border/70 bg-card/90 shadow-float'
+              : 'border-border/60 bg-card/75 shadow-soft'
+          )}
+        >
           <Link to='/' className='flex items-center gap-2.5'>
             <LogoMark className='size-9' />
             <span className='font-display text-lg font-semibold tracking-tight'>
               Abki
             </span>
           </Link>
-          <div className='order-3 flex w-full flex-wrap items-center gap-1 text-sm font-medium text-muted-foreground sm:order-none sm:w-auto'>
-            <a
-              className='rounded-full px-3 py-1.5 transition-colors hover:bg-muted hover:text-foreground'
-              href='#how-it-works'
-            >
-              How it works
-            </a>
-            <a
-              className='rounded-full px-3 py-1.5 transition-colors hover:bg-muted hover:text-foreground'
-              href='#safety'
-            >
-              Safety
-            </a>
-            <a
-              className='rounded-full px-3 py-1.5 transition-colors hover:bg-muted hover:text-foreground'
-              href='#teach'
-            >
-              Teach on Abki
-            </a>
+          <div className='order-3 -mx-1 no-scrollbar flex w-full items-center gap-0.5 overflow-x-auto text-sm font-medium text-muted-foreground sm:order-none sm:mx-0 sm:w-auto sm:overflow-visible'>
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className='rounded-full px-3 py-1.5 whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground'
+              >
+                {link.label}
+              </a>
+            ))}
           </div>
-          <div className='flex items-center gap-2'>
-            <ThemeToggle className='hidden sm:inline-flex' />
-            <Button asChild variant='ghost' size='sm'>
+          <div className='flex items-center gap-1.5'>
+            <ThemeToggle />
+            <Button
+              asChild
+              variant='ghost'
+              size='sm'
+              className='hidden sm:inline-flex'
+            >
               <Link to='/sign-in'>Sign in</Link>
             </Button>
             <Button asChild size='sm' className='px-4'>
@@ -167,22 +113,71 @@ export function LandingPage() {
         </div>
       </nav>
 
-      <section className='aurora mx-3 mt-3 overflow-hidden rounded-[2rem] border border-border/60 sm:mx-5'>
-        <div className='mx-auto grid max-w-6xl gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20'>
+      {/* ── Hero ─────────────────────────────────────────────────── */}
+      <section className='aurora relative mx-3 mt-3 overflow-hidden rounded-[2rem] border border-border/60 sm:mx-5 sm:rounded-[2.25rem]'>
+        <div
+          aria-hidden
+          className='pointer-events-none absolute inset-0 dot-grid [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)] opacity-40'
+        />
+        <div
+          aria-hidden
+          className='pointer-events-none absolute -start-24 top-24 size-72 rounded-full bg-brand/15 blur-3xl'
+        />
+        <div
+          aria-hidden
+          className='pointer-events-none absolute end-10 bottom-0 size-64 rounded-full bg-highlight/25 blur-3xl'
+        />
+
+        <div className='relative mx-auto grid max-w-6xl gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:py-20'>
           <div>
-            <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-xs font-semibold tracking-[0.1em] text-muted-foreground uppercase shadow-soft backdrop-blur'>
-              <Star className='size-3.5 fill-current text-warning' /> Tutoring
-              &amp; training in Ethiopia
-            </p>
-            <h1 className='mt-6 max-w-3xl font-display text-[2.75rem] leading-[1.02] font-semibold tracking-tight sm:text-6xl'>
+            <div className='inline-flex items-center gap-3 rounded-full border border-border/70 bg-card/80 py-1 ps-1 pe-3.5 shadow-soft backdrop-blur'>
+              <span className='flex -space-x-2 ps-1'>
+                {featuredTeachers.map((teacher) => (
+                  <img
+                    key={teacher.name}
+                    src={teacher.photo}
+                    alt=''
+                    aria-hidden
+                    className='size-7 rounded-full border-2 border-card object-cover'
+                  />
+                ))}
+              </span>
+              <span className='flex items-center gap-1 text-xs font-semibold'>
+                <Star className='size-3.5 fill-warning text-warning' />
+                4.9
+                <span className='font-normal text-muted-foreground'>
+                  · 120+ families in Addis
+                </span>
+              </span>
+            </div>
+
+            <h1 className='mt-6 max-w-3xl font-display text-[2.6rem] leading-[1.02] font-semibold tracking-tight sm:text-6xl'>
               Learn anything, from{' '}
-              <span className='text-gradient'>anyone you trust.</span>
+              <span className='relative inline-block'>
+                <span className='text-gradient'>anyone you trust.</span>
+                <svg
+                  aria-hidden
+                  viewBox='0 0 300 12'
+                  className='absolute start-0 -bottom-2 h-2.5 w-full text-highlight'
+                  preserveAspectRatio='none'
+                >
+                  <path
+                    d='M2 8c60-6 130-7 296-3'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='6'
+                    strokeLinecap='round'
+                  />
+                </svg>
+              </span>
             </h1>
+
             <p className='mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8'>
               School subjects and practical skills — online or in person across
               Addis Ababa, with teachers who are tested, rated and reviewed by
               real families.
             </p>
+
             <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
               <Button asChild size='lg' variant='brand'>
                 <Link to='/teachers'>
@@ -193,12 +188,13 @@ export function LandingPage() {
                 <Link to='/sign-up'>Teach on Abki</Link>
               </Button>
             </div>
+
             <ul className='mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground'>
               <li className='inline-flex items-center gap-1.5'>
-                <ShieldCheck className='size-4 text-teal' /> Verified teachers
+                <ShieldCheck className='size-4 text-teal' /> ID + exam verified
               </li>
               <li className='inline-flex items-center gap-1.5'>
-                <Receipt className='size-4 text-teal' /> Payments checked by
+                <Receipt className='size-4 text-teal' /> Receipts checked by
                 hand
               </li>
               <li className='inline-flex items-center gap-1.5'>
@@ -213,14 +209,15 @@ export function LandingPage() {
               aria-hidden
               className='absolute -inset-6 -z-10 rounded-[3rem] bg-brand/10 blur-3xl'
             />
-            <div className='overflow-hidden rounded-[2rem] border border-border/70 bg-card p-3 shadow-float'>
+            <div className='overflow-hidden rounded-[2rem] border border-border/70 bg-card p-2.5 shadow-float'>
               <img
                 src='/images/brand/hero-learner.webp'
                 alt='Illustration of a learner studying with books and a laptop'
-                className='w-full rounded-[1.5rem] object-cover'
+                className='w-full rounded-[1.6rem] object-cover'
               />
             </div>
-            <div className='absolute -start-4 -bottom-5 hidden rounded-2xl border border-border/70 bg-card/95 p-3.5 shadow-float backdrop-blur sm:block'>
+
+            <div className='absolute -start-3 -bottom-6 hidden w-56 rounded-2xl border border-border/70 bg-card/95 p-3 shadow-float backdrop-blur sm:block'>
               <p className='flex items-center gap-2 text-xs font-semibold'>
                 <span className='grid size-7 place-items-center rounded-full bg-tint-mint text-success'>
                   <CalendarCheck className='size-4' />
@@ -231,142 +228,86 @@ export function LandingPage() {
                 Mathematics · Today 4:00 PM
               </p>
             </div>
-            <div className='absolute -end-3 -top-4 hidden rounded-2xl border border-border/70 bg-card/95 p-3.5 shadow-float backdrop-blur md:block'>
-              <p className='text-xs text-muted-foreground'>Attendance</p>
+
+            <div className='absolute -end-2 -top-5 hidden rounded-2xl border border-border/70 bg-card/95 px-3.5 py-3 shadow-float backdrop-blur md:block'>
+              <p className='text-[0.7rem] text-muted-foreground'>Attendance</p>
               <p className='mt-0.5 font-display text-xl font-semibold'>92%</p>
+              <div className='mt-1.5 h-1 w-20 rounded-full bg-muted'>
+                <div className='h-full w-[92%] rounded-full bg-success' />
+              </div>
+            </div>
+
+            <div className='absolute -end-1 bottom-14 hidden items-center gap-2 rounded-full border border-border/70 bg-card/95 py-1 ps-1 pe-3 shadow-float backdrop-blur lg:flex'>
+              <img
+                src={featuredTeachers[0].photo}
+                alt=''
+                aria-hidden
+                className='size-7 rounded-full object-cover'
+              />
+              <span className='text-[0.7rem] font-semibold'>
+                Verified teacher
+              </span>
+              <BadgeCheck className='size-4 text-brand' />
             </div>
           </div>
         </div>
       </section>
 
-      <section className='mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8'>
+      {/* ── Subject ticker ───────────────────────────────────────── */}
+      <div className='mt-6 overflow-hidden border-y border-border/60 bg-card/40 marquee-mask py-3'>
+        <div className='flex w-max animate-marquee items-center gap-3'>
+          {[...ticker, ...ticker].map((item, index) => (
+            <span
+              key={`${item}-${index}`}
+              className='inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground shadow-soft'
+            >
+              <Sparkles className='size-3 text-brand' />
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Stats ────────────────────────────────────────────────── */}
+      <section className='mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8'>
         <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
           {stats.map(([value, label], index) => (
-            <div
-              key={label}
-              className={`rounded-[1.5rem] p-5 text-on-tint ${
-                [
-                  'bg-tint-lilac',
-                  'bg-tint-peach',
-                  'bg-tint-mint',
-                  'bg-tint-butter',
-                ][index]
-              }`}
-            >
-              <dt className='font-display text-3xl font-semibold tracking-tight'>
-                {value}
-              </dt>
-              <dd className='mt-1 text-xs leading-5 text-on-tint-muted'>
-                {label}
-              </dd>
-            </div>
+            <Reveal key={label} delay={index * 70}>
+              <div
+                className={cn(
+                  'h-full rounded-[1.5rem] p-5 text-on-tint',
+                  [
+                    'bg-tint-lilac',
+                    'bg-tint-peach',
+                    'bg-tint-mint',
+                    'bg-tint-butter',
+                  ][index]
+                )}
+              >
+                <dt className='font-display text-3xl font-semibold tracking-tight'>
+                  {value}
+                </dt>
+                <dd className='mt-1 text-xs leading-5 text-on-tint-muted'>
+                  {label}
+                </dd>
+              </div>
+            </Reveal>
           ))}
         </dl>
       </section>
 
-      <section className='mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8'>
+      {/* ── Proof points ─────────────────────────────────────────── */}
+      <section className='mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8'>
         <div className='grid gap-4 sm:grid-cols-3'>
-          {proofPoints.map(({ icon: Icon, title, copy, tint }) => (
-            <div
-              key={title}
-              className='flex gap-4 rounded-[1.5rem] border border-border/70 bg-card p-5 shadow-soft'
-            >
-              <span
-                className={`grid size-11 shrink-0 place-items-center rounded-2xl ${tint}`}
-              >
-                <Icon className='size-5' />
-              </span>
-              <div>
-                <h3 className='font-display font-semibold'>{title}</h3>
-                <p className='mt-1 text-sm leading-6 text-muted-foreground'>
-                  {copy}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className='mx-auto max-w-6xl px-4 pb-4 sm:px-6 lg:px-8'>
-        <div className='flex flex-wrap items-center gap-2'>
-          {subjects.map((subject, index) => (
-            <Badge
-              key={subject}
-              variant='outline'
-              className={`border-transparent px-4 py-1.5 text-sm ${
-                [
-                  'bg-tint-lilac text-brand',
-                  'bg-tint-peach text-on-tint',
-                  'bg-tint-mint text-success',
-                  'bg-tint-butter text-warning',
-                  'bg-tint-sky text-brand',
-                  'bg-tint-blush text-on-tint',
-                ][index % 6]
-              }`}
-            >
-              {subject}
-            </Badge>
-          ))}
-        </div>
-        <p className='mt-4 text-sm text-muted-foreground'>
-          Academics, skills, hobbies, motivation, psychology, personal
-          development.
-        </p>
-      </section>
-
-      <section
-        id='how-it-works'
-        className='mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8'
-      >
-        <div className='max-w-2xl'>
-          <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase'>
-            <Sparkles className='size-3.5 text-brand' /> How it works
-          </p>
-          <h2 className='mt-4 font-display text-3xl font-semibold tracking-tight sm:text-4xl'>
-            A clearer path from first search to steady progress.
-          </h2>
-        </div>
-        <div className='mt-10 grid gap-4 sm:grid-cols-3'>
-          {steps.map((step, index) => (
-            <div
-              key={step.title}
-              className={`relative overflow-hidden rounded-[1.75rem] p-6 ${step.tint}`}
-            >
-              <span className='font-display text-sm font-semibold text-on-tint-muted'>
-                0{index + 1}
-              </span>
-              <h3 className='mt-6 font-display text-xl font-semibold text-on-tint'>
-                {step.title}
-              </h3>
-              <div className='mt-4 h-1 w-12 rounded-full bg-on-tint/30' />
-              <p className='mt-4 text-sm leading-6 text-on-tint-muted'>
-                {step.copy}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section
-        id='safety'
-        className='mx-auto max-w-6xl px-4 pb-14 sm:px-6 lg:px-8'
-      >
-        <div className='overflow-hidden rounded-[2rem] bg-tint-mint p-6 sm:p-10'>
-          <div className='max-w-2xl'>
-            <p className='text-[0.68rem] font-semibold tracking-[0.18em] text-success uppercase'>
-              Safety first
-            </p>
-            <h2 className='mt-3 font-display text-3xl font-semibold tracking-tight text-on-tint sm:text-4xl'>
-              Built for learners of every age — and the parents behind them.
-            </h2>
-          </div>
-          <div className='mt-8 grid gap-3 sm:grid-cols-2'>
-            {safetyRules.map(({ icon: Icon, title, copy }) => (
-              <div
-                key={title}
-                className='flex gap-4 rounded-2xl bg-card/80 p-5 backdrop-blur dark:bg-card/40'
-              >
-                <span className='grid size-10 shrink-0 place-items-center rounded-full bg-tint-mint text-success'>
+          {proofPoints.map(({ icon: Icon, title, copy, tint }, index) => (
+            <Reveal key={title} delay={index * 80}>
+              <div className='flex h-full gap-4 rounded-[1.5rem] border border-border/70 bg-card p-5 shadow-soft transition-shadow hover:shadow-card'>
+                <span
+                  className={cn(
+                    'grid size-11 shrink-0 place-items-center rounded-2xl',
+                    tint
+                  )}
+                >
                   <Icon className='size-5' />
                 </span>
                 <div>
@@ -376,27 +317,507 @@ export function LandingPage() {
                   </p>
                 </div>
               </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Subjects ─────────────────────────────────────────────── */}
+      <section
+        id='subjects'
+        className='mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 lg:px-8'
+      >
+        <SectionHeading
+          eyebrow='Subjects & skills'
+          title='Twenty subjects, one shortlist.'
+          description='Academics, skills, hobbies, motivation, psychology and personal development — pick a subject and see who is free this week.'
+          actions={
+            <Button asChild variant='outline'>
+              <Link to='/teachers'>
+                Browse all teachers <ArrowRight className='size-4' />
+              </Link>
+            </Button>
+          }
+        />
+
+        <div className='mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'>
+          {subjectCards.map((card, index) => (
+            <Reveal key={card.name} delay={index * 45}>
+              <Link
+                to='/teachers'
+                search={{
+                  subject: card.name.replace(
+                    'Science & homework',
+                    'Homework help'
+                  ),
+                }}
+                className='group relative block overflow-hidden rounded-[1.5rem] border border-border/70 bg-card p-2.5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-float'
+              >
+                <div
+                  className={cn('overflow-hidden rounded-[1.15rem]', card.tint)}
+                >
+                  <img
+                    src={card.image}
+                    alt=''
+                    aria-hidden
+                    loading='lazy'
+                    className='aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]'
+                  />
+                </div>
+                <div className='flex items-end justify-between gap-2 px-1.5 pt-3 pb-1'>
+                  <div>
+                    <p className='font-display text-sm leading-tight font-semibold tracking-tight'>
+                      {card.name}
+                    </p>
+                    <p className='mt-0.5 text-xs text-muted-foreground'>
+                      {card.teachers}{' '}
+                      {card.teachers === 1 ? 'teacher' : 'teachers'}
+                    </p>
+                  </div>
+                  <span className='grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground'>
+                    <ArrowUpRight className='size-3.5' />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Featured teachers ────────────────────────────────────── */}
+      <section id='teachers' className='scroll-mt-28 bg-muted/30 py-14'>
+        <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
+          <SectionHeading
+            eyebrow='Verified teachers'
+            title='Real teachers, with real reviews.'
+            description='Every card shows the subject, the area, the format and the price per lesson — no hidden fees, no locked contact details.'
+            actions={
+              <Button asChild>
+                <Link to='/teachers'>
+                  See all teachers <ArrowRight className='size-4' />
+                </Link>
+              </Button>
+            }
+          />
+
+          <div className='mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+            {featuredTeachers.map((teacher, index) => (
+              <Reveal key={teacher.name} delay={index * 80}>
+                <article className='group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border/70 bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-float'>
+                  <div className='relative'>
+                    <img
+                      src={teacher.photo}
+                      alt={`Portrait of ${teacher.name}`}
+                      loading='lazy'
+                      className='aspect-[4/3] w-full object-cover'
+                    />
+                    <span className='absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 text-[0.7rem] font-semibold shadow-soft backdrop-blur'>
+                      <BadgeCheck className='size-3.5 text-brand' /> ID verified
+                    </span>
+                    <span className='absolute end-3 top-3 rounded-full bg-primary px-2.5 py-1 text-[0.7rem] font-semibold text-primary-foreground'>
+                      {teacher.badge}
+                    </span>
+                  </div>
+                  <div className='flex flex-1 flex-col p-5'>
+                    <div className='flex items-start justify-between gap-2'>
+                      <div>
+                        <h3 className='font-display text-lg leading-tight font-semibold tracking-tight'>
+                          {teacher.name}
+                        </h3>
+                        <p className='mt-0.5 text-sm text-muted-foreground'>
+                          {teacher.subject}
+                        </p>
+                      </div>
+                      <span className='inline-flex shrink-0 items-center gap-1 rounded-full bg-tint-butter px-2.5 py-1 text-xs font-semibold text-warning'>
+                        <Star className='size-3.5 fill-warning' />
+                        {teacher.rating}
+                      </span>
+                    </div>
+
+                    <div className='mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground'>
+                      <span className='inline-flex items-center gap-1.5'>
+                        <MapPin className='size-3.5' /> {teacher.area}
+                      </span>
+                      <span className='inline-flex items-center gap-1.5'>
+                        <Video className='size-3.5' /> {teacher.format}
+                      </span>
+                    </div>
+
+                    <div className='mt-4 flex items-center justify-between gap-2 border-t border-border/60 pt-4'>
+                      <p className='text-sm'>
+                        <span className='font-display text-lg font-semibold'>
+                          ETB {teacher.priceEtb}
+                        </span>
+                        <span className='text-muted-foreground'> / lesson</span>
+                      </p>
+                      <span className='text-xs text-muted-foreground'>
+                        {teacher.reviews} reviews
+                      </span>
+                    </div>
+
+                    <Button asChild variant='soft' className='mt-4 w-full'>
+                      <Link to='/teachers'>View profile</Link>
+                    </Button>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
+      {/* ── How it works ─────────────────────────────────────────── */}
+      <section
+        id='how-it-works'
+        className='mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:px-6 lg:px-8'
+      >
+        <SectionHeading
+          eyebrow='How it works'
+          title='A clearer path from first search to steady progress.'
+          description='Three steps, each with a rule the platform enforces for you — so nobody is left waiting or guessing.'
+        />
+
+        <div className='relative mt-10 grid gap-4 sm:grid-cols-3'>
+          <div
+            aria-hidden
+            className='absolute inset-x-10 top-16 hidden h-[3px] rounded-full dotted-rail opacity-40 sm:block'
+            style={{ backgroundSize: '10px 6px', backgroundRepeat: 'repeat-x' }}
+          />
+          {steps.map((step, index) => {
+            const Icon = step.icon
+            return (
+              <Reveal key={step.title} delay={index * 90}>
+                <div
+                  className={cn(
+                    'relative h-full overflow-hidden rounded-[1.75rem] p-6',
+                    step.tint
+                  )}
+                >
+                  <div className='flex items-center justify-between'>
+                    <span className='grid size-11 place-items-center rounded-2xl bg-card/70 text-on-tint shadow-soft backdrop-blur'>
+                      <Icon className='size-5' />
+                    </span>
+                    <span className='font-display text-sm font-semibold text-on-tint-muted'>
+                      0{index + 1}
+                    </span>
+                  </div>
+                  <h3 className='mt-6 font-display text-xl font-semibold text-on-tint'>
+                    {step.title}
+                  </h3>
+                  <div className='mt-4 h-1 w-12 rounded-full bg-on-tint/30' />
+                  <p className='mt-4 text-sm leading-6 text-on-tint-muted'>
+                    {step.copy}
+                  </p>
+                </div>
+              </Reveal>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* ── Product preview ──────────────────────────────────────── */}
+      <section className='mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8'>
+        <div className='grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]'>
+          <div>
+            <SectionHeading
+              eyebrow='One workspace'
+              title='Everything after the lesson, in one place.'
+              description='Class links, notes, homework, attendance, receipts and progress land on the same timeline — for the learner, the parent and the teacher.'
+            />
+            <ul className='mt-6 space-y-3 text-sm'>
+              {[
+                'Class link appears only after the payment is confirmed.',
+                'Notes and a worksheet arrive in documents after every lesson.',
+                'Attendance and ratings build the progress page automatically.',
+                'Parents see the same bookings, payments and receipts.',
+              ].map((item) => (
+                <li key={item} className='flex items-start gap-2.5'>
+                  <span className='mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-tint-mint text-success'>
+                    <Check className='size-3' />
+                  </span>
+                  <span className='leading-6 text-muted-foreground'>
+                    {item}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <Button asChild variant='soft' className='mt-7'>
+              <Link to='/sign-in'>
+                Explore the demo <ArrowRight className='size-4' />
+              </Link>
+            </Button>
+          </div>
+
+          <Reveal>
+            <div className='relative'>
+              <div
+                aria-hidden
+                className='absolute -inset-5 -z-10 rounded-[3rem] bg-tint-lilac/60 blur-2xl dark:bg-brand/10'
+              />
+              <div className='overflow-hidden rounded-[1.75rem] border border-border/70 bg-card shadow-float'>
+                <div className='flex items-center gap-2 border-b border-border/60 bg-muted/40 px-4 py-2.5'>
+                  <span className='size-2.5 rounded-full bg-destructive/60' />
+                  <span className='size-2.5 rounded-full bg-warning/60' />
+                  <span className='size-2.5 rounded-full bg-success/60' />
+                  <span className='mx-auto rounded-full border border-border/60 bg-card px-3 py-0.5 text-[0.65rem] text-muted-foreground'>
+                    abki.app/dashboard
+                  </span>
+                </div>
+
+                <div className='space-y-3 p-3.5 sm:p-4'>
+                  <div className='flex items-center gap-3 rounded-[1.15rem] border border-border/60 bg-tint-mint/60 p-3'>
+                    <img
+                      src={featuredTeachers[0].photo}
+                      alt=''
+                      aria-hidden
+                      className='size-10 rounded-full object-cover'
+                    />
+                    <div className='min-w-0 flex-1'>
+                      <p className='truncate text-sm font-semibold'>
+                        Mathematics · Dawit B.
+                      </p>
+                      <p className='flex items-center gap-1 text-xs text-muted-foreground'>
+                        <Clock3 className='size-3' /> Today 4:00 PM · Online
+                      </p>
+                    </div>
+                    <span className='rounded-full bg-primary px-3 py-1.5 text-[0.7rem] font-semibold text-primary-foreground'>
+                      Join
+                    </span>
+                  </div>
+
+                  <div className='grid gap-3 sm:grid-cols-2'>
+                    <div className='rounded-[1.15rem] border border-border/60 bg-card/70 p-3'>
+                      <p className='text-[0.7rem] text-muted-foreground'>
+                        Progress · Mathematics
+                      </p>
+                      <div className='mt-2 flex items-center gap-3'>
+                        <div
+                          className='grid size-14 place-items-center rounded-full'
+                          style={{
+                            background:
+                              'conic-gradient(var(--brand) 72%, color-mix(in srgb, var(--muted-foreground) 18%, transparent) 72%)',
+                          }}
+                        >
+                          <span className='grid size-10 place-items-center rounded-full bg-card text-xs font-semibold'>
+                            72%
+                          </span>
+                        </div>
+                        <div className='text-xs leading-5 text-muted-foreground'>
+                          <p className='font-semibold text-foreground'>
+                            9 of 12 lessons
+                          </p>
+                          <p>3 worksheets left</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className='rounded-[1.15rem] border border-border/60 bg-card/70 p-3'>
+                      <p className='text-[0.7rem] text-muted-foreground'>
+                        Payment
+                      </p>
+                      <p className='mt-1 font-display text-lg font-semibold'>
+                        ETB 450
+                      </p>
+                      <span className='mt-1 inline-flex items-center gap-1 rounded-full bg-tint-butter px-2 py-0.5 text-[0.65rem] font-semibold text-warning'>
+                        <Receipt className='size-3' /> Receipt checked
+                      </span>
+                      <p className='mt-2 text-[0.65rem] leading-4 text-muted-foreground'>
+                        Verified 11h ago · reference 8842
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className='flex items-center justify-between rounded-[1.15rem] border border-border/60 bg-card/70 px-3 py-2.5'>
+                    <p className='text-xs font-medium'>Next invoice</p>
+                    <p className='text-xs text-muted-foreground'>
+                      Fri 4:00 PM · reminder 24h before
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── Roles ────────────────────────────────────────────────── */}
+      <section className='mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8'>
+        <SectionHeading
+          eyebrow='Built for every role'
+          title='Four dashboards, one platform.'
+          description='Learners, parents, teachers and the operations team each get the screens they need — and never see anyone else’s.'
+        />
+        <div className='mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
+          {roles.map((role, index) => {
+            const Icon = role.icon
+            return (
+              <Reveal key={role.title} delay={index * 70}>
+                <div className='group h-full rounded-[1.5rem] border border-border/70 bg-card p-5 shadow-soft transition-shadow hover:shadow-card'>
+                  <span
+                    className={cn(
+                      'grid size-11 place-items-center rounded-2xl',
+                      role.tint
+                    )}
+                  >
+                    <Icon className='size-5' />
+                  </span>
+                  <h3 className='mt-4 font-display text-lg font-semibold tracking-tight'>
+                    {role.title}
+                  </h3>
+                  <p className='mt-1.5 text-sm leading-6 text-muted-foreground'>
+                    {role.copy}
+                  </p>
+                </div>
+              </Reveal>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* ── Testimonials ─────────────────────────────────────────── */}
+      <section className='bg-muted/30 py-14'>
+        <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
+          <SectionHeading
+            eyebrow='Families & tutors'
+            title='What people say after the first month.'
+          />
+          <div className='mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+            {testimonials.map((item, index) => (
+              <Reveal key={item.name} delay={index * 80}>
+                <figure className='flex h-full flex-col justify-between rounded-[1.75rem] border border-border/70 bg-card p-6 shadow-soft'>
+                  <div>
+                    <div className='flex gap-0.5'>
+                      {Array.from({ length: 5 }).map((_, star) => (
+                        <Star
+                          key={star}
+                          className='size-4 fill-warning text-warning'
+                        />
+                      ))}
+                    </div>
+                    <blockquote className='mt-4 text-sm leading-7 text-foreground/90'>
+                      “{item.quote}”
+                    </blockquote>
+                  </div>
+                  <figcaption className='mt-6 flex items-center gap-3 border-t border-border/60 pt-4'>
+                    <span
+                      className={cn(
+                        'grid size-9 place-items-center rounded-full text-xs font-semibold',
+                        item.tint
+                      )}
+                    >
+                      {item.initials}
+                    </span>
+                    <div>
+                      <p className='text-sm font-semibold'>{item.name}</p>
+                      <p className='text-xs text-muted-foreground'>
+                        {item.role}
+                      </p>
+                    </div>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Safety ───────────────────────────────────────────────── */}
+      <section
+        id='safety'
+        className='mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:px-6 lg:px-8'
+      >
+        <div className='overflow-hidden rounded-[2rem] bg-tint-mint'>
+          <div className='grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr]'>
+            <div className='order-2 lg:order-1'>
+              <p className='text-[0.68rem] font-semibold tracking-[0.18em] text-success uppercase'>
+                Safety first
+              </p>
+              <h2 className='mt-3 font-display text-3xl leading-[1.1] font-semibold tracking-tight text-on-tint sm:text-[2.4rem]'>
+                Built for learners of every age — and the parents behind them.
+              </h2>
+              <p className='mt-3 max-w-lg text-sm leading-6 text-on-tint-muted'>
+                Five rules the platform enforces before, during and after every
+                lesson.
+              </p>
+              <div className='mt-6 overflow-hidden rounded-[1.4rem] border border-on-tint/10 shadow-soft'>
+                <img
+                  src='/images/brand/safety-home.webp'
+                  alt='A parent and child sitting together during an online lesson at home'
+                  loading='lazy'
+                  className='aspect-[4/3] w-full object-cover'
+                />
+              </div>
+            </div>
+
+            <div className='order-1 grid gap-3 lg:order-2'>
+              {safetyRules.map(({ icon: Icon, title, copy }, index) => (
+                <Reveal key={title} delay={index * 60}>
+                  <div className='flex gap-3.5 rounded-[1.25rem] bg-card/80 p-4 backdrop-blur transition-shadow hover:shadow-soft dark:bg-card/50'>
+                    <span className='grid size-10 shrink-0 place-items-center rounded-full bg-tint-mint text-success'>
+                      <Icon className='size-5' />
+                    </span>
+                    <div>
+                      <h3 className='font-display text-sm font-semibold'>
+                        {title}
+                      </h3>
+                      <p className='mt-0.5 text-xs leading-5 text-muted-foreground'>
+                        {copy}
+                      </p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ──────────────────────────────────────────────────── */}
+      <section
+        id='faq'
+        className='mx-auto max-w-6xl scroll-mt-28 px-4 pb-14 sm:px-6 lg:px-8'
+      >
+        <SectionHeading
+          eyebrow='Good questions'
+          title='The things families ask before the first lesson.'
+          actions={
+            <Button asChild variant='outline'>
+              <Link to='/help-center'>
+                Help center <ArrowRight className='size-4' />
+              </Link>
+            </Button>
+          }
+        />
+        <div className='mt-8'>
+          <Faq items={faqs} />
+        </div>
+      </section>
+
+      {/* ── CTA ──────────────────────────────────────────────────── */}
       <section
         id='teach'
-        className='mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8'
+        className='mx-auto max-w-6xl scroll-mt-28 px-4 pb-16 sm:px-6 lg:px-8'
       >
         <div className='relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[2rem] bg-primary px-6 py-12 text-primary-foreground shadow-float sm:flex-row sm:items-center sm:px-12'>
           <div
             aria-hidden
-            className='pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-brand/30 blur-3xl'
+            className='pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-brand/40 blur-3xl'
+          />
+          <div
+            aria-hidden
+            className='pointer-events-none absolute inset-0 dot-grid opacity-10'
           />
           <div className='relative max-w-lg'>
-            <h2 className='font-display text-3xl font-semibold tracking-tight sm:text-4xl'>
+            <span className='inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] uppercase'>
+              <Sparkles className='size-3.5' /> Start this week
+            </span>
+            <h2 className='mt-4 font-display text-3xl leading-[1.1] font-semibold tracking-tight sm:text-[2.6rem]'>
               Ready to start?
             </h2>
             <p className='mt-3 text-sm leading-6 opacity-80'>
               Book your first lesson in minutes — or teach on Abki and reach
-              families across Addis Ababa.
+              families across Addis Ababa. Free to browse, pay only for the
+              lesson you book.
             </p>
             <div className='mt-7 flex flex-col gap-3 sm:flex-row'>
               <Button
@@ -414,9 +835,7 @@ export function LandingPage() {
                 variant='outline'
                 className='border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground'
               >
-                <Link to='/sign-up'>
-                  <GraduationCap className='size-4' /> Sign up
-                </Link>
+                <Link to='/sign-up'>Teach on Abki</Link>
               </Button>
             </div>
           </div>
@@ -424,11 +843,13 @@ export function LandingPage() {
             src='/images/brand/empty-state.webp'
             alt=''
             aria-hidden
+            loading='lazy'
             className='relative hidden w-52 rounded-[1.75rem] sm:block'
           />
         </div>
       </section>
 
+      {/* ── Footer ───────────────────────────────────────────────── */}
       <footer className='border-t border-border/70'>
         <div className='mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-5 lg:px-8'>
           <div className='lg:col-span-2'>
@@ -442,6 +863,16 @@ export function LandingPage() {
               Tutoring &amp; training in Ethiopia — verified teachers, checked
               payments, and real progress after every lesson.
             </p>
+            <div className='mt-4 flex flex-wrap gap-2'>
+              {['Addis Ababa', 'Online', 'In person'].map((tag) => (
+                <span
+                  key={tag}
+                  className='rounded-full bg-tint-lilac px-2.5 py-1 text-[0.68rem] font-semibold text-brand'
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
           {footerColumns.map((column) => (
             <div key={column.title}>
@@ -464,12 +895,18 @@ export function LandingPage() {
             <h3 className='text-sm font-semibold'>Legal</h3>
             <ul className='mt-3 space-y-2 text-sm text-muted-foreground'>
               <li>
-                <a href='#' className='transition-colors hover:text-foreground'>
+                <a
+                  href='/terms'
+                  className='transition-colors hover:text-foreground'
+                >
                   Terms
                 </a>
               </li>
               <li>
-                <a href='#' className='transition-colors hover:text-foreground'>
+                <a
+                  href='/privacy'
+                  className='transition-colors hover:text-foreground'
+                >
                   Privacy
                 </a>
               </li>

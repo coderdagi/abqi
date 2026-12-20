@@ -184,6 +184,45 @@
   background-repeat: repeat-y;
 }
 
+/* Landing-page helpers: a fine dot grid and an infinite ticker. */
+@utility dot-grid {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--muted-foreground) 32%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+@utility marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 6%,
+    black 94%,
+    transparent
+  );
+}
+
+@keyframes abki-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-marquee {
+  animation: abki-marquee 46s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
 /* Soft warm wash behind authenticated content: gives every inner page the
    same airy depth as the landing page and dashboards. */
 @utility app-veil {
