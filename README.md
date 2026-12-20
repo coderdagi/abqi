@@ -76,10 +76,17 @@ Highlights:
 - **Pastel tiles** — `bg-tint-peach | lilac | mint | butter | sky | blush` with `text-on-tint` and `text-on-tint-muted`, so the same markup is legible in both themes.
 - **One-tap theme switch** — `ThemeToggle` in the sidebar footer, auth screen and landing nav; full control in `/settings/appearance`.
 - **Generated brand art** — `public/images/brand/*.webp` (logo mark, auth artwork for both themes, hero learner, subject covers, empty state, PWA icons).
+- **Role page heroes** — `PageHero` frames **every** inner page with the generated
+  wash art of its audience: `wash-learning`, `wash-family`, `wash-teaching`,
+  `wash-operations`. Pass `art` to `PageHeader`/`AdminHeader` to opt in; the same
+  band opens the dashboards, teachers, bookings, payments, admin, tasks, users and
+  settings screens.
+- **Ambient wash** — `app-veil` paints the soft brand/tint gradients behind the
+  authenticated shell, so inner pages share the landing page's depth.
 
-Shared building blocks live in `src/components/dashboard/` (`PageHeader`,
-`StatTile`, `ProgressRing`, `SubjectCard`, `LessonHero`, `NoteCard`, `ListRow`)
-and are reused by the learner, parent, teacher and admin dashboards.
+Shared building blocks live in `src/components/dashboard/` (`PageHero`,
+`PageHeader`, `StatTile`, `ProgressRing`, `SubjectCard`, `LessonHero`, `NoteCard`,
+`ListRow`) and are reused by every role's pages.
 
 ---
 

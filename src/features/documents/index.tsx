@@ -38,6 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { PageHero } from '@/components/dashboard/page-hero'
 import {
   formatDocDate,
   formatSize,
@@ -400,13 +401,13 @@ export function DocumentsPage() {
 
   return (
     <>
-      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+      <PageHero art='learning'>
         <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
               Documents
             </p>
-            <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
+            <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
               Class materials &amp; documents
             </h1>
             <p className='mt-1 text-sm text-muted-foreground'>
@@ -426,7 +427,7 @@ export function DocumentsPage() {
             )}
           </div>
         </div>
-      </header>
+      </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <div className='space-y-3 rounded-2xl border bg-card p-3 sm:p-4'>

@@ -6,14 +6,14 @@ export function NotFoundError() {
   const { history } = useRouter()
   return (
     <div className='aurora grid min-h-svh place-items-center px-6'>
-      <div className='glass-panel flex w-full max-w-md flex-col items-center rounded-[1.75rem] p-8 text-center'>
+      <div className='flex w-full max-w-md flex-col items-center rounded-[1.75rem] p-8 text-center glass-panel'>
         <img
           src='/images/brand/empty-state.webp'
           alt=''
           aria-hidden
           className='w-40 rounded-[1.5rem]'
         />
-        <h1 className='font-display mt-5 text-[4rem] leading-none font-semibold tracking-tight text-gradient'>
+        <h1 className='mt-5 text-gradient font-display text-[4rem] leading-none font-semibold tracking-tight'>
           404
         </h1>
         <span className='mt-2 font-medium'>Oops! Page not found</span>

@@ -3,6 +3,7 @@ import { Activity, ShieldCheck, UserCheck, UsersRound } from 'lucide-react'
 import { useLive } from '@/lib/use-live'
 import { Card, CardContent } from '@/components/ui/card'
 import { ConfigDrawer } from '@/components/config-drawer'
+import { PageHero } from '@/components/dashboard/page-hero'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
@@ -65,20 +66,23 @@ export function Users() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-2'>
-          <div>
-            <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
-              Operations
-            </p>
-            <h2 className='mt-1 text-2xl font-bold tracking-tight'>
-              Users &amp; roles
-            </h2>
-            <p className='text-muted-foreground'>
-              Manage Abki accounts, roles and access — admin and owner only.
-            </p>
+        <PageHero art='operations'>
+          <div className='flex flex-wrap items-end justify-between gap-3'>
+            <div className='min-w-0'>
+              <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+                <span className='size-1.5 rounded-full bg-brand' />
+                Operations
+              </p>
+              <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
+                Users &amp; roles
+              </h1>
+              <p className='mt-2 max-w-2xl text-sm text-muted-foreground'>
+                Manage Abki accounts, roles and access — admin and owner only.
+              </p>
+            </div>
+            <UsersPrimaryButtons />
           </div>
-          <UsersPrimaryButtons />
-        </div>
+        </PageHero>
 
         <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
           {stats.map((s) => (

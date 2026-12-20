@@ -14,8 +14,11 @@ export function SignUp() {
   return (
     <AuthLayout>
       <Card className='w-full max-w-md gap-5 rounded-[1.75rem] border-0 shadow-none glass-panel'>
-        <CardHeader>
-          <CardTitle className='text-2xl tracking-tight'>
+        <CardHeader className='gap-3'>
+          <p className='inline-flex w-fit items-center gap-2 rounded-full bg-tint-mint px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-teal uppercase'>
+            Join Abki
+          </p>
+          <CardTitle className='font-display text-[2rem] leading-none tracking-tight'>
             Create an account
           </CardTitle>
           <CardDescription>

@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { PageHero } from '@/components/dashboard/page-hero'
 
 type LessonChip = {
   label: string
@@ -74,17 +75,17 @@ const blockedDates = ['24 Dec', '25 Dec']
 export function SchedulePage() {
   return (
     <>
-      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+      <PageHero art='teaching'>
         <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
           Teaching
         </p>
-        <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
+        <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
           Schedule
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
           Weekly free times, blocked dates and your lessons.
         </p>
-      </header>
+      </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <Card>

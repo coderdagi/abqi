@@ -14,9 +14,12 @@ export function Otp() {
   return (
     <AuthLayout>
       <Card className='w-full max-w-md gap-5 rounded-[1.75rem] border-0 shadow-none glass-panel'>
-        <CardHeader>
-          <CardTitle className='text-2xl tracking-tight'>
-            Two-factor Authentication
+        <CardHeader className='gap-3'>
+          <p className='inline-flex w-fit items-center gap-2 rounded-full bg-tint-butter px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-warning uppercase'>
+            One more step
+          </p>
+          <CardTitle className='font-display text-[2rem] leading-none tracking-tight'>
+            Two-factor authentication
           </CardTitle>
           <CardDescription>
             Please enter the authentication code. <br /> We have sent the

@@ -5,7 +5,7 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
   return (
     <div
       data-slot='table-container'
-      className='relative w-full overflow-x-auto'
+      className='relative w-full overflow-x-auto rounded-[1.25rem] border border-border/60 bg-card/60'
     >
       <table
         data-slot='table'
@@ -20,7 +20,11 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot='table-header'
-      className={cn('[&_tr]:border-b', className)}
+      className={cn(
+        '[&_tr]:border-b [&_tr]:border-border/60',
+        '[&_th]:h-10 [&_th]:bg-muted/40 [&_th]:text-[0.68rem] [&_th]:font-semibold [&_th]:tracking-[0.1em] [&_th]:text-muted-foreground [&_th]:uppercase',
+        className
+      )}
       {...props}
     />
   )

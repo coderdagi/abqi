@@ -16,7 +16,7 @@ export function GeneralError({
     <div className={cn('h-svh w-full', className)}>
       <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
         {!minimal && (
-          <h1 className='font-display text-gradient text-[5rem] leading-none font-semibold tracking-tight'>
+          <h1 className='text-gradient font-display text-[5rem] leading-none font-semibold tracking-tight'>
             500
           </h1>
         )}

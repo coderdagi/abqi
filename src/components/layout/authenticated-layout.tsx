@@ -26,6 +26,7 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
             className={cn(
               // Set content container, so we can use container queries
               '@container/content',
+              'relative isolate',
 
               // Room for the mobile bottom bar
               'pb-24 sm:pb-0',
@@ -39,6 +40,10 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
               'peer-data-[variant=inset]:has-data-[layout=fixed]:h-[calc(100svh-(var(--spacing)*4))]'
             )}
           >
+            <div
+              aria-hidden
+              className='pointer-events-none absolute inset-0 -z-10 app-veil'
+            />
             {children ?? <Outlet />}
             <MobileBottomBar />
           </SidebarInset>

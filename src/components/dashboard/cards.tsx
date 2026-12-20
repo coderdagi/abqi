@@ -53,7 +53,7 @@ export function SubjectCard({
         />
         <div className='min-w-0 flex-1'>
           <div className='flex items-start justify-between gap-2'>
-            <p className='font-display truncate text-[1.05rem] font-semibold tracking-tight'>
+            <p className='truncate font-display text-[1.05rem] font-semibold tracking-tight'>
               {title}
             </p>
             {badge ? (
@@ -128,7 +128,7 @@ export function LessonHero({
               </span>
             ) : null}
           </div>
-          <h2 className='font-display mt-3 text-2xl leading-tight font-semibold sm:text-[1.75rem]'>
+          <h2 className='mt-3 font-display text-2xl leading-tight font-semibold sm:text-[1.75rem]'>
             {title}
           </h2>
           <p className='mt-1.5 text-sm opacity-75'>{subtitle}</p>
@@ -182,7 +182,7 @@ export function NoteCard({
         className
       )}
     >
-      <p className='font-display flex items-center gap-2 text-[1rem] font-semibold tracking-tight'>
+      <p className='flex items-center gap-2 font-display text-[1rem] font-semibold tracking-tight'>
         {Icon ? <Icon className='size-4' /> : null}
         {title}
       </p>

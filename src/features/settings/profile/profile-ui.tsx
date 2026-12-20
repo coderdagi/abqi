@@ -57,18 +57,20 @@ export function SectionCard({
   return (
     <section
       className={cn(
-        'space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5',
+        'space-y-4 rounded-[1.25rem] border border-border/60 bg-card/70 p-4 shadow-soft backdrop-blur sm:p-5',
         className
       )}
     >
       <div className='flex items-start gap-3'>
         {Icon && (
-          <span className='grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary'>
+          <span className='grid size-9 shrink-0 place-items-center rounded-full bg-tint-lilac text-primary'>
             <Icon className='size-4.5' />
           </span>
         )}
         <div className='min-w-0'>
-          <h3 className='font-semibold'>{title}</h3>
+          <h3 className='font-display text-base font-semibold tracking-tight'>
+            {title}
+          </h3>
           {description && (
             <p className='mt-0.5 text-xs leading-5 text-muted-foreground'>
               {description}
@@ -99,10 +101,16 @@ export function EditorBanner({
   return (
     <section
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card p-4 sm:p-5',
+        'relative isolate overflow-hidden rounded-[1.5rem] border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card p-4 shadow-soft sm:p-5',
         className
       )}
     >
+      <img
+        src='/images/brand/wash-operations.webp'
+        alt=''
+        aria-hidden
+        className='pointer-events-none absolute inset-y-0 end-0 -z-10 h-full w-2/3 [mask-image:linear-gradient(to_right,transparent,black_45%)] object-cover opacity-70 dark:opacity-25'
+      />
       <div className='flex flex-wrap items-start justify-between gap-4'>
         <div className='flex min-w-0 items-start gap-3'>
           <span className='grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm'>
@@ -112,7 +120,9 @@ export function EditorBanner({
             <p className='text-xs font-semibold tracking-wide text-primary uppercase'>
               {eyebrow}
             </p>
-            <h2 className='mt-0.5 text-lg font-semibold'>{title}</h2>
+            <h2 className='mt-0.5 font-display text-xl leading-tight font-semibold tracking-tight'>
+              {title}
+            </h2>
             <p className='mt-1 max-w-xl text-sm leading-6 text-muted-foreground'>
               {description}
             </p>

@@ -324,6 +324,7 @@ export function TeachersPage() {
     <>
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <PageHeader
+          art='learning'
           eyebrow='Find teachers'
           title='Verified teachers near you'
           description='Filter by subject, area and format — online or in person in Addis Ababa. Every teacher passes an ID check and a subject exam.'

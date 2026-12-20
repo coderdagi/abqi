@@ -14,9 +14,12 @@ export function ForgotPassword() {
   return (
     <AuthLayout>
       <Card className='w-full max-w-md gap-5 rounded-[1.75rem] border-0 shadow-none glass-panel'>
-        <CardHeader>
-          <CardTitle className='text-2xl tracking-tight'>
-            Forgot Password
+        <CardHeader className='gap-3'>
+          <p className='inline-flex w-fit items-center gap-2 rounded-full bg-tint-lilac px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-brand uppercase'>
+            Password help
+          </p>
+          <CardTitle className='font-display text-[2rem] leading-none tracking-tight'>
+            Forgot password
           </CardTitle>
           <CardDescription>
             Enter your registered email and <br /> we will send you a link to

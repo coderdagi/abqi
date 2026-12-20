@@ -184,6 +184,31 @@
   background-repeat: repeat-y;
 }
 
+/* Soft warm wash behind authenticated content: gives every inner page the
+   same airy depth as the landing page and dashboards. */
+@utility app-veil {
+  background-image:
+    radial-gradient(
+      52rem 30rem at 6% -8%,
+      color-mix(in srgb, var(--brand) 12%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      42rem 26rem at 96% 0%,
+      color-mix(in srgb, var(--tint-butter) 55%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      40rem 26rem at 55% 104%,
+      color-mix(in srgb, var(--tint-lilac) 62%, transparent),
+      transparent 70%
+    );
+}
+
+.dark .app-veil {
+  opacity: 0.5;
+}
+
 /* Comfort levels (spec §16): scale body text without touching layout
    spacing. junior = 18 px base, standard = 16 px (default), comfort = 19 px. */
 html.comfort-junior {

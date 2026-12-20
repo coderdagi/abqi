@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PageHero } from '@/components/dashboard/page-hero'
 
 const stats = [
   {
@@ -39,19 +40,19 @@ export function PaymentsPage() {
   const payments = useLive<Payment[]>('/payments', seedPayments)
   return (
     <>
-      <header className='border-b border-border/60 bg-background/70 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+      <PageHero art='family'>
         <div>
           <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
             Family
           </p>
-          <h1 className='mt-3 font-display text-3xl font-semibold tracking-tight'>
+          <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
             Payments
           </h1>
           <p className='mt-1 text-sm text-muted-foreground'>
             History, status and refunds for your bookings.
           </p>
         </div>
-      </header>
+      </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>

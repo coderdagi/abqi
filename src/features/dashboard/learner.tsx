@@ -98,6 +98,7 @@ export function LearnerDashboard({ name }: { name: string }) {
   return (
     <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
       <PageHeader
+        art='learning'
         eyebrow='Learner dashboard'
         title={
           <>

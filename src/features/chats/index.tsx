@@ -77,10 +77,12 @@ export function Chats() {
         <section className='flex h-full gap-6'>
           {/* Left Side */}
           <div className='flex w-full flex-col gap-2 sm:w-56 lg:w-72 2xl:w-80'>
-            <div className='sticky top-0 z-10 -mx-4 bg-background px-4 pb-3 shadow-md sm:static sm:z-auto sm:mx-0 sm:p-0 sm:shadow-none'>
+            <div className='sticky top-0 z-10 -mx-4 bg-background/80 px-4 pb-3 backdrop-blur sm:static sm:z-auto sm:mx-0 sm:p-0 sm:backdrop-blur-none'>
               <div className='flex items-center justify-between py-2'>
                 <div className='flex gap-2'>
-                  <h1 className='text-2xl font-bold'>Inbox</h1>
+                  <h1 className='font-display text-2xl font-semibold tracking-tight'>
+                    Inbox
+                  </h1>
                   <MessagesSquare size={20} />
                 </div>
 
