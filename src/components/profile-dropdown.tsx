@@ -34,8 +34,11 @@ export function ProfileDropdown() {
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button variant='ghost' className='relative h-8 w-8 rounded-full'>
-            <Avatar className='h-8 w-8'>
+          <Button
+            variant='ghost'
+            className='relative size-10 rounded-full sm:size-8'
+          >
+            <Avatar className='size-9 sm:size-8'>
               <AvatarImage src='/avatars/01.png' alt={name} />
               <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>

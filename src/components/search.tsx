@@ -14,7 +14,7 @@ export function Search({
       {...props}
       variant='outline'
       className={cn(
-        'group relative h-10 w-full flex-1 justify-start rounded-full border-border/70 bg-card/60 text-sm font-normal text-muted-foreground shadow-soft hover:bg-accent sm:w-44 sm:pe-14 md:flex-none lg:w-56 xl:w-72',
+        'group relative h-11 w-full flex-1 justify-start rounded-full border-border/70 bg-card/60 text-sm font-normal text-muted-foreground shadow-soft hover:bg-accent sm:h-10 sm:w-44 sm:pe-14 md:flex-none lg:w-56 xl:w-72',
         className
       )}
       aria-keyshortcuts='Meta+K Control+K'

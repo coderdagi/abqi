@@ -36,7 +36,7 @@ export function StatTile({
   return (
     <div
       className={cn(
-        'group relative flex flex-col justify-between gap-5 overflow-hidden rounded-[1.5rem] p-5 text-on-tint transition-transform duration-300 hover:-translate-y-0.5',
+        'group relative flex flex-col justify-between gap-5 overflow-hidden rounded-[1.5rem] p-5 text-on-tint lift',
         TINT_CLASS[tint],
         className
       )}

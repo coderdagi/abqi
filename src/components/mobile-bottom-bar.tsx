@@ -71,7 +71,8 @@ export function MobileBottomBar() {
     <>
       <nav
         aria-label='Primary'
-        className='fixed inset-x-0 bottom-0 z-50 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden'
+        data-mobile-bar
+        className='fixed inset-x-0 bottom-0 z-50 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-[transform,opacity] duration-200 ease-out sm:hidden'
       >
         <ul className='mx-3 grid grid-cols-5 gap-1 rounded-[1.5rem] border border-border/70 bg-card/90 p-1.5 shadow-float backdrop-blur-xl'>
           {items.map((item) => {
@@ -84,8 +85,9 @@ export function MobileBottomBar() {
               <li key={item.url}>
                 <Link
                   to={item.url}
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative flex flex-col items-center gap-1 rounded-[1.1rem] py-2 text-[10px] font-medium transition-colors',
+                    'relative flex min-h-11 flex-col items-center justify-center gap-1 rounded-[1.1rem] py-2 text-[10px] font-medium transition-[background-color,color,transform] active:scale-[0.94]',
                     active
                       ? 'bg-primary text-primary-foreground shadow-pill'
                       : 'text-muted-foreground'
@@ -108,7 +110,7 @@ export function MobileBottomBar() {
             <button
               type='button'
               onClick={() => setOpen(true)}
-              className='flex w-full flex-col items-center gap-1 rounded-[1.1rem] py-2 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-muted'
+              className='flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-[1.1rem] py-2 text-[10px] font-medium text-muted-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.94]'
             >
               <MoreHorizontal className='size-5' />
               More

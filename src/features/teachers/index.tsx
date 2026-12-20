@@ -1,6 +1,15 @@
 import { useMemo, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
-import { MapPin, Search, ShieldCheck, Star, Video, X } from 'lucide-react'
+import {
+  ChevronDown,
+  MapPin,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  Star,
+  Video,
+  X,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { useRequestsStore } from '@/stores/requests-store'
@@ -30,6 +39,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
 import { PageHeader } from '@/components/dashboard/page-header'
 
@@ -286,6 +302,7 @@ export function TeachersPage() {
   const [format, setFormat] = useState('all')
   const [sort, setSort] = useState<SortKey>('rating')
   // ?teacher=t1 (from the landing page) opens that profile straight away.
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [selected, setSelected] = useState<Teacher | null>(
     () => seedTeachers.find((item) => item.id === teacherParam) ?? null
   )
@@ -321,6 +338,10 @@ export function TeachersPage() {
   const hasFilters =
     query !== '' || subject !== 'all' || area !== 'all' || format !== 'all'
 
+  const activeFilters = [subject, area, format].filter(
+    (v) => v !== 'all'
+  ).length
+
   function clearFilters() {
     setQuery('')
     setSubject('all')
@@ -332,6 +353,68 @@ export function TeachersPage() {
   const selectClass = cn(
     buttonVariants({ variant: 'outline' }),
     'w-full justify-start bg-background font-normal sm:w-auto dark:bg-background'
+  )
+
+  // Shared filter controls: rendered inline on desktop, in a sheet on phones.
+  const filterFields = (
+    <>
+      <select
+        className={selectClass}
+        value={subject}
+        onChange={(event) => {
+          const next = event.target.value
+          setSubject(next)
+          navigate({
+            search: (prev) => ({
+              ...prev,
+              subject: next === 'all' ? undefined : next,
+            }),
+            replace: true,
+          })
+        }}
+        aria-label='Filter by subject'
+      >
+        <option value='all'>All subjects</option>
+        {subjects.map((item) => (
+          <option key={item} value={item}>
+            {item}
+          </option>
+        ))}
+      </select>
+      <select
+        className={selectClass}
+        value={area}
+        onChange={(event) => setArea(event.target.value)}
+        aria-label='Filter by area'
+      >
+        <option value='all'>All areas</option>
+        {areas.map((item) => (
+          <option key={item} value={item}>
+            {item}
+          </option>
+        ))}
+      </select>
+      <select
+        className={selectClass}
+        value={format}
+        onChange={(event) => setFormat(event.target.value)}
+        aria-label='Filter by format'
+      >
+        <option value='all'>Online & in person</option>
+        <option value='online'>Online only</option>
+        <option value='in_person'>In person only</option>
+      </select>
+      <select
+        className={selectClass}
+        value={sort}
+        onChange={(event) => setSort(event.target.value as SortKey)}
+        aria-label='Sort teachers'
+      >
+        <option value='rating'>Sort: highest rated</option>
+        <option value='price_low'>Sort: lowest price</option>
+        <option value='price_high'>Sort: highest price</option>
+      </select>
+    </>
   )
 
   return (
@@ -360,63 +443,33 @@ export function TeachersPage() {
               aria-label='Search teachers'
             />
           </div>
-          <div className='grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4'>
-            <select
-              className={selectClass}
-              value={subject}
-              onChange={(event) => {
-                const next = event.target.value
-                setSubject(next)
-                navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    subject: next === 'all' ? undefined : next,
-                  }),
-                  replace: true,
-                })
-              }}
-              aria-label='Filter by subject'
+          <div className='hidden grid-cols-1 gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-4'>
+            {filterFields}
+          </div>
+
+          {/* Phones: one Filters button opens a bottom sheet */}
+          <div className='flex items-center gap-2 sm:hidden'>
+            <Button
+              variant='outline'
+              className='h-11 flex-1 justify-between px-4'
+              onClick={() => setFiltersOpen(true)}
             >
-              <option value='all'>All subjects</option>
-              {subjects.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            <select
-              className={selectClass}
-              value={area}
-              onChange={(event) => setArea(event.target.value)}
-              aria-label='Filter by area'
-            >
-              <option value='all'>All areas</option>
-              {areas.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            <select
-              className={selectClass}
-              value={format}
-              onChange={(event) => setFormat(event.target.value)}
-              aria-label='Filter by format'
-            >
-              <option value='all'>Online & in person</option>
-              <option value='online'>Online only</option>
-              <option value='in_person'>In person only</option>
-            </select>
-            <select
-              className={selectClass}
-              value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
-              aria-label='Sort teachers'
-            >
-              <option value='rating'>Sort: highest rated</option>
-              <option value='price_low'>Sort: lowest price</option>
-              <option value='price_high'>Sort: highest price</option>
-            </select>
+              <span className='inline-flex items-center gap-2'>
+                <SlidersHorizontal className='size-4' />
+                Filters
+                {activeFilters > 0 && (
+                  <span className='grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[0.65rem] font-semibold text-primary-foreground'>
+                    {activeFilters}
+                  </span>
+                )}
+              </span>
+              <ChevronDown className='size-4 opacity-60' />
+            </Button>
+            {hasFilters && (
+              <Button variant='ghost' size='sm' onClick={clearFilters}>
+                Clear
+              </Button>
+            )}
           </div>
           {hasFilters && (
             <Button variant='ghost' size='sm' onClick={clearFilters}>
@@ -567,6 +620,34 @@ export function TeachersPage() {
           />
         )}
       </Dialog>
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <SheetContent side='bottom' className='sm:max-w-none'>
+          <SheetHeader className='px-1 pb-1 text-start'>
+            <SheetTitle className='font-display text-xl tracking-tight'>
+              Filter teachers
+            </SheetTitle>
+            <SheetDescription>
+              {results.length} of {teachers.length} teachers match.
+            </SheetDescription>
+          </SheetHeader>
+          <div className='grid gap-2.5 px-1 pt-2'>{filterFields}</div>
+          <div className='mt-4 flex items-center gap-2 px-1'>
+            <Button
+              variant='outline'
+              className='flex-1'
+              onClick={() => {
+                clearFilters()
+                setFiltersOpen(false)
+              }}
+            >
+              Clear all
+            </Button>
+            <Button className='flex-1' onClick={() => setFiltersOpen(false)}>
+              Show {results.length} teachers
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </>
   )
 }

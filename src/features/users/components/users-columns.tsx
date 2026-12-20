@@ -80,6 +80,7 @@ export const usersColumns: ColumnDef<User>[] = [
     ),
     cell: ({ row }) => <div>{row.getValue('phoneNumber')}</div>,
     enableSorting: false,
+    meta: { className: 'max-sm:hidden', tdClassName: 'max-sm:hidden' },
   },
   {
     accessorKey: 'status',

@@ -49,7 +49,7 @@ export function PageHero({
         src={ART_SRC[art]}
         alt=''
         aria-hidden
-        className='pointer-events-none absolute inset-y-0 end-0 h-full w-[78%] [mask-image:linear-gradient(to_right,transparent,black_42%)] object-cover opacity-90 dark:opacity-30'
+        className='pointer-events-none absolute inset-y-0 end-0 h-full w-2/3 [mask-image:linear-gradient(to_right,transparent,black_45%)] object-cover opacity-70 sm:w-[78%] sm:opacity-90 dark:opacity-25'
       />
       <div
         aria-hidden
@@ -62,7 +62,9 @@ export function PageHero({
         aria-hidden
         className='pointer-events-none absolute inset-0 bg-gradient-to-r from-card via-card/80 to-transparent'
       />
-      <div className='relative z-10 px-5 py-6 sm:px-7 lg:px-8'>{children}</div>
+      <div className='relative z-10 px-4 py-5 sm:px-7 sm:py-6 lg:px-8'>
+        {children}
+      </div>
     </header>
   )
 }

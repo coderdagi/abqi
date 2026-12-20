@@ -23,7 +23,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot='tabs-list'
       className={cn(
-        'inline-flex h-10 w-fit items-center justify-center gap-1 rounded-full border border-border/70 bg-card/70 p-1 text-muted-foreground shadow-soft',
+        'no-scrollbar inline-flex h-10 w-fit max-w-full items-center justify-center gap-1 overflow-x-auto rounded-full border border-border/70 bg-card/70 p-1 text-muted-foreground shadow-soft max-sm:w-full max-sm:justify-start',
         className
       )}
       {...props}

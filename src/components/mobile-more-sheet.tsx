@@ -66,8 +66,8 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
-          side='right'
-          className='flex w-[85%] max-w-sm flex-col gap-0 overflow-y-auto p-0'
+          side='bottom'
+          className='flex w-full max-w-none flex-col gap-0 overflow-y-auto p-0 sm:max-w-none'
         >
           <SheetHeader className='border-b border-border px-4 py-4'>
             <SheetTitle className='flex items-center justify-between text-base'>
@@ -76,7 +76,7 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
                 type='button'
                 aria-label='Close menu'
                 onClick={() => onOpenChange(false)}
-                className='rounded-full p-1 text-muted-foreground hover:text-foreground'
+                className='grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
               >
                 <X className='size-4' />
               </button>

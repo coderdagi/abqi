@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
   ArrowUpRight,
+  Menu,
   BadgeCheck,
   CalendarCheck,
   Check,
@@ -17,6 +18,13 @@ import {
 import { LogoMark } from '@/assets/logo'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Faq, Reveal, SectionHeading } from './components'
 import {
@@ -57,6 +65,7 @@ const ticker = [
 
 export function LandingPage() {
   const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -66,7 +75,7 @@ export function LandingPage() {
   }, [])
 
   return (
-    <main className='min-h-svh bg-background text-foreground'>
+    <main className='min-h-svh bg-background pb-24 text-foreground sm:pb-0'>
       {/* ── Navigation ───────────────────────────────────────────── */}
       <nav className='sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4'>
         <div
@@ -83,7 +92,7 @@ export function LandingPage() {
               Abki
             </span>
           </Link>
-          <div className='order-3 -mx-1 no-scrollbar flex w-full items-center gap-0.5 overflow-x-auto text-sm font-medium text-muted-foreground sm:order-none sm:mx-0 sm:w-auto sm:overflow-visible'>
+          <div className='-mx-1 no-scrollbar hidden items-center gap-0.5 text-sm font-medium text-muted-foreground sm:flex'>
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -94,7 +103,15 @@ export function LandingPage() {
               </a>
             ))}
           </div>
-          <div className='flex items-center gap-1.5'>
+          <div className='ms-auto flex items-center gap-1'>
+            <button
+              type='button'
+              onClick={() => setMenuOpen(true)}
+              aria-label='Open menu'
+              className='grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:hidden'
+            >
+              <Menu className='size-5' />
+            </button>
             <ThemeToggle />
             <Button
               asChild
@@ -151,7 +168,7 @@ export function LandingPage() {
               </span>
             </div>
 
-            <h1 className='mt-6 max-w-3xl font-display text-[2.6rem] leading-[1.02] font-semibold tracking-tight sm:text-6xl'>
+            <h1 className='mt-6 max-w-3xl font-display text-[2.15rem] leading-[1.05] font-semibold tracking-tight sm:text-6xl'>
               Learn anything, from{' '}
               <span className='relative inline-block'>
                 <span className='text-gradient'>anyone you trust.</span>
@@ -351,7 +368,7 @@ export function LandingPage() {
                     'Homework help'
                   ),
                 }}
-                className='group relative block overflow-hidden rounded-[1.5rem] border border-border/70 bg-card p-2.5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-float'
+                className='group relative block overflow-hidden rounded-[1.5rem] border border-border/70 bg-card p-2.5 shadow-soft lift hover:shadow-float active:scale-[0.99]'
               >
                 <div
                   className={cn('overflow-hidden rounded-[1.15rem]', card.tint)}
@@ -385,7 +402,10 @@ export function LandingPage() {
       </section>
 
       {/* ── Featured teachers ────────────────────────────────────── */}
-      <section id='teachers' className='scroll-mt-28 bg-muted/30 py-14'>
+      <section
+        id='teachers'
+        className='scroll-mt-28 bg-muted/30 py-10 sm:py-14'
+      >
         <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
           <SectionHeading
             eyebrow='Verified teachers'
@@ -403,7 +423,7 @@ export function LandingPage() {
           <div className='mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
             {featuredTeachers.map((teacher, index) => (
               <Reveal key={teacher.name} delay={index * 80}>
-                <article className='group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border/70 bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-float'>
+                <article className='group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border/70 bg-card shadow-soft lift hover:shadow-float'>
                   <div className='relative'>
                     <img
                       src={teacher.photo}
@@ -471,7 +491,7 @@ export function LandingPage() {
       {/* ── How it works ─────────────────────────────────────────── */}
       <section
         id='how-it-works'
-        className='mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:px-6 lg:px-8'
+        className='mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 sm:py-14 lg:px-8'
       >
         <SectionHeading
           eyebrow='How it works'
@@ -677,7 +697,7 @@ export function LandingPage() {
       </section>
 
       {/* ── Testimonials ─────────────────────────────────────────── */}
-      <section className='bg-muted/30 py-14'>
+      <section className='bg-muted/30 py-10 sm:py-14'>
         <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
           <SectionHeading
             eyebrow='Families & tutors'
@@ -852,6 +872,60 @@ export function LandingPage() {
       </section>
 
       {/* ── Footer ───────────────────────────────────────────────── */}
+      {/* Phones: section menu in a bottom sheet */}
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side='bottom' className='sm:max-w-none'>
+          <SheetHeader className='px-1 text-start'>
+            <SheetTitle className='font-display text-xl tracking-tight'>
+              Explore Abki
+            </SheetTitle>
+            <SheetDescription>
+              Jump to a section, or start with the teacher list.
+            </SheetDescription>
+          </SheetHeader>
+          <nav className='grid gap-1.5 px-1'>
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className='flex min-h-12 items-center justify-between rounded-[1rem] border border-border/60 bg-card px-4 text-sm font-medium shadow-soft transition-colors active:bg-muted'
+              >
+                {link.label}
+                <ArrowRight className='size-4 text-muted-foreground' />
+              </a>
+            ))}
+          </nav>
+          <div className='mt-3 grid gap-2 px-1'>
+            <Button asChild variant='outline' className='h-12'>
+              <Link to='/sign-in' onClick={() => setMenuOpen(false)}>
+                Sign in
+              </Link>
+            </Button>
+            <Button asChild variant='brand' className='h-12'>
+              <Link to='/teachers' onClick={() => setMenuOpen(false)}>
+                Find a teacher <ArrowRight className='size-4' />
+              </Link>
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Sticky mobile CTA — thumb-reachable on phones only */}
+      <div className='fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden'>
+        <div className='flex items-center gap-2 rounded-full border border-border/70 bg-card/95 p-1.5 shadow-float backdrop-blur-xl'>
+          <span className='ps-3 text-[0.7rem] leading-4 font-medium text-muted-foreground'>
+            From ETB 300
+            <span className='block text-[0.65rem]'>per lesson · checked</span>
+          </span>
+          <Button asChild size='sm' variant='brand' className='ms-auto px-4'>
+            <Link to='/teachers'>
+              Find a teacher <ArrowRight className='size-3.5' />
+            </Link>
+          </Button>
+        </div>
+      </div>
+
       <footer className='border-t border-border/70'>
         <div className='mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-5 lg:px-8'>
           <div className='lg:col-span-2'>

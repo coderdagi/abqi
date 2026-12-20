@@ -76,6 +76,7 @@ Highlights:
 - **Pastel tiles** — `bg-tint-peach | lilac | mint | butter | sky | blush` with `text-on-tint` and `text-on-tint-muted`, so the same markup is legible in both themes.
 - **One-tap theme switch** — `ThemeToggle` in the sidebar footer, auth screen and landing nav; full control in `/settings/appearance`.
 - **Generated brand art** — `public/images/brand/*.webp`: logo mark, auth artwork for both themes, hero learner, eight subject covers, three tutor portraits, a parent-and-child safety photo, the four role washes, empty state and PWA icons.
+- **Mobile first** — dialogs and sheets become bottom sheets with a grab handle and `safe-area-inset` padding, the header and its buttons hit 44 px touch targets, the floating tab bar hides while the keyboard is open, inputs keep 16 px text (no iOS zoom), tables drop low-value columns and the landing page adds a thumb-reachable sticky CTA plus a bottom-sheet menu.
 - **Landing interactions** — scroll-reveal blocks (`Reveal`), a subject ticker, an accordion FAQ and subject cards that deep-link to `/teachers?subject=…`. All animation respects `prefers-reduced-motion`.
 - **Role page heroes** — `PageHero` frames **every** inner page with the generated
   wash art of its audience: `wash-learning`, `wash-family`, `wash-teaching`,

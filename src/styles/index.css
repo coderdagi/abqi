@@ -190,6 +190,76 @@
   background-repeat: repeat-y;
 }
 
+/* ── Mobile ergonomics ───────────────────────────────────────────────
+   Safe-area helpers, touch feedback and iOS scroll behaviour. */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    /* stop horizontal rubber-banding on iOS without killing vertical scroll */
+    overscroll-behavior-x: none;
+  }
+
+  /* Native-feeling mobile selects/inputs keep 16px+ text (no iOS zoom). */
+  @media (max-width: 639px) {
+    input,
+    textarea,
+    select {
+      font-size: max(16px, 1em);
+    }
+  }
+}
+
+@media (max-width: 639px) {
+  a,
+  button,
+  [role='button'],
+  [data-slot='tabs-trigger'],
+  [data-slot='select-trigger'] {
+    touch-action: manipulation;
+  }
+}
+
+/* Hide the floating bottom bar while a field has the keyboard open. */
+@media (max-width: 639px) {
+  body:has(input:focus, textarea:focus, [data-slot='select-trigger']:focus)
+    [data-mobile-bar] {
+    transform: translateY(150%);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+[data-slot='table-container'] {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+/* Lift-on-hover only where a pointer can actually hover. */
+@utility lift {
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+@utility pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
 /* Landing-page helpers: a fine dot grid and an infinite ticker. */
 @utility dot-grid {
   background-image: radial-gradient(
