@@ -2,7 +2,7 @@ import React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, ChevronRight, Laptop, Moon, Sun } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
-import { type Role } from '@/lib/permissions'
+import { type Role, visibleForRole } from '@/lib/permissions'
 import { useSearch } from '@/context/search-provider'
 import { useTheme } from '@/context/theme-provider'
 import {
@@ -18,10 +18,9 @@ import { sidebarData } from './layout/data/sidebar-data'
 import { type NavGroup, type NavItem } from './layout/types'
 import { ScrollArea } from './ui/scroll-area'
 
-/** Same visibility rule as the sidebar (app-sidebar.tsx). */
+/** Same visibility rule as the sidebar (app-sidebar.tsx); owner sees all. */
 function itemVisible(item: NavItem, role: Role | undefined) {
-  if (role && item.roles && !item.roles.includes(role)) return false
-  return true
+  return visibleForRole(role, item.roles)
 }
 
 function filterItems(items: NavItem[], role: Role | undefined): NavItem[] {
@@ -31,9 +30,7 @@ function filterItems(items: NavItem[], role: Role | undefined): NavItem[] {
       'items' in item && item.items
         ? {
             ...item,
-            items: item.items.filter(
-              (sub) => !role || !sub.roles || sub.roles.includes(role)
-            ),
+            items: item.items.filter((sub) => visibleForRole(role, sub.roles)),
           }
         : item
     )
@@ -78,7 +75,7 @@ export function CommandMenu() {
 
   const navGroups = dedupeItems(
     sidebarData.navGroups
-      .filter((group) => !role || !group.roles || group.roles.includes(role))
+      .filter((group) => visibleForRole(role, group.roles))
       .map((group) => ({ ...group, items: filterItems(group.items, role) }))
   ).filter((group) => group.items.length > 0)
 

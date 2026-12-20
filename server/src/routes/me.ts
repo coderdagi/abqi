@@ -82,6 +82,52 @@ async function savePrefs(email: string, prefs: Record<string, any>) {
   )
 }
 
+/**
+ * When a teacher saves their advanced profile, mirror the public fields onto
+ * their linked `teachers` row (when one exists with user_id = user.id) so the
+ * public teacher directory reflects the new subjects, price, area and bio.
+ */
+async function syncTeacherProfile(
+  user: Record<string, any> | undefined,
+  prefs: Record<string, any>,
+  newName: string | null,
+) {
+  if (!user || user.role !== 'teacher') return
+  const t = prefs.teacher
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return
+  try {
+    await getDb().query(
+      `UPDATE teachers SET
+         name = COALESCE($1, name),
+         subjects = COALESCE($2, subjects),
+         grades = COALESCE($3, grades),
+         price_etb = COALESCE($4, price_etb),
+         area = COALESCE($5, area),
+         online = COALESCE($6, online),
+         in_person = COALESCE($7, in_person),
+         bio = COALESCE($8, bio)
+       WHERE user_id = $9`,
+      [
+        newName ?? null,
+        Array.isArray(t.subjects) ? JSON.stringify(t.subjects) : null,
+        typeof t.grades === 'string' && t.grades.trim()
+          ? t.grades.trim()
+          : null,
+        Number.isFinite(Number(t.priceEtb)) && t.priceEtb !== ''
+          ? Math.max(0, Math.round(Number(t.priceEtb)))
+          : null,
+        typeof t.area === 'string' && t.area.trim() ? t.area.trim() : null,
+        typeof t.online === 'boolean' ? t.online : null,
+        typeof t.inPerson === 'boolean' ? t.inPerson : null,
+        typeof t.bio === 'string' ? t.bio.slice(0, 2000) : null,
+        user.id,
+      ],
+    )
+  } catch {
+    /* best effort - prefs are already saved */
+  }
+}
+
 function mapUser(row: Row, prefs: Record<string, any>) {
   return {
     id: row?.id ?? null,
@@ -166,6 +212,7 @@ router.patch('/', requireAuth, async (req, res) => {
   if (Object.keys(patchSource).length) {
     prefs = mergePrefs(prefs, patchSource)
     await savePrefs(email, prefs)
+    await syncTeacherProfile(user, prefs, newName)
   }
 
   if (!user) {

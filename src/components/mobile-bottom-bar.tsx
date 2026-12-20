@@ -6,6 +6,7 @@ import {
   CalendarClock,
   CalendarDays,
   CreditCard,
+  FileText,
   Flag,
   Inbox,
   LayoutDashboard,
@@ -48,8 +49,8 @@ const ITEMS: Record<
   ],
   owner: [
     { label: 'Overview', url: '/admin', icon: Flag },
-    { label: 'Bookings', url: '/admin/bookings', icon: CalendarDays },
     { label: 'Users', url: '/users', icon: UsersRound },
+    { label: 'Documents', url: '/documents', icon: FileText },
     { label: 'Alerts', url: '/notifications', icon: Bell },
   ],
 }

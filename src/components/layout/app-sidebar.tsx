@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/stores/auth-store'
 import { getDemoAccount } from '@/lib/demo-accounts'
-import { type Role } from '@/lib/permissions'
+import { visibleForRole, type Role } from '@/lib/permissions'
 import { useLayout } from '@/context/layout-provider'
 import {
   Sidebar,
@@ -18,8 +18,7 @@ import { TeamSwitcher } from './team-switcher'
 import { type NavItem } from './types'
 
 function itemVisible(item: NavItem, role: Role | undefined) {
-  if (role && item.roles && !item.roles.includes(role)) return false
-  return true
+  return visibleForRole(role, item.roles)
 }
 
 function filterItems(items: NavItem[], role: Role | undefined): NavItem[] {
@@ -29,9 +28,7 @@ function filterItems(items: NavItem[], role: Role | undefined): NavItem[] {
       'items' in item && item.items
         ? {
             ...item,
-            items: item.items.filter(
-              (sub) => !role || !sub.roles || sub.roles.includes(role)
-            ),
+            items: item.items.filter((sub) => visibleForRole(role, sub.roles)),
           }
         : item
     )
@@ -55,8 +52,9 @@ export function AppSidebar() {
     : sidebarData.user
 
   const navGroups = sidebarData.navGroups
-    .filter((group) => !role || !group.roles || group.roles.includes(role))
+    .filter((group) => visibleForRole(role, group.roles))
     .map((group) => ({ ...group, items: filterItems(group.items, role) }))
+    .filter((group) => group.items.length > 0)
 
   return (
     <Sidebar collapsible={collapsible} variant={variant}>

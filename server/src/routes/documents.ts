@@ -3,12 +3,15 @@ import path from 'node:path'
 import { Router } from 'express'
 import { config } from '../config'
 import { getDb, type Row } from '../db'
-import { requireAuth } from '../auth'
+import { requireStaff } from '../auth'
 
 /**
- * Real document storage: uploads land in server/data/files/ and are streamed
+ * Real document storage: uploads land in server/uploads/ and are streamed
  * back through GET /api/documents/:id/file (inline preview or `?download=1`
  * attachment). Works identically on PGlite, PostgreSQL and MySQL.
+ *
+ * The `subject` column doubles as the document's category (Mathematics,
+ * English, General...) so existing databases need no migration.
  */
 const router = Router()
 
@@ -16,6 +19,10 @@ const MAX_BYTES = 15 * 1024 * 1024 // 15 MB per file
 
 const MIME_KIND: [RegExp, string, string][] = [
   [/^application\/pdf$/i, 'pdf', 'pdf'],
+  [/^image\/png$/i, 'png', 'png'],
+  [/^image\/jpe?g$/i, 'jpg', 'jpg'],
+  [/^image\/webp$/i, 'webp', 'webp'],
+  [/^image\/gif$/i, 'gif', 'gif'],
   [/^application\/msword$/i, 'doc', 'doc'],
   [/wordprocessingml/i, 'docx', 'docx'],
   [/^application\/vnd\.ms-powerpoint$/i, 'ppt', 'ppt'],
@@ -24,6 +31,23 @@ const MIME_KIND: [RegExp, string, string][] = [
   [/spreadsheetml/i, 'xlsx', 'xlsx'],
   [/^text\/plain$/i, 'txt', 'txt'],
   [/^application\/zip$|^application\/x-zip-compressed$/i, 'zip', 'zip'],
+]
+
+const KNOWN_EXTS = [
+  'pdf',
+  'png',
+  'jpg',
+  'jpeg',
+  'webp',
+  'gif',
+  'doc',
+  'docx',
+  'ppt',
+  'pptx',
+  'xls',
+  'xlsx',
+  'txt',
+  'zip',
 ]
 
 export function kindFor(
@@ -36,19 +60,7 @@ export function kindFor(
   }
   const ext = (fileName.split('.').pop() ?? '').toLowerCase()
   if (/^[a-z0-9]{1,8}$/.test(ext)) {
-    const kind = [
-      'pdf',
-      'doc',
-      'docx',
-      'ppt',
-      'pptx',
-      'xls',
-      'xlsx',
-      'txt',
-      'zip',
-    ].includes(ext)
-      ? ext
-      : 'other'
+    const kind = KNOWN_EXTS.includes(ext) ? ext : 'other'
     return { kind, ext }
   }
   return { kind: 'other', ext: 'bin' }
@@ -57,6 +69,11 @@ export function kindFor(
 export function mimeForExt(ext: string): string {
   const map: Record<string, string> = {
     pdf: 'application/pdf',
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    webp: 'image/webp',
+    gif: 'image/gif',
     doc: 'application/msword',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ppt: 'application/vnd.ms-powerpoint',
@@ -76,7 +93,13 @@ function filePathFor(row: Row): string | null {
   return path.join(config.filesDir, safe)
 }
 
+function categoryOf(row: Row): string {
+  const raw = typeof row.subject === 'string' ? row.subject.trim() : ''
+  return raw || 'General'
+}
+
 function mapDocument(row: Row) {
+  const category = categoryOf(row)
   return {
     id: row.id,
     title: row.title,
@@ -88,7 +111,8 @@ function mapDocument(row: Row) {
     uploadedByName: row.uploaded_by_name ?? undefined,
     uploadedAt: row.uploaded_at,
     courseId: row.course_id ?? undefined,
-    subject: row.subject ?? undefined,
+    subject: category,
+    category,
     downloadCount: Number(row.download_count ?? 0),
   }
 }
@@ -106,20 +130,99 @@ async function audit(actor: string, action: string, target: string) {
   }
 }
 
-/** GET /api/documents — every stored document, newest first. */
-router.get('/', async (_req, res) => {
+/**
+ * GET /api/documents?q=&category=&kind=&sort=
+ * Search engine endpoint: full-text-ish LIKE search across title, category,
+ * type and uploader with category/type facets and sortable results.
+ */
+router.get('/', async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : ''
+  const category =
+    typeof req.query.category === 'string' ? req.query.category.trim() : ''
+  const kind = typeof req.query.kind === 'string' ? req.query.kind.trim() : ''
+  const sort = typeof req.query.sort === 'string' ? req.query.sort.trim() : ''
+
+  const where: string[] = []
+  const params: unknown[] = []
+  const add = (clause: string, value: unknown) => {
+    params.push(value)
+    where.push(clause.replace('?', `$${params.length}`))
+  }
+
+  if (q) {
+    // Every word must match somewhere; terms are ANDed together.
+    for (const term of q.split(/\s+/).slice(0, 8)) {
+      params.push(`%${term}%`)
+      const p = `$${params.length}`
+      where.push(
+        `(LOWER(title) LIKE ${p} OR LOWER(COALESCE(subject, '')) LIKE ${p} OR LOWER(kind) LIKE ${p} OR LOWER(COALESCE(uploaded_by_name, '')) LIKE ${p})`,
+      )
+    }
+  }
+  if (category && category.toLowerCase() !== 'all') {
+    if (category.toLowerCase() === 'general') {
+      where.push("(subject IS NULL OR subject = '' OR LOWER(subject) = 'general')")
+    } else {
+      add("LOWER(COALESCE(subject, '')) = LOWER(?)", category)
+    }
+  }
+  if (kind && kind.toLowerCase() !== 'all') {
+    const k = kind.toLowerCase()
+    const groups: Record<string, string[]> = {
+      word: ['doc', 'docx'],
+      powerpoint: ['ppt', 'pptx'],
+      presentation: ['ppt', 'pptx'],
+      excel: ['xls', 'xlsx'],
+      spreadsheet: ['xls', 'xlsx'],
+      image: ['png', 'jpg', 'jpeg', 'webp', 'gif'],
+      archive: ['zip'],
+    }
+    const kinds = groups[k] ?? [k]
+    const start = params.length + 1
+    params.push(...kinds)
+    where.push(
+      `LOWER(kind) IN (${kinds.map((_, i) => `$${start + i}`).join(', ')})`,
+    )
+  }
+
+  const orderBy =
+    sort === 'oldest'
+      ? 'uploaded_at ASC'
+      : sort === 'downloads'
+        ? 'download_count DESC, uploaded_at DESC'
+        : sort === 'title'
+          ? 'LOWER(title) ASC'
+          : sort === 'largest'
+            ? 'size_bytes DESC, uploaded_at DESC'
+            : 'uploaded_at DESC'
+
   const { rows } = await getDb().query(
-    'SELECT * FROM documents ORDER BY uploaded_at DESC',
+    `SELECT * FROM documents${where.length ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY ${orderBy}`,
+    params,
   )
   res.json(rows.map(mapDocument))
 })
 
-/** POST /api/documents — upload a base64-encoded file (PDF etc.). */
-router.post('/', requireAuth, async (req, res) => {
+/** GET /api/documents/categories - category facets with counts. */
+router.get('/categories', async (_req, res) => {
+  const { rows } = await getDb().query(
+    "SELECT COALESCE(NULLIF(TRIM(subject), ''), 'General') AS category, count(*) AS n FROM documents GROUP BY COALESCE(NULLIF(TRIM(subject), ''), 'General')",
+  )
+  const facets = rows
+    .map((r) => ({ name: String(r.category), count: Number(r.n ?? 0) }))
+    .sort((a, b) => {
+      if (a.name === 'General') return 1
+      if (b.name === 'General') return -1
+      return a.name.localeCompare(b.name)
+    })
+  res.json(facets)
+})
+
+/** POST /api/documents - upload a base64-encoded file (PDF, image...). */
+router.post('/', requireStaff, async (req, res) => {
   const b = req.body ?? {}
   const title = typeof b.title === 'string' ? b.title.trim() : ''
-  const dataBase64 =
-    typeof b.dataBase64 === 'string' ? b.dataBase64 : ''
+  const dataBase64 = typeof b.dataBase64 === 'string' ? b.dataBase64 : ''
   if (!title) return res.status(400).json({ error: 'title is required' })
   if (!dataBase64) return res.status(400).json({ error: 'file data is required' })
 
@@ -150,8 +253,17 @@ router.post('/', requireAuth, async (req, res) => {
 
   const actor = req.user?.email ?? 'demo@abki.com'
   const actorName = req.user?.name ?? actor
-  const subject = typeof b.subject === 'string' && b.subject.trim() ? b.subject.trim() : null
-  const courseId = typeof b.courseId === 'string' && b.courseId.trim() ? b.courseId.trim() : null
+  const rawCategory =
+    typeof b.category === 'string'
+      ? b.category
+      : typeof b.subject === 'string'
+        ? b.subject
+        : ''
+  const category = rawCategory.trim().slice(0, 64) || 'General'
+  const courseId =
+    typeof b.courseId === 'string' && b.courseId.trim()
+      ? b.courseId.trim()
+      : null
 
   const { rows } = await getDb().query(
     `INSERT INTO documents
@@ -163,7 +275,9 @@ router.post('/', requireAuth, async (req, res) => {
       id,
       title,
       fromMime.kind,
-      mimeType.startsWith('application/') || mimeType.startsWith('text/')
+      mimeType.startsWith('application/') ||
+      mimeType.startsWith('text/') ||
+      mimeType.startsWith('image/')
         ? mimeType
         : mimeForExt(ext),
       buffer.length,
@@ -172,14 +286,47 @@ router.post('/', requireAuth, async (req, res) => {
       actor,
       actorName,
       courseId,
-      subject,
+      category,
     ],
   )
-  await audit(actor, 'document.upload', `${id} (${title}, ${buffer.length} bytes)`)
+  await audit(actor, 'document.upload', `${id} (${title}, ${category}, ${buffer.length} bytes)`)
   res.status(201).json(mapDocument(rows[0]))
 })
 
-/** GET /api/documents/:id/file — inline read or `?download=1` attachment. */
+/** PATCH /api/documents/:id - rename or move to another category. */
+router.patch('/:id', requireStaff, async (req, res) => {
+  const { rows: existingRows } = await getDb().query(
+    'SELECT * FROM documents WHERE id = $1',
+    [req.params.id],
+  )
+  const row = existingRows[0]
+  if (!row) return res.status(404).json({ error: 'Document not found' })
+  const b = req.body ?? {}
+  const title =
+    typeof b.title === 'string' && b.title.trim()
+      ? b.title.trim()
+      : (row.title as string)
+  const rawCategory =
+    typeof b.category === 'string'
+      ? b.category
+      : typeof b.subject === 'string'
+        ? b.subject
+        : ''
+  const category = rawCategory.trim().slice(0, 64) || categoryOf(row)
+  const { rows } = await getDb().query(
+    `UPDATE documents SET title = $1, subject = $2
+     WHERE id = $3 RETURNING *`,
+    [title, category, row.id],
+  )
+  await audit(
+    req.user?.email ?? 'demo@abki.com',
+    'document.update',
+    `${row.id} (${title}, ${category})`,
+  )
+  res.json(mapDocument(rows[0] ?? { ...row, title, subject: category }))
+})
+
+/** GET /api/documents/:id/file - inline read or `?download=1` attachment. */
 router.get('/:id/file', async (req, res) => {
   const { rows } = await getDb().query('SELECT * FROM documents WHERE id = $1', [
     req.params.id,
@@ -217,8 +364,8 @@ router.get('/:id/file', async (req, res) => {
   res.sendFile(filePath)
 })
 
-/** DELETE /api/documents/:id — remove the row and its file. */
-router.delete('/:id', requireAuth, async (req, res) => {
+/** DELETE /api/documents/:id - remove the row and its file. */
+router.delete('/:id', requireStaff, async (req, res) => {
   const { rows } = await getDb().query(
     'SELECT * FROM documents WHERE id = $1',
     [req.params.id],

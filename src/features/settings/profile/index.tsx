@@ -4,8 +4,9 @@ import { ProfileForm } from './profile-form'
 export function SettingsProfile() {
   return (
     <ContentSection
+      wide
       title='Profile'
-      desc='This is how others will see you on the site.'
+      desc='Role-specific profile editor — each role has its own fields, preview and saving flow.'
     >
       <ProfileForm />
     </ContentSection>

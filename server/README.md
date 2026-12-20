@@ -86,19 +86,29 @@ directory is writable by the Node app user on Plesk.
 ## Documents, live classes & settings
 
 - **Documents** (`server/uploads/`): `POST /api/documents` accepts JSON
-  `{ title, subject?, fileName, mimeType, dataBase64 }` (max 15 MB) and writes
-  the real file to disk. `GET /api/documents/:id/file` streams it inline for
-  in-browser PDF reading; append `?download=1` for an attachment download (and
-  increments `download_count`). On boot the server seeds four real sample PDFs
-  when the table is empty.
-- **Live classes**: teachers/admins schedule sessions (`streamUrl` can be a
-  YouTube/Vimeo/Jitsi/Twitch link or a direct mp4/webm URL); students and
+  `{ title, category?, fileName, mimeType, dataBase64 }` (max 15 MB; `subject`
+  is accepted as an alias for `category`) and writes the real file to disk.
+  Supported kinds include PDF, PNG/JPG/WEBP/GIF images, Word, PowerPoint, Excel,
+  text and zip. `PATCH /api/documents/:id` renames or recategorises a file.
+  `GET /api/documents?q=&category=&kind=&sort=` is the search engine (multi-word
+  AND match over title/category/type/uploader, category and kind facets, sort by
+  `newest|oldest|downloads|title|largest`); `GET /api/documents/categories`
+  returns category counts. `GET /api/documents/:id/file` streams files inline
+  for the in-browser preview dialog (PDF, images, text); append `?download=1`
+  for an attachment download (and increments `download_count`). On boot the
+  server seeds four real sample PDFs with categories when the table is empty.
+  Upload/edit/delete require a teacher, admin or owner session when
+  `REQUIRE_AUTH=true`.
+- **Live classes**: teachers/admins/owners schedule sessions (`streamUrl` can be
+  a YouTube/Vimeo/Jitsi/Twitch link or a direct mp4/webm URL); students and
   parents watch them embedded inside `/live`. `PATCH /api/live/:id` updates the
   status (`scheduled` → `live` → `ended`) or details.
 - **Settings**: `GET/PATCH /api/me` returns/updates the signed-in user's
   profile, and `GET/PUT/PATCH /api/me/prefs` persists notification, appearance,
-  display, account and profile preferences in `user_prefs` (restored on login
-  by `PrefsSync`).
+  display, account, role-specific profile (`profile`, `teacher`, `learner`,
+  `parent`, `admin`, `owner`) preferences in `user_prefs` (restored on login by
+  `PrefsSync`). Saving `prefs.teacher` also mirrors subjects, grades, price,
+  area, mode and bio onto the teacher's linked `teachers` row.
 
 ## Endpoints
 
@@ -110,7 +120,9 @@ directory is writable by the Node app user on Plesk.
 | POST | `/api/auth/logout` | clears cookie |
 | GET/PATCH | `/api/me` | current user profile + saved preferences |
 | GET/PUT/PATCH | `/api/me/prefs` | per-user settings (notifications, appearance, display…) |
-| GET/POST/DELETE | `/api/documents` `/api/documents/:id` | real file list, upload (base64 JSON, ≤15 MB), delete |
+| GET | `/api/documents?q=&category=&kind=&sort=` | search engine + facets + sort |
+| GET | `/api/documents/categories` | category counts |
+| GET/POST/PATCH/DELETE | `/api/documents` `/api/documents/:id` | real file list, upload (base64 JSON, ≤15 MB), rename/recategorise, delete |
 | GET | `/api/documents/:id/file` | inline file stream (`?download=1` = attachment + count) |
 | GET/POST/PATCH/DELETE | `/api/live` `/api/live/:id` | embedded live classes (schedule, go live, end) |
 | GET | `/api/teachers?q=&subject=&area=&format=&sort=` | SQL-side search |

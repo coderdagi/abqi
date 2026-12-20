@@ -153,6 +153,7 @@ export const sidebarData: SidebarData = {
           title: 'Settings',
           icon: Settings,
           items: [
+            { title: 'Profile', url: '/settings' },
             { title: 'Account', url: '/settings/account' },
             { title: 'Appearance', url: '/settings/appearance' },
             { title: 'Display', url: '/settings/display' },

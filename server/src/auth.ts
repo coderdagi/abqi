@@ -19,7 +19,10 @@ declare global {
 }
 
 export function signSession(user: SessionUser): string {
-  return jwt.sign(user, config.jwtSecret, { expiresIn: '7d' })
+  // Only sign our own claims: a decoded session passed back in also carries
+  // `exp`/`iat`, which jsonwebtoken rejects when combined with expiresIn.
+  const { email, role, name } = user
+  return jwt.sign({ email, role, name }, config.jwtSecret, { expiresIn: '7d' })
 }
 
 export function setSessionCookie(res: Response, token: string): void {
@@ -74,6 +77,27 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   if (!user) return res.status(401).json({ error: 'Sign in required' })
   if (user.role !== 'admin' && user.role !== 'owner') {
     return res.status(403).json({ error: 'Admin or owner role required' })
+  }
+  next()
+}
+
+/**
+ * Teacher/admin/owner only (no-op in preview mode).
+ * Owner inherits every role's powers, so owner is always allowed.
+ */
+export function requireStaff(req: Request, res: Response, next: NextFunction) {
+  const user = readSession(req)
+  if (user) req.user = user
+  if (!config.requireAuth) return next()
+  if (!user) return res.status(401).json({ error: 'Sign in required' })
+  if (
+    user.role !== 'teacher' &&
+    user.role !== 'admin' &&
+    user.role !== 'owner'
+  ) {
+    return res
+      .status(403)
+      .json({ error: 'Teacher, admin or owner role required' })
   }
   next()
 }

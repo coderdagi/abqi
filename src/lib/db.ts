@@ -135,6 +135,11 @@ export interface Teacher {
 
 export type DocumentKind =
   | 'pdf'
+  | 'png'
+  | 'jpg'
+  | 'jpeg'
+  | 'webp'
+  | 'gif'
   | 'doc'
   | 'docx'
   | 'ppt'
@@ -153,9 +158,11 @@ export interface Document {
   sizeBytes: number
   mimeType: string
   uploadedBy: string // teacher id
+  uploadedByName?: string
   uploadedAt: string
   courseId?: string
   subject?: string
+  category?: string
   downloadCount: number
 }
 
@@ -1025,8 +1032,11 @@ export const documents: Document[] = [
     sizeBytes: 2_400,
     mimeType: 'application/pdf',
     uploadedBy: 't1',
+    uploadedByName: 'Dawit Bekele',
     uploadedAt: '2026-12-01T09:00:00.000Z',
     courseId: 'c-101',
+    subject: 'Mathematics',
+    category: 'Mathematics',
     downloadCount: 14,
   },
   {
@@ -1037,8 +1047,11 @@ export const documents: Document[] = [
     sizeBytes: 2_300,
     mimeType: 'application/pdf',
     uploadedBy: 't2',
+    uploadedByName: 'Selamawit Girma',
     uploadedAt: '2026-12-03T14:20:00.000Z',
     courseId: 'c-102',
+    subject: 'English',
+    category: 'English',
     downloadCount: 9,
   },
   {
@@ -1049,8 +1062,11 @@ export const documents: Document[] = [
     sizeBytes: 2_200,
     mimeType: 'application/pdf',
     uploadedBy: 't4',
+    uploadedByName: 'Yonas Kebede',
     uploadedAt: '2026-12-05T10:15:00.000Z',
     courseId: 'c-104',
+    subject: 'Physics',
+    category: 'Physics',
     downloadCount: 6,
   },
   {
@@ -1061,8 +1077,11 @@ export const documents: Document[] = [
     sizeBytes: 2_100,
     mimeType: 'application/pdf',
     uploadedBy: 't3',
+    uploadedByName: 'Nahom Tesfaye',
     uploadedAt: '2026-12-07T16:40:00.000Z',
     courseId: 'c-103',
+    subject: 'Music',
+    category: 'Music',
     downloadCount: 11,
   },
 ]
@@ -1393,6 +1412,12 @@ export function documentIcon(kind: DocumentKind): string {
       return 'FileZip'
     case 'txt':
       return 'FileText'
+    case 'png':
+    case 'jpg':
+    case 'jpeg':
+    case 'webp':
+    case 'gif':
+      return 'FileImage'
     default:
       return 'File'
   }

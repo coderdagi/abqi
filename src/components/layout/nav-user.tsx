@@ -3,8 +3,8 @@ import {
   BadgeCheck,
   Bell,
   ChevronsUpDown,
-  CreditCard,
   LogOut,
+  Settings,
   Sparkles,
 } from 'lucide-react'
 import useDialogState from '@/hooks/use-dialog-state'
@@ -83,9 +83,11 @@ export function NavUser({ user }: NavUserProps) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <Sparkles />
-                    Upgrade to Pro
+                  <DropdownMenuItem asChild>
+                    <Link to='/settings'>
+                      <Sparkles />
+                      Edit profile
+                    </Link>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
@@ -97,9 +99,9 @@ export function NavUser({ user }: NavUserProps) {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link to='/settings'>
-                      <CreditCard />
-                      Billing
+                    <Link to='/settings/account'>
+                      <Settings />
+                      Settings
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

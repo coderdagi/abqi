@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { LogOut, Settings, CircleHelp, X } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
-import { type Role } from '@/lib/permissions'
+import { type Role, visibleForRole } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import {
   Sheet,
@@ -15,13 +15,12 @@ import type { NavGroup, NavItem } from '@/components/layout/types'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
 function itemVisible(item: NavItem, role: Role | undefined) {
-  if (role && item.roles && !item.roles.includes(role)) return false
-  return true
+  return visibleForRole(role, item.roles)
 }
 
 function filterGroups(groups: NavGroup[], role: Role | undefined): NavGroup[] {
   return groups
-    .filter((g) => !role || !g.roles || g.roles.includes(role))
+    .filter((g) => visibleForRole(role, g.roles))
     .map((g) => ({
       ...g,
       items: g.items

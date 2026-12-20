@@ -1,0 +1,650 @@
+import { useState } from 'react'
+import {
+  BadgeCheck,
+  BookOpen,
+  Briefcase,
+  CalendarClock,
+  Clock,
+  Eye,
+  FileBadge,
+  Globe,
+  GraduationCap,
+  Languages,
+  Link2,
+  MapPin,
+  Monitor,
+  Sparkles,
+  UserRound,
+  Video,
+  Wallet,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  AREA_OPTIONS,
+  ChipPicker,
+  DAY_OPTIONS,
+  EditorBanner,
+  Field,
+  FormError,
+  GRADE_OPTIONS,
+  LANGUAGE_OPTIONS,
+  ListEditor,
+  MiniStat,
+  NotesTextarea,
+  SUBJECT_OPTIONS,
+  SaveBar,
+  SectionCard,
+  SelectField,
+  ToggleRow,
+  asBool,
+  asNumberString,
+  asString,
+  asStringArray,
+  initialsOf,
+  isValidLink,
+  prefsSection,
+  useSaver,
+  type EditorProps,
+} from './shared'
+
+export function TeacherEditor({ me, email, onSaved }: EditorProps) {
+  const profile = prefsSection(me, 'profile')
+  const teacher = prefsSection(me, 'teacher')
+
+  const initial = {
+    name: me.name,
+    phone: me.phone,
+    username: asString(profile.username, me.email.split('@')[0]),
+    headline: asString(teacher.headline),
+    bio: asString(profile.bio, asString(teacher.bio)),
+    subjects: asStringArray(teacher.subjects).length
+      ? asStringArray(teacher.subjects)
+      : ['Mathematics'],
+    grades: asStringArray(teacher.grades).length
+      ? asStringArray(teacher.grades)
+      : ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
+    languages: asStringArray(teacher.languages).length
+      ? asStringArray(teacher.languages)
+      : ['Amharic', 'English'],
+    priceEtb: asNumberString(teacher.priceEtb, '350'),
+    area: AREA_OPTIONS.includes(asString(teacher.area))
+      ? asString(teacher.area)
+      : AREA_OPTIONS[0],
+    online: asBool(teacher.online, true),
+    inPerson: asBool(teacher.inPerson, false),
+    experienceYears: asNumberString(teacher.experienceYears, ''),
+    qualifications: asString(teacher.qualifications),
+    certifications: asString(teacher.certifications),
+    cvUrl: asString(teacher.cvUrl),
+    introVideoUrl: asString(teacher.introVideoUrl),
+    freeTimes: asStringArray(teacher.freeTimes),
+    urls: asStringArray(profile.urls),
+  }
+
+  const [form, setForm] = useState(initial)
+  const [tab, setTab] = useState('basics')
+  const [error, setError] = useState('')
+  const { saving, save } = useSaver(email, onSaved)
+
+  function update<K extends keyof typeof form>(
+    key: K,
+    value: (typeof form)[K]
+  ) {
+    setForm((prev) => ({ ...prev, [key]: value }))
+  }
+
+  function reset() {
+    setForm(initial)
+    setError('')
+  }
+
+  const checks = [
+    form.headline.trim().length > 0,
+    form.bio.trim().length >= 20,
+    form.subjects.length > 0,
+    form.grades.length > 0,
+    form.languages.length > 0,
+    form.priceEtb.trim().length > 0,
+    form.area.trim().length > 0,
+    form.online || form.inPerson,
+    form.experienceYears.trim().length > 0,
+    form.qualifications.trim().length > 0,
+    form.certifications.trim().length > 0,
+    form.cvUrl.trim().length > 0 || form.introVideoUrl.trim().length > 0,
+    form.freeTimes.some((slot) => slot.trim().length > 0),
+  ]
+  const completion = Math.round(
+    (checks.filter(Boolean).length / checks.length) * 100
+  )
+
+  const modeLabel =
+    form.online && form.inPerson
+      ? 'Online + in-person'
+      : form.online
+        ? 'Online'
+        : form.inPerson
+          ? 'In-person'
+          : 'Not set'
+
+  function validate(): string | null {
+    if (form.name.trim().length < 2) {
+      return 'Please enter your full name (at least 2 characters).'
+    }
+    if (form.username.trim().length < 2) {
+      return 'Your public username must be at least 2 characters.'
+    }
+    if (form.subjects.length === 0) {
+      return 'Choose at least one subject you teach.'
+    }
+    if (form.grades.length === 0) {
+      return 'Choose at least one grade level.'
+    }
+    const price = Number(form.priceEtb)
+    if (!Number.isFinite(price) || price < 0 || form.priceEtb.trim() === '') {
+      return 'Enter an hourly rate in ETB (0 or more).'
+    }
+    if (form.experienceYears.trim()) {
+      const years = Number(form.experienceYears)
+      if (!Number.isFinite(years) || years < 0 || years > 60) {
+        return 'Years of experience must be a number between 0 and 60.'
+      }
+    }
+    if (!form.online && !form.inPerson) {
+      return 'Choose at least one teaching mode: online or in-person.'
+    }
+    if (form.cvUrl.trim() && !isValidLink(form.cvUrl)) {
+      return 'CV link must be a valid http(s) URL or /path.'
+    }
+    if (form.introVideoUrl.trim() && !isValidLink(form.introVideoUrl)) {
+      return 'Intro video link must be a valid http(s) URL or /path.'
+    }
+    if (form.urls.some((url) => url.trim() && !isValidLink(url))) {
+      return 'One of your profile links is not a valid URL.'
+    }
+    return null
+  }
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault()
+    const issue = validate()
+    if (issue) {
+      setError(issue)
+      toast.error(issue)
+      return
+    }
+    setError('')
+    const freeTimes = form.freeTimes.map((slot) => slot.trim()).filter(Boolean)
+    const urls = form.urls.map((url) => url.trim()).filter(Boolean)
+    await save(
+      {
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        prefs: {
+          profile: {
+            username: form.username.trim(),
+            bio: form.bio.trim(),
+            urls,
+          },
+          teacher: {
+            headline: form.headline.trim(),
+            subjects: form.subjects,
+            grades: form.grades,
+            languages: form.languages,
+            priceEtb: Math.round(Number(form.priceEtb) || 0),
+            area: form.area,
+            online: form.online,
+            inPerson: form.inPerson,
+            experienceYears: Math.max(
+              0,
+              Math.round(Number(form.experienceYears) || 0)
+            ),
+            qualifications: form.qualifications.trim(),
+            certifications: form.certifications.trim(),
+            cvUrl: form.cvUrl.trim(),
+            introVideoUrl: form.introVideoUrl.trim(),
+            freeTimes,
+            bio: form.bio.trim(),
+          },
+        },
+      },
+      'Teacher profile saved'
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className='space-y-4'>
+      <EditorBanner
+        icon={GraduationCap}
+        eyebrow='Teacher studio'
+        title='Advanced teacher profile'
+        description='Build a complete public profile: subjects, pricing, credentials, availability and intro media. Everything here is saved to your account and mirrored to the public teacher directory.'
+      >
+        <div className='flex flex-col items-start gap-2 sm:items-end'>
+          <div className='flex items-center gap-2'>
+            <Badge variant='secondary'>Profile strength {completion}%</Badge>
+            <Badge variant='outline'>Teacher</Badge>
+          </div>
+          <div className='h-2 w-44 overflow-hidden rounded-full bg-muted'>
+            <div
+              className='h-full rounded-full bg-primary transition-all'
+              style={{ width: `${completion}%` }}
+            />
+          </div>
+        </div>
+      </EditorBanner>
+
+      <FormError message={error} />
+
+      <div className='grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]'>
+        <Tabs value={tab} onValueChange={setTab} className='min-w-0'>
+          <TabsList className='h-auto w-full flex-wrap justify-start gap-1'>
+            <TabsTrigger value='basics' className='h-8'>
+              <UserRound className='size-3.5' />
+              Basics
+            </TabsTrigger>
+            <TabsTrigger value='teaching' className='h-8'>
+              <BookOpen className='size-3.5' />
+              Teaching
+            </TabsTrigger>
+            <TabsTrigger value='credentials' className='h-8'>
+              <FileBadge className='size-3.5' />
+              Credentials
+            </TabsTrigger>
+            <TabsTrigger value='availability' className='h-8'>
+              <CalendarClock className='size-3.5' />
+              Availability
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value='basics' className='mt-2 space-y-4'>
+            <SectionCard
+              icon={UserRound}
+              title='Identity'
+              description='Your name, handle and how students reach you.'
+            >
+              <div className='grid gap-3 sm:grid-cols-2'>
+                <Field label='Full name'>
+                  <Input
+                    value={form.name}
+                    onChange={(e) => update('name', e.target.value)}
+                    placeholder='e.g. Dawit Bekele'
+                    autoComplete='name'
+                  />
+                </Field>
+                <Field
+                  label='Public username'
+                  hint='Shown on your profile and reviews.'
+                >
+                  <Input
+                    value={form.username}
+                    onChange={(e) => update('username', e.target.value)}
+                    placeholder='e.g. dawit.maths'
+                  />
+                </Field>
+                <Field label='Phone number' className='sm:col-span-2'>
+                  <Input
+                    value={form.phone}
+                    onChange={(e) => update('phone', e.target.value)}
+                    placeholder='+251 9xx xxx xxx'
+                    inputMode='tel'
+                  />
+                </Field>
+              </div>
+              <Field
+                label='Headline'
+                hint='One line shown under your name in teacher search.'
+              >
+                <Input
+                  value={form.headline}
+                  onChange={(e) => update('headline', e.target.value)}
+                  placeholder='e.g. Maths & Physics tutor for Grades 9–12'
+                  maxLength={90}
+                />
+              </Field>
+              <Field
+                label='About you'
+                hint='Teaching style, results, how you run lessons.'
+              >
+                <NotesTextarea
+                  value={form.bio}
+                  onChange={(value) => update('bio', value)}
+                  placeholder='Tell students how you teach, what you specialise in, and what they will achieve.'
+                  rows={5}
+                />
+              </Field>
+              <Field
+                label='Public links'
+                hint='Website, Telegram channel, YouTube and more.'
+              >
+                <ListEditor
+                  icon={Link2}
+                  items={form.urls}
+                  onChange={(urls) => update('urls', urls)}
+                  placeholder='https://t.me/yourchannel'
+                  addLabel='Add link'
+                  inputType='url'
+                />
+              </Field>
+            </SectionCard>
+          </TabsContent>
+
+          <TabsContent value='teaching' className='mt-2 space-y-4'>
+            <SectionCard
+              icon={BookOpen}
+              title='Subjects & grade levels'
+              description='Pick everything you can teach. Add custom subjects if yours is not listed.'
+            >
+              <div className='space-y-1.5'>
+                <p className='text-sm font-medium'>Subjects</p>
+                <ChipPicker
+                  options={SUBJECT_OPTIONS}
+                  selected={form.subjects}
+                  onChange={(subjects) => update('subjects', subjects)}
+                  allowCustom
+                  customPlaceholder='Add a subject, e.g. Coding'
+                />
+              </div>
+              <div className='space-y-1.5'>
+                <p className='text-sm font-medium'>Grades</p>
+                <ChipPicker
+                  options={GRADE_OPTIONS}
+                  selected={form.grades}
+                  onChange={(grades) => update('grades', grades)}
+                />
+              </div>
+            </SectionCard>
+
+            <SectionCard
+              icon={Wallet}
+              title='Pricing, location & experience'
+              description='Students filter by price, city area and mode.'
+            >
+              <div className='grid gap-3 sm:grid-cols-2'>
+                <Field
+                  label='Hourly rate (ETB)'
+                  hint='Set 0 for free trial lessons only.'
+                >
+                  <Input
+                    type='number'
+                    min={0}
+                    inputMode='numeric'
+                    value={form.priceEtb}
+                    onChange={(e) => update('priceEtb', e.target.value)}
+                    placeholder='350'
+                  />
+                </Field>
+                <Field
+                  label='Years of experience'
+                  hint='Total years of teaching.'
+                >
+                  <Input
+                    type='number'
+                    min={0}
+                    max={60}
+                    inputMode='numeric'
+                    value={form.experienceYears}
+                    onChange={(e) => update('experienceYears', e.target.value)}
+                    placeholder='5'
+                  />
+                </Field>
+                <SelectField
+                  label='Primary area'
+                  value={form.area}
+                  onValueChange={(value) => update('area', value)}
+                  options={AREA_OPTIONS}
+                  className='sm:col-span-2'
+                />
+              </div>
+              <div className='grid gap-2 sm:grid-cols-2'>
+                <ToggleRow
+                  icon={Monitor}
+                  label='Online lessons'
+                  hint='Video calls and live classes'
+                  checked={form.online}
+                  onCheckedChange={(checked) => update('online', checked)}
+                />
+                <ToggleRow
+                  icon={MapPin}
+                  label='In-person lessons'
+                  hint='At a library or student home'
+                  checked={form.inPerson}
+                  onCheckedChange={(checked) => update('inPerson', checked)}
+                />
+              </div>
+            </SectionCard>
+
+            <SectionCard
+              icon={Languages}
+              title='Languages you teach in'
+              description='Add every language you can comfortably run a lesson in.'
+            >
+              <ChipPicker
+                options={LANGUAGE_OPTIONS}
+                selected={form.languages}
+                onChange={(languages) => update('languages', languages)}
+                allowCustom
+                customPlaceholder='Add a language'
+              />
+            </SectionCard>
+          </TabsContent>
+
+          <TabsContent value='credentials' className='mt-2 space-y-4'>
+            <SectionCard
+              icon={BadgeCheck}
+              title='Qualifications & certifications'
+              description='Admin reviewers use these when verifying your profile.'
+            >
+              <Field
+                label='Qualifications'
+                hint='Degrees, institutions, graduation years.'
+              >
+                <NotesTextarea
+                  value={form.qualifications}
+                  onChange={(value) => update('qualifications', value)}
+                  placeholder='e.g. BSc in Mathematics, Addis Ababa University, 2019'
+                  rows={3}
+                />
+              </Field>
+              <Field
+                label='Certifications & training'
+                hint='Teaching certificates, first aid, subject awards...'
+              >
+                <NotesTextarea
+                  value={form.certifications}
+                  onChange={(value) => update('certifications', value)}
+                  placeholder='e.g. TEFL 120-hour certificate, 2022'
+                  rows={3}
+                />
+              </Field>
+              <div className='flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-xs leading-5 text-muted-foreground'>
+                <Sparkles className='mt-0.5 size-4 shrink-0 text-primary' />
+                <span>
+                  Profiles with complete credentials are reviewed faster and
+                  rank higher in teacher search. Verification badges are granted
+                  by admins only.
+                </span>
+              </div>
+            </SectionCard>
+
+            <SectionCard
+              icon={Video}
+              title='CV & intro media'
+              description='Attach a public CV link and a short intro video.'
+            >
+              <Field
+                label='CV link'
+                hint='Google Drive, Dropbox or your website.'
+              >
+                <Input
+                  type='url'
+                  value={form.cvUrl}
+                  onChange={(e) => update('cvUrl', e.target.value)}
+                  placeholder='https://drive.google.com/...'
+                />
+              </Field>
+              <Field
+                label='Intro video link'
+                hint='YouTube, Vimeo or a direct .mp4 / .webm link.'
+              >
+                <Input
+                  type='url'
+                  value={form.introVideoUrl}
+                  onChange={(e) => update('introVideoUrl', e.target.value)}
+                  placeholder='https://youtu.be/...'
+                />
+              </Field>
+            </SectionCard>
+          </TabsContent>
+
+          <TabsContent value='availability' className='mt-2 space-y-4'>
+            <SectionCard
+              icon={CalendarClock}
+              title='Weekly availability'
+              description='Add the time slots students can book. Tap a day to start a slot.'
+            >
+              <div className='flex flex-wrap gap-1.5'>
+                {DAY_OPTIONS.map((day) => (
+                  <button
+                    key={day}
+                    type='button'
+                    onClick={() =>
+                      update('freeTimes', [...form.freeTimes, `${day} · `])
+                    }
+                    className='inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground'
+                  >
+                    <Clock className='size-3' />
+                    {day}
+                  </button>
+                ))}
+              </div>
+              <ListEditor
+                icon={Clock}
+                items={form.freeTimes}
+                onChange={(freeTimes) => update('freeTimes', freeTimes)}
+                placeholder='e.g. Saturday · 16:00 – 17:00'
+                addLabel='Add time slot'
+              />
+              <p className='text-xs text-muted-foreground'>
+                Bookings are confirmed against these slots. Empty rows are
+                ignored when saving.
+              </p>
+            </SectionCard>
+          </TabsContent>
+        </Tabs>
+
+        <aside className='space-y-4 xl:sticky xl:top-4 xl:self-start'>
+          <SectionCard
+            icon={Eye}
+            title='Public preview'
+            description='How students see your profile.'
+          >
+            <div className='space-y-3'>
+              <div className='flex items-center gap-3'>
+                <span className='grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-lg font-bold text-primary'>
+                  {initialsOf(form.name || 'Teacher')}
+                </span>
+                <div className='min-w-0'>
+                  <p className='truncate font-semibold'>
+                    {form.name || 'Your name'}
+                  </p>
+                  <p className='line-clamp-2 text-xs text-muted-foreground'>
+                    {form.headline || 'Your headline appears here'}
+                  </p>
+                </div>
+              </div>
+
+              <div className='flex flex-wrap gap-1.5'>
+                {form.subjects.length > 0 ? (
+                  form.subjects.map((subject) => (
+                    <Badge key={subject} variant='secondary'>
+                      {subject}
+                    </Badge>
+                  ))
+                ) : (
+                  <Badge variant='outline'>Add subjects</Badge>
+                )}
+              </div>
+
+              <p className='max-h-28 overflow-y-auto text-xs leading-5 whitespace-pre-line text-muted-foreground'>
+                {form.bio ||
+                  'Your bio will appear here. Tell students what makes your lessons different.'}
+              </p>
+
+              <div className='grid grid-cols-2 gap-2'>
+                <MiniStat
+                  label='Rate'
+                  value={`${form.priceEtb || '0'} ETB/hr`}
+                />
+                <MiniStat
+                  label='Experience'
+                  value={
+                    form.experienceYears ? `${form.experienceYears} yrs` : 'New'
+                  }
+                />
+                <MiniStat
+                  label='Area'
+                  value={form.area.split(',')[0] || 'Not set'}
+                />
+                <MiniStat label='Mode' value={modeLabel} />
+              </div>
+
+              {form.grades.length > 0 && (
+                <div className='flex items-start gap-2 text-xs text-muted-foreground'>
+                  <Briefcase className='mt-0.5 size-3.5 shrink-0' />
+                  <span>{form.grades.join(' · ')}</span>
+                </div>
+              )}
+
+              {form.languages.length > 0 && (
+                <div className='flex items-start gap-2 text-xs text-muted-foreground'>
+                  <Globe className='mt-0.5 size-3.5 shrink-0' />
+                  <span>{form.languages.join(', ')}</span>
+                </div>
+              )}
+
+              {form.freeTimes.filter((slot) => slot.trim()).length > 0 && (
+                <div className='space-y-1 rounded-xl border border-border bg-background/60 p-2.5'>
+                  <p className='text-[11px] font-semibold tracking-wide text-muted-foreground uppercase'>
+                    Next available slots
+                  </p>
+                  {form.freeTimes
+                    .filter((slot) => slot.trim())
+                    .slice(0, 4)
+                    .map((slot, index) => (
+                      <p
+                        key={`${slot}-${index}`}
+                        className='flex items-center gap-1.5 text-xs'
+                      >
+                        <Clock className='size-3 text-primary' />
+                        {slot}
+                      </p>
+                    ))}
+                </div>
+              )}
+
+              {(form.cvUrl || form.introVideoUrl) && (
+                <div className='flex flex-wrap gap-2 border-t pt-3 text-xs'>
+                  {form.cvUrl && (
+                    <span className='inline-flex items-center gap-1 text-primary'>
+                      <FileBadge className='size-3.5' /> CV attached
+                    </span>
+                  )}
+                  {form.introVideoUrl && (
+                    <span className='inline-flex items-center gap-1 text-primary'>
+                      <Video className='size-3.5' /> Intro video
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </SectionCard>
+        </aside>
+      </div>
+
+      <SaveBar saving={saving} label='Save teacher profile' onReset={reset} />
+    </form>
+  )
+}

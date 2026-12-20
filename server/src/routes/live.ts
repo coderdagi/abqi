@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { getDb, type Row } from '../db'
-import { requireAuth } from '../auth'
+import { requireStaff } from '../auth'
 
 /**
  * Live classes with embedded streams (YouTube, Jitsi, Twitch, mp4/webm…).
@@ -70,7 +70,7 @@ router.get('/', async (_req, res) => {
 })
 
 /** POST /api/live — schedule a live class (teacher/admin). */
-router.post('/', requireAuth, async (req, res) => {
+router.post('/', requireStaff, async (req, res) => {
   const b = req.body ?? {}
   const title = typeof b.title === 'string' ? b.title.trim() : ''
   const streamUrl = typeof b.streamUrl === 'string' ? b.streamUrl.trim() : ''
@@ -108,7 +108,7 @@ router.post('/', requireAuth, async (req, res) => {
 })
 
 /** PATCH /api/live/:id — update status (go live / end), details or link. */
-router.patch('/:id', requireAuth, async (req, res) => {
+router.patch('/:id', requireStaff, async (req, res) => {
   const b = req.body ?? {}
   const existing = await getDb().query('SELECT * FROM live_sessions WHERE id = $1', [
     req.params.id,
@@ -153,7 +153,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
 })
 
 /** DELETE /api/live/:id */
-router.delete('/:id', requireAuth, async (req, res) => {
+router.delete('/:id', requireStaff, async (req, res) => {
   const { rowCount } = await getDb().query('DELETE FROM live_sessions WHERE id = $1', [
     req.params.id,
   ])

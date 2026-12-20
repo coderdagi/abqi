@@ -18,6 +18,7 @@ export function Dashboard() {
 
   if (role === 'teacher') return <TeacherDashboard name={name} />
   if (role === 'parent') return <ParentDashboard name={name} />
-  if (role === 'admin') return <AdminDashboard name={name} />
+  if (role === 'admin' || role === 'owner')
+    return <AdminDashboard name={name} />
   return <LearnerDashboard name={name} />
 }

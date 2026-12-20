@@ -1,7 +1,6 @@
 import { createFileRoute, Link, Outlet, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth-store'
 import { currentUserIsAdmin } from '@/lib/current-user'
-import { getDemoAccount } from '@/lib/demo-accounts'
 import { cn } from '@/lib/utils'
 
 const sectionBase =
@@ -33,7 +32,7 @@ export const Route = createFileRoute('/_authenticated/admin')({
 
 function AdminLayout() {
   const user = useAuthStore((state) => state.auth.user)
-  const isOwner = getDemoAccount(user?.email ?? '')?.role === 'owner'
+  const isOwner = user?.role[0] === 'owner'
 
   return (
     <div className='min-h-svh'>

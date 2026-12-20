@@ -1,112 +1,325 @@
-import { BookOpen, Download, Eye, Info } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import {
+  ArrowRight,
+  BookOpen,
+  Download,
+  Eye,
+  File,
+  FileArchive,
+  FileSpreadsheet,
+  FileText,
+  Image as ImageIcon,
+  Info,
+  Presentation,
+  Search,
+  X,
+} from 'lucide-react'
 import { toast } from 'sonner'
+import { documents as seedDocuments, type Document } from '@/lib/db'
+import { useLive } from '@/lib/use-live'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import {
+  formatDocDate,
+  formatSize,
+  getKindLabel,
+  isImageKind,
+  triggerDownload,
+} from '@/features/documents/doc-utils'
+import {
+  DocumentViewer,
+  type PreviewDocument,
+} from '@/features/documents/document-viewer'
 
-const materials = [
-  {
-    id: 'm1',
-    subject: 'Mathematics',
-    title: 'Algebra — worksheet 3',
-    teacher: 'Teacher Dawit',
-    date: '10 Dec 2026',
-  },
-  {
-    id: 'm2',
-    subject: 'English',
-    title: 'Reading comprehension — unit 2',
-    teacher: 'Teacher Sara',
-    date: '8 Dec 2026',
-  },
-  {
-    id: 'm3',
-    subject: 'Guitar',
-    title: 'Open chords — practice sheet',
-    teacher: 'Teacher Nahom',
-    date: '5 Dec 2026',
-  },
-  {
-    id: 'm4',
-    subject: 'Mathematics',
-    title: 'Geometry — triangles module',
-    teacher: 'Teacher Dawit',
-    date: '1 Dec 2026',
-  },
-  {
-    id: 'm5',
-    subject: 'English',
-    title: 'Vocabulary list — week 6',
-    teacher: 'Teacher Sara',
-    date: '28 Nov 2026',
-  },
-  {
-    id: 'm6',
-    subject: 'Mathematics',
-    title: 'Fractions — worksheet 2',
-    teacher: 'Teacher Dawit',
-    date: '24 Nov 2026',
-  },
-]
-
-function openPreview(title: string) {
-  toast.success(`Opening "${title}" (preview)`)
+const ICONS: Record<string, React.ElementType> = {
+  pdf: FileText,
+  doc: File,
+  docx: File,
+  ppt: Presentation,
+  pptx: Presentation,
+  xls: FileSpreadsheet,
+  xlsx: FileSpreadsheet,
+  txt: FileText,
+  zip: FileArchive,
 }
 
-function downloadMaterial(title: string) {
-  toast.success(`Downloading "${title}" (preview)`)
+function MaterialIcon({ kind }: { kind: string }) {
+  const normalized = kind.toLowerCase()
+  const Comp = isImageKind(normalized)
+    ? ImageIcon
+    : (ICONS[normalized] ?? FileText)
+  return <Comp className='size-5 text-muted-foreground' />
+}
+
+function categoryOf(doc: Document): string {
+  return (doc.category ?? doc.subject ?? '').trim() || 'General'
 }
 
 export function MaterialsPage() {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('All')
+  const [tick, setTick] = useState(0)
+  const [previewDoc, setPreviewDoc] = useState<Document | null>(null)
+
+  const docs = useLive<Document[]>(`/documents?r=${tick}`, seedDocuments)
+
+  const facets = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const doc of docs) {
+      const cat = categoryOf(doc)
+      counts.set(cat, (counts.get(cat) ?? 0) + 1)
+    }
+    return Array.from(counts, ([name, count]) => ({ name, count })).sort(
+      (a, b) => a.name.localeCompare(b.name)
+    )
+  }, [docs])
+
+  const filtered = useMemo(() => {
+    const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    return [...docs]
+      .filter((doc) => {
+        const cat = categoryOf(doc)
+        if (
+          category !== 'All' &&
+          cat.toLowerCase() !== category.toLowerCase()
+        ) {
+          return false
+        }
+        if (tokens.length) {
+          const haystack = [
+            doc.title,
+            cat,
+            doc.kind,
+            getKindLabel(doc.kind),
+            doc.uploadedByName ?? '',
+          ]
+            .join(' ')
+            .toLowerCase()
+          if (!tokens.every((token) => haystack.includes(token))) return false
+        }
+        return true
+      })
+      .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt))
+  }, [docs, query, category])
+
+  const hasFilters = query.trim() !== '' || category !== 'All'
+
+  function clearFilters() {
+    setQuery('')
+    setCategory('All')
+  }
+
+  function download(doc: Document) {
+    triggerDownload(doc)
+    toast.success(`Downloading "${doc.title}"`)
+    window.setTimeout(() => setTick((t) => t + 1), 600)
+  }
+
+  const previewDocument: PreviewDocument | null = previewDoc
+    ? {
+        id: previewDoc.id,
+        title: previewDoc.title,
+        kind: previewDoc.kind,
+        fileUrl: previewDoc.fileUrl,
+        sizeBytes: previewDoc.sizeBytes,
+        mimeType: previewDoc.mimeType,
+        downloadCount: previewDoc.downloadCount,
+        category: categoryOf(previewDoc),
+        uploadedByName: previewDoc.uploadedByName,
+        uploadedAt: previewDoc.uploadedAt,
+      }
+    : null
+
   return (
     <>
       <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <div>
-          <p className='text-sm font-semibold text-teal'>Materials</p>
-          <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
-            Modules &amp; worksheets
-          </h1>
-          <p className='mt-1 text-sm text-muted-foreground'>
-            From the teachers you have booked with.
-          </p>
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
+          <div>
+            <p className='text-sm font-semibold text-teal'>Materials</p>
+            <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+              Modules &amp; worksheets
+            </h1>
+            <p className='mt-1 text-sm text-muted-foreground'>
+              Real class documents from Abki teachers — preview PDFs, images and
+              notes instantly, then download for offline study.
+            </p>
+          </div>
+          <Button size='sm' variant='outline' asChild>
+            <Link to='/documents'>
+              Open document library
+              <ArrowRight className='ms-1.5 size-4' />
+            </Link>
+          </Button>
         </div>
       </header>
 
       <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
-        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-          {materials.map((material) => (
-            <article
-              key={material.id}
-              className='flex flex-col gap-3 rounded-2xl border bg-card p-4'
+        <div className='space-y-3 rounded-2xl border bg-card p-3 sm:p-4'>
+          <div className='relative'>
+            <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder='Search materials by title, category, type or teacher…'
+              className='ps-9'
+              aria-label='Search materials'
+            />
+            {query && (
+              <button
+                type='button'
+                aria-label='Clear search'
+                onClick={() => setQuery('')}
+                className='absolute end-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground'
+              >
+                <X className='size-4' />
+              </button>
+            )}
+          </div>
+
+          <div className='-mx-1 flex gap-2 overflow-x-auto px-1 pb-1'>
+            <button
+              type='button'
+              aria-pressed={category === 'All'}
+              onClick={() => setCategory('All')}
+              className={cn(
+                'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                category === 'All'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
+              )}
             >
-              <div className='flex flex-wrap items-center gap-2'>
-                <Badge variant='secondary'>{material.subject}</Badge>
-                <BookOpen className='size-4 text-muted-foreground' />
-              </div>
-              <div className='min-w-0'>
-                <h2 className='font-semibold'>{material.title}</h2>
-                <p className='mt-1 text-sm text-muted-foreground'>
-                  {material.teacher} · uploaded {material.date}
-                </p>
-              </div>
-              <div className='mt-auto flex flex-wrap gap-2 border-t pt-3'>
-                <Button
-                  size='sm'
-                  variant='outline'
-                  onClick={() => openPreview(material.title)}
-                >
-                  <Eye className='me-1 size-4' /> View
-                </Button>
-                <Button
-                  size='sm'
-                  onClick={() => downloadMaterial(material.title)}
-                >
-                  <Download className='me-1 size-4' /> Download
-                </Button>
-              </div>
-            </article>
-          ))}
+              All subjects
+              <span className='rounded-full bg-black/10 px-1.5 text-[10px] dark:bg-white/15'>
+                {docs.length}
+              </span>
+            </button>
+            {facets.map((facet) => (
+              <button
+                key={facet.name}
+                type='button'
+                aria-pressed={category === facet.name}
+                onClick={() => setCategory(facet.name)}
+                className={cn(
+                  'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                  category === facet.name
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                )}
+              >
+                {facet.name}
+                <span className='rounded-full bg-black/10 px-1.5 text-[10px] dark:bg-white/15'>
+                  {facet.count}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className='flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground'>
+            <span>
+              Showing {filtered.length} of {docs.length} material
+              {docs.length !== 1 ? 's' : ''}
+            </span>
+            {hasFilters && (
+              <Button
+                type='button'
+                size='sm'
+                variant='ghost'
+                className='h-7 px-2 text-xs'
+                onClick={clearFilters}
+              >
+                <X className='me-1 size-3.5' />
+                Clear filters
+              </Button>
+            )}
+          </div>
         </div>
+
+        {filtered.length === 0 ? (
+          <div className='rounded-2xl border bg-card p-12 text-center sm:p-16'>
+            <div className='mx-auto grid size-12 place-items-center rounded-2xl bg-muted'>
+              <BookOpen className='size-5 text-muted-foreground' />
+            </div>
+            <p className='mt-3 font-medium'>No materials found</p>
+            <p className='mt-1 text-sm text-muted-foreground'>
+              {hasFilters
+                ? 'Try a different keyword or subject filter.'
+                : 'Teachers have not uploaded materials yet.'}
+            </p>
+            {hasFilters && (
+              <Button
+                type='button'
+                size='sm'
+                variant='outline'
+                className='mt-4'
+                onClick={clearFilters}
+              >
+                Clear filters
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+            {filtered.map((material) => (
+              <article
+                key={material.id}
+                className='flex cursor-pointer flex-col gap-3 rounded-2xl border bg-card p-4 transition-colors hover:border-primary/50'
+                onClick={() => setPreviewDoc(material)}
+              >
+                <div className='flex items-start gap-3'>
+                  <div className='grid size-10 shrink-0 place-items-center rounded-xl bg-muted/50'>
+                    <MaterialIcon kind={material.kind} />
+                  </div>
+                  <div className='min-w-0 flex-1'>
+                    <h2 className='line-clamp-2 font-semibold'>
+                      {material.title}
+                    </h2>
+                    <p className='mt-0.5 truncate text-xs text-muted-foreground'>
+                      {material.uploadedByName ?? 'Abki teacher'} · uploaded{' '}
+                      {formatDocDate(material.uploadedAt)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className='flex flex-wrap items-center gap-1.5'>
+                  <Badge variant='secondary'>{categoryOf(material)}</Badge>
+                  <Badge variant='outline'>{getKindLabel(material.kind)}</Badge>
+                  <span className='ms-auto text-xs text-muted-foreground'>
+                    {formatSize(material.sizeBytes)} · {material.downloadCount}{' '}
+                    downloads
+                  </span>
+                </div>
+
+                <div className='mt-auto flex flex-wrap gap-2 border-t pt-3'>
+                  <Button
+                    size='sm'
+                    variant='outline'
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setPreviewDoc(material)
+                    }}
+                  >
+                    <Eye className='me-1.5 size-4' />
+                    Preview
+                  </Button>
+                  <Button
+                    size='sm'
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      download(material)
+                    }}
+                  >
+                    <Download className='me-1.5 size-4' />
+                    Download
+                  </Button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
 
         <Card className='border-teal/20 bg-teal/5'>
           <CardHeader>
@@ -122,11 +335,19 @@ export function MaterialsPage() {
             </p>
           </CardContent>
         </Card>
-
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
-        </p>
       </main>
+
+      <DocumentViewer
+        key={previewDoc?.id ?? 'none'}
+        document={previewDocument}
+        open={Boolean(previewDocument)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewDoc(null)
+        }}
+        onDownload={() => {
+          if (previewDoc) download(previewDoc)
+        }}
+      />
     </>
   )
 }
