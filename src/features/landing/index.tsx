@@ -9,10 +9,12 @@ import {
   Check,
   Clock3,
   MapPin,
+  Megaphone,
   Receipt,
   ShieldCheck,
   Sparkles,
   Star,
+  Users,
   Video,
 } from 'lucide-react'
 import { LogoMark } from '@/assets/logo'
@@ -43,6 +45,7 @@ import {
 const navLinks = [
   { href: '#subjects', label: 'Subjects' },
   { href: '#teachers', label: 'Teachers' },
+  { href: '#needs', label: 'Requests' },
   { href: '#how-it-works', label: 'How it works' },
   { href: '#safety', label: 'Safety' },
   { href: '#faq', label: 'FAQ' },
@@ -205,6 +208,17 @@ export function LandingPage() {
                 <Link to='/sign-up'>Teach on Abki</Link>
               </Button>
             </div>
+
+            <p className='mt-4 text-sm text-muted-foreground'>
+              Not sure who to pick?{' '}
+              <Link
+                to='/needs'
+                className='font-semibold text-brand underline-offset-4 hover:underline'
+              >
+                Post what you want to learn
+              </Link>{' '}
+              and let teachers approach you.
+            </p>
 
             <ul className='mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground'>
               <li className='inline-flex items-center gap-1.5'>
@@ -535,6 +549,154 @@ export function LandingPage() {
             )
           })}
         </div>
+      </section>
+
+      {/* ── Student needs: ask and let teachers approach ─────────── */}
+      <section
+        id='needs'
+        className='mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 sm:py-14 lg:px-8'
+      >
+        <Reveal>
+          <div className='relative overflow-hidden rounded-[2rem] border border-border/60 bg-primary text-primary-foreground shadow-float'>
+            <img
+              src='/images/brand/wash-teaching.webp'
+              alt=''
+              aria-hidden
+              loading='lazy'
+              className='pointer-events-none absolute inset-0 size-full object-cover opacity-25 mix-blend-luminosity'
+            />
+            <div className='relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-10'>
+              <div>
+                <p className='inline-flex items-center gap-2 rounded-full bg-highlight/90 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-[#14131a] uppercase'>
+                  <Megaphone className='size-3.5' /> Student needs
+                </p>
+                <h2 className='mt-4 font-display text-[1.9rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.4rem]'>
+                  Can’t find the right teacher? Ask for one.
+                </h2>
+                <p className='mt-3 max-w-lg text-sm leading-6 text-primary-foreground/75 sm:text-base sm:leading-7'>
+                  Say what you want to learn — “a vocal teacher”, “grade 11
+                  mechanics”, “guitar for a 10-year-old”. Verified teachers who
+                  teach it send you a price, a first slot and their plan. You
+                  compare the approaches and choose.
+                </p>
+
+                <ul className='mt-6 space-y-3 text-sm'>
+                  {[
+                    {
+                      icon: Megaphone,
+                      title: 'Post once — free',
+                      copy: 'Subject, level, budget, area and the times you can learn.',
+                    },
+                    {
+                      icon: Users,
+                      title: 'Teachers approach you',
+                      copy: 'Each approach carries a price, a first slot and their plan.',
+                    },
+                    {
+                      icon: Star,
+                      title: 'Choose, learn, review',
+                      copy: 'Accept one teacher, then rate the lesson so others choose well.',
+                    },
+                  ].map((item) => (
+                    <li key={item.title} className='flex items-start gap-3'>
+                      <span className='mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-primary-foreground/10'>
+                        <item.icon className='size-4' />
+                      </span>
+                      <span>
+                        <span className='font-semibold'>{item.title}</span>
+                        <span className='block text-primary-foreground/70'>
+                          {item.copy}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className='mt-7 flex flex-col gap-3 sm:flex-row'>
+                  <Button asChild size='lg' variant='highlight'>
+                    <Link to='/needs'>
+                      Post what you want to learn{' '}
+                      <ArrowRight className='size-4' />
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    size='lg'
+                    className='border border-primary-foreground/25 bg-transparent text-primary-foreground hover:bg-primary-foreground/10'
+                  >
+                    <Link to='/teachers'>Browse teachers instead</Link>
+                  </Button>
+                </div>
+                <p className='mt-3 text-xs text-primary-foreground/60'>
+                  Free to post · most learners get their first approach within
+                  24 hours.
+                </p>
+              </div>
+
+              <div className='relative'>
+                <div className='space-y-3'>
+                  {[
+                    {
+                      subject: 'Vocal & singing',
+                      tint: 'bg-tint-lilac text-brand',
+                      title:
+                        'Vocal lessons for a beginner who freezes on stage',
+                      meta: 'Bole · Online & in person · ETB 450',
+                      foot: '2 approaches · 2h ago',
+                    },
+                    {
+                      subject: 'Mathematics',
+                      tint: 'bg-tint-butter text-warning',
+                      title: 'Grade 10 trigonometry before the exam',
+                      meta: 'Sarbet · ETB 500 · 3 sessions',
+                      foot: '1 approach · 5h ago',
+                    },
+                    {
+                      subject: 'Guitar',
+                      tint: 'bg-tint-mint text-success',
+                      title: 'Guitar for a 10-year-old — first chords',
+                      meta: 'Kazanchis · In person · ETB 380',
+                      foot: 'just posted',
+                    },
+                  ].map((item, index) => (
+                    <div
+                      key={item.title}
+                      className={cn(
+                        'rounded-[1.35rem] border border-border/60 bg-card p-4 text-foreground shadow-float transition-transform duration-300',
+                        index === 0 && 'sm:-rotate-1',
+                        index === 1 && 'sm:translate-x-4 sm:rotate-[0.6deg]',
+                        index === 2 && 'sm:-translate-x-2 sm:-rotate-[0.8deg]'
+                      )}
+                    >
+                      <div className='flex items-center justify-between gap-2'>
+                        <span
+                          className={cn(
+                            'rounded-full px-2.5 py-1 text-[0.68rem] font-semibold',
+                            item.tint
+                          )}
+                        >
+                          {item.subject}
+                        </span>
+                        <span className='text-[0.68rem] text-muted-foreground'>
+                          {item.foot}
+                        </span>
+                      </div>
+                      <p className='mt-2 text-sm leading-5 font-semibold'>
+                        {item.title}
+                      </p>
+                      <p className='mt-1 text-xs text-muted-foreground'>
+                        {item.meta}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <div className='absolute -end-2 -top-3 hidden rounded-full bg-highlight px-3 py-1.5 text-[0.68rem] font-semibold text-[#14131a] shadow-pill sm:block'>
+                  3 teachers approached
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </section>
 
       {/* ── Product preview ──────────────────────────────────────── */}

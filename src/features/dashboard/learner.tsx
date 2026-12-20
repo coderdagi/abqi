@@ -8,6 +8,7 @@ import {
   Clock3,
   FileText,
   MapPin,
+  Megaphone,
   ShieldCheck,
   Sparkles,
   Star,
@@ -115,6 +116,11 @@ export function LearnerDashboard({ name }: { name: string }) {
             <Button asChild variant='brand'>
               <Link to='/teachers'>
                 Find a teacher <ArrowRight className='size-4' />
+              </Link>
+            </Button>
+            <Button asChild variant='soft'>
+              <Link to='/needs' className='gap-1.5'>
+                <Megaphone className='size-4' /> Post a request
               </Link>
             </Button>
           </>

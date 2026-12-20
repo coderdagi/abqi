@@ -48,6 +48,7 @@ import { Route as AuthenticatedHelpCenterIndexRouteImport } from './routes/_auth
 import { Route as AuthenticatedLessonsIndexRouteImport } from './routes/_authenticated/lessons/index'
 import { Route as AuthenticatedLiveIndexRouteImport } from './routes/_authenticated/live/index'
 import { Route as AuthenticatedMaterialsIndexRouteImport } from './routes/_authenticated/materials/index'
+import { Route as AuthenticatedNeedsIndexRouteImport } from './routes/_authenticated/needs/index'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
 import { Route as AuthenticatedPaymentsIndexRouteImport } from './routes/_authenticated/payments/index'
 import { Route as AuthenticatedProgressIndexRouteImport } from './routes/_authenticated/progress/index'
@@ -273,6 +274,11 @@ const AuthenticatedMaterialsIndexRoute =
     path: '/materials/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedNeedsIndexRoute = AuthenticatedNeedsIndexRouteImport.update({
+  id: '/needs/',
+  path: '/needs/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedNotificationsIndexRoute =
   AuthenticatedNotificationsIndexRouteImport.update({
     id: '/notifications/',
@@ -393,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/lessons/': typeof AuthenticatedLessonsIndexRoute
   '/live/': typeof AuthenticatedLiveIndexRoute
   '/materials/': typeof AuthenticatedMaterialsIndexRoute
+  '/needs/': typeof AuthenticatedNeedsIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/payments/': typeof AuthenticatedPaymentsIndexRoute
   '/progress/': typeof AuthenticatedProgressIndexRoute
@@ -444,6 +451,7 @@ export interface FileRoutesByTo {
   '/lessons': typeof AuthenticatedLessonsIndexRoute
   '/live': typeof AuthenticatedLiveIndexRoute
   '/materials': typeof AuthenticatedMaterialsIndexRoute
+  '/needs': typeof AuthenticatedNeedsIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
   '/payments': typeof AuthenticatedPaymentsIndexRoute
   '/progress': typeof AuthenticatedProgressIndexRoute
@@ -499,6 +507,7 @@ export interface FileRoutesById {
   '/_authenticated/lessons/': typeof AuthenticatedLessonsIndexRoute
   '/_authenticated/live/': typeof AuthenticatedLiveIndexRoute
   '/_authenticated/materials/': typeof AuthenticatedMaterialsIndexRoute
+  '/_authenticated/needs/': typeof AuthenticatedNeedsIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/_authenticated/payments/': typeof AuthenticatedPaymentsIndexRoute
   '/_authenticated/progress/': typeof AuthenticatedProgressIndexRoute
@@ -554,6 +563,7 @@ export interface FileRouteTypes {
     | '/lessons/'
     | '/live/'
     | '/materials/'
+    | '/needs/'
     | '/notifications/'
     | '/payments/'
     | '/progress/'
@@ -605,6 +615,7 @@ export interface FileRouteTypes {
     | '/lessons'
     | '/live'
     | '/materials'
+    | '/needs'
     | '/notifications'
     | '/payments'
     | '/progress'
@@ -659,6 +670,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lessons/'
     | '/_authenticated/live/'
     | '/_authenticated/materials/'
+    | '/_authenticated/needs/'
     | '/_authenticated/notifications/'
     | '/_authenticated/payments/'
     | '/_authenticated/progress/'
@@ -960,6 +972,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMaterialsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/needs/': {
+      id: '/_authenticated/needs/'
+      path: '/needs'
+      fullPath: '/needs/'
+      preLoaderRoute: typeof AuthenticatedNeedsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications/': {
       id: '/_authenticated/notifications/'
       path: '/notifications'
@@ -1126,6 +1145,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLessonsIndexRoute: typeof AuthenticatedLessonsIndexRoute
   AuthenticatedLiveIndexRoute: typeof AuthenticatedLiveIndexRoute
   AuthenticatedMaterialsIndexRoute: typeof AuthenticatedMaterialsIndexRoute
+  AuthenticatedNeedsIndexRoute: typeof AuthenticatedNeedsIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
   AuthenticatedPaymentsIndexRoute: typeof AuthenticatedPaymentsIndexRoute
   AuthenticatedProgressIndexRoute: typeof AuthenticatedProgressIndexRoute
@@ -1155,6 +1175,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLessonsIndexRoute: AuthenticatedLessonsIndexRoute,
   AuthenticatedLiveIndexRoute: AuthenticatedLiveIndexRoute,
   AuthenticatedMaterialsIndexRoute: AuthenticatedMaterialsIndexRoute,
+  AuthenticatedNeedsIndexRoute: AuthenticatedNeedsIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
   AuthenticatedPaymentsIndexRoute: AuthenticatedPaymentsIndexRoute,
   AuthenticatedProgressIndexRoute: AuthenticatedProgressIndexRoute,

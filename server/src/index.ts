@@ -11,6 +11,7 @@ import authRoutes from './routes/auth'
 import documentsRoutes from './routes/documents'
 import liveRoutes from './routes/live'
 import meRoutes from './routes/me'
+import needsRoutes from './routes/needs'
 import notificationsRoutes from './routes/notifications'
 import requestsRoutes from './routes/requests'
 import resourcesRoutes from './routes/resources'
@@ -41,6 +42,7 @@ async function main() {
   app.use('/api/teachers', teachersRoutes)
   app.use('/api', resourcesRoutes) // /bookings /lessons /payments /children /progress
   app.use('/api/requests', requestsRoutes)
+  app.use('/api/needs', needsRoutes)
   app.use('/api/notifications', notificationsRoutes)
   app.use('/api/users', usersRoutes)
   app.use('/api/admin', adminRoutes)

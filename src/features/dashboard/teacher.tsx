@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Clock3,
   MapPin,
+  Megaphone,
   ShieldCheck,
   Star,
   Users,
@@ -91,6 +92,11 @@ export function TeacherDashboard({ name }: { name: string }) {
           <>
             <Button asChild variant='outline'>
               <Link to='/schedule'>Open schedule</Link>
+            </Button>
+            <Button asChild variant='soft'>
+              <Link to='/needs' className='gap-1.5'>
+                <Megaphone className='size-4' /> Student needs
+              </Link>
             </Button>
             <Button asChild variant='brand'>
               <Link to='/requests'>

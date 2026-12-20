@@ -168,6 +168,62 @@ CREATE TABLE IF NOT EXISTS materials (
   next_due_at  DATETIME
 );
 
+CREATE TABLE IF NOT EXISTS learning_needs (
+  id                   VARCHAR(64) PRIMARY KEY,
+  title                VARCHAR(255) NOT NULL,
+  subject              VARCHAR(255) NOT NULL,
+  level                VARCHAR(16) NOT NULL DEFAULT 'any',
+  goal                 TEXT NOT NULL,
+  format               VARCHAR(16) NOT NULL DEFAULT 'both',
+  area                 VARCHAR(255),
+  budget_etb           INT NOT NULL DEFAULT 0,
+  frequency            VARCHAR(64),
+  schedule             VARCHAR(255),
+  learner_name         VARCHAR(255) NOT NULL,
+  learner_email        VARCHAR(255) NOT NULL,
+  for_name             VARCHAR(255),
+  status               VARCHAR(16) NOT NULL DEFAULT 'open',
+  expires_at           DATETIME,
+  matched_offer_id     VARCHAR(64),
+  matched_teacher_name VARCHAR(255),
+  completed_at         DATETIME,
+  reviewed             BOOLEAN NOT NULL DEFAULT FALSE,
+  urgent               BOOLEAN NOT NULL DEFAULT FALSE,
+  views                INT NOT NULL DEFAULT 0,
+  created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK (level IN ('beginner', 'intermediate', 'advanced', 'any')),
+  CHECK (format IN ('online', 'in-person', 'both')),
+  CHECK (status IN ('open', 'matched', 'closed'))
+);
+
+CREATE TABLE IF NOT EXISTS need_offers (
+  id            VARCHAR(64) PRIMARY KEY,
+  need_id       VARCHAR(64) NOT NULL,
+  teacher_id    VARCHAR(64),
+  teacher_name  VARCHAR(255) NOT NULL,
+  teacher_email VARCHAR(255) NOT NULL,
+  rating        DECIMAL(2,1),
+  price_etb     INT NOT NULL DEFAULT 0,
+  availability  VARCHAR(255),
+  message       TEXT,
+  format        VARCHAR(16) NOT NULL DEFAULT 'online',
+  status        VARCHAR(16) NOT NULL DEFAULT 'sent',
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK (format IN ('online', 'in-person', 'both')),
+  CHECK (status IN ('sent', 'accepted', 'declined', 'withdrawn'))
+);
+
+CREATE TABLE IF NOT EXISTS need_reviews (
+  id           VARCHAR(64) PRIMARY KEY,
+  need_id      VARCHAR(64) NOT NULL,
+  teacher_id   VARCHAR(64),
+  teacher_name VARCHAR(255) NOT NULL,
+  author       VARCHAR(255) NOT NULL,
+  stars        INT NOT NULL DEFAULT 5,
+  body         TEXT,
+  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id        VARCHAR(64) PRIMARY KEY,
   action    VARCHAR(64) NOT NULL,
@@ -220,4 +276,9 @@ CREATE TABLE IF NOT EXISTS live_sessions (
 CREATE INDEX idx_live_starts ON live_sessions (starts_at);
 CREATE INDEX idx_documents_uploaded ON documents (uploaded_at);
 CREATE INDEX idx_audit_acted ON audit_log (acted_at DESC);
-
+CREATE INDEX idx_needs_status ON learning_needs (status);
+CREATE INDEX idx_needs_learner ON learning_needs (learner_email);
+CREATE INDEX idx_needs_subject ON learning_needs (subject);
+CREATE INDEX idx_offers_need ON need_offers (need_id);
+CREATE INDEX idx_offers_teacher ON need_offers (teacher_email);
+CREATE INDEX idx_reviews_teacher ON need_reviews (teacher_name);

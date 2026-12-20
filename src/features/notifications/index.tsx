@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   CreditCard,
   Info,
+  Megaphone,
   Wallet,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -23,6 +24,7 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   payment: 'Payment',
   lesson: 'Lesson',
   payout: 'Payout',
+  need: 'Request',
   system: 'System',
 }
 
@@ -31,6 +33,7 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   payment: CreditCard,
   lesson: BookOpen,
   payout: Wallet,
+  need: Megaphone,
   system: Info,
 }
 

@@ -4,7 +4,7 @@ import { getCookie, setCookie } from '@/lib/cookies'
 const NOTIFICATIONS_COOKIE = 'abki_notifications'
 
 export type NotificationKind =
-  'booking' | 'payment' | 'lesson' | 'payout' | 'system'
+  'booking' | 'payment' | 'lesson' | 'payout' | 'need' | 'system'
 
 export interface Notification {
   id: string

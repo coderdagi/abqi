@@ -215,7 +215,10 @@ export const subjects = [
   'English',
   'Psychology',
   'Guitar',
+  'Vocal & singing',
   'Music theory',
+  'Coding',
+  'Language conversation',
   'Homework help',
 ] as const
 
@@ -546,6 +549,29 @@ export const teachers: Teacher[] = [
     recentReviews: [
       { by: 'Mimi', stars: 5, text: 'Learned a full song in four lessons.' },
       { by: 'Noam', stars: 4, text: 'Fun and relaxed sessions.' },
+    ],
+  },
+  {
+    id: 't11',
+    name: 'Meron Tadesse',
+    subjects: ['Vocal & singing', 'Music theory'],
+    grades: 'All ages',
+    rating: 4.9,
+    reviews: 22,
+    priceEtb: 450,
+    area: 'Bole, Addis Ababa',
+    online: true,
+    inPerson: true,
+    verified: true,
+    bio: 'Choir coach and vocal trainer. Breathing, range and stage confidence — with a short practice clip recorded after every lesson so you can rehearse alone.',
+    freeTimes: ['Sun 9:00–11:00 AM', 'Wed 6:00–8:00 PM'],
+    recentReviews: [
+      {
+        by: 'Hanna T.',
+        stars: 5,
+        text: 'She fixed my breathing in three lessons and my voice stopped shaking.',
+      },
+      { by: 'Dawit', stars: 5, text: 'Clear warm-ups and honest feedback.' },
     ],
   },
 ]

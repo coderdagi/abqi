@@ -275,6 +275,10 @@ export const faqs = [
     a: 'Both. Every teacher card shows their format. Online lessons run on Zoom or Meet from the class link; in-person lessons show the agreed area in Addis Ababa.',
   },
   {
+    q: 'What if I don’t know which teacher to choose?',
+    a: 'Post a learning request instead: write what you want to learn — “a vocal teacher”, “grade 11 mechanics”, “guitar for my 10-year-old” — and verified teachers who teach it approach you with a price, a first slot and their plan. You compare the approaches and accept one. Posting is free and most learners get their first approach within 24 hours.',
+  },
+  {
     q: 'What happens if a teacher declines?',
     a: 'You are notified straight away and can pick another teacher from your shortlist. No payment is taken for a request that was never accepted.',
   },
@@ -293,6 +297,7 @@ export const footerColumns = [
     title: 'Product',
     links: [
       { label: 'Find teachers', to: '/teachers' as const },
+      { label: 'Learning requests', to: '/needs' as const },
       { label: 'Sign in', to: '/sign-in' as const },
       { label: 'Teach on Abki', to: '/sign-up' as const },
     ],

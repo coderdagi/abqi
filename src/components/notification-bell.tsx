@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   CreditCard,
   Info,
+  Megaphone,
   Wallet,
 } from 'lucide-react'
 import {
@@ -25,6 +26,7 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   payment: CreditCard,
   lesson: BookOpen,
   payout: Wallet,
+  need: Megaphone,
   system: Info,
 }
 

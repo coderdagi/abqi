@@ -26,6 +26,7 @@ Abki is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring
 - **Role-aware dashboards**: Learner, Parent, Teacher, and Admin views with shared shell (`AuthenticatedLayout`)
 - **Parent workflow**: Manage child accounts (`/children`), view bookings (`/bookings`), payments (`/payments`), and progress (`/progress`)
 - **Teacher marketplace**: Browse verified teachers (`/teachers`) with filters for subject, area, and format (online / in-person in Addis Ababa)
+- **Student needs** (`/needs`): the reverse marketplace — a learner posts what they want to learn (“a vocal teacher”, “grade 11 mechanics”, “guitar for a 10-year-old”), teachers read the board and approach with a price, a first slot and a plan, the learner accepts one, and the lesson is reviewed afterwards
 - **Lessons**: Upcoming class links and past lesson notes, homework, attendance, and ratings (`/lessons`)
 - **Bookings**: Full booking lifecycle — requested → accepted → payment → verification → confirmed → completed (`/bookings`)
 - **Admin operations**: Overview, teachers, subjects & exams, bookings, payments, payouts, rides, reports, audit, users (`/admin/*`)
@@ -143,6 +144,38 @@ src/
 
 ---
 
+## Student Needs (reverse marketplace)
+
+The directory answers “who teaches this?”. The needs board answers the other
+half: “I want to learn X — who will teach _me_?”.
+
+| Step | Who               | What happens                                                                                                                                                                 | Where                 |
+| ---- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 1    | Learner or parent | Posts a request: subject/skill, level, goal, format, area, budget per lesson, frequency and the times they can learn. `forName` names the child when a parent posts.         | `PostNeedDialog`      |
+| 2    | Teacher           | Reads the open board (filtered to their subjects by default) and approaches with a price, their first free slot and a short plan. One live approach per teacher per request. | `ApproachDialog`      |
+| 3    | Learner           | Compares the approaches (rating, price, slot, message), accepts one — the request turns `matched` and the other approaches are declined automatically.                       | `OffersDialog`        |
+| 4    | Learner           | Marks the lesson completed, then reviews the teacher (1–5 stars + text).                                                                                                     | `ReviewDialog`        |
+| 5    | Everyone          | The review joins the teacher's public profile, the teacher's `My approaches` tab tracks wins, and admins moderate the board.                                                 | `/teachers`, `/needs` |
+
+**Roles** — one route, three views: learners and parents see their own requests
+and the approaches they received; teachers see the board and their approaches;
+admins and owners get the ops view (all requests, approach counts, match rate,
+close/flag actions).
+
+**Files** — `src/features/needs/{index,components,lib}.tsx`, state in
+`src/stores/needs-store.ts` (cookie-persisted so the preview works offline),
+route in `src/routes/_authenticated/needs/index.tsx`.
+
+**API** — `GET/POST /api/needs`, `PATCH /api/needs/:id`,
+`POST /api/needs/:id/offers`, `PATCH /api/needs/:id/offers/:offerId`,
+`POST /api/needs/:id/reviews` (`server/src/routes/needs.ts`, tables
+`learning_needs`, `need_offers`, `need_reviews`).
+
+**Deep links** — `/needs?subject=Vocal%20%26%20singing` pre-fills the subject,
+`/needs?need=need-2` opens that request (the landing page links both).
+
+---
+
 ## Database Structures
 
 Until Supabase is added (planned phase 2), all preview data lives in a single source of truth:
@@ -206,6 +239,7 @@ All routes are file-based via TanStack Router (`src/routes/`).
 | `/dashboard`      | Role-based dashboard                                   |
 | `/learn`          | Learner learning hub                                   |
 | `/teachers`       | Teacher search                                         |
+| `/needs`          | Student needs board (post, approach, match, review)    |
 | `/bookings`       | Booking lifecycle                                      |
 | `/children`       | Parent: child accounts                                 |
 | `/payments`       | Payment history                                        |

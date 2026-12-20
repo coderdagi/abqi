@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import { useNeedsStore } from '@/stores/needs-store'
 import { useRequestsStore } from '@/stores/requests-store'
 import {
   areas,
@@ -79,6 +80,11 @@ function TeacherProfile({
 }) {
   const addRequest = useRequestsStore((s) => s.addRequest)
   const user = useAuthStore((s) => s.auth.user)
+  // Reviews left from a matched learning request join the directory reviews.
+  const boardReviews = useNeedsStore((s) => s.reviews).filter(
+    (review) =>
+      review.teacherId === teacher.id || review.teacherName === teacher.name
+  )
   const [showForm, setShowForm] = useState(startRequest)
   const [subject, setSubject] = useState(teacher.subjects[0] ?? 'Homework help')
   const [date, setDate] = useState('')
@@ -230,7 +236,7 @@ function TeacherProfile({
             <div className='flex flex-wrap items-center gap-3'>
               <Stars value={teacher.rating} />
               <span className='text-muted-foreground'>
-                {teacher.reviews} reviews
+                {teacher.reviews + boardReviews.length} reviews
               </span>
               <span className='font-semibold'>
                 ETB {teacher.priceEtb} / lesson
@@ -254,6 +260,24 @@ function TeacherProfile({
             </div>
             <div className='space-y-2'>
               <p className='font-medium'>Recent reviews</p>
+              {boardReviews.map((review) => (
+                <div
+                  key={review.id}
+                  className='rounded-xl border border-brand/25 bg-tint-lilac/40 p-3'
+                >
+                  <div className='flex items-center justify-between gap-2'>
+                    <span className='font-medium'>{review.by}</span>
+                    <span className='flex items-center gap-1 text-xs text-muted-foreground'>
+                      <Star className='size-3 fill-warning text-warning' />
+                      {review.stars}
+                    </span>
+                  </div>
+                  <p className='mt-1 text-muted-foreground'>{review.text}</p>
+                  <p className='mt-1 text-[0.68rem] font-semibold tracking-wide text-brand uppercase'>
+                    From a matched request
+                  </p>
+                </div>
+              ))}
               {teacher.recentReviews.map((review) => (
                 <div key={review.by} className='rounded-xl border p-3'>
                   <div className='flex items-center justify-between gap-2'>
