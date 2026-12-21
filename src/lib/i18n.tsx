@@ -142,8 +142,21 @@ function readStored(): Lang | null {
   }
 }
 
+/** `?lang=am` — a shareable link that opens the app in a given language. */
+function readFromUrl(): Lang | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const value = new URLSearchParams(window.location.search).get('lang')
+    return isLang(value) ? value : null
+  } catch {
+    return null
+  }
+}
+
 /** First supported language the browser asks for, else English. */
 function detectLang(): Lang {
+  const fromUrl = readFromUrl()
+  if (fromUrl) return fromUrl
   const stored = readStored()
   if (stored) return stored
   try {
@@ -187,6 +200,22 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   // Keep <html lang dir> in sync on first paint and on every switch.
   useEffect(() => {
     applyDocument(lang)
+    try {
+      localStorage.setItem(STORAGE_KEY, lang)
+    } catch {
+      // storage unavailable — the choice still holds for this page
+    }
+    // Drop `?lang=` once it has been applied, so a later switch is not undone
+    // by reloading the shared link.
+    try {
+      const url = new URL(window.location.href)
+      if (url.searchParams.has('lang')) {
+        url.searchParams.delete('lang')
+        window.history.replaceState(window.history.state, '', url)
+      }
+    } catch {
+      // history unavailable — the link simply keeps its parameter
+    }
   }, [lang])
 
   const setLang = useCallback((next: Lang) => {
