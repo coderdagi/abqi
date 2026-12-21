@@ -722,4 +722,28 @@ export const es: Record<string, string> = {
   'landing.preview.reminder': '{day} {time} · recordatorio 24 h antes',
   'landing.preview.today': 'Hoy',
   'landing.subjects_vocal': 'Canto y voz',
+  'landing.cta_eyebrow': 'Empieza esta semana',
+  'landing.trust_id_badge': 'Identidad verificada',
+  'landing.preview.friday': 'Vie.',
+  'landing.faq1_q': '¿Navegar en Abki es gratis?',
+  'landing.faq1_a':
+    'Sí. Buscar, comparar profesores y leer reseñas es gratis. Solo pagas la clase que reservas, al precio que muestra la tarjeta del profesor.',
+  'landing.faq2_q': '¿Cómo funciona la verificación del pago?',
+  'landing.faq2_a':
+    'Paga con Telebirr o CBE Birr, sube el número del recibo y un administrador lo compara con el extracto en 12 horas. Una captura de pantalla nunca basta.',
+  'landing.faq3_q': '¿Las clases son en línea, presenciales o ambas?',
+  'landing.faq3_a':
+    'Ambas. Cada tarjeta indica el formato. Las clases en línea se dan por Zoom o Meet desde el enlace; las presenciales indican la zona acordada en Adís Abeba.',
+  'landing.faq4_q': '¿Y si no sé qué profesor elegir?',
+  'landing.faq4_a':
+    'Publica una solicitud: escribe lo que quieres aprender —«un profesor de canto», «mecánica de 11.º», «guitarra para mi hijo de 10 años»— y profesores verificados te escriben con precio, primer horario y su plan. Compara y acepta uno. Publicar es gratis y la mayoría recibe su primera propuesta en 24 horas.',
+  'landing.faq5_q': '¿Qué pasa si un profesor rechaza?',
+  'landing.faq5_a':
+    'Te avisamos al instante y puedes elegir otro profesor de tu lista. No se cobra nada por una solicitud que nunca se aceptó.',
+  'landing.faq6_q': '¿Cómo se verifica a los profesores?',
+  'landing.faq6_a':
+    'Cada candidato pasa una revisión de identidad y un examen de la materia con un 70 % para aprobar. La insignia de la tarjeta indica que ambas revisiones están completas.',
+  'landing.faq7_q': '¿Puedo obtener un reembolso?',
+  'landing.faq7_a':
+    'Sí: si una clase se cancela antes de empezar o el profesor no aparece, el reembolso va al método de pago original y se sigue en tu página de pagos.',
 }

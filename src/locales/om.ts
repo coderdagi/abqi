@@ -728,4 +728,28 @@ export const om: Record<string, string> = {
   'landing.preview.reminder': "{day} {time} · sa'aatii 24 dura yaadachiisa",
   'landing.preview.today': 'Har’a',
   'landing.subjects_vocal': 'Sagalee fi faaruu',
+  'landing.cta_eyebrow': 'Torban kana jalqabi',
+  'landing.trust_id_badge': "Eenyummaan mirkanaa'e",
+  'landing.preview.friday': 'Jimaata',
+  'landing.faq1_q': 'Abki ilaaluuf bilisa dhaa?',
+  'landing.faq1_a':
+    "Eeyyee. Barbaaduu, barsiisota walbira qabuu fi gamaaggama dubbisuun bilisa. Kaffaltii barnoota ajajjattuuf qofa, gatiin kaardii barsiisaatti mul'atuun.",
+  'landing.faq2_q': "Sakatta'aan kaffaltii akkamitti hojjeta?",
+  'landing.faq2_a':
+    "Telebirr yookaan CBE Birritti kaffali, lakkoofsa nagahee ol kaa'i; bulchaan sa'aatii 12 keessatti ibsa herregaa waliin walbira qaba. Suuraa iskiriinii qofa ragaa ta'ee hin fudhatamu.",
+  'landing.faq3_q': 'Barnoonni online, fuulduraan, yookaan lamaanuu?',
+  'landing.faq3_a':
+    'Lamaanuu. Kaardiin barsiisaa hundi haala isaa agarsiisa. Barnoonni online Zoom yookaan Meet irraa liinkii kutaatiin oofa; barnoonni fuulduraa naannoo waliigalame Addii Abaabaa keessatti agarsiisa.',
+  'landing.faq4_q': "Barsiisaa filachuu kan hin beekne yoo ta'e hoo?",
+  'landing.faq4_a':
+    "Fedhii barachuu maxxansi: wanti barachuu barbaaddu barreessi — “barsiisaa sagalee”, “meekaaniksii kutaa 11”, “daa'imaa waggaa 10f giitaar” — barsiisota mirkanaa'an dhiyeessii gatii, yeroo jalqabaa fi karoora waliin siif fidu. Dhiyeessii walbira qabii tokko fudhadhu. Maxxansuun bilisa; barattoonni hedduun sa'aatii 24 keessatti dhiyeessii jalqabaa argatu.",
+  'landing.faq5_q': "Barsiisaan yoo didde maal ta'a?",
+  'landing.faq5_a':
+    'Ariitii siif himama; barruu gabaabaa keessaa barsiisaa biraa filachuu dandeessa. Fedhii hin fudhatamneef kaffaltiin hin fudhatamu.',
+  'landing.faq6_q': 'Barsiisota akkamitti mirkaneessitu?',
+  'landing.faq6_a':
+    'Iyyataan hundi qorannoo eenyummaa fi qormaata mata duree qabxii 70%n darba. Baajiin kaardii irra jiru qorannoowwan lamaanuu xumuraman agarsiisa.',
+  'landing.faq7_q': "Maallaqa deebisuu nan argachuu danda'aa?",
+  'landing.faq7_a':
+    "Eeyyee — barnoonni osoo hin jalqabin yoo haqame, yookaan barsiisaan yoo hin dhufne, maallaqni karaa kaffaltii jalqabaatti deebi'ee fuula kaffaltii kee irratti hordofama.",
 }

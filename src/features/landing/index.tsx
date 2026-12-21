@@ -463,7 +463,8 @@ export function LandingPage() {
                       className='aspect-[4/3] w-full object-cover'
                     />
                     <span className='absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 text-[0.7rem] font-semibold shadow-soft backdrop-blur'>
-                      <BadgeCheck className='size-3.5 text-brand' /> ID verified
+                      <BadgeCheck className='size-3.5 text-brand' />{' '}
+                      {t('landing.trust_id_badge')}
                     </span>
                     <span className='absolute end-3 top-3 rounded-full bg-primary px-2.5 py-1 text-[0.7rem] font-semibold text-primary-foreground'>
                       {badgeLabel(teacher.badge, t)}
@@ -706,10 +707,10 @@ export function LandingPage() {
                         </span>
                       </div>
                       <p className='mt-2 text-sm leading-5 font-semibold'>
-                        {item.title}
+                        {t(item.title)}
                       </p>
                       <p className='mt-1 text-xs text-muted-foreground'>
-                        {item.meta}
+                        {t(item.meta)}
                       </p>
                     </div>
                   ))}
@@ -852,7 +853,7 @@ export function LandingPage() {
                     </p>
                     <p className='text-xs text-muted-foreground'>
                       {t('landing.preview.reminder', {
-                        day: 'Fri',
+                        day: t('landing.preview.friday'),
                         time: '4:00 PM',
                       })}
                     </p>
@@ -1032,7 +1033,7 @@ export function LandingPage() {
           />
           <div className='relative max-w-lg'>
             <span className='inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] uppercase'>
-              <Sparkles className='size-3.5' /> Start this week
+              <Sparkles className='size-3.5' /> {t('landing.cta_eyebrow')}
             </span>
             <h2 className='mt-4 font-display text-3xl leading-[1.1] font-semibold tracking-tight sm:text-[2.6rem]'>
               {t('landing.ready')}

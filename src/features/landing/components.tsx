@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Minus, Plus } from 'lucide-react'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 /**
@@ -99,8 +100,9 @@ export function SectionHeading({
   )
 }
 
-export function Faq({ items }: { items: { q: string; a: string }[] }) {
+export function Faq({ items }: { items: { qKey: string; aKey: string }[] }) {
   const [open, setOpen] = useState<number | null>(0)
+  const { t } = useI18n()
 
   return (
     <div className='grid gap-3 lg:grid-cols-2'>
@@ -108,7 +110,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
         const expanded = open === index
         return (
           <div
-            key={item.q}
+            key={item.qKey}
             className={cn(
               'rounded-[1.35rem] border bg-card/80 p-1.5 backdrop-blur transition-shadow',
               expanded
@@ -123,7 +125,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
               className='flex w-full items-center justify-between gap-4 rounded-[1.1rem] px-4 py-3 text-start'
             >
               <span className='font-display text-[0.95rem] font-semibold tracking-tight'>
-                {item.q}
+                {t(item.qKey)}
               </span>
               <span
                 className={cn(
@@ -150,7 +152,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
               )}
             >
               <p className='overflow-hidden px-4 pb-3 text-sm leading-6 text-muted-foreground'>
-                {item.a}
+                {t(item.aKey)}
               </p>
             </div>
           </div>

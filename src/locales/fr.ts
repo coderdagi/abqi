@@ -731,4 +731,28 @@ export const fr: Record<string, string> = {
   'landing.preview.reminder': '{day} {time} · rappel 24 h avant',
   'landing.preview.today': 'Aujourd’hui',
   'landing.subjects_vocal': 'Chant et voix',
+  'landing.cta_eyebrow': 'Commencez cette semaine',
+  'landing.trust_id_badge': 'Identité vérifiée',
+  'landing.preview.friday': 'Ven.',
+  'landing.faq1_q': 'La navigation sur Abki est-elle gratuite ?',
+  'landing.faq1_a':
+    'Oui. Chercher, comparer les professeurs et lire les avis est gratuit. Vous ne payez que le cours réservé, au prix affiché sur la fiche du professeur.',
+  'landing.faq2_q': 'Comment fonctionne la vérification du paiement ?',
+  'landing.faq2_a':
+    'Payez avec Telebirr ou CBE Birr, téléversez le numéro du reçu et un administrateur le compare au relevé de compte sous 12 heures. Une capture d’écran seule n’est jamais acceptée.',
+  'landing.faq3_q': 'Les cours sont-ils en ligne, en présentiel ou les deux ?',
+  'landing.faq3_a':
+    'Les deux. Chaque fiche indique le format. Les cours en ligne passent par Zoom ou Meet via le lien du cours ; les cours en présentiel indiquent la zone convenue à Addis-Abeba.',
+  'landing.faq4_q': 'Et si je ne sais pas quel professeur choisir ?',
+  'landing.faq4_a':
+    'Publiez plutôt une demande : écrivez ce que vous voulez apprendre — « un professeur de chant », « mécanique de 11e », « guitare pour mon enfant de 10 ans » — et des professeurs vérifiés vous répondent avec un prix, un premier créneau et leur plan. Comparez et acceptez-en un. La publication est gratuite et la plupart des élèves reçoivent une première proposition sous 24 heures.',
+  'landing.faq5_q': 'Que se passe-t-il si un professeur refuse ?',
+  'landing.faq5_a':
+    'Vous êtes prévenu immédiatement et pouvez choisir un autre professeur de votre liste. Aucun paiement n’est prélevé pour une demande jamais acceptée.',
+  'landing.faq6_q': 'Comment les professeurs sont-ils vérifiés ?',
+  'landing.faq6_a':
+    'Chaque candidat passe un contrôle d’identité et un examen de matière avec 70 % de réussite. Le badge sur la fiche signifie que les deux contrôles sont faits.',
+  'landing.faq7_q': 'Puis-je être remboursé ?',
+  'landing.faq7_a':
+    'Oui — si un cours est annulé avant de commencer, ou si un professeur ne vient pas, le remboursement est effectué sur le moyen de paiement d’origine et suivi dans votre page de paiements.',
 }

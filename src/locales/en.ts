@@ -718,4 +718,28 @@ export const en: Record<string, string> = {
   'landing.preview.reminder': '{day} {time} · reminder 24h before',
   'landing.preview.today': 'Today',
   'landing.subjects_vocal': 'Vocal & singing',
+  'landing.cta_eyebrow': 'Start this week',
+  'landing.trust_id_badge': 'ID verified',
+  'landing.preview.friday': 'Fri',
+  'landing.faq1_q': 'Is Abki free to browse?',
+  'landing.faq1_a':
+    'Yes. Searching, comparing teachers and reading reviews is free. You only pay for the lesson you book, at the price shown on the teacher card.',
+  'landing.faq2_q': 'How does the payment check work?',
+  'landing.faq2_a':
+    'Pay with Telebirr or CBE Birr, upload the receipt number, and an admin compares it with the account statement within 12 hours. A screenshot alone is never accepted as proof.',
+  'landing.faq3_q': 'Are lessons online, in person, or both?',
+  'landing.faq3_a':
+    'Both. Every teacher card shows their format. Online lessons run on Zoom or Meet from the class link; in-person lessons show the agreed area in Addis Ababa.',
+  'landing.faq4_q': 'What if I don’t know which teacher to choose?',
+  'landing.faq4_a':
+    'Post a learning request instead: write what you want to learn — “a vocal teacher”, “grade 11 mechanics”, “guitar for my 10-year-old” — and verified teachers who teach it approach you with a price, a first slot and their plan. You compare the approaches and accept one. Posting is free and most learners get their first approach within 24 hours.',
+  'landing.faq5_q': 'What happens if a teacher declines?',
+  'landing.faq5_a':
+    'You are notified straight away and can pick another teacher from your shortlist. No payment is taken for a request that was never accepted.',
+  'landing.faq6_q': 'How are teachers verified?',
+  'landing.faq6_a':
+    'Each applicant passes an ID review and a subject exam with a 70% pass mark. The badge on the card means both checks are complete.',
+  'landing.faq7_q': 'Can I get a refund?',
+  'landing.faq7_a':
+    'Yes — if a lesson is cancelled before it starts, or a teacher does not join, the refund is processed to the original payment method and tracked in your payments page.',
 }

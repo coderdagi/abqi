@@ -649,7 +649,7 @@ export const ar: Record<string, string> = {
   'landing.workspace.4':
     'يرى أولياء الأمور الحجوزات والمدفوعات والإيصالات نفسها.',
   'landing.workspace_cta': 'استكشف العرض التجريبي',
-  'landing.from_price': 'starting from 300 ETB',
+  'landing.from_price': 'ابتداءً من 300 بر',
   'landing.per_lesson_checked': 'لكل درس · موثّق',
   'landing.city_addis': 'أديس أبابا',
   'landing.in_person': 'حضوريًا',
@@ -670,13 +670,37 @@ export const ar: Record<string, string> = {
   'landing.preview.teachers_approached': '{count} معلمون تقدموا',
   'landing.preview.join': 'انضم',
   'landing.preview.progress': 'التقدم · {subject}',
-  'landing.preview.lessons': '{done} من {total} دروس',
+  'landing.preview.lessons': '{done} من {total} درسًا',
   'landing.preview.worksheets': 'بقيت {count} أوراق عمل',
   'landing.preview.payment': 'الدفع',
   'landing.preview.receipt_checked': 'تم فحص الإيصال',
-  'landing.preview.verified': 'تم التحقق قبل {time} · المرجع {ref}',
+  'landing.preview.verified': 'تم التحقق {time} · المرجع {ref}',
   'landing.preview.next_invoice': 'الفاتورة التالية',
   'landing.preview.reminder': '{day} {time} · تذكير قبل 24 ساعة',
   'landing.preview.today': 'اليوم',
   'landing.subjects_vocal': 'الصوت والغناء',
+  'landing.cta_eyebrow': 'ابدأ هذا الأسبوع',
+  'landing.trust_id_badge': 'الهوية موثّقة',
+  'landing.preview.friday': 'الجمعة',
+  'landing.faq1_q': 'هل التصفح في أبكي مجاني؟',
+  'landing.faq1_a':
+    'نعم. البحث ومقارنة المعلمين وقراءة التقييمات مجاني. تدفع فقط مقابل الدرس الذي تحجزه بالسعر الظاهر على بطاقة المعلم.',
+  'landing.faq2_q': 'كيف يعمل فحص الدفع؟',
+  'landing.faq2_a':
+    'ادفع عبر تيليبر أو CBE بير، وارفع رقم الإيصال، ويقارنه مشرف بكشف الحساب خلال 12 ساعة. لا تُقبل لقطة الشاشة وحدها كإثبات.',
+  'landing.faq3_q': 'هل الدروس عبر الإنترنت أم حضوريًا أم كلاهما؟',
+  'landing.faq3_a':
+    'كلاهما. كل بطاقة معلم تعرض شكله. الدروس عبر الإنترنت تُقام على Zoom أو Meet من رابط الصف، والدروس الحضورية تعرض المنطقة المتفق عليها في أديس أبابا.',
+  'landing.faq4_q': 'ماذا لو لم أعرف أي معلم أختار؟',
+  'landing.faq4_a':
+    'انشر طلب تعلّم بدلًا من ذلك: اكتب ما تريد تعلّمه — «معلم صوتيات»، «ميكانيكا الصف 11»، «غيتار لطفلي البالغ 10 سنوات» — فيتقدّم إليك معلمون موثّقون بسعر وموعد أول وخطة. قارن العروض واقبل واحدًا. النشر مجاني ومعظم الطلاب يتلقون أول عرض خلال 24 ساعة.',
+  'landing.faq5_q': 'ماذا يحدث إذا رفض المعلم؟',
+  'landing.faq5_a':
+    'يُبلَّغ لك فورًا ويمكنك اختيار معلم آخر من قائمتك. لا يُحصَّل أي مبلغ لطلب لم يُقبل.',
+  'landing.faq6_q': 'كيف يتم التحقق من المعلمين؟',
+  'landing.faq6_a':
+    'يجتاز كل متقدم مراجعة الهوية وامتحان المادة بنسبة نجاح 70%. الشارة على البطاقة تعني اكتمال الفحصين.',
+  'landing.faq7_q': 'هل يمكنني استرداد المبلغ؟',
+  'landing.faq7_a':
+    'نعم — إذا أُلغي الدرس قبل بدايته أو لم يحضر المعلم، يُعاد المبلغ إلى وسيلة الدفع الأصلية ويُتابَع في صفحة المدفوعات.',
 }

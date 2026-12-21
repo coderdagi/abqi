@@ -262,34 +262,13 @@ export const testimonials = [
 ]
 
 export const faqs = [
-  {
-    q: 'Is Abki free to browse?',
-    a: 'Yes. Searching, comparing teachers and reading reviews is free. You only pay for the lesson you book, at the price shown on the teacher card.',
-  },
-  {
-    q: 'How does the payment check work?',
-    a: 'Pay with Telebirr or CBE Birr, upload the receipt number, and an admin compares it with the account statement within 12 hours. A screenshot alone is never accepted as proof.',
-  },
-  {
-    q: 'Are lessons online, in person, or both?',
-    a: 'Both. Every teacher card shows their format. Online lessons run on Zoom or Meet from the class link; in-person lessons show the agreed area in Addis Ababa.',
-  },
-  {
-    q: 'What if I don’t know which teacher to choose?',
-    a: 'Post a learning request instead: write what you want to learn — “a vocal teacher”, “grade 11 mechanics”, “guitar for my 10-year-old” — and verified teachers who teach it approach you with a price, a first slot and their plan. You compare the approaches and accept one. Posting is free and most learners get their first approach within 24 hours.',
-  },
-  {
-    q: 'What happens if a teacher declines?',
-    a: 'You are notified straight away and can pick another teacher from your shortlist. No payment is taken for a request that was never accepted.',
-  },
-  {
-    q: 'How are teachers verified?',
-    a: 'Each applicant passes an ID review and a subject exam with a 70% pass mark. The badge on the card means both checks are complete.',
-  },
-  {
-    q: 'Can I get a refund?',
-    a: 'Yes — if a lesson is cancelled before it starts, or a teacher does not join, the refund is processed to the original payment method and tracked in your payments page.',
-  },
+  { qKey: 'landing.faq1_q', aKey: 'landing.faq1_a' },
+  { qKey: 'landing.faq2_q', aKey: 'landing.faq2_a' },
+  { qKey: 'landing.faq3_q', aKey: 'landing.faq3_a' },
+  { qKey: 'landing.faq4_q', aKey: 'landing.faq4_a' },
+  { qKey: 'landing.faq5_q', aKey: 'landing.faq5_a' },
+  { qKey: 'landing.faq6_q', aKey: 'landing.faq6_a' },
+  { qKey: 'landing.faq7_q', aKey: 'landing.faq7_a' },
 ]
 
 export const footerColumns = [
