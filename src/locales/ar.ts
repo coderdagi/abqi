@@ -725,4 +725,17 @@ export const ar: Record<string, string> = {
     'هذا المتصفح لا يستطيع تثبيت التطبيقات. افتح abki.app في Safari أو كروم ثم ثبّت من هناك.',
   'install.note': 'يعمل على آيفون وآيباد وأندرويد وويندوز وماك ولينكس.',
   'install.menu_row': 'ثبّت التطبيق',
+  'messages.qr_move': 'هل يمكننا تأجيل درس هذا الأسبوع؟',
+  'messages.qr_materials': 'ما المواد التي يجب أن أجهّزها؟',
+  'messages.qr_thanks': 'شكرًا — أراكم حينها!',
+  'messages.qr_link': 'هذا رابط الصف لدرسنا الأول.',
+  'messages.qr_worksheet': 'أرسلت ورقة العمل إلى مستنداتك.',
+  'messages.view_request': 'عرض الطلب',
+  'messages.ops_note':
+    'عرض الدعم — تبقى المحادثات خاصة بين الطالب والمعلم وولي الأمر. الإرسال معطّل.',
+  'messages.send_aria': 'إرسال الرسالة',
+  'messages.privacy_note':
+    'خاص بك وبالطرف الآخر وفريق دعم أبكي. لا يُشارك علنًا أبدًا.',
+  'messages.note_links': 'تُشارك روابط الصف داخل المحادثة، وليس في أي موجز عام.',
+  'messages.note_guardian': 'يرى ولي الأمر المضاف إلى الحساب المحادثة نفسها.',
 }

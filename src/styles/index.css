@@ -241,6 +241,25 @@
   }
 }
 
+/* A grid item defaults to min-width:auto, so a single wide child (a tab strip,
+   a long chip row) pushes the whole page sideways on a phone. No layout here
+   needs that intrinsic behaviour, so every grid item may shrink to its track. */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+/* Sonner ships a fixed 356px toast; keep it inside narrow phones. */
+[data-sonner-toaster] {
+  --width: min(356px, calc(100vw - 2rem)) !important;
+  width: min(356px, calc(100vw - 2rem)) !important;
+}
+[data-sonner-toaster] [data-sonner-toast] {
+  width: min(356px, calc(100vw - 2rem)) !important;
+  max-width: calc(100vw - 2rem);
+}
+
 /* The install card rides above the app's phone bottom bar when one is mounted,
    and sits on the safe area when it is not (public pages). */
 @media (max-width: 639px) {

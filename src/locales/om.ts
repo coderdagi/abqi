@@ -783,4 +783,19 @@ export const om: Record<string, string> = {
   'install.note':
     'iPhone, iPad, Android, Windows, Mac fi Linux irratti hojjeta.',
   'install.menu_row': 'Appii maxxansi',
+  'messages.qr_move': 'Barnoota torban kanaa jijjiiruu dandeenyaa?',
+  'messages.qr_materials': 'Meeshaalee kam qopheessuu qaba?',
+  'messages.qr_thanks': 'Galatoomi — achitti wal argu!',
+  'messages.qr_link': 'Linkii daree barnoota keenya jalqabaa kunooti.',
+  'messages.qr_worksheet': 'Waraqaa hojii sanada keessaniitti ergeera.',
+  'messages.view_request': 'Gaaffii ilaali',
+  'messages.ops_note':
+    'Ilaalcha deeggarsaa — haasawwi barataa, barsiisaa fi maatii gidduutti qofa tura. Ergaan erguun dhaabateera.',
+  'messages.send_aria': 'Ergaa ergi',
+  'messages.privacy_note':
+    'Siif, gama biraatiif fi gareen deeggarsaa Abkiif qofa. Gonkumaa uummataaf hin qoodamu.',
+  'messages.note_links':
+    'Linkiiwwan daree haasawa keessatti qoodamu, gonkumaa uummataaf miti.',
+  'messages.note_guardian':
+    'Maatii herrega irratti dabalame haasawa wajjin tokkicha ilaala.',
 }

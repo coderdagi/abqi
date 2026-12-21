@@ -65,16 +65,8 @@ function groupByDay(messages: ThreadMessage[], lang: Lang, t: Translate) {
 }
 
 const QUICK_REPLIES: Record<'learner' | 'teacher', string[]> = {
-  learner: [
-    'Can we move this week’s lesson?',
-    'Which materials should I prepare?',
-    'Thank you — see you then!',
-  ],
-  teacher: [
-    'Here is the class link for our first lesson.',
-    'I sent the worksheet to your documents.',
-    'Can we move this week’s lesson?',
-  ],
+  learner: ['messages.qr_move', 'messages.qr_materials', 'messages.qr_thanks'],
+  teacher: ['messages.qr_link', 'messages.qr_worksheet', 'messages.qr_move'],
 }
 
 function Bubble({
@@ -90,7 +82,10 @@ function Bubble({
   if (message.from === 'system') {
     return (
       <div className='my-3 flex justify-center'>
-        <p className='max-w-[85%] rounded-full border border-border/70 bg-muted/60 px-3.5 py-1.5 text-center text-[0.72rem] text-muted-foreground'>
+        <p
+          dir='auto'
+          className='max-w-[85%] rounded-full border border-border/70 bg-muted/60 px-3.5 py-1.5 text-center text-[0.72rem] text-muted-foreground'
+        >
           {message.body}
         </p>
       </div>
@@ -110,6 +105,7 @@ function Bubble({
           </p>
         )}
         <div
+          dir='auto'
           className={cn(
             'inline-block rounded-[1.25rem] px-4 py-2.5 text-sm leading-6 shadow-soft',
             mine
@@ -215,16 +211,14 @@ function Conversation({
           className='hidden sm:inline-flex'
         >
           <Link to='/needs' search={{ need: thread.needId }}>
-            View request
+            {t('messages.view_request')}
           </Link>
         </Button>
       </div>
 
       {isOps && (
-        <p className='flex items-center gap-2 border-b border-border/70 bg-tint-butter/50 px-4 py-2 text-xs text-warning'>
-          <Info className='size-3.5' /> Support view — conversations stay
-          private between the learner, the teacher and the parent. Posting is
-          disabled.
+        <p className='flex items-start gap-2 border-b border-border/70 bg-tint-butter/50 px-4 py-2 text-xs text-warning'>
+          <Info className='size-3.5 shrink-0' /> {t('messages.ops_note')}
         </p>
       )}
 
@@ -257,15 +251,16 @@ function Conversation({
       {/* composer */}
       {!isOps && (
         <div className='space-y-2 border-t border-border/70 p-3 sm:p-4'>
-          <div className='flex flex-wrap gap-1.5'>
-            {QUICK_REPLIES[side].map((reply) => (
+          {/* phones: one swipeable row instead of three stacked lines */}
+          <div className='-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0'>
+            {QUICK_REPLIES[side].map((key) => (
               <button
-                key={reply}
+                key={key}
                 type='button'
-                onClick={() => send(reply)}
-                className='rounded-full border border-border/70 bg-background px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground'
+                onClick={() => send(t(key))}
+                className='shrink-0 rounded-full border border-border/70 bg-background px-3 py-1.5 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground'
               >
-                {reply}
+                {t(key)}
               </button>
             ))}
           </div>
@@ -295,15 +290,15 @@ function Conversation({
                 toast.success(t('messages.sent_toast'))
               }}
               disabled={!draft.trim()}
-              aria-label='Send message'
+              aria-label={t('messages.send_aria')}
               className='size-11 shrink-0 rounded-full p-0'
             >
               <Send className='size-4' />
             </Button>
           </div>
-          <p className='flex items-center gap-1.5 text-[0.68rem] text-muted-foreground'>
-            <CheckCheck className='size-3.5' /> Private to you, the other side
-            and the Abki support team. Never shared publicly.
+          <p className='flex items-start gap-1.5 text-[0.68rem] text-muted-foreground'>
+            <CheckCheck className='mt-0.5 size-3.5 shrink-0' />{' '}
+            {t('messages.privacy_note')}
           </p>
         </div>
       )}
@@ -352,35 +347,44 @@ export function MessagesPage() {
 
   return (
     <>
-      <PageHeader
-        art='learning'
-        eyebrow={t('messages.eyebrow')}
-        title={t('messages.page_title')}
-        description={t('messages.desc')}
-        actions={
-          <>
-            {unread > 0 && (
-              <span className='rounded-full bg-tint-lilac px-3.5 py-1.5 text-sm font-semibold text-brand shadow-soft'>
-                {t('messages.unread_count', { count: unread })}
-              </span>
-            )}
-            <Link
-              to='/needs'
-              className='inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft transition-colors hover:text-foreground'
-            >
-              <MessageSquare className='size-4' /> {t('messages.requests_link')}
-              <ArrowRight className='size-3.5' />
-            </Link>
-          </>
-        }
-      />
+      <div className={cn(selected && 'max-md:hidden')}>
+        <PageHeader
+          art='learning'
+          eyebrow={t('messages.eyebrow')}
+          title={t('messages.page_title')}
+          description={t('messages.desc')}
+          actions={
+            <>
+              {unread > 0 && (
+                <span className='rounded-full bg-tint-lilac px-3.5 py-1.5 text-sm font-semibold text-brand shadow-soft'>
+                  {t('messages.unread_count', { count: unread })}
+                </span>
+              )}
+              <Link
+                to='/needs'
+                className='inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft transition-colors hover:text-foreground'
+              >
+                <MessageSquare className='size-4' />{' '}
+                {t('messages.requests_link')}
+                <ArrowRight className='size-3.5' />
+              </Link>
+            </>
+          }
+        />
+      </div>
 
       <main className='mx-auto w-full max-w-[92rem] p-4 sm:p-6 lg:p-8'>
-        <div className='grid gap-4 md:grid-cols-[20rem_1fr] lg:grid-cols-[23rem_1fr]'>
+        <div
+          className={cn(
+            'grid gap-4 md:grid-cols-[20rem_1fr] lg:grid-cols-[23rem_1fr]',
+            selected &&
+              'max-md:h-[calc(100svh-6.5rem-env(safe-area-inset-bottom))]'
+          )}
+        >
           {/* thread list */}
           <div
             className={cn(
-              'flex min-h-0 flex-col gap-3 rounded-[1.75rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur',
+              'flex min-h-0 min-w-0 flex-col gap-3 rounded-[1.75rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur',
               selected && 'max-md:hidden'
             )}
           >
@@ -457,7 +461,7 @@ export function MessagesPage() {
                           </span>
                           <span
                             className={cn(
-                              'mt-0.5 line-clamp-1 block text-xs',
+                              'mt-0.5 line-clamp-1 text-xs',
                               active
                                 ? 'text-primary-foreground/75'
                                 : 'text-muted-foreground'
@@ -494,8 +498,8 @@ export function MessagesPage() {
           {/* conversation */}
           <div
             className={cn(
-              'flex min-h-[70svh] flex-col',
-              !selected && 'max-md:hidden'
+              'flex min-w-0 flex-col md:min-h-[70svh]',
+              selected ? 'min-h-0 max-md:h-full' : 'max-md:hidden'
             )}
           >
             {selected ? (
@@ -541,14 +545,19 @@ export function MessagesPage() {
         </div>
 
         {!isOps && (
-          <p className='mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground'>
-            <span className='inline-flex items-center gap-1.5'>
-              <Video className='size-3.5' /> Class links are shared inside the
-              thread, never in a public feed.
+          <p
+            className={cn(
+              'mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground',
+              selected && 'max-md:hidden'
+            )}
+          >
+            <span className='inline-flex items-start gap-1.5'>
+              <Video className='mt-0.5 size-3.5 shrink-0' />{' '}
+              {t('messages.note_links')}
             </span>
-            <span className='inline-flex items-center gap-1.5'>
-              <CheckCheck className='size-3.5' /> A guardian added to the
-              account sees the same thread.
+            <span className='inline-flex items-start gap-1.5'>
+              <CheckCheck className='mt-0.5 size-3.5 shrink-0' />{' '}
+              {t('messages.note_guardian')}
             </span>
           </p>
         )}

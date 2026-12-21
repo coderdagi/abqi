@@ -596,23 +596,25 @@ export function TeachersPage() {
                   )}
                 </div>
 
-                <div className='mt-auto flex items-center justify-between gap-2 border-t pt-3'>
-                  <span className='font-semibold'>
+                <div className='mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3'>
+                  <span className='shrink-0 font-semibold whitespace-nowrap'>
                     ETB {teacher.priceEtb}{' '}
                     <span className='text-xs font-normal text-muted-foreground'>
                       / lesson
                     </span>
                   </span>
-                  <div className='flex gap-2'>
+                  <div className='flex w-full gap-2 sm:w-auto'>
                     <Button
                       size='sm'
                       variant='outline'
+                      className='flex-1 sm:flex-none'
                       onClick={() => setSelected(teacher)}
                     >
                       View profile
                     </Button>
                     <Button
                       size='sm'
+                      className='flex-1 sm:flex-none'
                       onClick={() => {
                         setRequestOnOpen(true)
                         setSelected(teacher)

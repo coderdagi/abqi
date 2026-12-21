@@ -775,4 +775,20 @@ export const es: Record<string, string> = {
     'Este navegador no puede instalar aplicaciones. Abre abki.app en Safari o Chrome y instala desde ahí.',
   'install.note': 'Funciona en iPhone, iPad, Android, Windows, Mac y Linux.',
   'install.menu_row': 'Instalar la app',
+  'messages.qr_move': '¿Podemos cambiar la clase de esta semana?',
+  'messages.qr_materials': '¿Qué materiales debo preparar?',
+  'messages.qr_thanks': '¡Gracias, nos vemos entonces!',
+  'messages.qr_link':
+    'Aquí está el enlace de la clase para nuestra primera lección.',
+  'messages.qr_worksheet': 'Envié la hoja de ejercicios a tus documentos.',
+  'messages.view_request': 'Ver la solicitud',
+  'messages.ops_note':
+    'Vista de soporte: las conversaciones siguen siendo privadas entre el alumno, el profesor y el padre o la madre. El envío está desactivado.',
+  'messages.send_aria': 'Enviar mensaje',
+  'messages.privacy_note':
+    'Privado entre tú, la otra parte y el equipo de soporte de Abki. Nunca se comparte públicamente.',
+  'messages.note_links':
+    'Los enlaces de clase se comparten dentro de la conversación, nunca en un muro público.',
+  'messages.note_guardian':
+    'Un tutor añadido a la cuenta ve la misma conversación.',
 }

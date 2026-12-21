@@ -173,7 +173,7 @@ export function LearnerDashboard({ name }: { name: string }) {
       </div>
 
       <div className='grid gap-6 xl:grid-cols-[1.4fr_1fr]'>
-        <div className='space-y-6'>
+        <div className='min-w-0 space-y-6'>
           <LessonHero
             kicker='Next lesson'
             title='Mathematics · Grade 8'
@@ -299,7 +299,7 @@ export function LearnerDashboard({ name }: { name: string }) {
           </Card>
         </div>
 
-        <div className='space-y-6'>
+        <div className='min-w-0 space-y-6'>
           <Card>
             <CardHeader className='flex flex-row items-center justify-between gap-3'>
               <CardTitle className='flex items-center gap-2'>

@@ -379,9 +379,13 @@ export function BookingsPage() {
 
       <main className='mx-auto w-full max-w-[92rem] space-y-5 p-4 sm:p-6 lg:p-8'>
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className='flex h-auto w-full flex-wrap justify-start gap-1'>
+          <TabsList className='no-scrollbar flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto sm:flex-wrap'>
             {TABS.map((def) => (
-              <TabsTrigger key={def.id} value={def.id} className='gap-1'>
+              <TabsTrigger
+                key={def.id}
+                value={def.id}
+                className='shrink-0 gap-1'
+              >
                 {def.label}
                 <span className='rounded-full bg-background/70 px-1.5 text-xs'>
                   {counts.get(def.id) ?? 0}

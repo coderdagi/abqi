@@ -786,4 +786,20 @@ export const fr: Record<string, string> = {
   'install.note':
     'Fonctionne sur iPhone, iPad, Android, Windows, Mac et Linux.',
   'install.menu_row': 'Installer l’application',
+  'messages.qr_move': 'Pouvons-nous déplacer le cours de cette semaine ?',
+  'messages.qr_materials': 'Quels supports dois-je préparer ?',
+  'messages.qr_thanks': 'Merci — à bientôt !',
+  'messages.qr_link': 'Voici le lien du cours pour notre première leçon.',
+  'messages.qr_worksheet':
+    'J’ai envoyé la fiche d’exercices dans vos documents.',
+  'messages.view_request': 'Voir la demande',
+  'messages.ops_note':
+    'Vue support — les conversations restent privées entre l’apprenant, l’enseignant et le parent. L’envoi est désactivé.',
+  'messages.send_aria': 'Envoyer le message',
+  'messages.privacy_note':
+    'Privé entre vous, l’autre partie et l’équipe support Abki. Jamais partagé publiquement.',
+  'messages.note_links':
+    'Les liens de cours sont partagés dans la conversation, jamais dans un fil public.',
+  'messages.note_guardian':
+    'Un tuteur ajouté au compte voit la même conversation.',
 }

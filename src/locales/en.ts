@@ -770,4 +770,19 @@ export const en: Record<string, string> = {
     'This browser cannot install apps. Open abki.app in Safari or Chrome, then install from there.',
   'install.note': 'Works on iPhone, iPad, Android, Windows, Mac and Linux.',
   'install.menu_row': 'Install the app',
+  'messages.qr_move': 'Can we move this week’s lesson?',
+  'messages.qr_materials': 'Which materials should I prepare?',
+  'messages.qr_thanks': 'Thank you — see you then!',
+  'messages.qr_link': 'Here is the class link for our first lesson.',
+  'messages.qr_worksheet': 'I sent the worksheet to your documents.',
+  'messages.view_request': 'View request',
+  'messages.ops_note':
+    'Support view — conversations stay private between the learner, the teacher and the parent. Posting is disabled.',
+  'messages.send_aria': 'Send message',
+  'messages.privacy_note':
+    'Private to you, the other side and the Abki support team. Never shared publicly.',
+  'messages.note_links':
+    'Class links are shared inside the thread, never in a public feed.',
+  'messages.note_guardian':
+    'A guardian added to the account sees the same thread.',
 }

@@ -708,4 +708,17 @@ export const am: Record<string, string> = {
     'ይህ አሳሽ መተግበሪያ መጫን አይችልም። abki.app ን በSafari ወይም በChrome ይክፈቱ፣ ከዚያ ይጫኑ።',
   'install.note': 'በiPhone፣ iPad፣ Android፣ Windows፣ Mac እና Linux ላይ ይሰራል።',
   'install.menu_row': 'መተግበሪያውን ጫን',
+  'messages.qr_move': 'የዚህን ሳምንት ትምህርት ማስተካከል እንችላለን?',
+  'messages.qr_materials': 'የትኞቹን ቁሳቁሶች ማዘጋጀት አለብኝ?',
+  'messages.qr_thanks': 'አመሰግናለሁ — እንገናኝ!',
+  'messages.qr_link': 'የመጀመሪያ ትምህርታችን የክፍል ማስፈንጠሪያ ይህ ነው።',
+  'messages.qr_worksheet': 'የስራ ወረቀቱን ወደ ሰነዶችዎ ልኬዋለሁ።',
+  'messages.view_request': 'ጥያቄውን ይመልከቱ',
+  'messages.ops_note':
+    'የድጋፍ እይታ — ውይይቶች በተማሪው፣ በአስተማሪው እና በወላጁ መካከል ብቻ ይቆያሉ። መልእክት መላክ ተሰናክሏል።',
+  'messages.send_aria': 'መልእክት ይላኩ',
+  'messages.privacy_note':
+    'ለእርስዎ፣ ለሌላኛው ወገን እና ለአብኪ የድጋፍ ቡድን ብቻ የተወሰነ ነው። በይፋ ፈጽሞ አይጋራም።',
+  'messages.note_links': 'የክፍል ማስፈንጠሪያዎች በውይይቱ ውስጥ ይጋራሉ፣ በይፋ በፍጹም አይደለም።',
+  'messages.note_guardian': 'በመገለጫው ላይ የተጨመረ ወላጅ ተመሳሳዩን ውይይት ያያል።',
 }
