@@ -717,7 +717,7 @@ export const es: Record<string, string> = {
   'landing.preview.worksheets': 'Quedan {count} fichas',
   'landing.preview.payment': 'Pago',
   'landing.preview.receipt_checked': 'Recibo revisado',
-  'landing.preview.verified': 'Verificado hace {time} · ref. {ref}',
+  'landing.preview.verified': 'Verificado {time} · ref. {ref}',
   'landing.preview.next_invoice': 'Próxima factura',
   'landing.preview.reminder': '{day} {time} · recordatorio 24 h antes',
   'landing.preview.today': 'Hoy',
