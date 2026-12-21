@@ -99,11 +99,11 @@ if (!rootElement.innerHTML) {
         <ThemeProvider>
           <FontProvider>
             <ComfortProvider>
-              <DirectionProvider>
-                <I18nProvider>
+              <I18nProvider>
+                <DirectionProvider>
                   <RouterProvider router={router} />
-                </I18nProvider>
-              </DirectionProvider>
+                </DirectionProvider>
+              </I18nProvider>
             </ComfortProvider>
           </FontProvider>
         </ThemeProvider>

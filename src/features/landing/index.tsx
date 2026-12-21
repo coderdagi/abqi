@@ -243,16 +243,16 @@ export function LandingPage() {
               {t('landing.post_request_suffix')}
             </p>
 
-            <ul className='mt-5 grid gap-2 text-[0.8rem] text-muted-foreground sm:mt-7 sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-2 sm:text-sm'>
-              <li className='inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
+            <ul className='mt-5 flex flex-wrap gap-1.5 text-[0.72rem] text-muted-foreground sm:mt-7 sm:flex-nowrap sm:gap-x-5 sm:gap-y-2 sm:text-sm'>
+              <li className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
                 <ShieldCheck className='size-4 text-teal' />{' '}
                 {t('landing.trust_id')}
               </li>
-              <li className='inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
+              <li className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
                 <Receipt className='size-4 text-teal' />{' '}
                 {t('landing.trust_receipt')}
               </li>
-              <li className='inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
+              <li className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
                 <CalendarCheck className='size-4 text-teal' />{' '}
                 {t('landing.trust_parents')}
               </li>
@@ -707,8 +707,8 @@ export function LandingPage() {
                 </p>
               </div>
 
-              <div className='relative'>
-                <div className='-mx-1 no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:block sm:space-y-3 sm:overflow-visible sm:px-0 sm:pb-0'>
+              <div className='relative min-w-0'>
+                <div className='-mx-1 no-scrollbar flex w-full min-w-0 snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:block sm:space-y-3 sm:overflow-visible sm:px-0 sm:pb-0'>
                   {[
                     {
                       subject: 'landing.subjects_vocal',
@@ -747,7 +747,7 @@ export function LandingPage() {
                         index === 2 && 'sm:-translate-x-2 sm:-rotate-[0.8deg]'
                       )}
                     >
-                      <div className='flex items-center justify-between gap-2'>
+                      <div className='flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2'>
                         <span
                           className={cn(
                             'rounded-full px-2.5 py-1 text-[0.68rem] font-semibold',
@@ -819,7 +819,7 @@ export function LandingPage() {
             <div className='relative'>
               <div
                 aria-hidden
-                className='absolute -inset-5 -z-10 rounded-[3rem] bg-tint-lilac/60 blur-2xl dark:bg-brand/10'
+                className='absolute -inset-4 -z-10 rounded-[3rem] bg-tint-lilac/60 blur-2xl dark:bg-brand/10'
               />
               <div className='overflow-hidden rounded-[1.4rem] border border-border/70 bg-card shadow-float sm:rounded-[1.75rem]'>
                 <div className='flex items-center gap-1.5 border-b border-border/60 bg-muted/40 px-3 py-2 sm:gap-2 sm:px-4 sm:py-2.5'>
@@ -1015,7 +1015,7 @@ export function LandingPage() {
       >
         <div className='overflow-hidden rounded-[1.6rem] bg-tint-mint sm:rounded-[2rem]'>
           <div className='grid items-center gap-6 p-4 sm:gap-8 sm:p-10 lg:grid-cols-[0.9fr_1.1fr]'>
-            <div className='order-2 lg:order-1'>
+            <div>
               <p className='text-[0.68rem] font-semibold tracking-[0.18em] text-success uppercase'>
                 {t('landing.sec_safety_eyebrow')}
               </p>
@@ -1035,7 +1035,7 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className='order-1 grid gap-2.5 sm:gap-3 lg:order-2'>
+            <div className='grid gap-2.5 sm:gap-3'>
               {safetyRules.map(({ icon: Icon, titleKey, copyKey }, index) => (
                 <Reveal key={titleKey} delay={index * 60}>
                   <div className='flex gap-3 rounded-[1.15rem] bg-card/80 p-3.5 backdrop-blur transition-shadow hover:shadow-soft sm:gap-3.5 sm:rounded-[1.25rem] sm:p-4 dark:bg-card/50'>

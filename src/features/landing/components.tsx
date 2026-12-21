@@ -72,7 +72,7 @@ export function Rail({
   return (
     <div
       className={cn(
-        '-mx-4 no-scrollbar flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:grid sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0',
+        '-mx-4 no-scrollbar flex min-w-0 snap-x snap-mandatory items-stretch gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:grid sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0',
         className
       )}
     >
@@ -116,7 +116,7 @@ export function SectionHeading({
         ) : null}
       </div>
       {actions ? (
-        <div className='flex shrink-0 flex-wrap items-center gap-2 max-sm:[&>*]:w-full max-sm:[&>*>*]:w-full'>
+        <div className='flex shrink-0 flex-wrap items-center gap-2 max-sm:[&>*]:w-full'>
           {actions}
         </div>
       ) : null}

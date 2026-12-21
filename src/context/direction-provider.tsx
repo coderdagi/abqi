@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { DirectionProvider as RdxDirProvider } from '@radix-ui/react-direction'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
+import { useI18n } from '@/lib/i18n'
 
 export type Direction = 'ltr' | 'rtl'
 
@@ -17,23 +18,31 @@ type DirectionContextType = {
 
 const DirectionContext = createContext<DirectionContextType | null>(null)
 
+/**
+ * Layout direction follows the interface language: Arabic is right-to-left,
+ * everything else is left-to-right. The manual control in the config drawer
+ * still works for LTR languages, but it can never flip Arabic back to LTR —
+ * that used to leave Arabic text in a left-aligned, truncated layout.
+ */
 export function DirectionProvider({ children }: { children: React.ReactNode }) {
-  const [dir, _setDir] = useState<Direction>(
+  const { isRtl } = useI18n()
+  const [manual, _setManual] = useState<Direction>(
     () => (getCookie(DIRECTION_COOKIE_NAME) as Direction) || DEFAULT_DIRECTION
   )
 
+  const dir: Direction = isRtl ? 'rtl' : manual
+
   useEffect(() => {
-    const htmlElement = document.documentElement
-    htmlElement.setAttribute('dir', dir)
+    document.documentElement.setAttribute('dir', dir)
   }, [dir])
 
-  const setDir = (dir: Direction) => {
-    _setDir(dir)
-    setCookie(DIRECTION_COOKIE_NAME, dir, DIRECTION_COOKIE_MAX_AGE)
+  const setDir = (next: Direction) => {
+    _setManual(next)
+    setCookie(DIRECTION_COOKIE_NAME, next, DIRECTION_COOKIE_MAX_AGE)
   }
 
   const resetDir = () => {
-    _setDir(DEFAULT_DIRECTION)
+    _setManual(DEFAULT_DIRECTION)
     removeCookie(DIRECTION_COOKIE_NAME)
   }
 
