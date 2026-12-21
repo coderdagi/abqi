@@ -1185,6 +1185,7 @@ export function LandingPage() {
 
       {/* Sticky mobile CTA — thumb-reachable on phones only */}
       <div
+        data-mobile-bar
         className={cn(
           'fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none sm:hidden',
           atFooter || menuOpen

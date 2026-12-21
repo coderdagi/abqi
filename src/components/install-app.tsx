@@ -75,7 +75,11 @@ export function InstallPrompt() {
     <>
       {visible && !stepsOpen ? (
         <div className='pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:justify-end sm:px-5 sm:pb-5'>
-          <div className='install-prompt pointer-events-auto w-full max-w-sm rounded-[1.4rem] border border-border/70 bg-card/95 p-3 shadow-float backdrop-blur-xl'>
+          <div
+            role='region'
+            aria-label={t('install.title')}
+            className='install-prompt pointer-events-auto w-full max-w-sm rounded-[1.4rem] border border-border/70 bg-card/95 p-3 shadow-float backdrop-blur-xl'
+          >
             <div className='flex items-start gap-3'>
               <img
                 src='/images/brand/icon-192.png'
