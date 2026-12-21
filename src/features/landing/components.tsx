@@ -57,6 +57,30 @@ export function Reveal({
   )
 }
 
+/**
+ * Card rows that become swipeable rails on phones and a grid from `sm` up:
+ * one column of full-height cards would push the page to several screens, a
+ * snap rail keeps the rhythm and shows there is more without a scrollbar.
+ */
+export function Rail({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={cn(
+        '-mx-4 no-scrollbar flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:grid sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0',
+        className
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
 export function SectionHeading({
   eyebrow,
   title,
@@ -73,26 +97,26 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        'flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between',
+        'flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-5',
         className
       )}
     >
       <div className='max-w-2xl'>
-        <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase shadow-soft'>
+        <p className='inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/70 px-2.5 py-1 text-[0.62rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase shadow-soft sm:gap-2 sm:px-3 sm:text-[0.68rem] sm:tracking-[0.16em]'>
           <span className='size-1.5 rounded-full bg-brand' />
           {eyebrow}
         </p>
-        <h2 className='mt-4 font-display text-3xl leading-[1.1] font-semibold tracking-tight sm:text-[2.6rem]'>
+        <h2 className='mt-3 font-display text-[1.7rem] leading-[1.08] font-semibold tracking-tight text-balance sm:mt-4 sm:text-[2.6rem]'>
           {title}
         </h2>
         {description ? (
-          <p className='mt-3 text-sm leading-7 text-muted-foreground sm:text-base'>
+          <p className='mt-2.5 text-[0.82rem] leading-6 text-muted-foreground sm:mt-3 sm:text-base sm:leading-7'>
             {description}
           </p>
         ) : null}
       </div>
       {actions ? (
-        <div className='flex shrink-0 flex-wrap items-center gap-2'>
+        <div className='flex shrink-0 flex-wrap items-center gap-2 max-sm:[&>*]:w-full max-sm:[&>*>*]:w-full'>
           {actions}
         </div>
       ) : null}
@@ -122,9 +146,9 @@ export function Faq({ items }: { items: { qKey: string; aKey: string }[] }) {
               type='button'
               onClick={() => setOpen(expanded ? null : index)}
               aria-expanded={expanded}
-              className='flex w-full items-center justify-between gap-4 rounded-[1.1rem] px-4 py-3 text-start'
+              className='flex min-h-12 w-full items-center justify-between gap-3 rounded-[1.1rem] px-3.5 py-3 text-start active:bg-muted/50 sm:gap-4 sm:px-4'
             >
-              <span className='font-display text-[0.95rem] font-semibold tracking-tight'>
+              <span className='font-display text-[0.85rem] leading-5 font-semibold tracking-tight sm:text-[0.95rem]'>
                 {t(item.qKey)}
               </span>
               <span
@@ -151,7 +175,7 @@ export function Faq({ items }: { items: { qKey: string; aKey: string }[] }) {
                   : 'grid-rows-[0fr] opacity-0'
               )}
             >
-              <p className='overflow-hidden px-4 pb-3 text-sm leading-6 text-muted-foreground'>
+              <p className='overflow-hidden px-3.5 pb-3.5 text-[0.8rem] leading-6 text-muted-foreground sm:px-4 sm:text-sm'>
                 {t(item.aKey)}
               </p>
             </div>
