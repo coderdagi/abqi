@@ -8,6 +8,7 @@ import {
   Settings,
   Sparkles,
 } from 'lucide-react'
+import { useI18n } from '@/lib/i18n'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -38,6 +39,7 @@ type NavUserProps = {
 }
 
 export function NavUser({ user }: NavUserProps) {
+  const { t } = useI18n()
   const { isMobile } = useSidebar()
   const [open, setOpen] = useDialogState()
 
@@ -92,7 +94,7 @@ export function NavUser({ user }: NavUserProps) {
                   <DropdownMenuItem asChild>
                     <Link to='/settings'>
                       <Sparkles />
-                      Edit profile
+                      {t('nav.edit_profile')}
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -101,25 +103,25 @@ export function NavUser({ user }: NavUserProps) {
                   <DropdownMenuItem asChild>
                     <Link to='/settings/account'>
                       <BadgeCheck />
-                      Account
+                      {t('nav.account')}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to='/settings/account'>
                       <Settings />
-                      Settings
+                      {t('nav.settings')}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to='/messages'>
                       <MessagesSquare />
-                      Messages
+                      {t('nav.messages')}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to='/settings/notifications'>
                       <Bell />
-                      Notifications
+                      {t('nav.notifications')}
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -129,7 +131,7 @@ export function NavUser({ user }: NavUserProps) {
                   onClick={() => setOpen(true)}
                 >
                   <LogOut />
-                  Sign out
+                  {t('nav.signout')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

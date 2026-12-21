@@ -105,7 +105,7 @@ export function DisplayForm() {
               {t('settings.language_desc')}
             </p>
           </div>
-          <LanguageSwitcher />
+          <LanguageSwitcher variant='pills' />
         </div>
         <FormField
           control={form.control}

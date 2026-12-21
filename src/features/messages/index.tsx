@@ -13,7 +13,6 @@ import {
   Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 import {
   lastMessage,
@@ -25,6 +24,8 @@ import {
   type Thread,
   type ThreadMessage,
 } from '@/stores/threads-store'
+import { formatDate, formatTime, useI18n, type Lang } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,31 +33,30 @@ import { Textarea } from '@/components/ui/textarea'
 import { PageHeader } from '@/components/dashboard/page-header'
 import { initials, relativeTime, tintFor } from '@/features/needs/lib'
 
-function timeLabel(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+type Translate = (key: string, vars?: Record<string, string | number>) => string
+
+function timeLabel(iso: string, lang: Lang) {
+  return formatTime(iso, lang)
 }
 
-function dayLabel(iso: string) {
+function dayLabel(iso: string, lang: Lang, t: Translate) {
   const date = new Date(iso)
   const today = new Date()
   const yesterday = new Date(Date.now() - 86_400_000)
   const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
-  if (sameDay(date, today)) return 'Today'
-  if (sameDay(date, yesterday)) return 'Yesterday'
-  return date.toLocaleDateString('en-GB', {
+  if (sameDay(date, today)) return t('messages.today')
+  if (sameDay(date, yesterday)) return t('messages.yesterday')
+  return formatDate(iso, lang, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
   })
 }
 
-function groupByDay(messages: ThreadMessage[]) {
+function groupByDay(messages: ThreadMessage[], lang: Lang, t: Translate) {
   const groups: { day: string; items: ThreadMessage[] }[] = []
   for (const message of messages) {
-    const day = dayLabel(message.at)
+    const day = dayLabel(message.at, lang, t)
     const last = groups[groups.length - 1]
     if (last && last.day === day) last.items.push(message)
     else groups.push({ day, items: [message] })
@@ -86,6 +86,7 @@ function Bubble({
   mine: boolean
   otherName: string
 }) {
+  const { lang } = useI18n()
   if (message.from === 'system') {
     return (
       <div className='my-3 flex justify-center'>
@@ -97,7 +98,12 @@ function Bubble({
   }
   return (
     <div className={cn('flex', mine ? 'justify-end' : 'justify-start')}>
-      <div className={cn('max-w-[85%] sm:max-w-[75%]', mine ? 'text-end' : 'text-start')}>
+      <div
+        className={cn(
+          'max-w-[85%] sm:max-w-[75%]',
+          mine ? 'text-end' : 'text-start'
+        )}
+      >
         {!mine && (
           <p className='mb-1 text-[0.68rem] font-semibold tracking-wide text-muted-foreground uppercase'>
             {message.from === 'teacher' ? otherName : otherName}
@@ -113,7 +119,9 @@ function Bubble({
         >
           {message.body}
         </div>
-        <p className='mt-1 text-[0.68rem] text-muted-foreground'>{timeLabel(message.at)}</p>
+        <p className='mt-1 text-[0.68rem] text-muted-foreground'>
+          {timeLabel(message.at, lang)}
+        </p>
       </div>
     </div>
   )
@@ -130,12 +138,16 @@ function Conversation({
   isOps: boolean
   onBack: () => void
 }) {
+  const { t, lang } = useI18n()
   const sendMessage = useThreadsStore((s) => s.sendMessage)
   const markRead = useThreadsStore((s) => s.markRead)
   const [draft, setDraft] = useState('')
   const scroller = useRef<HTMLDivElement>(null)
   const otherName = side === 'teacher' ? thread.learnerName : thread.teacherName
-  const groups = useMemo(() => groupByDay(thread.messages), [thread.messages])
+  const groups = useMemo(
+    () => groupByDay(thread.messages, lang, t),
+    [thread.messages, lang, t]
+  )
 
   useEffect(() => {
     if (!isOps) markRead(thread.id, side)
@@ -160,7 +172,7 @@ function Conversation({
         <button
           type='button'
           onClick={onBack}
-          aria-label='Back to conversations'
+          aria-label={t('messages.back_aria')}
           className='grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted md:hidden'
         >
           <ArrowLeft className='size-4' />
@@ -176,7 +188,9 @@ function Conversation({
         </span>
         <div className='min-w-0 flex-1'>
           <p className='truncate font-semibold'>{otherName}</p>
-          <p className='truncate text-xs text-muted-foreground'>{thread.needTitle}</p>
+          <p className='truncate text-xs text-muted-foreground'>
+            {thread.needTitle}
+          </p>
           <div className='mt-1.5 flex flex-wrap items-center gap-1.5'>
             <span
               className={cn(
@@ -194,7 +208,12 @@ function Conversation({
             </Badge>
           </div>
         </div>
-        <Button asChild size='sm' variant='outline' className='hidden sm:inline-flex'>
+        <Button
+          asChild
+          size='sm'
+          variant='outline'
+          className='hidden sm:inline-flex'
+        >
           <Link to='/needs' search={{ need: thread.needId }}>
             View request
           </Link>
@@ -203,13 +222,17 @@ function Conversation({
 
       {isOps && (
         <p className='flex items-center gap-2 border-b border-border/70 bg-tint-butter/50 px-4 py-2 text-xs text-warning'>
-          <Info className='size-3.5' /> Support view — conversations stay private between the
-          learner, the teacher and the parent. Posting is disabled.
+          <Info className='size-3.5' /> Support view — conversations stay
+          private between the learner, the teacher and the parent. Posting is
+          disabled.
         </p>
       )}
 
       {/* messages */}
-      <div ref={scroller} className='min-h-0 flex-1 space-y-1 overflow-y-auto p-3 sm:p-4'>
+      <div
+        ref={scroller}
+        className='min-h-0 flex-1 space-y-1 overflow-y-auto p-3 sm:p-4'
+      >
         {groups.map((group) => (
           <div key={group.day}>
             <div className='my-3 flex items-center gap-3'>
@@ -255,17 +278,21 @@ function Conversation({
                 if (event.key === 'Enter' && !event.shiftKey) {
                   event.preventDefault()
                   send(draft)
-                  toast.success('Message sent')
+                  toast.success(t('messages.sent_toast'))
                 }
               }}
-              placeholder={`Message ${otherName.split(' ')[0]}…`}
+              placeholder={t('messages.message_ph', {
+                name: otherName.split(' ')[0],
+              })}
               className='min-h-11 flex-1 resize-none'
-              aria-label='Message'
+              aria-label={t('messages.message_ph', {
+                name: otherName.split(' ')[0],
+              })}
             />
             <Button
               onClick={() => {
                 send(draft)
-                toast.success('Message sent')
+                toast.success(t('messages.sent_toast'))
               }}
               disabled={!draft.trim()}
               aria-label='Send message'
@@ -275,8 +302,8 @@ function Conversation({
             </Button>
           </div>
           <p className='flex items-center gap-1.5 text-[0.68rem] text-muted-foreground'>
-            <CheckCheck className='size-3.5' /> Private to you, the other side and the Abki support
-            team. Never shared publicly.
+            <CheckCheck className='size-3.5' /> Private to you, the other side
+            and the Abki support team. Never shared publicly.
           </p>
         </div>
       )}
@@ -285,6 +312,7 @@ function Conversation({
 }
 
 export function MessagesPage() {
+  const { t } = useI18n()
   const route = getRouteApi('/_authenticated/messages/')
   const { thread: threadParam } = route.useSearch()
   const user = useAuthStore((s) => s.auth.user)
@@ -295,7 +323,9 @@ export function MessagesPage() {
   const side = sideForRole(role)
 
   const [query, setQuery] = useState('')
-  const [selectedId, setSelectedId] = useState<string | null>(threadParam ?? null)
+  const [selectedId, setSelectedId] = useState<string | null>(
+    threadParam ?? null
+  )
 
   const visible = useMemo(
     () => sortThreads(threadsForUser(threads, email, role)),
@@ -311,7 +341,9 @@ export function MessagesPage() {
         thread.subject.toLowerCase().includes(q) ||
         thread.learnerName.toLowerCase().includes(q) ||
         thread.teacherName.toLowerCase().includes(q) ||
-        thread.messages.some((message) => message.body.toLowerCase().includes(q))
+        thread.messages.some((message) =>
+          message.body.toLowerCase().includes(q)
+        )
     )
   }, [visible, query])
 
@@ -322,21 +354,21 @@ export function MessagesPage() {
     <>
       <PageHeader
         art='learning'
-        eyebrow='Messages'
-        title='One private thread per match'
-        description='Everything you agreed — price, first slot, class links and notes — stays in one conversation. Learners, parents and teachers only; never public.'
+        eyebrow={t('messages.eyebrow')}
+        title={t('messages.page_title')}
+        description={t('messages.desc')}
         actions={
           <>
             {unread > 0 && (
               <span className='rounded-full bg-tint-lilac px-3.5 py-1.5 text-sm font-semibold text-brand shadow-soft'>
-                {unread} unread
+                {t('messages.unread_count', { count: unread })}
               </span>
             )}
             <Link
               to='/needs'
               className='inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft transition-colors hover:text-foreground'
             >
-              <MessageSquare className='size-4' /> Learning requests
+              <MessageSquare className='size-4' /> {t('messages.requests_link')}
               <ArrowRight className='size-3.5' />
             </Link>
           </>
@@ -357,27 +389,28 @@ export function MessagesPage() {
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder='Search conversations…'
+                placeholder={t('messages.search_ph')}
                 className='ps-9'
-                aria-label='Search conversations'
+                aria-label={t('messages.search_ph')}
               />
             </div>
 
             {filtered.length === 0 ? (
               <div className='rounded-2xl border border-dashed border-border p-6 text-center'>
-                <p className='font-medium'>No conversations yet</p>
+                <p className='font-medium'>{t('messages.empty_title')}</p>
                 <p className='mt-1 text-sm text-muted-foreground'>
-                  A thread opens automatically the moment a learning request is matched.
+                  {t('messages.empty_sub')}
                 </p>
                 <Button asChild size='sm' variant='outline' className='mt-3'>
-                  <Link to='/needs'>Go to requests</Link>
+                  <Link to='/needs'>{t('messages.go_requests')}</Link>
                 </Button>
               </div>
             ) : (
               <ul className='max-h-[60svh] space-y-1 overflow-y-auto md:max-h-none'>
                 {filtered.map((thread) => {
                   const last = lastMessage(thread)
-                  const other = side === 'teacher' ? thread.learnerName : thread.teacherName
+                  const other =
+                    side === 'teacher' ? thread.learnerName : thread.teacherName
                   const unreadCount = isOps
                     ? 0
                     : side === 'teacher'
@@ -392,7 +425,9 @@ export function MessagesPage() {
                         aria-current={active ? 'true' : undefined}
                         className={cn(
                           'flex w-full items-start gap-3 rounded-2xl p-2.5 text-start transition-colors',
-                          active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
+                          active
+                            ? 'bg-primary text-primary-foreground'
+                            : 'hover:bg-muted'
                         )}
                       >
                         <span
@@ -406,11 +441,15 @@ export function MessagesPage() {
                         </span>
                         <span className='min-w-0 flex-1'>
                           <span className='flex items-baseline justify-between gap-2'>
-                            <span className='truncate text-sm font-semibold'>{other}</span>
+                            <span className='truncate text-sm font-semibold'>
+                              {other}
+                            </span>
                             <span
                               className={cn(
                                 'shrink-0 text-[0.65rem]',
-                                active ? 'text-primary-foreground/70' : 'text-muted-foreground'
+                                active
+                                  ? 'text-primary-foreground/70'
+                                  : 'text-muted-foreground'
                               )}
                             >
                               {last ? relativeTime(last.at) : ''}
@@ -419,7 +458,9 @@ export function MessagesPage() {
                           <span
                             className={cn(
                               'mt-0.5 line-clamp-1 block text-xs',
-                              active ? 'text-primary-foreground/75' : 'text-muted-foreground'
+                              active
+                                ? 'text-primary-foreground/75'
+                                : 'text-muted-foreground'
                             )}
                           >
                             {last?.body}
@@ -428,7 +469,9 @@ export function MessagesPage() {
                             <span
                               className={cn(
                                 'rounded-full px-2 py-0.5 text-[0.6rem] font-semibold',
-                                active ? 'bg-primary-foreground/15 text-primary-foreground' : tintFor(thread.subject)
+                                active
+                                  ? 'bg-primary-foreground/15 text-primary-foreground'
+                                  : tintFor(thread.subject)
                               )}
                             >
                               {thread.subject}
@@ -449,7 +492,12 @@ export function MessagesPage() {
           </div>
 
           {/* conversation */}
-          <div className={cn('flex min-h-[70svh] flex-col', !selected && 'max-md:hidden')}>
+          <div
+            className={cn(
+              'flex min-h-[70svh] flex-col',
+              !selected && 'max-md:hidden'
+            )}
+          >
             {selected ? (
               <Conversation
                 key={selected.id}
@@ -467,21 +515,23 @@ export function MessagesPage() {
                   className='w-36 rounded-[1.5rem]'
                 />
                 <p className='mt-3 font-display text-lg font-semibold'>
-                  Pick a conversation
+                  {t('messages.pick_title')}
                 </p>
                 <p className='mt-1 max-w-sm text-sm text-muted-foreground'>
-                  Conversations open automatically when a teacher and learner agree on a request.
+                  {t('messages.pick_sub')}{' '}
                   {side === 'teacher'
-                    ? ' Approach a learner from the student-needs board to start one.'
-                    : ' Post a request and accept an approach to start one.'}
+                    ? t('messages.pick_teacher')
+                    : t('messages.pick_learner')}
                 </p>
                 <div className='mt-4 flex flex-wrap justify-center gap-2'>
                   <Button asChild variant='outline'>
-                    <Link to='/needs'>Open requests</Link>
+                    <Link to='/needs'>{t('messages.open_requests')}</Link>
                   </Button>
                   <Button asChild>
                     <Link to={side === 'teacher' ? '/needs' : '/teachers'}>
-                      {side === 'teacher' ? 'Find learners' : 'Find a teacher'}
+                      {side === 'teacher'
+                        ? t('messages.find_learners')
+                        : t('messages.find_teacher')}
                     </Link>
                   </Button>
                 </div>
@@ -493,12 +543,12 @@ export function MessagesPage() {
         {!isOps && (
           <p className='mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground'>
             <span className='inline-flex items-center gap-1.5'>
-              <Video className='size-3.5' /> Class links are shared inside the thread, never in a
-              public feed.
+              <Video className='size-3.5' /> Class links are shared inside the
+              thread, never in a public feed.
             </span>
             <span className='inline-flex items-center gap-1.5'>
-              <CheckCheck className='size-3.5' /> A guardian added to the account sees the same
-              thread.
+              <CheckCheck className='size-3.5' /> A guardian added to the
+              account sees the same thread.
             </span>
           </p>
         )}

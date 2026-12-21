@@ -202,12 +202,15 @@ function persist(threads: Thread[]) {
 }
 
 function syncMessage(thread: Thread, message: ThreadMessage) {
-  fetch(`/api/threads/${encodeURIComponent(thread.needId ?? thread.id)}/messages`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ threadId: thread.id, message }),
-  }).catch(() => {
+  fetch(
+    `/api/threads/${encodeURIComponent(thread.needId ?? thread.id)}/messages`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ threadId: thread.id, message }),
+    }
+  ).catch(() => {
     /* preview mode */
   })
 }
@@ -226,7 +229,9 @@ export const useThreadsStore = create<ThreadsState>()((set, get) => ({
 
   ensureThread: (input) => {
     const existing = get().threads.find(
-      (thread) => thread.needId === input.needId && thread.teacherEmail === input.teacherEmail
+      (thread) =>
+        thread.needId === input.needId &&
+        thread.teacherEmail === input.teacherEmail
     )
     if (existing) return existing
 
@@ -306,12 +311,14 @@ export function threadsForUser(
 ) {
   if (role === 'admin' || role === 'owner') return threads
   if (!email) return []
-  if (role === 'teacher') return threads.filter((thread) => thread.teacherEmail === email)
+  if (role === 'teacher')
+    return threads.filter((thread) => thread.teacherEmail === email)
   return threads.filter((thread) => thread.learnerEmail === email)
 }
 
 export function unreadFor(threads: Thread[], role: string | undefined) {
-  if (role === 'teacher') return threads.reduce((sum, thread) => sum + thread.unread.teacher, 0)
+  if (role === 'teacher')
+    return threads.reduce((sum, thread) => sum + thread.unread.teacher, 0)
   if (role === 'learner' || role === 'parent')
     return threads.reduce((sum, thread) => sum + thread.unread.learner, 0)
   return 0

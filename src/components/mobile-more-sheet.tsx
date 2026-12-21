@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { LogOut, Settings, CircleHelp, X } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
+import { useI18n } from '@/lib/i18n'
+import { useSidebarData } from '@/lib/nav-keys'
 import { type Role, visibleForRole } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import {
@@ -10,7 +12,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { sidebarData } from '@/components/layout/data/sidebar-data'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
@@ -50,7 +51,9 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
     return (raw === 'user' ? 'learner' : raw) as Role | undefined
   })
   const user = useAuthStore((s) => s.auth.user)
-  const groups = filterGroups(sidebarData.navGroups, role)
+  const { navGroups } = useSidebarData()
+  const { t } = useI18n()
+  const groups = filterGroups(navGroups, role)
 
   const displayName = user?.email
     ? user.email.split('@')[0].replace(/[._-]/g, ' ')
@@ -142,14 +145,14 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
               onClick={() => onOpenChange(false)}
               className='flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
             >
-              <Settings className='size-4' /> Settings
+              <Settings className='size-4' /> {t('nav.settings')}
             </Link>
             <Link
               to='/help-center'
               onClick={() => onOpenChange(false)}
               className='flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
             >
-              <CircleHelp className='size-4' /> Help center
+              <CircleHelp className='size-4' /> {t('nav.help')}
             </Link>
             <button
               type='button'
@@ -161,7 +164,7 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
                 'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-sm text-destructive hover:bg-destructive/10'
               )}
             >
-              <LogOut className='size-4' /> Sign out
+              <LogOut className='size-4' /> {t('nav.signout')}
             </button>
           </div>
         </SheetContent>

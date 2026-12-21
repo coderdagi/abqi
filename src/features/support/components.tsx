@@ -20,6 +20,7 @@ import {
   type SupportPost,
   type SupportRoom,
 } from '@/stores/support-store'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -36,12 +37,13 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { relativeTime, tintFor } from '@/features/needs/lib'
 import {
-  QUICK_REPLIES,
   ROOM_KINDS,
-  ROOM_META,
   STAGE_OPTIONS,
-  KIND_META,
-  RULES,
+  kindMeta,
+  quickReplies,
+  roomMeta,
+  rules,
+  stageLabel,
 } from './lib'
 
 export type Viewer = {
@@ -52,7 +54,8 @@ export type Viewer = {
 }
 
 function KindPill({ kind }: { kind: SupportKind }) {
-  const meta = KIND_META[kind]
+  const { t } = useI18n()
+  const meta = kindMeta(kind, t)
   const Icon = meta.icon
   return (
     <span
@@ -67,13 +70,14 @@ function KindPill({ kind }: { kind: SupportKind }) {
 }
 
 function StatusPill({ post }: { post: SupportPost }) {
+  const { t } = useI18n()
   if (post.status === 'resolved')
     return (
       <Badge
         variant='outline'
         className='gap-1 border-transparent bg-tint-mint font-medium text-success'
       >
-        <CheckCircle2 className='size-3' /> Answered
+        <CheckCircle2 className='size-3' /> {t('support.status.resolved')}
       </Badge>
     )
   if (post.status === 'closed')
@@ -82,7 +86,7 @@ function StatusPill({ post }: { post: SupportPost }) {
         variant='outline'
         className='bg-muted font-medium text-muted-foreground'
       >
-        Closed
+        {t('support.status.closed')}
       </Badge>
     )
   return (
@@ -90,7 +94,7 @@ function StatusPill({ post }: { post: SupportPost }) {
       variant='outline'
       className='border-transparent bg-tint-lilac font-medium text-brand'
     >
-      Needs help
+      {t('support.status.open')}
     </Badge>
   )
 }
@@ -112,6 +116,7 @@ export function PostCard({
   isOps?: boolean
   onOpen: () => void
 }) {
+  const { t } = useI18n()
   const toggleHelpful = useSupportStore((s) => s.toggleHelpful)
   const helped = post.helpfulBy.includes(viewerEmail)
   // Your own post cannot be marked helpful by you — points only come from others.
@@ -131,7 +136,7 @@ export function PostCard({
             {post.subject}
           </span>
           <span className='rounded-full border border-border/70 px-2.5 py-1 text-[0.68rem] text-muted-foreground'>
-            {post.stage}
+            {stageLabel(post.stage, t)}
           </span>
         </div>
         <div className='flex flex-wrap items-center gap-1.5'>
@@ -140,7 +145,7 @@ export function PostCard({
               variant='outline'
               className='gap-1 border-destructive/30 bg-tint-blush text-destructive'
             >
-              <Flag className='size-3' /> Flagged
+              <Flag className='size-3' /> {t('support.moderation.flagged')}
             </Badge>
           )}
           {isOps && post.hidden && (
@@ -148,12 +153,12 @@ export function PostCard({
               variant='outline'
               className='gap-1 bg-muted text-muted-foreground'
             >
-              <EyeOff className='size-3' /> Hidden
+              <EyeOff className='size-3' /> {t('support.moderation.hidden')}
             </Badge>
           )}
           {post.pinned && (
             <Badge variant='outline' className='bg-tint-butter text-warning'>
-              Pinned
+              {t('support.pinned')}
             </Badge>
           )}
           <StatusPill post={post} />
@@ -211,18 +216,19 @@ export function PostCard({
           <span className='truncate'>
             {isOwn ? (
               <span className='font-semibold text-brand'>
-                You
-                {post.anonymous ? ' · anonymous' : ` · ${post.authorName}`}
+                {post.anonymous
+                  ? t('support.anonymous_self')
+                  : `${t('support.you')} · ${post.authorName}`}
               </span>
             ) : post.anonymous ? (
-              'Anonymous learner'
+              t('support.anonymous')
             ) : (
               post.authorName
             )}
             {post.authorRole === 'teacher' && !post.anonymous && (
               <BadgeCheck
                 className='ms-1 inline size-3.5 text-teal'
-                aria-label='Verified teacher'
+                aria-label={t('support.verified_teacher')}
               />
             )}
             {' · '}
@@ -233,7 +239,7 @@ export function PostCard({
           {isOwn ? (
             <span
               className='inline-flex items-center gap-1.5 px-2 text-xs text-muted-foreground'
-              title='Others mark your post helpful — you cannot mark your own'
+              title={t('support.own_points_hint')}
             >
               <ThumbsUp className='size-4' /> {post.helpfulBy.length}
             </span>
@@ -246,7 +252,9 @@ export function PostCard({
               onClick={() => {
                 toggleHelpful(post.id, viewerEmail)
                 toast.success(
-                  helped ? 'Removed your helpful mark' : 'Marked as helpful'
+                  helped
+                    ? t('support.helpful_removed')
+                    : t('support.helpful_toast')
                 )
               }}
             >
@@ -283,6 +291,7 @@ export function PostDialog({
   onOpenChange: (open: boolean) => void
   viewer: Viewer
 }) {
+  const { t } = useI18n()
   const posts = useSupportStore((s) => s.posts)
   const replies = useSupportStore((s) => s.replies)
   const addReply = useSupportStore((s) => s.addReply)
@@ -307,7 +316,7 @@ export function PostDialog({
 
   function send(body: string) {
     if (body.trim().length < 8) {
-      setError('Write at least a short sentence.')
+      setError(t('support.reply_min'))
       return
     }
     setError(null)
@@ -321,12 +330,14 @@ export function PostDialog({
         anonymous: false,
       })
     } catch {
-      setError('This thread is closed. The author has to reopen it first.')
+      setError(t('support.thread_closed'))
       return
     }
     setDraft('')
     toast.success(
-      current.status === 'resolved' ? 'Follow-up posted' : 'Reply posted'
+      current.status === 'resolved'
+        ? t('support.followup_posted')
+        : t('support.reply_posted')
     )
   }
 
@@ -353,11 +364,15 @@ export function PostDialog({
             {current.title}
           </DialogTitle>
           <DialogDescription>
-            {current.anonymous ? 'Anonymous learner' : current.authorName}
+            {current.anonymous ? t('support.anonymous') : current.authorName}
             {current.anonymous && viewer.isOps && (
               <span className='text-brand'>
                 {' '}
-                · posted by {current.authorName} ({current.authorEmail})
+                ·{' '}
+                {t('support.ops_anonymous', {
+                  name: current.authorName,
+                  email: current.authorEmail,
+                })}
               </span>
             )}{' '}
             · {relativeTime(current.createdAt)}
@@ -379,12 +394,16 @@ export function PostDialog({
                 onClick={() => {
                   flagPost(current.id)
                   toast.success(
-                    current.flagged ? 'Flag cleared' : 'Post flagged'
+                    current.flagged
+                      ? t('support.unflag_toast')
+                      : t('support.flagged_toast')
                   )
                 }}
               >
                 <Flag className='size-4' />
-                {current.flagged ? 'Clear flag' : 'Flag post'}
+                {current.flagged
+                  ? t('support.clear_flag')
+                  : t('support.flag_post')}
               </Button>
               <Button
                 size='sm'
@@ -392,12 +411,16 @@ export function PostDialog({
                 onClick={() => {
                   togglePostHidden(current.id)
                   toast.success(
-                    current.hidden ? 'Post restored' : 'Post hidden'
+                    current.hidden
+                      ? t('support.restored_toast')
+                      : t('support.hidden_toast')
                   )
                 }}
               >
                 <EyeOff className='size-4' />
-                {current.hidden ? 'Restore post' : 'Hide post'}
+                {current.hidden
+                  ? t('support.restore_post')
+                  : t('support.hide_post')}
               </Button>
               {current.status !== 'closed' ? (
                 <Button
@@ -405,10 +428,10 @@ export function PostDialog({
                   variant='outline'
                   onClick={() => {
                     closePost(current.id)
-                    toast.success('Thread closed')
+                    toast.success(t('support.thread_closed_toast'))
                   }}
                 >
-                  Close thread
+                  {t('support.close_thread')}
                 </Button>
               ) : (
                 <Button
@@ -416,10 +439,10 @@ export function PostDialog({
                   variant='outline'
                   onClick={() => {
                     reopenPost(current.id)
-                    toast.success('Thread reopened')
+                    toast.success(t('support.thread_reopened_toast'))
                   }}
                 >
-                  Reopen thread
+                  {t('support.reopen_thread')}
                 </Button>
               )}
             </div>
@@ -428,33 +451,37 @@ export function PostDialog({
           {current.status === 'resolved' && (
             <div className='rounded-2xl border border-success/30 bg-tint-mint/40 p-3 text-xs leading-5 text-muted-foreground'>
               <span className='font-semibold text-success'>
-                Answer accepted.
+                {t('support.accepted_banner')}
               </span>{' '}
-              The thread stays open for follow-ups.
               {current.kind === 'cover'
-                ? ' Swap the address and phone numbers privately once you agree — never on the board.'
-                : ' Keep logistics here so the next person with the same question can follow along.'}
+                ? t('support.accepted_banner_cover')
+                : t('support.accepted_banner_other')}
             </div>
           )}
 
           <div className='flex items-center justify-between gap-2'>
             <p className='text-sm font-semibold'>
-              {thread.length} {thread.length === 1 ? 'reply' : 'replies'}
+              {thread.length}{' '}
+              {thread.length === 1
+                ? t('support.reply_one')
+                : t('support.reply_many')}
             </p>
             <span className='inline-flex items-center gap-1.5 text-xs text-muted-foreground'>
-              <ThumbsUp className='size-3.5' /> {current.helpfulBy.length} found
-              this helpful
+              <ThumbsUp className='size-3.5' />{' '}
+              {t('support.reply_helpful_hint', {
+                count: current.helpfulBy.length,
+              })}
             </span>
           </div>
 
           <div className='space-y-3'>
             {thread.length === 0 && (
               <div className='rounded-2xl border border-dashed border-border p-5 text-center'>
-                <p className='font-medium'>No replies yet</p>
+                <p className='font-medium'>{t('support.no_replies')}</p>
                 <p className='mt-1 text-sm text-muted-foreground'>
                   {ROOM_KINDS.students.includes(current.kind)
-                    ? 'Be the first to help — a short, specific answer beats a long one.'
-                    : 'Be the first colleague to answer.'}
+                    ? t('support.no_replies_hint_students')
+                    : t('support.no_replies_hint_teachers')}
                 </p>
               </div>
             )}
@@ -477,7 +504,7 @@ export function PostDialog({
                       {reply.authorRole === 'teacher' && (
                         <BadgeCheck
                           className='size-4 text-teal'
-                          aria-label='Verified teacher'
+                          aria-label={t('support.verified_teacher')}
                         />
                       )}
                       {accepted && (
@@ -485,7 +512,8 @@ export function PostDialog({
                           variant='outline'
                           className='ms-1 gap-1 border-transparent bg-tint-mint text-success'
                         >
-                          <Check className='size-3' /> Accepted answer
+                          <Check className='size-3' />{' '}
+                          {t('support.accepted_answer')}
                         </Badge>
                       )}
                     </p>
@@ -499,9 +527,10 @@ export function PostDialog({
                       <span className='inline-flex items-center gap-1.5 px-2 text-xs text-muted-foreground'>
                         <ThumbsUp className='size-4' />
                         {reply.helpfulBy.length > 0
-                          ? reply.helpfulBy.length
-                          : 'Your reply'}
-                        {reply.helpfulBy.length > 0 && ' found this helpful'}
+                          ? t('support.reply_helpful_hint', {
+                              count: reply.helpfulBy.length,
+                            })
+                          : t('support.your_reply')}
                       </span>
                     ) : (
                       <Button
@@ -513,8 +542,10 @@ export function PostDialog({
                           toggleReplyHelpful(reply.id, viewer.email)
                           toast.success(
                             helped
-                              ? 'Removed your helpful mark'
-                              : `Thanks — that is +1 helpful point for ${reply.authorName.split(' ')[0]}`
+                              ? t('support.helpful_removed')
+                              : t('support.helpful_plus', {
+                                  name: reply.authorName.split(' ')[0],
+                                })
                           )
                         }}
                       >
@@ -523,7 +554,7 @@ export function PostDialog({
                         />
                         {reply.helpfulBy.length > 0
                           ? reply.helpfulBy.length
-                          : 'Helpful'}
+                          : t('common.helpful')}
                       </Button>
                     )}
                     {isAuthor &&
@@ -535,10 +566,10 @@ export function PostDialog({
                           variant='outline'
                           onClick={() => {
                             acceptReply(current.id, reply.id)
-                            toast.success('Accepted — the thread is resolved')
+                            toast.success(t('support.accept_toast'))
                           }}
                         >
-                          Accept answer
+                          {t('support.accept')}
                         </Button>
                       )}
                     {viewer.isOps && (
@@ -549,12 +580,16 @@ export function PostDialog({
                         onClick={() => {
                           toggleReplyHidden(reply.id)
                           toast.success(
-                            reply.hidden ? 'Reply restored' : 'Reply hidden'
+                            reply.hidden
+                              ? t('support.reply_restored_toast')
+                              : t('support.reply_hidden_toast')
                           )
                         }}
                       >
                         <EyeOff className='size-4' />
-                        {reply.hidden ? 'Restore' : 'Hide'}
+                        {reply.hidden
+                          ? t('support.restore_reply')
+                          : t('support.hide_reply')}
                       </Button>
                     )}
                   </div>
@@ -566,7 +601,7 @@ export function PostDialog({
           {current.status !== 'closed' && (
             <div className='space-y-2 rounded-2xl border border-border/70 bg-card p-3'>
               <div className='flex flex-wrap gap-1.5'>
-                {QUICK_REPLIES[current.kind].map((quick) => (
+                {quickReplies(current.kind, t).map((quick) => (
                   <button
                     key={quick}
                     type='button'
@@ -584,19 +619,22 @@ export function PostDialog({
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder={
                   isAuthor
-                    ? 'Add a follow-up to your post…'
-                    : `Reply to ${current.anonymous ? 'this learner' : current.authorName.split(' ')[0]}…`
+                    ? t('support.reply_placeholder_author')
+                    : t('support.reply_placeholder', {
+                        name: current.anonymous
+                          ? t('support.this_learner')
+                          : current.authorName.split(' ')[0],
+                      })
                 }
-                aria-label='Your reply'
+                aria-label={t('support.your_reply')}
               />
               {error && <p className='text-sm text-destructive'>{error}</p>}
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <p className='inline-flex items-center gap-1.5 text-[0.68rem] text-muted-foreground'>
-                  <ShieldCheck className='size-3.5' /> No phone numbers or
-                  addresses — keep it on Abki.
+                  <ShieldCheck className='size-3.5' /> {t('support.no_contact')}
                 </p>
                 <Button onClick={() => send(draft)} className='gap-1.5'>
-                  <Send className='size-4' /> Post reply
+                  <Send className='size-4' /> {t('support.post_reply')}
                 </Button>
               </div>
             </div>
@@ -610,10 +648,10 @@ export function PostDialog({
                   variant='outline'
                   onClick={() => {
                     reopenPost(current.id)
-                    toast.success('Answer released — pick another whenever')
+                    toast.success(t('support.change_answer_toast'))
                   }}
                 >
-                  Change the accepted answer
+                  {t('support.change_answer')}
                 </Button>
               )}
               {current.status === 'closed' ? (
@@ -622,7 +660,7 @@ export function PostDialog({
                   variant='outline'
                   onClick={() => reopenPost(current.id)}
                 >
-                  Reopen this post
+                  {t('support.reopen')}
                 </Button>
               ) : (
                 <Button
@@ -630,12 +668,10 @@ export function PostDialog({
                   variant='outline'
                   onClick={() => {
                     closePost(current.id)
-                    toast.success(
-                      'Post closed — thanks for keeping the board tidy'
-                    )
+                    toast.success(t('support.close_toast'))
                   }}
                 >
-                  Close my post
+                  {t('support.close_my_post')}
                 </Button>
               )}
             </div>
@@ -665,7 +701,9 @@ export function AskDialog({
   subjects: readonly string[]
   onPosted: (post: SupportPost) => void
 }) {
+  const { t } = useI18n()
   const createPost = useSupportStore((s) => s.createPost)
+  const roomCopy = roomMeta(room, t)
   const kinds = ROOM_KINDS[room]
   const stages = STAGE_OPTIONS[room]
   const [kind, setKind] = useState<SupportKind>(kinds[0])
@@ -685,14 +723,13 @@ export function AskDialog({
   const needsLogistics = activeKind === 'buddy' || activeKind === 'cover'
 
   function submit() {
-    if (title.trim().length < 8) return setError('Give it a clear title.')
-    if (body.trim().length < 20)
-      return setError('Add a sentence or two of detail.')
+    if (title.trim().length < 8) return setError(t('support.err_title'))
+    if (body.trim().length < 20) return setError(t('support.err_body'))
     if (needsLogistics && !when.trim())
       return setError(
         activeKind === 'cover'
-          ? 'Add the date and time of the lesson.'
-          : 'Add when you can study.'
+          ? t('support.err_when_cover')
+          : t('support.err_when_buddy')
       )
     setError(null)
     const post = createPost({
@@ -702,7 +739,9 @@ export function AskDialog({
       body: body.trim(),
       subject,
       stage: activeStage,
-      place: needsLogistics ? place.trim() || 'Online' : undefined,
+      place: needsLogistics
+        ? place.trim() || t('support.ask.online')
+        : undefined,
       when: needsLogistics ? when.trim() : undefined,
       authorName: viewer.name,
       authorEmail: viewer.email,
@@ -710,7 +749,7 @@ export function AskDialog({
       anonymous: room === 'students' ? anonymous : false,
     })
     onPosted(post)
-    toast.success('Posted — your circle can see it now')
+    toast.success(t('support.posted_toast'))
     setTitle('')
     setBody('')
     setPlace('')
@@ -724,16 +763,16 @@ export function AskDialog({
         <DialogHeader>
           <DialogTitle className='font-display text-xl'>
             {room === 'students'
-              ? 'Ask your circle'
-              : 'Post to the teacher lounge'}
+              ? t('support.ask.students')
+              : t('support.ask.teachers')}
           </DialogTitle>
-          <DialogDescription>{ROOM_META[room].description}</DialogDescription>
+          <DialogDescription>{roomCopy.description}</DialogDescription>
         </DialogHeader>
 
         <div className='space-y-4 text-sm'>
           <div className='grid grid-cols-2 gap-2 sm:grid-cols-3'>
             {kinds.map((option) => {
-              const meta = KIND_META[option]
+              const meta = kindMeta(option, t)
               const Icon = meta.icon
               const active = activeKind === option
               return (
@@ -767,7 +806,9 @@ export function AskDialog({
           </div>
 
           <div className='space-y-1.5'>
-            <Label htmlFor='support-title'>Title</Label>
+            <Label htmlFor='support-title'>
+              {t('support.ask.title_label')}
+            </Label>
             <Input
               id='support-title'
               value={title}
@@ -775,22 +816,24 @@ export function AskDialog({
               onChange={(event) => setTitle(event.target.value)}
               placeholder={
                 activeKind === 'cover'
-                  ? 'Cover needed: Thursday 6 PM physics (Bole)'
+                  ? t('support.ask.title_ph.cover')
                   : activeKind === 'buddy'
-                    ? 'Study buddy for grade 8 maths, Tuesdays'
+                    ? t('support.ask.title_ph.buddy')
                     : activeKind === 'tip'
-                      ? 'What worked for you in the exam?'
+                      ? t('support.ask.title_ph.tip')
                       : activeKind === 'resource'
-                        ? 'Free: worksheet template + marking rubric'
+                        ? t('support.ask.title_ph.resource')
                         : activeKind === 'mentor'
-                          ? 'Mentoring available: exam-prep pacing'
-                          : 'What do you want help with?'
+                          ? t('support.ask.title_ph.mentor')
+                          : t('support.ask.title_ph.question')
               }
             />
           </div>
 
           <div className='space-y-1.5'>
-            <Label htmlFor='support-body'>Details</Label>
+            <Label htmlFor='support-body'>
+              {t('support.ask.details_label')}
+            </Label>
             <Textarea
               id='support-body'
               rows={4}
@@ -799,8 +842,8 @@ export function AskDialog({
               onChange={(event) => setBody(event.target.value)}
               placeholder={
                 room === 'students'
-                  ? 'Where you are stuck, what you already tried, and what would help.'
-                  : 'Lesson, topic, what you need covered and what you will hand over.'
+                  ? t('support.ask.details_ph.students')
+                  : t('support.ask.details_ph.teachers')
               }
             />
             <p className='text-xs text-muted-foreground'>{body.length}/600</p>
@@ -808,7 +851,9 @@ export function AskDialog({
 
           <div className='grid gap-3 sm:grid-cols-2'>
             <div className='space-y-1.5'>
-              <Label htmlFor='support-subject'>Subject</Label>
+              <Label htmlFor='support-subject'>
+                {t('support.ask.subject')}
+              </Label>
               <select
                 id='support-subject'
                 value={subject}
@@ -824,7 +869,9 @@ export function AskDialog({
             </div>
             <div className='space-y-1.5'>
               <Label htmlFor='support-stage'>
-                {room === 'students' ? 'Grade' : 'Levels you teach'}
+                {room === 'students'
+                  ? t('support.ask.grade')
+                  : t('support.ask.levels')}
               </Label>
               <select
                 id='support-stage'
@@ -834,7 +881,7 @@ export function AskDialog({
               >
                 {stages.map((item) => (
                   <option key={item} value={item}>
-                    {item}
+                    {stageLabel(item, t)}
                   </option>
                 ))}
               </select>
@@ -844,8 +891,8 @@ export function AskDialog({
                 <div className='space-y-1.5'>
                   <Label htmlFor='support-when'>
                     {activeKind === 'cover'
-                      ? 'Lesson date & time'
-                      : 'When you can study'}
+                      ? t('support.ask.when_cover')
+                      : t('support.ask.when_buddy')}
                   </Label>
                   <Input
                     id='support-when'
@@ -853,19 +900,21 @@ export function AskDialog({
                     onChange={(event) => setWhen(event.target.value)}
                     placeholder={
                       activeKind === 'cover'
-                        ? 'Thu 6:00–7:00 PM'
-                        : 'Tuesdays 4–5 PM'
+                        ? t('support.ask.when_ph_cover')
+                        : t('support.ask.when_ph_buddy')
                     }
                   />
                 </div>
                 <div className='space-y-1.5'>
-                  <Label htmlFor='support-place'>Area or format</Label>
+                  <Label htmlFor='support-place'>{t('support.ask.area')}</Label>
                   <Input
                     id='support-place'
                     value={place}
                     onChange={(event) => setPlace(event.target.value)}
                     placeholder={
-                      activeKind === 'cover' ? 'Bole, Addis Ababa' : 'Online'
+                      activeKind === 'cover'
+                        ? t('support.ask.place_ph_cover')
+                        : t('support.ask.online')
                     }
                   />
                 </div>
@@ -882,9 +931,10 @@ export function AskDialog({
                 className='mt-0.5 size-4 accent-[var(--brand)]'
               />
               <span>
-                <span className='font-semibold'>Post anonymously</span> — your
-                name is hidden, but the answer stays visible to everyone.
-                Teachers and ops can still see who posted.
+                <span className='font-semibold'>
+                  {t('support.ask.anonymous')}
+                </span>{' '}
+                — {t('support.ask.anonymous_note')}
               </span>
             </label>
           )}
@@ -893,11 +943,13 @@ export function AskDialog({
 
           <DialogFooter className='gap-2 sm:gap-2'>
             <Button variant='outline' onClick={() => onOpenChange(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button onClick={submit} className='gap-1.5'>
               <Send className='size-4' />
-              {room === 'students' ? 'Post to my circle' : 'Post to the lounge'}
+              {room === 'students'
+                ? t('support.ask.submit_students')
+                : t('support.ask.submit_teachers')}
             </Button>
           </DialogFooter>
         </div>
@@ -911,14 +963,15 @@ export function AskDialog({
 /* ------------------------------------------------------------------ */
 
 export function RulesCard({ room }: { room: SupportRoom }) {
+  const { t } = useI18n()
   return (
     <div className='rounded-[1.5rem] border border-border/70 bg-tint-lilac/40 p-4'>
       <p className='inline-flex items-center gap-1.5 text-sm font-semibold'>
         <ShieldCheck className='size-4 text-brand' />
-        How this room stays safe
+        {t('support.rules_title')}
       </p>
       <ul className='mt-2 space-y-1.5 text-xs leading-5 text-muted-foreground'>
-        {RULES[room].map((rule) => (
+        {rules(room, t).map((rule) => (
           <li key={rule} className='flex items-start gap-1.5'>
             <Check
               className='mt-0.5 size-3 shrink-0 text-brand/70'
@@ -930,8 +983,8 @@ export function RulesCard({ room }: { room: SupportRoom }) {
       </ul>
       <p className='mt-3 text-[0.68rem] text-muted-foreground'>
         {room === 'students'
-          ? 'Need a verified teacher instead? Post a learning request and teachers approach you.'
-          : 'Need a learner? Open the student-needs board and approach a request.'}
+          ? t('support.need_teacher')
+          : t('support.need_learner')}
       </p>
     </div>
   )

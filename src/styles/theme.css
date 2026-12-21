@@ -143,15 +143,20 @@
 
 @theme inline {
   /* Typography */
+  /* Every stack carries an Ethiopic (Ge'ez) and an Arabic face so Amharic,
+     Afaan Oromoo (Latin) and Arabic never fall back to a tofu box. */
   --font-sans:
-    'Figtree', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
-  --font-figtree: 'Figtree', 'Noto Sans Ethiopic', sans-serif;
-  --font-inter: 'Inter', 'Noto Sans Ethiopic', sans-serif;
-  --font-manrope: 'Manrope', 'Noto Sans Ethiopic', sans-serif;
-  --font-system: ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    'Bricolage Grotesque', 'Figtree', 'Noto Sans Ethiopic', ui-sans-serif,
+    'Figtree', 'Noto Sans Ethiopic', 'Noto Sans Arabic', ui-sans-serif,
     system-ui, sans-serif;
+  --font-figtree:
+    'Figtree', 'Noto Sans Ethiopic', 'Noto Sans Arabic', sans-serif;
+  --font-inter: 'Inter', 'Noto Sans Ethiopic', 'Noto Sans Arabic', sans-serif;
+  --font-manrope:
+    'Manrope', 'Noto Sans Ethiopic', 'Noto Sans Arabic', sans-serif;
+  --font-system: ui-sans-serif, system-ui, 'Noto Sans Arabic', sans-serif;
+  --font-display:
+    'Bricolage Grotesque', 'Figtree', 'Noto Sans Ethiopic', 'Noto Sans Arabic',
+    ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 4px);

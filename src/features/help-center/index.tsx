@@ -12,6 +12,7 @@ import {
   Search,
   X,
 } from 'lucide-react'
+import { useI18n } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -46,6 +47,7 @@ function filterSections(sections: FaqSection[], query: string): FaqSection[] {
 }
 
 export function HelpCenterPage() {
+  const { t } = useI18n()
   const [query, setQuery] = useState('')
   const [openIds, setOpenIds] = useState<string[]>([])
 
@@ -66,15 +68,12 @@ export function HelpCenterPage() {
     <>
       <PageHero art='learning'>
         <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
-          Help center
+          {t('help.eyebrow')}
         </p>
         <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
-          How can we help?
+          {t('help.title')}
         </h1>
-        <p className='mt-1 text-sm text-muted-foreground'>
-          Search the answers below, or send the Abki team a message — safety
-          reports are handled the same day.
-        </p>
+        <p className='mt-1 text-sm text-muted-foreground'>{t('help.sub')}</p>
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
@@ -85,15 +84,15 @@ export function HelpCenterPage() {
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder='Search help…'
+              placeholder={t('help.search_ph')}
               className='ps-9 pe-9'
-              aria-label='Search help'
+              aria-label={t('help.search_ph')}
             />
             {query !== '' && (
               <button
                 type='button'
                 onClick={() => setQuery('')}
-                aria-label='Clear search'
+                aria-label={t('help.clear_search')}
                 className='absolute end-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground'
               >
                 <X className='size-4' />
@@ -102,8 +101,12 @@ export function HelpCenterPage() {
           </div>
           {searching && (
             <p className='text-sm text-muted-foreground'>
-              {matches} {matches === 1 ? 'answer' : 'answers'} matching “
-              {query.trim()}”
+              {matches === 1
+                ? t('help.matches_one', { count: matches, query: query.trim() })
+                : t('help.matches_many', {
+                    count: matches,
+                    query: query.trim(),
+                  })}
             </p>
           )}
         </div>
@@ -120,11 +123,10 @@ export function HelpCenterPage() {
             </span>
             <span className='min-w-0'>
               <span className='block font-semibold'>
-                Students helping students
+                {t('help.peer_students_title')}
               </span>
               <span className='mt-0.5 block text-xs leading-5 text-muted-foreground'>
-                Ask another learner about a tricky topic, find a study buddy or
-                read the tip that made it click.
+                {t('help.peer_students_desc')}
               </span>
             </span>
             <ArrowRight className='ms-auto size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5' />
@@ -139,11 +141,10 @@ export function HelpCenterPage() {
             </span>
             <span className='min-w-0'>
               <span className='block font-semibold'>
-                Teachers supporting teachers
+                {t('help.peer_teachers_title')}
               </span>
               <span className='mt-0.5 block text-xs leading-5 text-muted-foreground'>
-                Cover a lesson, find a mentor, share a worksheet or ask how
-                colleagues handle a hard class.
+                {t('help.peer_teachers_desc')}
               </span>
             </span>
             <ArrowRight className='ms-auto size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5' />
@@ -154,16 +155,16 @@ export function HelpCenterPage() {
         {sections.length === 0 ? (
           <div className='rounded-2xl border bg-card p-10 text-center'>
             <Search className='mx-auto size-8 text-muted-foreground' />
-            <p className='mt-3 font-medium'>No answers match your search</p>
+            <p className='mt-3 font-medium'>{t('help.none_title')}</p>
             <p className='mt-1 text-sm text-muted-foreground'>
-              Try a different word, or send the team a message below.
+              {t('help.none_sub')}
             </p>
             <Button
               variant='outline'
               className='mt-4'
               onClick={() => setQuery('')}
             >
-              Clear search
+              {t('help.clear_search')}
             </Button>
           </div>
         ) : (
@@ -173,8 +174,11 @@ export function HelpCenterPage() {
                 <div className='flex items-baseline justify-between gap-2'>
                   <h2 className='text-base font-semibold'>{section.title}</h2>
                   <span className='text-xs text-muted-foreground'>
-                    {section.entries.length}{' '}
-                    {section.entries.length === 1 ? 'answer' : 'answers'}
+                    {section.entries.length === 1
+                      ? t('help.answers_one', { count: section.entries.length })
+                      : t('help.answers_many', {
+                          count: section.entries.length,
+                        })}
                   </span>
                 </div>
                 <div className='space-y-2'>
@@ -212,12 +216,10 @@ export function HelpCenterPage() {
         <Card className='gap-4'>
           <CardHeader className='gap-1.5'>
             <CardTitle className='flex items-center gap-2 text-base'>
-              <Mail className='size-4 shrink-0 text-teal' /> Contact the Abki
-              team
+              <Mail className='size-4 shrink-0 text-teal' />{' '}
+              {t('help.contact_title')}
             </CardTitle>
-            <CardDescription>
-              Replies come within one working day, Sunday to Thursday.
-            </CardDescription>
+            <CardDescription>{t('help.contact_desc')}</CardDescription>
           </CardHeader>
           <CardContent className='space-y-3 text-sm'>
             <div className='flex items-center gap-2'>
@@ -232,30 +234,23 @@ export function HelpCenterPage() {
             <div className='flex items-start gap-2'>
               <Phone className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
               <div>
-                <p className='font-medium'>Phone support · Sun–Thu</p>
-                <p className='text-muted-foreground'>
-                  9:00 AM – 6:00 PM (Addis Ababa time)
-                </p>
+                <p className='font-medium'>{t('help.phone_title')}</p>
+                <p className='text-muted-foreground'>{t('help.phone_hours')}</p>
               </div>
             </div>
             <div className='flex items-start gap-2'>
               <Clock className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
-              <p className='text-muted-foreground'>
-                Safety reports are handled the same day, even outside these
-                hours.
-              </p>
+              <p className='text-muted-foreground'>{t('help.safety_note')}</p>
             </div>
             <div className='flex items-center gap-2 border-t pt-3'>
               <MapPin className='size-4 shrink-0 text-muted-foreground' />
-              <p className='text-muted-foreground'>
-                Addis Ababa · English (Amharic coming)
-              </p>
+              <p className='text-muted-foreground'>{t('help.location')}</p>
             </div>
           </CardContent>
         </Card>
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          {t('common.sample_data')}
         </p>
       </main>
     </>

@@ -2,58 +2,215 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react'
 import { am } from '@/locales/am'
+import { ar } from '@/locales/ar'
 import { en } from '@/locales/en'
+import { es } from '@/locales/es'
+import { fr } from '@/locales/fr'
+import { om } from '@/locales/om'
 
-export type Lang = 'en' | 'am'
+/**
+ * Interface languages.
+ *
+ * English is the source of truth: every key exists there, and a test asserts
+ * that the other five dictionaries carry the same keys with no blanks. `dir`
+ * drives the whole layout — the app is written with logical spacing utilities
+ * (`ps-*`, `me-*`, `start-*`), so Arabic mirrors without a second stylesheet.
+ */
+export const LANGS = [
+  { code: 'en', name: 'English', native: 'English', dir: 'ltr' },
+  { code: 'am', name: 'Amharic', native: 'አማርኛ', dir: 'ltr' },
+  { code: 'om', name: 'Oromo', native: 'Afaan Oromoo', dir: 'ltr' },
+  { code: 'fr', name: 'French', native: 'Français', dir: 'ltr' },
+  { code: 'es', name: 'Spanish', native: 'Español', dir: 'ltr' },
+  { code: 'ar', name: 'Arabic', native: 'العربية', dir: 'rtl' },
+] as const
 
-const DICTS: Record<Lang, Record<string, string>> = { en, am }
+export type Lang = (typeof LANGS)[number]['code']
+export type LangDirection = 'ltr' | 'rtl'
+
+export const DICTS: Record<Lang, Record<string, string>> = {
+  en,
+  am,
+  om,
+  fr,
+  es,
+  ar,
+}
+
+export const LANG_CODES = LANGS.map((lang) => lang.code) as Lang[]
+
+/**
+ * BCP-47 locales used for dates, numbers and currency. `om-ET` renders
+ * weekday/month names in Afaan Oromoo, `am-ET` in Amharic, `ar` in Arabic.
+ */
+export const LOCALES: Record<Lang, string> = {
+  en: 'en-GB',
+  am: 'am-ET',
+  om: 'om-ET',
+  fr: 'fr-FR',
+  es: 'es-ES',
+  ar: 'ar-EG',
+}
+
+export function localeFor(lang: Lang) {
+  return LOCALES[lang] ?? 'en-GB'
+}
+
+export function formatDate(
+  value: string | number | Date,
+  lang: Lang,
+  options: Intl.DateTimeFormatOptions = {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }
+) {
+  const date = value instanceof Date ? value : new Date(value)
+  try {
+    return new Intl.DateTimeFormat(localeFor(lang), options).format(date)
+  } catch {
+    return date.toLocaleDateString()
+  }
+}
+
+export function formatTime(
+  value: string | number | Date,
+  lang: Lang,
+  options: Intl.DateTimeFormatOptions = {
+    hour: '2-digit',
+    minute: '2-digit',
+  }
+) {
+  const date = value instanceof Date ? value : new Date(value)
+  try {
+    return new Intl.DateTimeFormat(localeFor(lang), options).format(date)
+  } catch {
+    return date.toLocaleTimeString()
+  }
+}
+
+export function formatNumber(value: number, lang: Lang) {
+  try {
+    return new Intl.NumberFormat(localeFor(lang)).format(value)
+  } catch {
+    return String(value)
+  }
+}
+
 const STORAGE_KEY = 'abki_lang'
 
-function readInitial(): Lang {
+export function isLang(value: unknown): value is Lang {
+  return typeof value === 'string' && LANG_CODES.includes(value as Lang)
+}
+
+export function directionFor(lang: Lang): LangDirection {
+  return LANGS.find((item) => item.code === lang)?.dir ?? 'ltr'
+}
+
+export function nativeName(lang: Lang) {
+  return LANGS.find((item) => item.code === lang)?.native ?? lang
+}
+
+/** `{count}` style placeholders. */
+function interpolate(template: string, vars?: Record<string, string | number>) {
+  if (!vars) return template
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in vars ? String(vars[key]) : match
+  )
+}
+
+export function translate(
+  lang: Lang,
+  key: string,
+  vars?: Record<string, string | number>
+) {
+  const value = DICTS[lang]?.[key] ?? DICTS.en[key] ?? key
+  return interpolate(value, vars)
+}
+
+function readStored(): Lang | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored === 'en' || stored === 'am') return stored
+    return isLang(stored) ? stored : null
   } catch {
-    // localStorage unavailable — fall back to English
+    return null
+  }
+}
+
+/** First supported language the browser asks for, else English. */
+function detectLang(): Lang {
+  const stored = readStored()
+  if (stored) return stored
+  try {
+    const candidates = [navigator.language, ...(navigator.languages ?? [])]
+    for (const tag of candidates) {
+      const base = tag.split('-')[0]
+      if (isLang(base)) return base
+    }
+  } catch {
+    // navigator unavailable (SSR/preview) — English
   }
   return 'en'
+}
+
+function applyDocument(lang: Lang) {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.lang = lang
+  root.dir = directionFor(lang)
 }
 
 type I18nValue = {
   lang: Lang
   setLang: (lang: Lang) => void
-  t: (key: string) => string
+  t: (key: string, vars?: Record<string, string | number>) => string
+  dir: LangDirection
+  isRtl: boolean
 }
 
 const I18nContext = createContext<I18nValue>({
   lang: 'en',
   setLang: () => undefined,
-  t: (key) => key,
+  t: (key, vars) => translate('en', key, vars),
+  dir: 'ltr',
+  isRtl: false,
 })
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(readInitial)
+  const [lang, setLangState] = useState<Lang>(detectLang)
+
+  // Keep <html lang dir> in sync on first paint and on every switch.
+  useEffect(() => {
+    applyDocument(lang)
+  }, [lang])
 
   const setLang = useCallback((next: Lang) => {
+    if (!isLang(next)) return
     setLangState(next)
+    applyDocument(next)
     try {
       localStorage.setItem(STORAGE_KEY, next)
-      document.documentElement.lang = next
     } catch {
-      // ignore storage failures
+      // storage unavailable — the switch still works for this session
     }
   }, [])
 
   const t = useCallback(
-    (key: string) => DICTS[lang][key] ?? DICTS.en[key] ?? key,
+    (key: string, vars?: Record<string, string | number>) =>
+      translate(lang, key, vars),
     [lang]
   )
 
-  const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t])
+  const dir = directionFor(lang)
+  const value = useMemo(
+    () => ({ lang, setLang, t, dir, isRtl: dir === 'rtl' }),
+    [lang, setLang, t, dir]
+  )
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }

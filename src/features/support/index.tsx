@@ -22,6 +22,7 @@ import {
 } from '@/stores/support-store'
 import { subjects } from '@/lib/db'
 import { DEMO_ACCOUNTS } from '@/lib/demo-accounts'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,7 +34,7 @@ import {
   RulesCard,
   type Viewer,
 } from './components'
-import { KIND_META, ROOM_KINDS, ROOM_META } from './lib'
+import { kindMeta, roomMeta, ROOM_KINDS, tips } from './lib'
 
 // `subjects` already carries vocal, coding and language conversation — dedupe so
 // the select never renders two identical options.
@@ -101,7 +102,9 @@ function RoomView({
   const [askOpen, setAskOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(postParam ?? null)
 
-  const meta = ROOM_META[room]
+  const { t } = useI18n()
+  const meta = roomMeta(room, t)
+  const roomTips = tips(room, t)
 
   const roomPosts = useMemo(
     () =>
@@ -175,10 +178,10 @@ function RoomView({
             <Button onClick={() => setAskOpen(true)} className='gap-1.5'>
               <Plus className='size-4' />
               {viewer.isOps
-                ? 'New post'
+                ? t('support.new_post')
                 : room === 'students'
-                  ? 'Ask your circle'
-                  : 'Post to the lounge'}
+                  ? t('support.ask.circle')
+                  : t('support.ask.lounge')}
             </Button>
             {!switcher && (
               <span className='rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft'>
@@ -193,24 +196,27 @@ function RoomView({
         <StatStrip
           items={[
             {
-              label: 'Open posts',
+              label: t('support.stat.open'),
               value: String(openCount),
-              hint: 'Waiting for a reply',
+              hint: t('support.stat.open_hint'),
             },
             {
-              label: 'Answered',
+              label: t('support.stat.answered'),
               value: String(answered),
-              hint: 'Answer accepted',
+              hint: t('support.stat.answered_hint'),
             },
             {
-              label: 'Replies',
+              label: t('support.stat.replies'),
               value: String(responseCount),
-              hint: 'From your circle',
+              hint: t('support.stat.replies_hint'),
             },
             {
-              label: 'Helpful points',
+              label: t('support.stat.points'),
               value: String(points),
-              hint: points > 0 ? 'From other people' : 'Earn by helping',
+              hint:
+                points > 0
+                  ? t('support.stat.points_hint')
+                  : t('support.stat.points_empty'),
             },
           ]}
         />
@@ -224,9 +230,9 @@ function RoomView({
                 <Input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder='Search posts, subjects or names…'
+                  placeholder={t('support.search_placeholder')}
                   className='ps-9'
-                  aria-label='Search support posts'
+                  aria-label={t('support.search_aria')}
                 />
               </div>
               <div className='flex flex-wrap gap-1.5'>
@@ -240,10 +246,10 @@ function RoomView({
                       : 'border-border/70 text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  Everything
+                  {t('support.filter.everything')}
                 </button>
                 {ROOM_KINDS[room].map((option) => {
-                  const optionMeta = KIND_META[option]
+                  const optionMeta = kindMeta(option, t)
                   const Icon = optionMeta.icon
                   return (
                     <button
@@ -272,19 +278,32 @@ function RoomView({
                       : 'border-border/70 text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  <Inbox className='size-3.5' /> No replies yet
+                  <Inbox className='size-3.5' />{' '}
+                  {t('support.filter.unanswered')}
                 </button>
               </div>
               {viewer.isOps && (
                 <div className='flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-2'>
                   <span className='text-[0.68rem] font-semibold tracking-[0.1em] text-muted-foreground uppercase'>
-                    Moderation
+                    {t('support.moderation')}
                   </span>
                   {(
                     [
-                      { id: 'all', label: 'Everything', icon: Inbox },
-                      { id: 'flagged', label: 'Flagged', icon: Flag },
-                      { id: 'hidden', label: 'Hidden', icon: EyeOff },
+                      {
+                        id: 'all',
+                        label: t('support.filter.everything'),
+                        icon: Inbox,
+                      },
+                      {
+                        id: 'flagged',
+                        label: t('support.moderation.flagged'),
+                        icon: Flag,
+                      },
+                      {
+                        id: 'hidden',
+                        label: t('support.moderation.hidden'),
+                        icon: EyeOff,
+                      },
                     ] as const
                   ).map((option) => {
                     const Icon = option.icon
@@ -319,15 +338,15 @@ function RoomView({
                 />
                 <p className='mt-3 font-display text-lg font-semibold'>
                   {moderation === 'flagged'
-                    ? 'Nothing is flagged in this room'
+                    ? t('support.empty_flagged')
                     : moderation === 'hidden'
-                      ? 'Nothing is hidden in this room'
-                      : 'Nothing matches those filters'}
+                      ? t('support.empty_hidden')
+                      : t('support.empty_filter')}
                 </p>
                 <p className='mx-auto mt-1 max-w-sm text-sm text-muted-foreground'>
                   {moderation === 'all'
-                    ? 'Clear the filters, or post the first question — the circle answers fastest in the first hour.'
-                    : 'Switch back to everything to see the full board.'}
+                    ? t('support.empty_filter_sub')
+                    : t('support.empty_mod_sub')}
                 </p>
                 <div className='mt-4 flex flex-wrap justify-center gap-2'>
                   <Button
@@ -339,10 +358,10 @@ function RoomView({
                       setModeration('all')
                     }}
                   >
-                    Clear filters
+                    {t('support.clear_filters')}
                   </Button>
                   <Button onClick={() => setAskOpen(true)} className='gap-1.5'>
-                    <Plus className='size-4' /> Post
+                    <Plus className='size-4' /> {t('support.post')}
                   </Button>
                 </div>
               </div>
@@ -368,12 +387,12 @@ function RoomView({
 
             <div className='rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-soft'>
               <p className='inline-flex items-center gap-1.5 text-sm font-semibold'>
-                <Users className='size-4 text-brand' /> Your posts here
+                <Users className='size-4 text-brand' />{' '}
+                {t('support.your_posts')}
               </p>
               {myPosts.length === 0 ? (
                 <p className='mt-2 text-xs leading-5 text-muted-foreground'>
-                  You have not posted in this room yet. Asking one specific
-                  question usually gets an answer the same day.
+                  {t('support.your_posts_empty')}
                 </p>
               ) : (
                 <ul className='mt-2 space-y-2'>
@@ -389,10 +408,12 @@ function RoomView({
                         </span>
                         <span className='mt-0.5 flex items-center gap-1.5 text-[0.65rem] text-muted-foreground'>
                           <MessageSquare className='size-3' />
-                          {visibleReplies(post.id)} replies ·{' '}
+                          {visibleReplies(post.id)} {t('support.reply_many')} ·{' '}
                           {post.status === 'resolved'
-                            ? 'answered'
-                            : post.status}
+                            ? t('support.status.resolved')
+                            : post.status === 'closed'
+                              ? t('support.status.closed')
+                              : t('support.status.open')}
                         </span>
                       </button>
                     </li>
@@ -405,7 +426,7 @@ function RoomView({
                 className='mt-3 w-full gap-1.5'
                 onClick={() => setAskOpen(true)}
               >
-                <Plus className='size-4' /> New post
+                <Plus className='size-4' /> {t('support.new_post')}
               </Button>
             </div>
 
@@ -413,24 +434,11 @@ function RoomView({
               <p className='inline-flex items-center gap-1.5 text-sm font-semibold'>
                 <Sparkles className='size-4 text-brand' />
                 {room === 'students'
-                  ? 'How to get a good answer'
-                  : 'How to be a good colleague'}
+                  ? t('support.tips_title.students')
+                  : t('support.tips_title.teachers')}
               </p>
               <ul className='mt-2 space-y-1.5 text-xs leading-5 text-muted-foreground'>
-                {(room === 'students'
-                  ? [
-                      'One question per post — mixing topics gets fewer answers.',
-                      'Say what you already tried; it saves a round trip.',
-                      'Mark the answer that helped so the next learner finds it.',
-                      'Thank the person — helpful points build your profile.',
-                    ]
-                  : [
-                      'For cover: date, area, topic and what you hand over.',
-                      'Reply within a few hours — cover cannot wait.',
-                      'New teachers: mentoring is free for your first 90 days.',
-                      'Share materials you own; credit anything borrowed.',
-                    ]
-                ).map((tip) => (
+                {roomTips.map((tip) => (
                   <li key={tip} className='flex items-start gap-1.5'>
                     <ThumbsUp
                       className='mt-0.5 size-3 shrink-0 text-brand/70'
@@ -445,13 +453,13 @@ function RoomView({
             {viewer.isOps && (
               <div className='rounded-[1.5rem] border border-destructive/30 bg-tint-blush/50 p-4'>
                 <p className='inline-flex items-center gap-1.5 text-sm font-semibold text-destructive'>
-                  <Flag className='size-4' /> Moderation
+                  <Flag className='size-4' /> {t('support.moderation')}
                 </p>
                 <p className='mt-1 text-xs leading-5 text-muted-foreground'>
-                  Open any post to flag, hide or close it. Hidden posts stay in
-                  the record but leave the room.{' '}
-                  {roomPosts.filter((post) => post.flagged).length} flagged in
-                  this room.
+                  {t('support.report_note')}{' '}
+                  {t('support.flagged_count', {
+                    count: roomPosts.filter((post) => post.flagged).length,
+                  })}
                 </p>
               </div>
             )}
@@ -482,6 +490,7 @@ function RoomView({
 }
 
 export function SupportPage() {
+  const { t } = useI18n()
   const route = getRouteApi('/_authenticated/support/')
   const navigate = useNavigate()
   const { post: postParam, room: roomParam } = route.useSearch()
@@ -544,7 +553,9 @@ export function SupportPage() {
                 ) : (
                   <HeartHandshake className='size-3.5' />
                 )}
-                {option === 'students' ? 'Students' : 'Teachers'}
+                {option === 'students'
+                  ? t('support.room.students')
+                  : t('support.room.teachers')}
               </button>
             ))}
           </div>

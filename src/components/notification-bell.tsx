@@ -14,6 +14,7 @@ import {
   type Notification,
   type NotificationKind,
 } from '@/stores/notifications-store'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -21,6 +22,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { relativeTime } from '@/features/needs/lib'
 
 const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   booking: CalendarCheck,
@@ -32,19 +34,8 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   system: Info,
 }
 
-function relativeTime(iso: string): string {
-  const diffMs = Date.now() - new Date(iso).getTime()
-  const minutes = Math.floor(diffMs / 60_000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(hours / 24)
-  if (days < 7) return `${days}d ago`
-  return new Date(iso).toLocaleDateString()
-}
-
 function NotificationRow({ item }: { item: Notification }) {
+  const { t } = useI18n()
   const markRead = useNotificationsStore((state) => state.markRead)
   const Icon = KIND_ICON[item.kind]
 
@@ -74,7 +65,7 @@ function NotificationRow({ item }: { item: Notification }) {
             {item.title}
           </span>
           <span className='shrink-0 text-xs text-muted-foreground'>
-            {relativeTime(item.createdAt)}
+            {relativeTime(item.createdAt, t)}
           </span>
         </span>
         <span className='mt-0.5 block text-xs leading-5 text-muted-foreground'>

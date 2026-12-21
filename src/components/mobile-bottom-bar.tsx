@@ -16,6 +16,8 @@ import {
 import { useAuthStore } from '@/stores/auth-store'
 import { useNotificationsStore } from '@/stores/notifications-store'
 import { unreadFor, useThreadsStore } from '@/stores/threads-store'
+import { useI18n } from '@/lib/i18n'
+import { navKeyFor } from '@/lib/nav-keys'
 import { cn } from '@/lib/utils'
 import { MobileMoreSheet } from '@/components/mobile-more-sheet'
 
@@ -56,6 +58,7 @@ const ITEMS: Record<
 
 export function MobileBottomBar() {
   const [open, setOpen] = useState(false)
+  const { t } = useI18n()
   const location = useLocation()
   const role = useAuthStore((s) => {
     const raw = s.auth.user?.role[0]
@@ -71,7 +74,7 @@ export function MobileBottomBar() {
   return (
     <>
       <nav
-        aria-label='Primary'
+        aria-label={t('nav.primary')}
         data-mobile-bar
         className='fixed inset-x-0 bottom-0 z-50 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-[transform,opacity] duration-200 ease-out sm:hidden'
       >
@@ -107,7 +110,9 @@ export function MobileBottomBar() {
                       </span>
                     )}
                   </span>
-                  {item.label}
+                  {navKeyFor(item.label)
+                    ? t(navKeyFor(item.label))
+                    : item.label}
                 </Link>
               </li>
             )
@@ -119,7 +124,7 @@ export function MobileBottomBar() {
               className='flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-[1.1rem] py-2 text-[10px] font-medium text-muted-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.94]'
             >
               <MoreHorizontal className='size-5' />
-              More
+              {t('nav.more')}
             </button>
           </li>
         </ul>

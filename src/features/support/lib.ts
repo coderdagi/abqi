@@ -11,43 +11,43 @@ import type { SupportKind, SupportRoom } from '@/stores/support-store'
 
 export const KIND_META: Record<
   SupportKind,
-  { label: string; icon: LucideIcon; tint: string; hint: string }
+  { labelKey: string; icon: LucideIcon; tint: string; hintKey: string }
 > = {
   question: {
-    label: 'Question',
+    labelKey: 'support.kind.question',
     icon: HelpCircle,
     tint: 'bg-tint-lilac text-brand',
-    hint: 'Ask the people who just sat the same exam.',
+    hintKey: 'support.kind_hint.question',
   },
   buddy: {
-    label: 'Study buddy',
+    labelKey: 'support.kind.buddy',
     icon: Users,
     tint: 'bg-tint-mint text-success',
-    hint: 'Find one person to revise with, online or nearby.',
+    hintKey: 'support.kind_hint.buddy',
   },
   tip: {
-    label: 'Tip that worked',
+    labelKey: 'support.kind.tip',
     icon: Lightbulb,
     tint: 'bg-tint-butter text-warning',
-    hint: 'Share the trick that finally made it click.',
+    hintKey: 'support.kind_hint.tip',
   },
   cover: {
-    label: 'Cover needed',
+    labelKey: 'support.kind.cover',
     icon: CalendarClock,
     tint: 'bg-tint-peach text-on-tint',
-    hint: 'Hand a lesson to a verified colleague.',
+    hintKey: 'support.kind_hint.cover',
   },
   mentor: {
-    label: 'Mentoring',
+    labelKey: 'support.kind.mentor',
     icon: GraduationCap,
     tint: 'bg-tint-sky text-brand',
-    hint: 'Offer or ask for guidance from an experienced teacher.',
+    hintKey: 'support.kind_hint.mentor',
   },
   resource: {
-    label: 'Resource share',
+    labelKey: 'support.kind.resource',
     icon: BookOpenCheck,
     tint: 'bg-tint-blush text-on-tint',
-    hint: 'Templates, rubrics and worksheets that save hours.',
+    hintKey: 'support.kind_hint.resource',
   },
 }
 
@@ -58,27 +58,25 @@ export { ROOM_KINDS } from '@/stores/support-store'
 export const ROOM_META: Record<
   SupportRoom,
   {
-    label: string
-    title: string
-    description: string
-    eyebrow: string
+    labelKey: string
+    titleKey: string
+    descriptionKey: string
+    eyebrowKey: string
     art: 'learning' | 'teaching'
   }
 > = {
   students: {
-    label: 'Students helping students',
-    eyebrow: 'Study circle',
-    title: 'Learn from someone who sat the same exam',
-    description:
-      'Ask a question, find a study buddy or share the trick that made a topic click. Answers come from other learners and from your parent account — never from strangers, and contact details stay off the board.',
+    labelKey: 'support.label.students',
+    eyebrowKey: 'support.eyebrow.students',
+    titleKey: 'support.title.students',
+    descriptionKey: 'support.desc.students',
     art: 'learning',
   },
   teachers: {
-    label: 'Teachers supporting teachers',
-    eyebrow: 'Teacher lounge',
-    title: 'Cover, mentoring and the tricks that save hours',
-    description:
-      'Hand a lesson to a verified colleague when life happens, ask how someone else handles a hard class, share the worksheet that works, or offer mentoring to a new teacher.',
+    labelKey: 'support.label.teachers',
+    eyebrowKey: 'support.eyebrow.teachers',
+    titleKey: 'support.title.teachers',
+    descriptionKey: 'support.desc.teachers',
     art: 'teaching',
   },
 }
@@ -98,47 +96,103 @@ export const STAGE_OPTIONS: Record<SupportRoom, string[]> = {
   teachers: ['Grades 1–6', 'Grades 6–9', 'Grades 9–12', 'All ages'],
 }
 
-export const RULES: Record<SupportRoom, string[]> = {
+export type Translate = (
+  key: string,
+  vars?: Record<string, string | number>
+) => string
+
+/** Canonical English stage values stay in the data; only the label is localised. */
+export const STAGE_KEYS: Record<string, string> = {
+  'Grade 6': 'stage.grade6',
+  'Grade 7': 'stage.grade7',
+  'Grade 8': 'stage.grade8',
+  'Grade 9': 'stage.grade9',
+  'Grade 10': 'stage.grade10',
+  'Grade 11': 'stage.grade11',
+  'Grade 12': 'stage.grade12',
+  University: 'stage.university',
+  'All levels': 'stage.all_levels',
+  'Grades 1–6': 'stage.grades_1_6',
+  'Grades 6–9': 'stage.grades_6_9',
+  'Grades 9–12': 'stage.grades_9_12',
+  'All ages': 'stage.all_ages',
+}
+
+export function stageLabel(stage: string, t: Translate) {
+  const key = STAGE_KEYS[stage]
+  return key ? t(key) : stage
+}
+
+export function kindMeta(kind: SupportKind, t: Translate) {
+  const meta = KIND_META[kind]
+  return {
+    icon: meta.icon,
+    tint: meta.tint,
+    label: t(meta.labelKey),
+    hint: t(meta.hintKey),
+  }
+}
+
+export function roomMeta(room: SupportRoom, t: Translate) {
+  const meta = ROOM_META[room]
+  return {
+    art: meta.art,
+    label: t(meta.labelKey),
+    eyebrow: t(meta.eyebrowKey),
+    title: t(meta.titleKey),
+    description: t(meta.descriptionKey),
+  }
+}
+
+/** Room safety rules, in order. */
+export const RULE_KEYS: Record<SupportRoom, string[]> = {
   students: [
-    'Never post your phone number, address, school name or a photo of yourself.',
-    'Learners under 18 get help with a parent attached to the account.',
-    'Teachers cannot answer in the students room — that is what the request board is for.',
-    'Report anything that feels wrong; ops read every report within the day.',
+    'support.rules.students.1',
+    'support.rules.students.2',
+    'support.rules.students.3',
+    'support.rules.students.4',
   ],
   teachers: [
-    'Cover requests must carry the date, the area and the lesson plan.',
-    'Never move a learner’s payment off-platform — use the booking flow.',
-    'Mentoring is free for new teachers in their first 90 days.',
-    'Share only resources you have the right to share.',
+    'support.rules.teachers.1',
+    'support.rules.teachers.2',
+    'support.rules.teachers.3',
+    'support.rules.teachers.4',
   ],
 }
 
-/** Replies that fit each kind, offered as one-tap composer shortcuts. */
-export const QUICK_REPLIES: Record<SupportKind, string[]> = {
-  question: [
-    'This is what worked for me…',
-    'Here is a way to remember it…',
-    'Ask your teacher about this past-paper question…',
+export function rules(room: SupportRoom, t: Translate) {
+  return RULE_KEYS[room].map((key) => t(key))
+}
+
+/** Board etiquette hints shown in the side rail. */
+export const TIP_KEYS: Record<SupportRoom, string[]> = {
+  students: [
+    'support.tip.students.1',
+    'support.tip.students.2',
+    'support.tip.students.3',
+    'support.tip.students.4',
   ],
-  buddy: [
-    'I would like to join — which time works?',
-    'I can bring the past papers from last year.',
-    'I am in the same grade and free at that time.',
+  teachers: [
+    'support.tip.teachers.1',
+    'support.tip.teachers.2',
+    'support.tip.teachers.3',
+    'support.tip.teachers.4',
   ],
-  tip: [
-    'This worked for me too — thank you for posting it.',
-    'I tried it and it helped with one change…',
-  ],
-  cover: [
-    'I can cover this lesson — send me your notes.',
-    'I am free at that time and teach the same topic.',
-  ],
-  mentor: [
-    'I would like mentoring — where do we start?',
-    'I can offer mentoring in return on exam pacing.',
-  ],
-  resource: [
-    'Yes please — could you share the file?',
-    'I have a version of this that I can add.',
-  ],
+}
+
+export function tips(room: SupportRoom, t: Translate) {
+  return TIP_KEYS[room].map((key) => t(key))
+}
+
+export const QUICK_KEYS: Record<SupportKind, string[]> = {
+  question: ['quick.question.1', 'quick.question.2', 'quick.question.3'],
+  buddy: ['quick.buddy.1', 'quick.buddy.2', 'quick.buddy.3'],
+  tip: ['quick.tip.1', 'quick.tip.2'],
+  cover: ['quick.cover.1', 'quick.cover.2'],
+  mentor: ['quick.mentor.1', 'quick.mentor.2'],
+  resource: ['quick.resource.1', 'quick.resource.2'],
+}
+
+export function quickReplies(kind: SupportKind, t: Translate) {
+  return QUICK_KEYS[kind].map((key) => t(key))
 }

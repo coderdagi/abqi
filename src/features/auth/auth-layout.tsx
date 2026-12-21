@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { Sparkles, Star } from 'lucide-react'
 import { LogoMark } from '@/assets/logo'
+import { useI18n } from '@/lib/i18n'
+import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/theme-toggle'
 
 type AuthLayoutProps = {
@@ -12,9 +14,11 @@ type AuthLayoutProps = {
  * Both themes are first class — the artwork swaps with the theme.
  */
 export function AuthLayout({ children }: AuthLayoutProps) {
+  const { t } = useI18n()
   return (
     <div className='relative grid min-h-svh lg:grid-cols-[1.02fr_1fr]'>
-      <div className='absolute end-4 top-4 z-30 sm:end-6 sm:top-6'>
+      <div className='absolute end-4 top-4 z-30 flex items-center gap-2 sm:end-6 sm:top-6'>
+        <LanguageSwitcher />
         <ThemeToggle />
       </div>
 
@@ -42,16 +46,16 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
           <div className='max-w-sm'>
             <p className='inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/70 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase backdrop-blur'>
-              <Sparkles className='size-3.5 text-brand' /> Tutoring in Ethiopia
+              <Sparkles className='size-3.5 text-brand' />{' '}
+              {t('auth.layout_badge')}
             </p>
             <h2 className='mt-5 font-display text-[2.6rem] leading-[1.05] font-semibold tracking-tight'>
-              Play. Compete.
+              {t('auth.layout_title_1')}
               <br />
-              <span className='text-gradient'>Grow together.</span>
+              <span className='text-gradient'>{t('auth.layout_title_2')}</span>
             </h2>
             <p className='mt-4 text-sm leading-6 text-muted-foreground'>
-              Verified teachers, checked payments and progress you can see after
-              every lesson — online or in person across Addis Ababa.
+              {t('auth.layout_sub')}
             </p>
           </div>
 
@@ -60,10 +64,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
               <Star className='size-4 fill-current' />
             </span>
             <div className='min-w-0 text-xs leading-5'>
-              <p className='font-semibold'>
-                “My daughter finally enjoys maths.”
-              </p>
-              <p className='text-muted-foreground'>Selam · parent of Hana</p>
+              <p className='font-semibold'>{t('auth.quote')}</p>
+              <p className='text-muted-foreground'>{t('auth.quote_by')}</p>
             </div>
           </div>
         </div>

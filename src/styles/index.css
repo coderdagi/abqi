@@ -17,7 +17,8 @@
     /* Default body font (spec §16) — the font-* class from FontProvider
        takes precedence once it mounts. */
     font-family:
-      'Figtree', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
+      'Figtree', 'Noto Sans Ethiopic', 'Noto Sans Arabic', ui-sans-serif,
+      system-ui, sans-serif;
   }
   body {
     @apply min-h-svh w-full bg-background text-foreground has-[div[data-variant='inset']]:bg-sidebar;
@@ -30,6 +31,22 @@
     letter-spacing: -0.025em;
     font-weight: 600;
     text-wrap: balance;
+  }
+
+  /* Arabic and Ge'ez do not benefit from tight Latin tracking — mirror-safe. */
+  html[dir='rtl'] {
+    --tracking-tight: 0em;
+  }
+  html[dir='rtl'] h1,
+  html[dir='rtl'] h2,
+  html[dir='rtl'] h3,
+  html[lang='am'] h1,
+  html[lang='am'] h2,
+  html[lang='am'] h3,
+  html[lang='om'] h1,
+  html[lang='om'] h2,
+  html[lang='om'] h3 {
+    letter-spacing: 0;
   }
 
   ::selection {

@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { useI18n } from '@/lib/i18n'
 import {
   Card,
   CardContent,
@@ -11,24 +12,25 @@ import { AuthLayout } from '../auth-layout'
 import { SignUpForm } from './components/sign-up-form'
 
 export function SignUp() {
+  const { t } = useI18n()
   return (
     <AuthLayout>
       <Card className='w-full max-w-md gap-5 rounded-[1.75rem] border-0 shadow-none glass-panel'>
         <CardHeader className='gap-3'>
           <p className='inline-flex w-fit items-center gap-2 rounded-full bg-tint-mint px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-teal uppercase'>
-            Join Abki
+            {t('auth.join')}
           </p>
           <CardTitle className='font-display text-[2rem] leading-none tracking-tight'>
-            Create an account
+            {t('auth.create_account')}
           </CardTitle>
           <CardDescription>
-            Enter your email and password to create an account. <br />
-            Already have an account?{' '}
+            {t('auth.signup_desc')} <br />
+            {t('auth.already_account')}{' '}
             <Link
               to='/sign-in'
               className='font-semibold text-brand underline-offset-4 hover:underline'
             >
-              Sign In
+              {t('auth.signin')}
             </Link>
           </CardDescription>
         </CardHeader>

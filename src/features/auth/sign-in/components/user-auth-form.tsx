@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
 import { useAuthStore } from '@/stores/auth-store'
 import { DEMO_ACCOUNTS, getDemoAccount } from '@/lib/demo-accounts'
+import { useI18n } from '@/lib/i18n'
 import { sleep, cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -49,6 +50,7 @@ export function UserAuthForm({
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
   const { auth } = useAuthStore()
+  const { t } = useI18n()
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -124,7 +126,7 @@ export function UserAuthForm({
     }
 
     toast.promise(attemptSignIn(data.email, data.password), {
-      loading: 'Signing in...',
+      loading: t('auth.signing_in'),
       success: (result) => {
         setIsLoading(false)
 
@@ -155,7 +157,7 @@ export function UserAuthForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel className='text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase'>
-                Email
+                {t('common.email')}
               </FormLabel>
               <div className='relative'>
                 <Mail className='pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
@@ -178,13 +180,13 @@ export function UserAuthForm({
             <FormItem>
               <div className='flex items-center justify-between'>
                 <FormLabel className='text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase'>
-                  Password
+                  {t('common.password')}
                 </FormLabel>
                 <Link
                   to='/forgot-password'
                   className='text-xs font-medium text-brand hover:underline'
                 >
-                  Forgot password?
+                  {t('auth.forgot')}
                 </Link>
               </div>
               <div className='relative'>
@@ -207,7 +209,7 @@ export function UserAuthForm({
           className='flex w-fit items-center gap-2.5 text-sm text-muted-foreground select-none'
         >
           <Checkbox id='remember-me' defaultChecked />
-          Remember me
+          {t('auth.remember')}
         </label>
 
         <Button
@@ -221,7 +223,7 @@ export function UserAuthForm({
           ) : (
             <UserRound className='size-4 opacity-80' />
           )}
-          Sign in
+          {t('auth.signin')}
           {!isLoading ? (
             <span className='ms-1 grid size-7 place-items-center rounded-full bg-white/20'>
               <ArrowRight className='size-4 transition-transform group-hover:translate-x-0.5' />
@@ -231,7 +233,7 @@ export function UserAuthForm({
 
         <div className='my-1 flex items-center gap-3 text-[0.62rem] font-semibold tracking-[0.18em] text-muted-foreground uppercase'>
           <span className='h-px flex-1 bg-border' />
-          Or continue with
+          {t('auth.or_continue')}
           <span className='h-px flex-1 bg-border' />
         </div>
 
@@ -256,7 +258,8 @@ export function UserAuthForm({
 
         <div className='mt-1 rounded-2xl border border-dashed border-border bg-muted/40 p-3'>
           <p className='mb-2 flex items-center justify-between text-[0.62rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase'>
-            Demo accounts <span className='normal-case'>tap to fill</span>
+            {t('auth.demo')}{' '}
+            <span className='normal-case'>{t('auth.demo_tap')}</span>
           </p>
           <div className='flex flex-wrap gap-1.5'>
             {DEMO_ACCOUNTS.map((account) => (

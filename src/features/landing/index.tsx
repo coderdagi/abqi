@@ -18,6 +18,7 @@ import {
   Video,
 } from 'lucide-react'
 import { LogoMark } from '@/assets/logo'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -27,6 +28,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Faq, Reveal, SectionHeading } from './components'
 import {
@@ -43,12 +45,12 @@ import {
 } from './data'
 
 const navLinks = [
-  { href: '#subjects', label: 'Subjects' },
-  { href: '#teachers', label: 'Teachers' },
-  { href: '#needs', label: 'Requests' },
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#safety', label: 'Safety' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '#subjects', key: 'landing.nav_subjects' },
+  { href: '#teachers', key: 'landing.nav_teachers' },
+  { href: '#needs', key: 'landing.nav_needs' },
+  { href: '#how-it-works', key: 'landing.nav_how' },
+  { href: '#safety', key: 'landing.nav_safety' },
+  { href: '#faq', key: 'landing.nav_faq' },
 ]
 
 const ticker = [
@@ -67,6 +69,7 @@ const ticker = [
 ]
 
 export function LandingPage() {
+  const { t } = useI18n()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -102,7 +105,7 @@ export function LandingPage() {
                 href={link.href}
                 className='rounded-full px-3 py-1.5 whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground'
               >
-                {link.label}
+                {t(link.key)}
               </a>
             ))}
           </div>
@@ -110,11 +113,13 @@ export function LandingPage() {
             <button
               type='button'
               onClick={() => setMenuOpen(true)}
-              aria-label='Open menu'
+              aria-label={t('nav.menu')}
               className='grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:hidden'
             >
               <Menu className='size-5' />
             </button>
+            <LanguageSwitcher compact className='sm:hidden' />
+            <LanguageSwitcher className='hidden sm:inline-flex' />
             <ThemeToggle />
             <Button
               asChild
@@ -122,11 +127,11 @@ export function LandingPage() {
               size='sm'
               className='hidden sm:inline-flex'
             >
-              <Link to='/sign-in'>Sign in</Link>
+              <Link to='/sign-in'>{t('landing.signin')}</Link>
             </Button>
             <Button asChild size='sm' className='px-4'>
               <Link to='/teachers'>
-                Find a teacher <ArrowRight className='size-3.5' />
+                {t('landing.find_teacher')} <ArrowRight className='size-3.5' />
               </Link>
             </Button>
           </div>
@@ -166,15 +171,15 @@ export function LandingPage() {
                 <Star className='size-3.5 fill-warning text-warning' />
                 4.9
                 <span className='font-normal text-muted-foreground'>
-                  · 120+ families in Addis
+                  · {t('landing.rating_families')}
                 </span>
               </span>
             </div>
 
             <h1 className='mt-6 max-w-3xl font-display text-[2.15rem] leading-[1.05] font-semibold tracking-tight sm:text-6xl'>
-              Learn anything, from{' '}
+              {t('landing.hero_1')}{' '}
               <span className='relative inline-block'>
-                <span className='text-gradient'>anyone you trust.</span>
+                <span className='text-gradient'>{t('landing.hero_2')}</span>
                 <svg
                   aria-hidden
                   viewBox='0 0 300 12'
@@ -193,40 +198,39 @@ export function LandingPage() {
             </h1>
 
             <p className='mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8'>
-              School subjects and practical skills — online or in person across
-              Addis Ababa, with teachers who are tested, rated and reviewed by
-              real families.
+              {t('landing.hero_sub')}
             </p>
 
             <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
               <Button asChild size='lg' variant='brand'>
                 <Link to='/teachers'>
-                  Find a teacher <ArrowRight className='size-4' />
+                  {t('landing.find_teacher')} <ArrowRight className='size-4' />
                 </Link>
               </Button>
               <Button asChild size='lg' variant='outline'>
-                <Link to='/sign-up'>Teach on Abki</Link>
+                <Link to='/sign-up'>{t('landing.teach')}</Link>
               </Button>
             </div>
 
             <p className='mt-4 text-sm text-muted-foreground'>
-              Not sure who to pick?{' '}
+              {t('landing.not_sure')}{' '}
               <Link
                 to='/needs'
                 className='font-semibold text-brand underline-offset-4 hover:underline'
               >
-                Post what you want to learn
+                {t('landing.post_request')}
               </Link>{' '}
-              and let teachers approach you.
+              {t('landing.post_request_suffix')}
             </p>
 
             <ul className='mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground'>
               <li className='inline-flex items-center gap-1.5'>
-                <ShieldCheck className='size-4 text-teal' /> ID + exam verified
+                <ShieldCheck className='size-4 text-teal' />{' '}
+                {t('landing.trust_id')}
               </li>
               <li className='inline-flex items-center gap-1.5'>
-                <Receipt className='size-4 text-teal' /> Receipts checked by
-                hand
+                <Receipt className='size-4 text-teal' />{' '}
+                {t('landing.trust_receipt')}
               </li>
               <li className='inline-flex items-center gap-1.5'>
                 <CalendarCheck className='size-4 text-teal' /> Parents get every
@@ -996,12 +1000,10 @@ export function LandingPage() {
               <Sparkles className='size-3.5' /> Start this week
             </span>
             <h2 className='mt-4 font-display text-3xl leading-[1.1] font-semibold tracking-tight sm:text-[2.6rem]'>
-              Ready to start?
+              {t('landing.ready')}
             </h2>
             <p className='mt-3 text-sm leading-6 opacity-80'>
-              Book your first lesson in minutes — or teach on Abki and reach
-              families across Addis Ababa. Free to browse, pay only for the
-              lesson you book.
+              {t('landing.cta_sub')}
             </p>
             <div className='mt-7 flex flex-col gap-3 sm:flex-row'>
               <Button
@@ -1010,7 +1012,7 @@ export function LandingPage() {
                 className='bg-background text-foreground hover:bg-background/90'
               >
                 <Link to='/teachers'>
-                  Find a teacher <ArrowRight className='size-4' />
+                  {t('landing.find_teacher')} <ArrowRight className='size-4' />
                 </Link>
               </Button>
               <Button
@@ -1019,7 +1021,7 @@ export function LandingPage() {
                 variant='outline'
                 className='border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground'
               >
-                <Link to='/sign-up'>Teach on Abki</Link>
+                <Link to='/sign-up'>{t('landing.teach')}</Link>
               </Button>
             </div>
           </div>
@@ -1039,11 +1041,9 @@ export function LandingPage() {
         <SheetContent side='bottom' className='sm:max-w-none'>
           <SheetHeader className='px-1 text-start'>
             <SheetTitle className='font-display text-xl tracking-tight'>
-              Explore Abki
+              {t('landing.explore')}
             </SheetTitle>
-            <SheetDescription>
-              Jump to a section, or start with the teacher list.
-            </SheetDescription>
+            <SheetDescription>{t('landing.explore_sub')}</SheetDescription>
           </SheetHeader>
           <nav className='grid gap-1.5 px-1'>
             {navLinks.map((link) => (
@@ -1053,7 +1053,7 @@ export function LandingPage() {
                 onClick={() => setMenuOpen(false)}
                 className='flex min-h-12 items-center justify-between rounded-[1rem] border border-border/60 bg-card px-4 text-sm font-medium shadow-soft transition-colors active:bg-muted'
               >
-                {link.label}
+                {t(link.key)}
                 <ArrowRight className='size-4 text-muted-foreground' />
               </a>
             ))}
@@ -1061,7 +1061,7 @@ export function LandingPage() {
           <div className='mt-3 grid gap-2 px-1'>
             <Button asChild variant='outline' className='h-12'>
               <Link to='/sign-in' onClick={() => setMenuOpen(false)}>
-                Sign in
+                {t('landing.signin')}
               </Link>
             </Button>
             <Button asChild variant='brand' className='h-12'>
@@ -1130,7 +1130,9 @@ export function LandingPage() {
             </div>
           ))}
           <div>
-            <h3 className='text-sm font-semibold'>Legal</h3>
+            <h3 className='text-sm font-semibold'>
+              {t('landing.footer_legal')}
+            </h3>
             <ul className='mt-3 space-y-2 text-sm text-muted-foreground'>
               <li>
                 <a
@@ -1153,7 +1155,7 @@ export function LandingPage() {
         </div>
         <div className='border-t border-border/70'>
           <p className='mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6 lg:px-8'>
-            © 2026 Abki · Addis Ababa, Ethiopia
+            © 2026 Abki · Addis Ababa, Ethiopia · {t('landing.footer_rights')}
           </p>
         </div>
       </footer>

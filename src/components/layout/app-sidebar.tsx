@@ -1,5 +1,8 @@
 import { useAuthStore } from '@/stores/auth-store'
 import { getDemoAccount } from '@/lib/demo-accounts'
+import { useI18n } from '@/lib/i18n'
+// import { AppTitle } from './app-title'
+import { useSidebarData } from '@/lib/nav-keys'
 import { visibleForRole, type Role } from '@/lib/permissions'
 import { useLayout } from '@/context/layout-provider'
 import {
@@ -9,8 +12,8 @@ import {
   SidebarHeader,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/theme-toggle'
-// import { AppTitle } from './app-title'
 import { sidebarData } from './data/sidebar-data'
 import { NavGroup } from './nav-group'
 import { NavUser } from './nav-user'
@@ -38,6 +41,8 @@ function filterItems(items: NavItem[], role: Role | undefined): NavItem[] {
 export function AppSidebar() {
   const { collapsible, variant } = useLayout()
   const { auth } = useAuthStore()
+  const localised = useSidebarData()
+  const { t } = useI18n()
 
   const signedIn = auth.user
   const role = signedIn?.role[0] as Role | undefined
@@ -52,7 +57,7 @@ export function AppSidebar() {
       }
     : sidebarData.user
 
-  const navGroups = sidebarData.navGroups
+  const navGroups = localised.navGroups
     .filter((group) => visibleForRole(role, group.roles))
     .map((group) => ({ ...group, items: filterItems(group.items, role) }))
     .filter((group) => group.items.length > 0)
@@ -72,11 +77,22 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <div className='hidden items-center justify-between gap-2 px-2 pb-1 group-data-[collapsible=icon]:hidden'>
-          <span className='text-[0.65rem] font-semibold tracking-[0.16em] text-sidebar-foreground/55 uppercase'>
-            Theme
-          </span>
-          <ThemeToggle className='size-8' />
+        <div className='grid gap-1.5 px-2 pb-1 group-data-[collapsible=icon]:hidden'>
+          <div className='flex items-center justify-between gap-2'>
+            <span className='text-[0.65rem] font-semibold tracking-[0.16em] text-sidebar-foreground/55 uppercase'>
+              {t('common.language')}
+            </span>
+            <LanguageSwitcher
+              compact
+              className='size-8 border-0 bg-transparent shadow-none'
+            />
+          </div>
+          <div className='flex items-center justify-between gap-2'>
+            <span className='text-[0.65rem] font-semibold tracking-[0.16em] text-sidebar-foreground/55 uppercase'>
+              {t('common.theme')}
+            </span>
+            <ThemeToggle className='size-8' />
+          </div>
         </div>
         <SidebarSponsors />
         <NavUser user={navUser} />

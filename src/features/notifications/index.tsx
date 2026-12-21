@@ -15,19 +15,21 @@ import {
   type Notification,
   type NotificationKind,
 } from '@/stores/notifications-store'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHero } from '@/components/dashboard/page-hero'
+import { relativeTime } from '@/features/needs/lib'
 
-const KIND_LABEL: Record<NotificationKind, string> = {
-  booking: 'Booking',
-  payment: 'Payment',
-  lesson: 'Lesson',
-  payout: 'Payout',
-  need: 'Request',
-  support: 'Support',
-  system: 'System',
+const KIND_KEY: Record<NotificationKind, string> = {
+  booking: 'notify.kind.booking',
+  payment: 'notify.kind.payment',
+  lesson: 'notify.kind.lesson',
+  payout: 'notify.kind.payout',
+  need: 'notify.kind.need',
+  support: 'notify.kind.support',
+  system: 'notify.kind.system',
 }
 
 const KIND_ICON: Record<NotificationKind, typeof Bell> = {
@@ -40,18 +42,6 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   system: Info,
 }
 
-function relativeTime(iso: string): string {
-  const diffMs = Date.now() - new Date(iso).getTime()
-  const minutes = Math.floor(diffMs / 60_000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(hours / 24)
-  if (days < 7) return `${days}d ago`
-  return new Date(iso).toLocaleDateString()
-}
-
 function NotificationCard({
   item,
   onMarkRead,
@@ -59,6 +49,7 @@ function NotificationCard({
   item: Notification
   onMarkRead: (id: string) => void
 }) {
+  const { t } = useI18n()
   const Icon = KIND_ICON[item.kind]
 
   return (
@@ -90,17 +81,17 @@ function NotificationCard({
                 : 'bg-tint-mint text-success'
             )}
           >
-            {item.read ? 'Read' : 'Unread'}
+            {item.read ? t('notify.read') : t('notify.unread')}
           </span>
           <span className='rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground'>
-            {KIND_LABEL[item.kind]}
+            {t(KIND_KEY[item.kind])}
           </span>
         </div>
         <p className='mt-1 text-sm leading-6 text-muted-foreground'>
           {item.body}
         </p>
         <p className='mt-1 text-xs text-muted-foreground'>
-          {relativeTime(item.createdAt)}
+          {relativeTime(item.createdAt, t)}
         </p>
       </div>
 
@@ -111,7 +102,7 @@ function NotificationCard({
           className='w-full sm:w-auto'
           onClick={() => onMarkRead(item.id)}
         >
-          Mark read
+          {t('notify.mark_read')}
         </Button>
       )}
     </article>
@@ -119,6 +110,7 @@ function NotificationCard({
 }
 
 export function NotificationsPage() {
+  const { t } = useI18n()
   const notifications = useNotificationsStore((state) => state.notifications)
   const unreadCount = useNotificationsStore((state) => state.unreadCount)
   const markRead = useNotificationsStore((state) => state.markRead)
@@ -130,12 +122,12 @@ export function NotificationsPage() {
 
   function handleMarkRead(id: string) {
     markRead(id)
-    toast.success('Notification marked as read (preview)')
+    toast.success(t('notify.marked_toast'))
   }
 
   function handleMarkAllRead() {
     markAllRead()
-    toast.success('All notifications marked as read (preview)')
+    toast.success(t('notify.marked_all_toast'))
   }
 
   return (
@@ -144,14 +136,13 @@ export function NotificationsPage() {
         <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
-              Notifications
+              {t('notify.eyebrow')}
             </p>
             <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
-              Your updates in one place
+              {t('notify.title')}
             </h1>
             <p className='mt-1 text-sm text-muted-foreground'>
-              Bookings, payments, lessons, payouts and system updates — all in
-              one feed.
+              {t('notify.sub')}
             </p>
           </div>
           <Button
@@ -160,7 +151,7 @@ export function NotificationsPage() {
             disabled={unreadCount === 0}
             onClick={handleMarkAllRead}
           >
-            Mark all read
+            {t('notify.mark_all')}
           </Button>
         </div>
       </PageHero>
@@ -172,13 +163,13 @@ export function NotificationsPage() {
         >
           <TabsList className='flex h-auto w-full flex-wrap justify-start gap-1'>
             <TabsTrigger value='all' className='gap-1'>
-              All
+              {t('common.all')}
               <span className='rounded-full bg-background/70 px-1.5 text-xs'>
                 {notifications.length}
               </span>
             </TabsTrigger>
             <TabsTrigger value='unread' className='gap-1'>
-              Unread
+              {t('notify.unread')}
               <span className='rounded-full bg-background/70 px-1.5 text-xs'>
                 {unread.length}
               </span>
@@ -189,9 +180,9 @@ export function NotificationsPage() {
             {notifications.length === 0 ? (
               <div className='rounded-2xl border bg-card p-10 text-center'>
                 <Bell className='mx-auto size-8 text-muted-foreground' />
-                <p className='mt-3 font-medium'>No notifications yet</p>
+                <p className='mt-3 font-medium'>{t('notify.empty')}</p>
                 <p className='mt-1 text-sm text-muted-foreground'>
-                  Updates about your lessons and payments will show up here.
+                  {t('notify.empty_sub')}
                 </p>
               </div>
             ) : (
@@ -211,9 +202,9 @@ export function NotificationsPage() {
             {unread.length === 0 ? (
               <div className='rounded-2xl border bg-card p-10 text-center'>
                 <Bell className='mx-auto size-8 text-muted-foreground' />
-                <p className='mt-3 font-medium'>You're all caught up</p>
+                <p className='mt-3 font-medium'>{t('notify.caught_up')}</p>
                 <p className='mt-1 text-sm text-muted-foreground'>
-                  There are no unread notifications right now.
+                  {t('notify.caught_up_sub')}
                 </p>
               </div>
             ) : (
@@ -231,7 +222,7 @@ export function NotificationsPage() {
         </Tabs>
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          {t('common.sample_data')}
         </p>
       </main>
     </>
