@@ -742,4 +742,32 @@ export const en: Record<string, string> = {
   'landing.faq7_q': 'Can I get a refund?',
   'landing.faq7_a':
     'Yes — if a lesson is cancelled before it starts, or a teacher does not join, the refund is processed to the original payment method and tracked in your payments page.',
+  'install.title': 'Get the Abki app',
+  'install.subtitle':
+    'Full-screen, your lesson links one tap away, and it opens without the browser.',
+  'install.cta': 'Install',
+  'install.how': 'How to install',
+  'install.later': 'Not now',
+  'install.sheet_title': 'Add Abki to your home screen',
+  'install.sheet_sub': 'A few seconds — no app store, no download.',
+  'install.ios_earlier_safari':
+    'Open this page in Safari first — Chrome, Firefox and Edge on iPhone cannot add apps to the home screen.',
+  'install.ios_share':
+    'Tap the Share button in the Safari toolbar (the square with an arrow).',
+  'install.ios_add': 'Scroll down the menu and choose “Add to Home Screen”.',
+  'install.ios_confirm':
+    'Tap Add. Abki appears on your home screen and opens full-screen.',
+  'install.android_install':
+    'Tap Install below, then confirm the browser prompt.',
+  'install.android_menu':
+    'Or open the ⋮ menu in Chrome and choose “Install app”.',
+  'install.android_confirm':
+    'Confirm and Abki lands on your home screen — no app store needed.',
+  'install.desktop_address':
+    'Click the install icon at the right end of the address bar.',
+  'install.desktop_menu': 'Or open the browser menu and choose “Install Abki”.',
+  'install.inapp':
+    'This browser cannot install apps. Open abki.app in Safari or Chrome, then install from there.',
+  'install.note': 'Works on iPhone, iPad, Android, Windows, Mac and Linux.',
+  'install.menu_row': 'Install the app',
 }

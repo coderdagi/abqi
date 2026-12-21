@@ -33,6 +33,57 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "/images/brand/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Find a teacher",
+      "short_name": "Teachers",
+      "url": "/teachers",
+      "icons": [
+        {
+          "src": "/images/brand/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Post a learning request",
+      "short_name": "Requests",
+      "url": "/needs",
+      "icons": [
+        {
+          "src": "/images/brand/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "My lessons",
+      "short_name": "Dashboard",
+      "url": "/dashboard",
+      "icons": [
+        {
+          "src": "/images/brand/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

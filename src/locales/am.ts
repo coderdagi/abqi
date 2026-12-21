@@ -687,4 +687,25 @@ export const am: Record<string, string> = {
   'landing.faq7_q': 'ተመላሽ ገንዘብ ማግኘት እችላለሁ?',
   'landing.faq7_a':
     'አዎ — ትምህርት ከመጀመሩ በፊት ከተሰረዘ ወይም መምህሩ ካልተገኘ፣ ተመላሹ ወደ ዋናው የክፍያ መንገድ ተመልሶ በክፍያ ገጽዎ ይከታተላል።',
+  'install.title': 'የአብኪ መተግበሪያን ያግኙ',
+  'install.subtitle': 'ሙሉ ስክሪን፣ የትምህርት አገናኞችዎ በአንድ ንክኪ፣ ያለ አሳሽ ይከፈታል።',
+  'install.cta': 'ጫን',
+  'install.how': 'እንዴት እንደሚጫን',
+  'install.later': 'አሁን አይደለም',
+  'install.sheet_title': 'አብኪን በመነሻ ስክሪንዎ ላይ ያክሉ',
+  'install.sheet_sub': 'ጥቂት ሰከንዶች ብቻ — የመተግበሪያ መደብር አያስፈልግም፣ ማውረድም የለም።',
+  'install.ios_earlier_safari':
+    'መጀመሪያ ይህን ገጽ በSafari ይክፈቱ — በiPhone ላይ Chrome፣ Firefox እና Edge መተግበሪያ ወደ መነሻ ስክሪን ማከል አይችሉም።',
+  'install.ios_share': 'በSafari የመሳሪያ አሞሌ ውስጥ የShare አዝራሩን (ካሬውን ከቀስት ጋር) ይንኩ።',
+  'install.ios_add': 'ወደታች ወርደው “Add to Home Screen” ይምረጡ።',
+  'install.ios_confirm': 'Add ን ይንኩ። አብኪ በመነሻ ስክሪንዎ ላይ ይታያል እና ሙሉ ስክሪን ይከፈታል።',
+  'install.android_install': 'ከታች “ጫን” ን ይንኩ፣ ከዚያ የአሳሹን ጥያቄ ያረጋግጡ።',
+  'install.android_menu': 'ወይም በChrome ውስጥ የ⋮ ምናሌውን ከፍተው “Install app” ይምረጡ።',
+  'install.android_confirm': 'ያረጋግጡ — አብኪ በመነሻ ስክሪንዎ ላይ ይገኛል፣ መደብር አያስፈልግም።',
+  'install.desktop_address': 'በአድራሻ አሞሌው ቀኝ ጫፍ ያለውን የመጫኛ አዶ ይጫኑ።',
+  'install.desktop_menu': 'ወይም የአሳሽ ምናሌውን ከፍተው “Install Abki” ይምረጡ።',
+  'install.inapp':
+    'ይህ አሳሽ መተግበሪያ መጫን አይችልም። abki.app ን በSafari ወይም በChrome ይክፈቱ፣ ከዚያ ይጫኑ።',
+  'install.note': 'በiPhone፣ iPad፣ Android፣ Windows፣ Mac እና Linux ላይ ይሰራል።',
+  'install.menu_row': 'መተግበሪያውን ጫን',
 }

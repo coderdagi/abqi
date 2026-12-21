@@ -755,4 +755,35 @@ export const fr: Record<string, string> = {
   'landing.faq7_q': 'Puis-je être remboursé ?',
   'landing.faq7_a':
     'Oui — si un cours est annulé avant de commencer, ou si un professeur ne vient pas, le remboursement est effectué sur le moyen de paiement d’origine et suivi dans votre page de paiements.',
+  'install.title': 'Installez l’application Abki',
+  'install.subtitle':
+    'Plein écran, vos liens de cours à un toucher, et elle s’ouvre sans navigateur.',
+  'install.cta': 'Installer',
+  'install.how': 'Comment installer',
+  'install.later': 'Plus tard',
+  'install.sheet_title': 'Ajoutez Abki à votre écran d’accueil',
+  'install.sheet_sub': 'Quelques secondes — sans store, sans téléchargement.',
+  'install.ios_earlier_safari':
+    'Ouvrez d’abord cette page dans Safari — sur iPhone, Chrome, Firefox et Edge ne peuvent pas ajouter d’app à l’écran d’accueil.',
+  'install.ios_share':
+    'Touchez le bouton Partager dans la barre de Safari (le carré avec une flèche).',
+  'install.ios_add':
+    'Faites défiler le menu et choisissez « Sur l’écran d’accueil ».',
+  'install.ios_confirm':
+    'Touchez Ajouter. Abki apparaît sur votre écran d’accueil et s’ouvre en plein écran.',
+  'install.android_install':
+    'Touchez Installer ci-dessous, puis confirmez dans le navigateur.',
+  'install.android_menu':
+    'Ou ouvrez le menu ⋮ de Chrome et choisissez « Installer l’application ».',
+  'install.android_confirm':
+    'Confirmez : Abki rejoint votre écran d’accueil, sans store.',
+  'install.desktop_address':
+    'Cliquez sur l’icône d’installation à droite de la barre d’adresse.',
+  'install.desktop_menu':
+    'Ou ouvrez le menu du navigateur et choisissez « Installer Abki ».',
+  'install.inapp':
+    'Ce navigateur ne peut pas installer d’application. Ouvrez abki.app dans Safari ou Chrome, puis installez depuis là.',
+  'install.note':
+    'Fonctionne sur iPhone, iPad, Android, Windows, Mac et Linux.',
+  'install.menu_row': 'Installer l’application',
 }

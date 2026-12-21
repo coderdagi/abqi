@@ -752,4 +752,35 @@ export const om: Record<string, string> = {
   'landing.faq7_q': "Maallaqa deebisuu nan argachuu danda'aa?",
   'landing.faq7_a':
     "Eeyyee — barnoonni osoo hin jalqabin yoo haqame, yookaan barsiisaan yoo hin dhufne, maallaqni karaa kaffaltii jalqabaatti deebi'ee fuula kaffaltii kee irratti hordofama.",
+  'install.title': 'Appii Abki fidaa',
+  'install.subtitle':
+    'Skiriinii guutuu, liinkiin barnootaa tuqii tokkotti, osoo browser hin barbaachisin banama.',
+  'install.cta': 'Maxxansi',
+  'install.how': 'Akkamitti maxxanfamuu',
+  'install.later': 'Amma hin barbaadu',
+  'install.sheet_title': 'Abki fuula jalqabaa irratti dabali',
+  'install.sheet_sub':
+    'Sekondii muraasa qofa — suuqii appii hin barbaachisu, buufannaan hin jiru.',
+  'install.ios_earlier_safari':
+    "Duraan fuula kana Safariitti bani — iPhone irratti Chrome, Firefox fi Edge appii fuula jalqabaatti dabaluu hin danda'an.",
+  'install.ios_share':
+    'Giraaba meeshaa Safari irra jiru keessatti qabduu Share (sikweerii xiyya wajjin) tuqi.',
+  'install.ios_add': 'Menu gadii buusiitii “Add to Home Screen” filadhu.',
+  'install.ios_confirm':
+    "Add tuqi. Abki fuula jalqabaa keetirratti mul'atee skiriinii guutuun banama.",
+  'install.android_install':
+    'Gadii “Maxxansi” tuqi, sana booda mirkaneessa browserii mirkaneessi.',
+  'install.android_menu':
+    'Yookaan Chrome keessatti menu ⋮ baniitii “Install app” filadhu.',
+  'install.android_confirm':
+    'Mirkaneessi — Abki fuula jalqabaa keetirratti argama, suuqii hin barbaachisu.',
+  'install.desktop_address':
+    'Adeemsa teessoo qarqara mirgaa irra jiru qabduu maxxansaa tuqi.',
+  'install.desktop_menu':
+    'Yookaan menu browserii baniitii “Install Abki” filadhu.',
+  'install.inapp':
+    "Browseriin kun appii maxxansuu hin danda'u. abki.app Safari yookaan Chrome keessatti baniitii sana booda maxxansi.",
+  'install.note':
+    'iPhone, iPad, Android, Windows, Mac fi Linux irratti hojjeta.',
+  'install.menu_row': 'Appii maxxansi',
 }

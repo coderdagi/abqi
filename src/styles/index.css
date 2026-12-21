@@ -241,6 +241,14 @@
   }
 }
 
+/* The install card rides above the app's phone bottom bar when one is mounted,
+   and sits on the safe area when it is not (public pages). */
+@media (max-width: 639px) {
+  body:has([data-mobile-bar]) .install-prompt {
+    margin-bottom: 4.75rem;
+  }
+}
+
 /* Hide the floating bottom bar while a field has the keyboard open. */
 @media (max-width: 639px) {
   body:has(input:focus, textarea:focus, [data-slot='select-trigger']:focus)

@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   Check,
   Clock3,
+  Download,
   MapPin,
   Megaphone,
   Receipt,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react'
 import { LogoMark } from '@/assets/logo'
 import { useI18n } from '@/lib/i18n'
+import { openInstallSteps } from '@/lib/pwa'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -1157,6 +1159,16 @@ export function LandingPage() {
             ))}
           </nav>
           <div className='mt-3 grid gap-2 px-1'>
+            <Button
+              variant='soft'
+              className='h-12 justify-start px-4'
+              onClick={() => {
+                setMenuOpen(false)
+                openInstallSteps()
+              }}
+            >
+              <Download className='size-4' /> {t('install.menu_row')}
+            </Button>
             <Button asChild variant='outline' className='h-12'>
               <Link to='/sign-in' onClick={() => setMenuOpen(false)}>
                 {t('landing.signin')}
@@ -1226,6 +1238,14 @@ export function LandingPage() {
                 </span>
               ))}
             </div>
+            <button
+              type='button'
+              onClick={openInstallSteps}
+              className='mt-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-border/70 bg-card px-3.5 py-1.5 text-[0.78rem] font-semibold text-foreground shadow-soft transition-colors hover:bg-muted active:bg-muted'
+            >
+              <Download className='size-3.5 text-brand' />
+              {t('install.menu_row')}
+            </button>
           </div>
           {footerColumns.map((column) => (
             <div key={column.titleKey}>

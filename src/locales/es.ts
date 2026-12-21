@@ -746,4 +746,33 @@ export const es: Record<string, string> = {
   'landing.faq7_q': '¿Puedo obtener un reembolso?',
   'landing.faq7_a':
     'Sí: si una clase se cancela antes de empezar o el profesor no aparece, el reembolso va al método de pago original y se sigue en tu página de pagos.',
+  'install.title': 'Instala la app de Abki',
+  'install.subtitle':
+    'Pantalla completa, tus enlaces de clase a un toque y se abre sin navegador.',
+  'install.cta': 'Instalar',
+  'install.how': 'Cómo instalar',
+  'install.later': 'Ahora no',
+  'install.sheet_title': 'Añade Abki a tu pantalla de inicio',
+  'install.sheet_sub': 'Son unos segundos: sin tienda de apps ni descargas.',
+  'install.ios_earlier_safari':
+    'Abre esta página en Safari primero: en iPhone, Chrome, Firefox y Edge no pueden añadir apps a la pantalla de inicio.',
+  'install.ios_share':
+    'Toca el botón Compartir en la barra de Safari (el cuadrado con una flecha).',
+  'install.ios_add':
+    'Desplázate por el menú y elige «Añadir a pantalla de inicio».',
+  'install.ios_confirm':
+    'Toca Añadir. Abki aparece en tu pantalla de inicio y se abre a pantalla completa.',
+  'install.android_install': 'Toca Instalar abajo y confirma en el navegador.',
+  'install.android_menu':
+    'O abre el menú ⋮ de Chrome y elige «Instalar aplicación».',
+  'install.android_confirm':
+    'Confirma: Abki queda en tu pantalla de inicio, sin tienda.',
+  'install.desktop_address':
+    'Haz clic en el icono de instalación al final de la barra de direcciones.',
+  'install.desktop_menu':
+    'O abre el menú del navegador y elige «Instalar Abki».',
+  'install.inapp':
+    'Este navegador no puede instalar aplicaciones. Abre abki.app en Safari o Chrome y instala desde ahí.',
+  'install.note': 'Funciona en iPhone, iPad, Android, Windows, Mac y Linux.',
+  'install.menu_row': 'Instalar la app',
 }
