@@ -134,7 +134,7 @@ export const om: Record<string, string> = {
   'landing.post_request_suffix': 'barsiisotaan si bira dhufan.',
   'landing.ready': 'Eegaluuf qophii dha?',
   'landing.cta_sub':
-    'Herrega bilisaa uumii har’a barnoota jalqabaa kee qabadhu.',
+    'DaQiiqaa muraasa keessatti barnoota jalqabaa kee qabadhu — yookaan Abki irratti barsiisiitii maatii Addii Abaabaa keessatti argadhu. Sakatta’uun bilisa; kan kaffaltu barnoota qabsiifteef qofa.',
   'landing.footer_legal': 'Seeraa',
   'landing.footer_rights': 'Mirgi seeraan eegame.',
   'settings.display.title': 'Agarsiisa',
@@ -203,7 +203,7 @@ export const om: Record<string, string> = {
   'support.eyebrow.teachers': 'Iddoo barsiisotaa',
   'support.title.students': 'Qormaata sana qormaate nama irraa baradhu',
   'support.desc.students':
-    'Gaaffii gaafadhu, hiriyyaa qo’annoo barbaadi yookaan gorsa mata duree ifa godhe qoodi. Deebiin barattoota biraa irraa dhufa — nama hin beekamne irraa miti, odeeffannoon quunnamtii gabatee irra hin mul’atu.',
+    'Gaaffii gaafadhu, hiriyyaa qo’annoo argadhu yookaan tooftaa mata duree tokko ifa godhe qoodi. Deebiin barattoota biroo fi herrega maatii kee irraa dhufa — namoota hin beekamne irraa gonkumaa miti, odeeffannoon quunnamtii gabatee irra hin mul’atu.',
   'support.title.teachers': 'Uwwisa, gorsaa fi gorsa sa’aatii qusatu',
   'support.desc.teachers':
     'Yeroo jiruu kee tuqe barnoota barsiisaa mirkanaa’eef kenni, namni biraa kutaa ulfaataa akkamitti akka geggeessu gaafadhu, waraqaa hojii hojjetu qoodi, yookaan barsiisaa haaraaf gorsaa ta’i.',

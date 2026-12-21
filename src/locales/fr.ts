@@ -134,7 +134,8 @@ export const fr: Record<string, string> = {
   'landing.post_request': 'Publiez ce que vous voulez apprendre',
   'landing.post_request_suffix': 'et laissez les professeurs venir vers vous.',
   'landing.ready': 'Prêt à commencer ?',
-  'landing.cta_sub': 'Créez un compte gratuit et réservez votre premier cours.',
+  'landing.cta_sub':
+    'Réservez votre premier cours en quelques minutes — ou enseignez sur Abki et touchez des familles à Addis-Abeba. Navigation gratuite, vous payez seulement le cours réservé.',
   'landing.footer_legal': 'Mentions légales',
   'landing.footer_rights': 'Tous droits réservés.',
   'settings.display.title': 'Affichage',
@@ -201,7 +202,7 @@ export const fr: Record<string, string> = {
   'support.title.students':
     'Apprenez avec quelqu’un qui a passé le même examen',
   'support.desc.students':
-    'Posez une question, trouvez un binôme ou partagez l’astuce qui a tout débloqué. Les réponses viennent d’autres élèves — jamais d’inconnus — et les coordonnées restent hors du tableau.',
+    'Posez une question, trouvez un binôme d’étude ou partagez l’astuce qui a tout débloqué. Les réponses viennent d’autres élèves et du compte parent — jamais d’inconnus, et aucune coordonnée n’apparaît sur le tableau.',
   'support.title.teachers':
     'Remplacement, mentorat et astuces qui font gagner des heures',
   'support.desc.teachers':

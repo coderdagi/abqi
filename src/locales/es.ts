@@ -133,7 +133,8 @@ export const es: Record<string, string> = {
   'landing.post_request': 'Publica lo que quieres aprender',
   'landing.post_request_suffix': 'y deja que los profesores te contacten.',
   'landing.ready': '¿Listo para empezar?',
-  'landing.cta_sub': 'Crea una cuenta gratis y reserva tu primera clase hoy.',
+  'landing.cta_sub':
+    'Reserva tu primera clase en minutos — o enseña en Abki y llega a familias de Addis Abeba. Explorar es gratis; pagas solo la clase que reservas.',
   'landing.footer_legal': 'Legal',
   'landing.footer_rights': 'Todos los derechos reservados.',
   'settings.display.title': 'Pantalla',
@@ -199,7 +200,7 @@ export const es: Record<string, string> = {
   'support.eyebrow.teachers': 'Sala de profesores',
   'support.title.students': 'Aprende de alguien que hizo el mismo examen',
   'support.desc.students':
-    'Haz una pregunta, encuentra un compañero de estudio o comparte el truco que lo hizo clic. Las respuestas vienen de otros alumnos — nunca de desconocidos — y los datos de contacto quedan fuera del tablero.',
+    'Haz una pregunta, encuentra un compañero de estudio o comparte el truco que aclaró un tema. Las respuestas vienen de otros alumnos y de la cuenta de tu familia — nunca de desconocidos, y los datos de contacto no aparecen en el tablero.',
   'support.title.teachers': 'Cobertura, mentoría y trucos que ahorran horas',
   'support.desc.teachers':
     'Deja una clase a un colega verificado cuando la vida se complica, pregunta cómo manejar una clase difícil, comparte la ficha que funciona u ofrece mentoría a un docente nuevo.',

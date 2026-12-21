@@ -133,7 +133,8 @@ export const am: Record<string, string> = {
   'landing.post_request': 'የሚፈልጉትን ይጻፉ',
   'landing.post_request_suffix': 'መምህራን እንዲቀርቡልዎ ያድርጉ።',
   'landing.ready': 'ለመጀመር ዝግጁ ነዎት?',
-  'landing.cta_sub': 'ነጻ አካውንት ከፍተው ዛሬ የመጀመሪያ ትምህርትዎን ይያዙ።',
+  'landing.cta_sub':
+    'በደቂቃዎች ውስጥ የመጀመሪያ ትምህርትዎን ይያዙ — ወይም በአብኪ ያስተምሩ እና በአዲስ አበባ ያሉ ቤተሰቦችን ያግኙ። ማሰስ ነጻ ነው፤ የሚከፍሉት ለሚያስይዙት ትምህርት ብቻ ነው።',
   'landing.footer_legal': 'ህጋዊ',
   'landing.footer_rights': 'መብቱ በህግ የተጠበቀ ነው።',
   'settings.display.title': 'ማሳያ',
@@ -196,7 +197,7 @@ export const am: Record<string, string> = {
   'support.eyebrow.teachers': 'የመምህራን ማዕድ',
   'support.title.students': 'ተመሳሳዩን ፈተና ከፈተነ ሰው ተማር',
   'support.desc.students':
-    'ጥያቄ ይጠይቁ፣ የጥናት ጓደኛ ያግኙ ወይም ርዕሱን ያገራውን ምክር ያጋሩ። መልሶች ከሌሎች ተማሪዎች ይመጣሉ — ከማያውቁ ሰዎች አይደለም፤ የመገናኛ መረጃም በሰሌዳው ላይ አይታይም።',
+    'ጥያቄ ይጠይቁ፣ የጥናት ጓደኛ ያግኙ ወይም ርዕስን ያስረዳውን ዘዴ ያጋሩ። መልሶች ከሌሎች ተማሪዎችና ከወላጅ አካውንትዎ ይመጣሉ — ከማያውቋቸው ሰዎች ፈጽሞ አይደለም፤ የመገኛ መረጃም በሰሌዳው ላይ አይታየም።',
   'support.title.teachers': 'ሽፋን፣ አማካሪነትና ሰዓት የሚቆጥቡ ምክሮች',
   'support.desc.teachers':
     'ህይወት ሲያስቸግር ትምህርትን ለተረጋገጠ ባልደረባ ያስረክቡ፣ ሌላው አስቸጋሪ ክፍልን እንዴት እንደሚያስተናግድ ይጠይቁ፣ የሰራውን ሉህ ያጋሩ ወይም ለአዲስ መምህር አማካሪነት ይስጡ።',

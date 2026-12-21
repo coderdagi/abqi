@@ -133,7 +133,8 @@ export const en: Record<string, string> = {
   'landing.post_request': 'Post what you want to learn',
   'landing.post_request_suffix': 'and let teachers approach you.',
   'landing.ready': 'Ready to start?',
-  'landing.cta_sub': 'Create a free account and book your first lesson today.',
+  'landing.cta_sub':
+    'Book your first lesson in minutes — or teach on Abki and reach families across Addis Ababa. Free to browse, pay only for the lesson you book.',
   'landing.footer_legal': 'Legal',
   'landing.footer_rights': 'All rights reserved.',
   'settings.display.title': 'Display',
@@ -200,7 +201,7 @@ export const en: Record<string, string> = {
   'support.eyebrow.teachers': 'Teacher lounge',
   'support.title.students': 'Learn from someone who sat the same exam',
   'support.desc.students':
-    'Ask a question, find a study buddy or share the trick that made a topic click. Answers come from other learners — never strangers, and contact details stay off the board.',
+    'Ask a question, find a study buddy or share the trick that made a topic click. Answers come from other learners and from your parent account — never from strangers, and contact details stay off the board.',
   'support.title.teachers': 'Cover, mentoring and the tricks that save hours',
   'support.desc.teachers':
     'Hand a lesson to a verified colleague when life happens, ask how someone else handles a hard class, share the worksheet that works, or offer mentoring to a new teacher.',

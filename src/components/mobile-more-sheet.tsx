@@ -12,6 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { LanguageSwitcher } from '@/components/language-switcher'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
@@ -74,10 +75,10 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
         >
           <SheetHeader className='border-b border-border px-4 py-4'>
             <SheetTitle className='flex items-center justify-between text-base'>
-              <span>Menu</span>
+              <span>{t('nav.menu')}</span>
               <button
                 type='button'
-                aria-label='Close menu'
+                aria-label={t('common.close')}
                 onClick={() => onOpenChange(false)}
                 className='grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
               >
@@ -140,6 +141,12 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
           </nav>
 
           <div className='border-t border-border px-2 py-3'>
+            <div className='flex items-center justify-between gap-2 px-2 pb-2'>
+              <span className='text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase'>
+                {t('common.language')}
+              </span>
+              <LanguageSwitcher />
+            </div>
             <Link
               to='/settings'
               onClick={() => onOpenChange(false)}
