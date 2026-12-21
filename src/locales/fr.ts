@@ -545,4 +545,165 @@ export const fr: Record<string, string> = {
   'help.safety_note':
     'Les signalements de sécurité sont traités le jour même, même hors horaires.',
   'help.location': 'Addis-Abeba · 6 langues d’interface',
+  'landing.sec_subjects_eyebrow': 'Matières et compétences',
+  'landing.sec_subjects_title': 'Vingt matières, une seule sélection.',
+  'landing.sec_subjects_desc':
+    'Scolaire, compétences, loisirs, motivation, psychologie et développement personnel — choisissez une matière et voyez qui est libre cette semaine.',
+  'landing.sec_subjects_cta': 'Voir tous les professeurs',
+  'landing.sec_teachers_eyebrow': 'Professeurs vérifiés',
+  'landing.sec_teachers_title': 'De vrais professeurs, de vrais avis.',
+  'landing.sec_teachers_desc':
+    'Chaque fiche montre la matière, le quartier, le format et le prix par cours — sans frais cachés ni coordonnées verrouillées.',
+  'landing.sec_teachers_cta': 'Voir tous les professeurs',
+  'landing.sec_how_eyebrow': 'Comment ça marche',
+  'landing.sec_how_title':
+    'Un parcours plus clair, de la première recherche aux progrès réguliers.',
+  'landing.sec_how_desc':
+    'Trois étapes, chacune avec une règle appliquée par la plateforme — personne n’attend ni ne devine.',
+  'landing.sec_needs_eyebrow': 'Demandes des élèves',
+  'landing.sec_needs_title': 'Pas trouvé le bon professeur ? Demandez-en un.',
+  'landing.sec_needs_desc':
+    'Dites ce que vous voulez apprendre — « un professeur de chant », « mécanique de 11e », « guitare pour un enfant de 10 ans ». Les professeurs vérifiés vous envoient un prix, un premier créneau et leur plan. Vous comparez et choisissez.',
+  'landing.sec_needs_cta': 'Publiez ce que vous voulez apprendre',
+  'landing.sec_needs_cta2': 'Parcourir les professeurs',
+  'landing.sec_needs_note':
+    'Publication gratuite · la plupart reçoivent une première réponse sous 24 h.',
+  'landing.sec_workspace_eyebrow': 'Un espace unique',
+  'landing.sec_workspace_title': 'Tout l’après-cours au même endroit.',
+  'landing.sec_workspace_desc':
+    'Liens de cours, notes, devoirs, présence, reçus et progrès sur la même chronologie — pour l’élève, le parent et le professeur.',
+  'landing.sec_roles_eyebrow': 'Pensé pour chaque rôle',
+  'landing.sec_roles_title': 'Quatre tableaux de bord, une plateforme.',
+  'landing.sec_roles_desc':
+    'Élèves, parents, professeurs et équipe d’exploitation ont les écrans qu’il faut — et ne voient jamais ceux des autres.',
+  'landing.sec_voices_eyebrow': 'Familles et tuteurs',
+  'landing.sec_voices_title': 'Ce qu’on en dit après le premier mois.',
+  'landing.sec_safety_eyebrow': 'La sécurité d’abord',
+  'landing.sec_safety_title':
+    'Pensé pour les élèves de tout âge — et les parents derrière eux.',
+  'landing.sec_safety_desc':
+    'Cinq règles appliquées avant, pendant et après chaque cours.',
+  'landing.sec_faq_eyebrow': 'Bonnes questions',
+  'landing.sec_faq_title':
+    'Ce que les familles demandent avant le premier cours.',
+  'landing.sec_faq_cta': 'Centre d’aide',
+  'landing.next_lesson': 'Prochain cours confirmé',
+  'landing.attendance': 'Présence',
+  'landing.view_profile': 'Voir le profil',
+  'landing.per_lesson_price': '{price} ETB / cours',
+  'landing.reviews_count': '{count} avis',
+  'landing.join_class': 'Rejoindre',
+  'landing.stat.rating': 'Note moyenne des cours',
+  'landing.stat.teachers': 'Professeurs vérifiés',
+  'landing.stat.receipt': 'Délai de vérification du reçu',
+  'landing.stat.reply': 'Délai de réponse du professeur',
+  'landing.proof.1_title': 'Professeurs testés',
+  'landing.proof.1_copy':
+    'Chaque professeur passe un contrôle d’identité et un examen de matière avant sa première réservation.',
+  'landing.proof.2_title': 'Paiements vérifiés à la main',
+  'landing.proof.2_copy':
+    'Transférez, téléversez le reçu, et un administrateur le compare au relevé du compte.',
+  'landing.proof.3_title': 'Des progrès visibles',
+  'landing.proof.3_copy':
+    'Présence, notes, devoirs et évaluations apparaissent sur le profil après chaque cours.',
+  'landing.step.1_title': 'Trouver un professeur',
+  'landing.step.1_copy':
+    'Filtrez par matière, quartier, en ligne ou en présentiel et prix jusqu’à trouver la bonne personne.',
+  'landing.step.2_title': 'Réserver et payer',
+  'landing.step.2_copy':
+    'Le professeur répond sous 24 h. Payez sous 24 h — le reçu est vérifié sous 12 h.',
+  'landing.step.3_title': 'Apprendre en sécurité',
+  'landing.step.3_copy':
+    'Le lien du cours apparaît après confirmation. Notes et fiche suivent chaque cours.',
+  'landing.role.learners': 'Élèves',
+  'landing.role.learners_copy':
+    'Réservez, rejoignez le cours en un geste, gardez notes et devoirs au même endroit.',
+  'landing.role.parents': 'Parents',
+  'landing.role.parents_copy':
+    'Comptes enfants, consentement, paiements, présence et tous les liens de cours.',
+  'landing.role.teachers': 'Professeurs',
+  'landing.role.teachers_copy':
+    'Demandes, planning hebdomadaire, supports, revenus et versements dans un tableau de bord.',
+  'landing.role.ops': 'Exploitation',
+  'landing.role.ops_copy':
+    'Vérification des professeurs, contrôle des reçus, réclamations, signalements et piste d’audit.',
+  'landing.safety.1_title': 'Consentement parental pour les enfants',
+  'landing.safety.1_copy':
+    'Un parent approuve le compte et chaque réservation des élèves de moins de 18 ans.',
+  'landing.safety.2_title': 'Un adulte à proximité',
+  'landing.safety.2_copy':
+    'Pour les cours en présentiel avec des enfants, un adulte reste dans la maison ou à proximité.',
+  'landing.safety.3_title': 'Pas d’enregistrement sans accord',
+  'landing.safety.3_copy':
+    'Aucun cours n’est enregistré sans l’accord préalable de tous.',
+  'landing.safety.4_title': 'Pas de discussion publique',
+  'landing.safety.4_copy':
+    'Les conversations restent privées entre élève, professeur et parent.',
+  'landing.safety.5_title': 'Jamais de publicité',
+  'landing.safety.5_copy':
+    'Abki n’affiche aucune publicité — les familles naviguent sereinement.',
+  'landing.voice.1_quote':
+    'J’ai trouvé un professeur de maths à Bole en une soirée. Le reçu a été vérifié le lendemain matin et le lien du cours est arrivé avant l’école.',
+  'landing.voice.1_role': 'Parent d’un élève de 8e',
+  'landing.voice.2_quote':
+    'Le professeur a répondu à ma demande en 40 minutes. Notes et fiche étaient dans mes documents après le cours — sans relance.',
+  'landing.voice.2_role': 'Élève de 11e',
+  'landing.voice.3_quote':
+    'En tant que tuteur, je vois la demande, l’état du paiement et ma semaine au même endroit. Les versements arrivent à temps et les frais sont clairs.',
+  'landing.voice.3_role': 'Tuteur d’anglais et de psychologie',
+  'landing.footer.product': 'Produit',
+  'landing.footer.help': 'Aide',
+  'landing.footer.find_teachers': 'Trouver des professeurs',
+  'landing.footer.requests': 'Demandes de cours',
+  'landing.footer.signin': 'Se connecter',
+  'landing.footer.teach': 'Enseigner sur Abki',
+  'landing.footer.help_center': 'Centre d’aide',
+  'landing.footer.report': 'Signaler un problème',
+  'landing.terms': 'Conditions',
+  'landing.privacy': 'Confidentialité',
+  'landing.brand_line':
+    'Cours et formations en Éthiopie — professeurs vérifiés, paiements contrôlés, progrès visibles.',
+  'landing.subjects_math': 'Mathématiques',
+  'landing.subjects_physics': 'Physique',
+  'landing.subjects_chemistry': 'Chimie',
+  'landing.subjects_biology': 'Biologie',
+  'landing.subjects_english': 'Anglais',
+  'landing.subjects_guitar': 'Guitare',
+  'landing.subjects_music': 'Théorie musicale',
+  'landing.subjects_science': 'Sciences et devoirs',
+  'landing.format_both': 'En ligne et en présentiel',
+  'landing.format_online': 'En ligne',
+  'landing.badge_exam': 'Prépa examen',
+  'landing.badge_conversation': 'Conversation',
+  'landing.badge_lab': 'Notes de labo',
+  'landing.area_bole': 'Bole',
+  'landing.area_kazanchis': 'Kazanchis',
+  'landing.area_piassa': 'Piassa',
+  'landing.teacher_one': 'professeur',
+  'landing.teacher_many': 'professeurs',
+  'landing.need.1_title': 'Publiez une fois — gratuit',
+  'landing.need.1_copy':
+    'Matière, niveau, budget, quartier et horaires possibles.',
+  'landing.need.2_title': 'Les professeurs vous contactent',
+  'landing.need.2_copy':
+    'Chaque proposition porte un prix, un premier créneau et un plan.',
+  'landing.need.3_title': 'Choisissez, apprenez, évaluez',
+  'landing.need.3_copy':
+    'Acceptez un professeur, puis notez le cours pour aider les autres à choisir.',
+  'landing.workspace.1':
+    'Le lien du cours n’apparaît qu’après confirmation du paiement.',
+  'landing.workspace.2':
+    'Notes et fiche arrivent dans vos documents après chaque cours.',
+  'landing.workspace.3':
+    'Présence et évaluations construisent automatiquement la page de progrès.',
+  'landing.workspace.4':
+    'Les parents voient les mêmes réservations, paiements et reçus.',
+  'landing.workspace_cta': 'Explorer la démo',
+  'landing.from_price': 'À partir de 300 ETB',
+  'landing.per_lesson_checked': 'par cours · vérifié',
+  'landing.city_addis': 'Addis-Abeba',
+  'landing.in_person': 'En présentiel',
+  'landing.subjects_homework': 'Aide aux devoirs',
+  'landing.subjects_psychology': 'Psychologie',
+  'landing.subjects_exam': 'Prépa examen',
 }

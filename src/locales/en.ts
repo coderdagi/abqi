@@ -535,4 +535,164 @@ export const en: Record<string, string> = {
   'help.safety_note':
     'Safety reports are handled the same day, even outside these hours.',
   'help.location': 'Addis Ababa · 6 interface languages',
+  'landing.sec_subjects_eyebrow': 'Subjects & skills',
+  'landing.sec_subjects_title': 'Twenty subjects, one shortlist.',
+  'landing.sec_subjects_desc':
+    'Academics, skills, hobbies, motivation, psychology and personal development — pick a subject and see who is free this week.',
+  'landing.sec_subjects_cta': 'Browse all teachers',
+  'landing.sec_teachers_eyebrow': 'Verified teachers',
+  'landing.sec_teachers_title': 'Real teachers, with real reviews.',
+  'landing.sec_teachers_desc':
+    'Every card shows the subject, the area, the format and the price per lesson — no hidden fees, no locked contact details.',
+  'landing.sec_teachers_cta': 'See all teachers',
+  'landing.sec_how_eyebrow': 'How it works',
+  'landing.sec_how_title':
+    'A clearer path from first search to steady progress.',
+  'landing.sec_how_desc':
+    'Three steps, each with a rule the platform enforces for you — so nobody is left waiting or guessing.',
+  'landing.sec_needs_eyebrow': 'Student needs',
+  'landing.sec_needs_title': 'Can’t find the right teacher? Ask for one.',
+  'landing.sec_needs_desc':
+    'Say what you want to learn — “a vocal teacher”, “grade 11 mechanics”, “guitar for a 10-year-old”. Verified teachers who teach it send you a price, a first slot and their plan. You compare the approaches and choose.',
+  'landing.sec_needs_cta': 'Post what you want to learn',
+  'landing.sec_needs_cta2': 'Browse teachers instead',
+  'landing.sec_needs_note':
+    'Free to post · most learners get their first approach within 24 hours.',
+  'landing.sec_workspace_eyebrow': 'One workspace',
+  'landing.sec_workspace_title': 'Everything after the lesson, in one place.',
+  'landing.sec_workspace_desc':
+    'Class links, notes, homework, attendance, receipts and progress land on the same timeline — for the learner, the parent and the teacher.',
+  'landing.sec_roles_eyebrow': 'Built for every role',
+  'landing.sec_roles_title': 'Four dashboards, one platform.',
+  'landing.sec_roles_desc':
+    'Learners, parents, teachers and the operations team each get the screens they need — and never see anyone else’s.',
+  'landing.sec_voices_eyebrow': 'Families & tutors',
+  'landing.sec_voices_title': 'What people say after the first month.',
+  'landing.sec_safety_eyebrow': 'Safety first',
+  'landing.sec_safety_title':
+    'Built for learners of every age — and the parents behind them.',
+  'landing.sec_safety_desc':
+    'Five rules the platform enforces before, during and after every lesson.',
+  'landing.sec_faq_eyebrow': 'Good questions',
+  'landing.sec_faq_title': 'The things families ask before the first lesson.',
+  'landing.sec_faq_cta': 'Help center',
+  'landing.next_lesson': 'Next lesson confirmed',
+  'landing.attendance': 'Attendance',
+  'landing.view_profile': 'View profile',
+  'landing.per_lesson_price': 'ETB {price} / lesson',
+  'landing.reviews_count': '{count} reviews',
+  'landing.join_class': 'Join',
+  'landing.stat.rating': 'Average lesson rating',
+  'landing.stat.teachers': 'Verified teachers',
+  'landing.stat.receipt': 'Receipt check target',
+  'landing.stat.reply': 'Teacher reply window',
+  'landing.proof.1_title': 'Tested teachers',
+  'landing.proof.1_copy':
+    'Every teacher passes an ID check and a subject exam before their first booking.',
+  'landing.proof.2_title': 'Payments checked by hand',
+  'landing.proof.2_copy':
+    'Transfer, upload the receipt, and an admin compares it with the account statement.',
+  'landing.proof.3_title': 'Progress you can see',
+  'landing.proof.3_copy':
+    'Attendance, notes, homework and ratings land on the profile after each lesson.',
+  'landing.step.1_title': 'Find a teacher',
+  'landing.step.1_copy':
+    'Filter by subject, area, online or in person, and price until the right match appears.',
+  'landing.step.2_title': 'Book & pay',
+  'landing.step.2_copy':
+    'The teacher answers within 24 hours. Pay within 24 hours — the receipt is checked within 12.',
+  'landing.step.3_title': 'Learn safely',
+  'landing.step.3_copy':
+    'The class link appears after confirmation. Notes and a worksheet follow every lesson.',
+  'landing.role.learners': 'Learners',
+  'landing.role.learners_copy':
+    'Book lessons, join class from one tap, keep notes and homework in one place.',
+  'landing.role.parents': 'Parents',
+  'landing.role.parents_copy':
+    'Children accounts, consent, payments, attendance and every class link.',
+  'landing.role.teachers': 'Teachers',
+  'landing.role.teachers_copy':
+    'Requests, weekly schedule, materials, earnings and payouts in one dashboard.',
+  'landing.role.ops': 'Operations',
+  'landing.role.ops_copy':
+    'Teacher verification, receipt checks, ride claims, reports and audit trail.',
+  'landing.safety.1_title': 'Parent consent for children',
+  'landing.safety.1_copy':
+    'A parent approves the account and every booking for under-18 learners.',
+  'landing.safety.2_title': 'An adult nearby',
+  'landing.safety.2_copy':
+    'For in-person lessons with children, an adult stays in the house or nearby.',
+  'landing.safety.3_title': 'No recording without consent',
+  'landing.safety.3_copy':
+    'No lesson is recorded unless everyone in the room agrees first.',
+  'landing.safety.4_title': 'No public chat',
+  'landing.safety.4_copy':
+    'Conversations stay private between learner, teacher and parent.',
+  'landing.safety.5_title': 'No ads, ever',
+  'landing.safety.5_copy':
+    'Abki shows no ads — families browse and book in peace.',
+  'landing.voice.1_quote':
+    'I found a maths teacher in Bole in one evening. The receipt was checked the next morning and the class link arrived before school.',
+  'landing.voice.1_role': 'Parent of a Grade 8 learner',
+  'landing.voice.2_quote':
+    'The teacher answered my request in 40 minutes. Notes and the worksheet were in my documents after the lesson — no chasing.',
+  'landing.voice.2_role': 'Grade 11 learner',
+  'landing.voice.3_quote':
+    'As a tutor I see the request, the payment status and my week in one place. Payouts land on time and the fees are clear.',
+  'landing.voice.3_role': 'English & psychology tutor',
+  'landing.footer.product': 'Product',
+  'landing.footer.help': 'Help',
+  'landing.footer.find_teachers': 'Find teachers',
+  'landing.footer.requests': 'Learning requests',
+  'landing.footer.signin': 'Sign in',
+  'landing.footer.teach': 'Teach on Abki',
+  'landing.footer.help_center': 'Help center',
+  'landing.footer.report': 'Report a problem',
+  'landing.terms': 'Terms',
+  'landing.privacy': 'Privacy',
+  'landing.brand_line':
+    'Tutoring & training in Ethiopia — verified teachers, checked payments, progress you can see.',
+  'landing.subjects_math': 'Mathematics',
+  'landing.subjects_physics': 'Physics',
+  'landing.subjects_chemistry': 'Chemistry',
+  'landing.subjects_biology': 'Biology',
+  'landing.subjects_english': 'English',
+  'landing.subjects_guitar': 'Guitar',
+  'landing.subjects_music': 'Music theory',
+  'landing.subjects_science': 'Science & homework',
+  'landing.format_both': 'Online & in person',
+  'landing.format_online': 'Online',
+  'landing.badge_exam': 'Exam prep',
+  'landing.badge_conversation': 'Conversation',
+  'landing.badge_lab': 'Lab notes',
+  'landing.area_bole': 'Bole',
+  'landing.area_kazanchis': 'Kazanchis',
+  'landing.area_piassa': 'Piassa',
+  'landing.teacher_one': 'teacher',
+  'landing.teacher_many': 'teachers',
+  'landing.need.1_title': 'Post once — free',
+  'landing.need.1_copy':
+    'Subject, level, budget, area and the times you can learn.',
+  'landing.need.2_title': 'Teachers approach you',
+  'landing.need.2_copy':
+    'Each approach carries a price, a first slot and their plan.',
+  'landing.need.3_title': 'Choose, learn, review',
+  'landing.need.3_copy':
+    'Accept one teacher, then rate the lesson so others choose well.',
+  'landing.workspace.1':
+    'Class link appears only after the payment is confirmed.',
+  'landing.workspace.2':
+    'Notes and a worksheet arrive in documents after every lesson.',
+  'landing.workspace.3':
+    'Attendance and ratings build the progress page automatically.',
+  'landing.workspace.4':
+    'Parents see the same bookings, payments and receipts.',
+  'landing.workspace_cta': 'Explore the demo',
+  'landing.from_price': 'From ETB 300',
+  'landing.per_lesson_checked': 'per lesson · checked',
+  'landing.city_addis': 'Addis Ababa',
+  'landing.in_person': 'In person',
+  'landing.subjects_homework': 'Homework help',
+  'landing.subjects_psychology': 'Psychology',
+  'landing.subjects_exam': 'Exam prep',
 }

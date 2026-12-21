@@ -32,15 +32,19 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Faq, Reveal, SectionHeading } from './components'
 import {
+  areaLabel,
+  badgeLabel,
   faqs,
   featuredTeachers,
   footerColumns,
+  formatLabel,
   proofPoints,
   roles,
   safetyRules,
   stats,
   steps,
   subjectCards,
+  subjectLabel,
   testimonials,
 } from './data'
 
@@ -257,15 +261,17 @@ export function LandingPage() {
                 <span className='grid size-7 place-items-center rounded-full bg-tint-mint text-success'>
                   <CalendarCheck className='size-4' />
                 </span>
-                Next lesson confirmed
+                {t('landing.next_lesson')}
               </p>
               <p className='mt-1 ps-9 text-xs text-muted-foreground'>
-                Mathematics · Today 4:00 PM
+                {t('landing.subjects_math')} · {t('messages.today')} 4:00 PM
               </p>
             </div>
 
             <div className='absolute -end-2 -top-5 hidden rounded-2xl border border-border/70 bg-card/95 px-3.5 py-3 shadow-float backdrop-blur md:block'>
-              <p className='text-[0.7rem] text-muted-foreground'>Attendance</p>
+              <p className='text-[0.7rem] text-muted-foreground'>
+                {t('landing.attendance')}
+              </p>
               <p className='mt-0.5 font-display text-xl font-semibold'>92%</p>
               <div className='mt-1.5 h-1 w-20 rounded-full bg-muted'>
                 <div className='h-full w-[92%] rounded-full bg-success' />
@@ -280,7 +286,7 @@ export function LandingPage() {
                 className='size-7 rounded-full object-cover'
               />
               <span className='text-[0.7rem] font-semibold'>
-                Verified teacher
+                {t('support.verified_teacher')}
               </span>
               <BadgeCheck className='size-4 text-brand' />
             </div>
@@ -291,23 +297,26 @@ export function LandingPage() {
       {/* ── Subject ticker ───────────────────────────────────────── */}
       <div className='mt-6 overflow-hidden border-y border-border/60 bg-card/40 marquee-mask py-3'>
         <div className='flex w-max animate-marquee items-center gap-3'>
-          {[...ticker, ...ticker].map((item, index) => (
-            <span
-              key={`${item}-${index}`}
-              className='inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground shadow-soft'
-            >
-              <Sparkles className='size-3 text-brand' />
-              {item}
-            </span>
-          ))}
+          {[...ticker, ...ticker].map((item, index) => {
+            const label = subjectLabel(item, t)
+            return (
+              <span
+                key={`${item}-${index}`}
+                className='inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground shadow-soft'
+              >
+                <Sparkles className='size-3 text-brand' />
+                {label}
+              </span>
+            )
+          })}
         </div>
       </div>
 
       {/* ── Stats ────────────────────────────────────────────────── */}
       <section className='mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8'>
         <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-          {stats.map(([value, label], index) => (
-            <Reveal key={label} delay={index * 70}>
+          {stats.map(([value, labelKey], index) => (
+            <Reveal key={labelKey} delay={index * 70}>
               <div
                 className={cn(
                   'h-full rounded-[1.5rem] p-5 text-on-tint',
@@ -323,7 +332,7 @@ export function LandingPage() {
                   {value}
                 </dt>
                 <dd className='mt-1 text-xs leading-5 text-on-tint-muted'>
-                  {label}
+                  {t(labelKey)}
                 </dd>
               </div>
             </Reveal>
@@ -334,8 +343,8 @@ export function LandingPage() {
       {/* ── Proof points ─────────────────────────────────────────── */}
       <section className='mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8'>
         <div className='grid gap-4 sm:grid-cols-3'>
-          {proofPoints.map(({ icon: Icon, title, copy, tint }, index) => (
-            <Reveal key={title} delay={index * 80}>
+          {proofPoints.map(({ icon: Icon, titleKey, copyKey, tint }, index) => (
+            <Reveal key={titleKey} delay={index * 80}>
               <div className='flex h-full gap-4 rounded-[1.5rem] border border-border/70 bg-card p-5 shadow-soft transition-shadow hover:shadow-card'>
                 <span
                   className={cn(
@@ -346,9 +355,9 @@ export function LandingPage() {
                   <Icon className='size-5' />
                 </span>
                 <div>
-                  <h3 className='font-display font-semibold'>{title}</h3>
+                  <h3 className='font-display font-semibold'>{t(titleKey)}</h3>
                   <p className='mt-1 text-sm leading-6 text-muted-foreground'>
-                    {copy}
+                    {t(copyKey)}
                   </p>
                 </div>
               </div>
@@ -363,13 +372,14 @@ export function LandingPage() {
         className='mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 lg:px-8'
       >
         <SectionHeading
-          eyebrow='Subjects & skills'
-          title='Twenty subjects, one shortlist.'
-          description='Academics, skills, hobbies, motivation, psychology and personal development — pick a subject and see who is free this week.'
+          eyebrow={t('landing.sec_subjects_eyebrow')}
+          title={t('landing.sec_subjects_title')}
+          description={t('landing.sec_subjects_desc')}
           actions={
             <Button asChild variant='outline'>
               <Link to='/teachers'>
-                Browse all teachers <ArrowRight className='size-4' />
+                {t('landing.sec_subjects_cta')}{' '}
+                <ArrowRight className='size-4' />
               </Link>
             </Button>
           }
@@ -402,11 +412,13 @@ export function LandingPage() {
                 <div className='flex items-end justify-between gap-2 px-1.5 pt-3 pb-1'>
                   <div>
                     <p className='font-display text-sm leading-tight font-semibold tracking-tight'>
-                      {card.name}
+                      {subjectLabel(card.name, t)}
                     </p>
                     <p className='mt-0.5 text-xs text-muted-foreground'>
                       {card.teachers}{' '}
-                      {card.teachers === 1 ? 'teacher' : 'teachers'}
+                      {card.teachers === 1
+                        ? t('landing.teacher_one')
+                        : t('landing.teacher_many')}
                     </p>
                   </div>
                   <span className='grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground'>
@@ -426,13 +438,14 @@ export function LandingPage() {
       >
         <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
           <SectionHeading
-            eyebrow='Verified teachers'
-            title='Real teachers, with real reviews.'
-            description='Every card shows the subject, the area, the format and the price per lesson — no hidden fees, no locked contact details.'
+            eyebrow={t('landing.sec_teachers_eyebrow')}
+            title={t('landing.sec_teachers_title')}
+            description={t('landing.sec_teachers_desc')}
             actions={
               <Button asChild>
                 <Link to='/teachers'>
-                  See all teachers <ArrowRight className='size-4' />
+                  {t('landing.sec_teachers_cta')}{' '}
+                  <ArrowRight className='size-4' />
                 </Link>
               </Button>
             }
@@ -453,7 +466,7 @@ export function LandingPage() {
                       <BadgeCheck className='size-3.5 text-brand' /> ID verified
                     </span>
                     <span className='absolute end-3 top-3 rounded-full bg-primary px-2.5 py-1 text-[0.7rem] font-semibold text-primary-foreground'>
-                      {teacher.badge}
+                      {badgeLabel(teacher.badge, t)}
                     </span>
                   </div>
                   <div className='flex flex-1 flex-col p-5'>
@@ -463,7 +476,7 @@ export function LandingPage() {
                           {teacher.name}
                         </h3>
                         <p className='mt-0.5 text-sm text-muted-foreground'>
-                          {teacher.subject}
+                          {subjectLabel(teacher.subject, t)}
                         </p>
                       </div>
                       <span className='inline-flex shrink-0 items-center gap-1 rounded-full bg-tint-butter px-2.5 py-1 text-xs font-semibold text-warning'>
@@ -474,28 +487,31 @@ export function LandingPage() {
 
                     <div className='mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground'>
                       <span className='inline-flex items-center gap-1.5'>
-                        <MapPin className='size-3.5' /> {teacher.area}
+                        <MapPin className='size-3.5' />{' '}
+                        {areaLabel(teacher.area, t)}
                       </span>
                       <span className='inline-flex items-center gap-1.5'>
-                        <Video className='size-3.5' /> {teacher.format}
+                        <Video className='size-3.5' />{' '}
+                        {formatLabel(teacher.format, t)}
                       </span>
                     </div>
 
                     <div className='mt-4 flex items-center justify-between gap-2 border-t border-border/60 pt-4'>
                       <p className='text-sm'>
                         <span className='font-display text-lg font-semibold'>
-                          ETB {teacher.priceEtb}
+                          {t('landing.per_lesson_price', {
+                            price: teacher.priceEtb,
+                          })}
                         </span>
-                        <span className='text-muted-foreground'> / lesson</span>
                       </p>
                       <span className='text-xs text-muted-foreground'>
-                        {teacher.reviews} reviews
+                        {t('landing.reviews_count', { count: teacher.reviews })}
                       </span>
                     </div>
 
                     <Button asChild variant='soft' className='mt-4 w-full'>
                       <Link to='/teachers' search={{ teacher: teacher.id }}>
-                        View profile
+                        {t('landing.view_profile')}
                       </Link>
                     </Button>
                   </div>
@@ -512,9 +528,9 @@ export function LandingPage() {
         className='mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 sm:py-14 lg:px-8'
       >
         <SectionHeading
-          eyebrow='How it works'
-          title='A clearer path from first search to steady progress.'
-          description='Three steps, each with a rule the platform enforces for you — so nobody is left waiting or guessing.'
+          eyebrow={t('landing.sec_how_eyebrow')}
+          title={t('landing.sec_how_title')}
+          description={t('landing.sec_how_desc')}
         />
 
         <div className='relative mt-10 grid gap-4 sm:grid-cols-3'>
@@ -526,7 +542,7 @@ export function LandingPage() {
           {steps.map((step, index) => {
             const Icon = step.icon
             return (
-              <Reveal key={step.title} delay={index * 90}>
+              <Reveal key={step.titleKey} delay={index * 90}>
                 <div
                   className={cn(
                     'relative h-full overflow-hidden rounded-[1.75rem] p-6',
@@ -542,11 +558,11 @@ export function LandingPage() {
                     </span>
                   </div>
                   <h3 className='mt-6 font-display text-xl font-semibold text-on-tint'>
-                    {step.title}
+                    {t(step.titleKey)}
                   </h3>
                   <div className='mt-4 h-1 w-12 rounded-full bg-on-tint/30' />
                   <p className='mt-4 text-sm leading-6 text-on-tint-muted'>
-                    {step.copy}
+                    {t(step.copyKey)}
                   </p>
                 </div>
               </Reveal>
@@ -572,44 +588,44 @@ export function LandingPage() {
             <div className='relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-10'>
               <div>
                 <p className='inline-flex items-center gap-2 rounded-full bg-highlight/90 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-[#14131a] uppercase'>
-                  <Megaphone className='size-3.5' /> Student needs
+                  <Megaphone className='size-3.5' />{' '}
+                  {t('landing.sec_needs_eyebrow')}
                 </p>
                 <h2 className='mt-4 font-display text-[1.9rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.4rem]'>
-                  Can’t find the right teacher? Ask for one.
+                  {t('landing.sec_needs_title')}
                 </h2>
                 <p className='mt-3 max-w-lg text-sm leading-6 text-primary-foreground/75 sm:text-base sm:leading-7'>
-                  Say what you want to learn — “a vocal teacher”, “grade 11
-                  mechanics”, “guitar for a 10-year-old”. Verified teachers who
-                  teach it send you a price, a first slot and their plan. You
-                  compare the approaches and choose.
+                  {t('landing.sec_needs_desc')}
                 </p>
 
                 <ul className='mt-6 space-y-3 text-sm'>
                   {[
                     {
                       icon: Megaphone,
-                      title: 'Post once — free',
-                      copy: 'Subject, level, budget, area and the times you can learn.',
+                      titleKey: 'landing.need.1_title',
+                      copyKey: 'landing.need.1_copy',
                     },
                     {
                       icon: Users,
-                      title: 'Teachers approach you',
-                      copy: 'Each approach carries a price, a first slot and their plan.',
+                      titleKey: 'landing.need.2_title',
+                      copyKey: 'landing.need.2_copy',
                     },
                     {
                       icon: Star,
-                      title: 'Choose, learn, review',
-                      copy: 'Accept one teacher, then rate the lesson so others choose well.',
+                      titleKey: 'landing.need.3_title',
+                      copyKey: 'landing.need.3_copy',
                     },
                   ].map((item) => (
-                    <li key={item.title} className='flex items-start gap-3'>
+                    <li key={item.titleKey} className='flex items-start gap-3'>
                       <span className='mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-primary-foreground/10'>
                         <item.icon className='size-4' />
                       </span>
                       <span>
-                        <span className='font-semibold'>{item.title}</span>
+                        <span className='font-semibold'>
+                          {t(item.titleKey)}
+                        </span>
                         <span className='block text-primary-foreground/70'>
-                          {item.copy}
+                          {t(item.copyKey)}
                         </span>
                       </span>
                     </li>
@@ -619,7 +635,7 @@ export function LandingPage() {
                 <div className='mt-7 flex flex-col gap-3 sm:flex-row'>
                   <Button asChild size='lg' variant='highlight'>
                     <Link to='/needs'>
-                      Post what you want to learn{' '}
+                      {t('landing.sec_needs_cta')}{' '}
                       <ArrowRight className='size-4' />
                     </Link>
                   </Button>
@@ -628,12 +644,11 @@ export function LandingPage() {
                     size='lg'
                     className='border border-primary-foreground/25 bg-transparent text-primary-foreground hover:bg-primary-foreground/10'
                   >
-                    <Link to='/teachers'>Browse teachers instead</Link>
+                    <Link to='/teachers'>{t('landing.sec_needs_cta2')}</Link>
                   </Button>
                 </div>
                 <p className='mt-3 text-xs text-primary-foreground/60'>
-                  Free to post · most learners get their first approach within
-                  24 hours.
+                  {t('landing.sec_needs_note')}
                 </p>
               </div>
 
@@ -708,30 +723,30 @@ export function LandingPage() {
         <div className='grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]'>
           <div>
             <SectionHeading
-              eyebrow='One workspace'
-              title='Everything after the lesson, in one place.'
-              description='Class links, notes, homework, attendance, receipts and progress land on the same timeline — for the learner, the parent and the teacher.'
+              eyebrow={t('landing.sec_workspace_eyebrow')}
+              title={t('landing.sec_workspace_title')}
+              description={t('landing.sec_workspace_desc')}
             />
             <ul className='mt-6 space-y-3 text-sm'>
               {[
-                'Class link appears only after the payment is confirmed.',
-                'Notes and a worksheet arrive in documents after every lesson.',
-                'Attendance and ratings build the progress page automatically.',
-                'Parents see the same bookings, payments and receipts.',
-              ].map((item) => (
-                <li key={item} className='flex items-start gap-2.5'>
+                'landing.workspace.1',
+                'landing.workspace.2',
+                'landing.workspace.3',
+                'landing.workspace.4',
+              ].map((key) => (
+                <li key={key} className='flex items-start gap-2.5'>
                   <span className='mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-tint-mint text-success'>
                     <Check className='size-3' />
                   </span>
                   <span className='leading-6 text-muted-foreground'>
-                    {item}
+                    {t(key)}
                   </span>
                 </li>
               ))}
             </ul>
             <Button asChild variant='soft' className='mt-7'>
               <Link to='/sign-in'>
-                Explore the demo <ArrowRight className='size-4' />
+                {t('landing.workspace_cta')} <ArrowRight className='size-4' />
               </Link>
             </Button>
           </div>
@@ -831,7 +846,7 @@ export function LandingPage() {
       {/* ── Roles ────────────────────────────────────────────────── */}
       <section className='mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8'>
         <SectionHeading
-          eyebrow='Built for every role'
+          eyebrow={t('landing.sec_roles_eyebrow')}
           title='Four dashboards, one platform.'
           description='Learners, parents, teachers and the operations team each get the screens they need — and never see anyone else’s.'
         />
@@ -839,7 +854,7 @@ export function LandingPage() {
           {roles.map((role, index) => {
             const Icon = role.icon
             return (
-              <Reveal key={role.title} delay={index * 70}>
+              <Reveal key={role.titleKey} delay={index * 70}>
                 <div className='group h-full rounded-[1.5rem] border border-border/70 bg-card p-5 shadow-soft transition-shadow hover:shadow-card'>
                   <span
                     className={cn(
@@ -850,10 +865,10 @@ export function LandingPage() {
                     <Icon className='size-5' />
                   </span>
                   <h3 className='mt-4 font-display text-lg font-semibold tracking-tight'>
-                    {role.title}
+                    {t(role.titleKey)}
                   </h3>
                   <p className='mt-1.5 text-sm leading-6 text-muted-foreground'>
-                    {role.copy}
+                    {t(role.copyKey)}
                   </p>
                 </div>
               </Reveal>
@@ -866,8 +881,8 @@ export function LandingPage() {
       <section className='bg-muted/30 py-10 sm:py-14'>
         <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
           <SectionHeading
-            eyebrow='Families & tutors'
-            title='What people say after the first month.'
+            eyebrow={t('landing.sec_voices_eyebrow')}
+            title={t('landing.sec_voices_title')}
           />
           <div className='mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
             {testimonials.map((item, index) => (
@@ -883,7 +898,7 @@ export function LandingPage() {
                       ))}
                     </div>
                     <blockquote className='mt-4 text-sm leading-7 text-foreground/90'>
-                      “{item.quote}”
+                      “{t(item.quoteKey)}”
                     </blockquote>
                   </div>
                   <figcaption className='mt-6 flex items-center gap-3 border-t border-border/60 pt-4'>
@@ -898,7 +913,7 @@ export function LandingPage() {
                     <div>
                       <p className='text-sm font-semibold'>{item.name}</p>
                       <p className='text-xs text-muted-foreground'>
-                        {item.role}
+                        {t(item.roleKey)}
                       </p>
                     </div>
                   </figcaption>
@@ -918,14 +933,13 @@ export function LandingPage() {
           <div className='grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr]'>
             <div className='order-2 lg:order-1'>
               <p className='text-[0.68rem] font-semibold tracking-[0.18em] text-success uppercase'>
-                Safety first
+                {t('landing.sec_safety_eyebrow')}
               </p>
               <h2 className='mt-3 font-display text-3xl leading-[1.1] font-semibold tracking-tight text-on-tint sm:text-[2.4rem]'>
-                Built for learners of every age — and the parents behind them.
+                {t('landing.sec_safety_title')}
               </h2>
               <p className='mt-3 max-w-lg text-sm leading-6 text-on-tint-muted'>
-                Five rules the platform enforces before, during and after every
-                lesson.
+                {t('landing.sec_safety_desc')}
               </p>
               <div className='mt-6 overflow-hidden rounded-[1.4rem] border border-on-tint/10 shadow-soft'>
                 <img
@@ -938,18 +952,18 @@ export function LandingPage() {
             </div>
 
             <div className='order-1 grid gap-3 lg:order-2'>
-              {safetyRules.map(({ icon: Icon, title, copy }, index) => (
-                <Reveal key={title} delay={index * 60}>
+              {safetyRules.map(({ icon: Icon, titleKey, copyKey }, index) => (
+                <Reveal key={titleKey} delay={index * 60}>
                   <div className='flex gap-3.5 rounded-[1.25rem] bg-card/80 p-4 backdrop-blur transition-shadow hover:shadow-soft dark:bg-card/50'>
                     <span className='grid size-10 shrink-0 place-items-center rounded-full bg-tint-mint text-success'>
                       <Icon className='size-5' />
                     </span>
                     <div>
                       <h3 className='font-display text-sm font-semibold'>
-                        {title}
+                        {t(titleKey)}
                       </h3>
                       <p className='mt-0.5 text-xs leading-5 text-muted-foreground'>
-                        {copy}
+                        {t(copyKey)}
                       </p>
                     </div>
                   </div>
@@ -966,12 +980,12 @@ export function LandingPage() {
         className='mx-auto max-w-6xl scroll-mt-28 px-4 pb-14 sm:px-6 lg:px-8'
       >
         <SectionHeading
-          eyebrow='Good questions'
-          title='The things families ask before the first lesson.'
+          eyebrow={t('landing.sec_faq_eyebrow')}
+          title={t('landing.sec_faq_title')}
           actions={
             <Button asChild variant='outline'>
               <Link to='/help-center'>
-                Help center <ArrowRight className='size-4' />
+                {t('landing.sec_faq_cta')} <ArrowRight className='size-4' />
               </Link>
             </Button>
           }
@@ -1066,7 +1080,7 @@ export function LandingPage() {
             </Button>
             <Button asChild variant='brand' className='h-12'>
               <Link to='/teachers' onClick={() => setMenuOpen(false)}>
-                Find a teacher <ArrowRight className='size-4' />
+                {t('landing.find_teacher')} <ArrowRight className='size-4' />
               </Link>
             </Button>
           </div>
@@ -1077,12 +1091,14 @@ export function LandingPage() {
       <div className='fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden'>
         <div className='flex items-center gap-2 rounded-full border border-border/70 bg-card/95 p-1.5 shadow-float backdrop-blur-xl'>
           <span className='ps-3 text-[0.7rem] leading-4 font-medium text-muted-foreground'>
-            From ETB 300
-            <span className='block text-[0.65rem]'>per lesson · checked</span>
+            {t('landing.from_price')}
+            <span className='block text-[0.65rem]'>
+              {t('landing.per_lesson_checked')}
+            </span>
           </span>
           <Button asChild size='sm' variant='brand' className='ms-auto px-4'>
             <Link to='/teachers'>
-              Find a teacher <ArrowRight className='size-3.5' />
+              {t('landing.find_teacher')} <ArrowRight className='size-3.5' />
             </Link>
           </Button>
         </div>
@@ -1098,31 +1114,34 @@ export function LandingPage() {
               </span>
             </div>
             <p className='mt-3 max-w-sm text-sm leading-6 text-muted-foreground'>
-              Tutoring &amp; training in Ethiopia — verified teachers, checked
-              payments, and real progress after every lesson.
+              {t('landing.brand_line')}
             </p>
             <div className='mt-4 flex flex-wrap gap-2'>
-              {['Addis Ababa', 'Online', 'In person'].map((tag) => (
+              {[
+                'landing.city_addis',
+                'landing.format_online',
+                'landing.in_person',
+              ].map((key) => (
                 <span
-                  key={tag}
+                  key={key}
                   className='rounded-full bg-tint-lilac px-2.5 py-1 text-[0.68rem] font-semibold text-brand'
                 >
-                  {tag}
+                  {t(key)}
                 </span>
               ))}
             </div>
           </div>
           {footerColumns.map((column) => (
-            <div key={column.title}>
-              <h3 className='text-sm font-semibold'>{column.title}</h3>
+            <div key={column.titleKey}>
+              <h3 className='text-sm font-semibold'>{t(column.titleKey)}</h3>
               <ul className='mt-3 space-y-2 text-sm text-muted-foreground'>
                 {column.links.map((link) => (
-                  <li key={link.label}>
+                  <li key={link.labelKey}>
                     <Link
                       to={link.to}
                       className='transition-colors hover:text-foreground'
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </Link>
                   </li>
                 ))}
@@ -1139,7 +1158,7 @@ export function LandingPage() {
                   href='/terms'
                   className='transition-colors hover:text-foreground'
                 >
-                  Terms
+                  {t('landing.terms')}
                 </a>
               </li>
               <li>
@@ -1147,7 +1166,7 @@ export function LandingPage() {
                   href='/privacy'
                   className='transition-colors hover:text-foreground'
                 >
-                  Privacy
+                  {t('landing.privacy')}
                 </a>
               </li>
             </ul>

@@ -544,4 +544,165 @@ export const om: Record<string, string> = {
   'help.safety_note':
     'Gabaasni nageenyaa sa’aatii kanaan ala ta’us guyyaa sana keessatti ilaalama.',
   'help.location': 'Addii Abaabaa · afaan 6',
+  'landing.sec_subjects_eyebrow': 'Barnoota fi dandeettii',
+  'landing.sec_subjects_title': 'Mata duree digdama, filannoo gabaabaa tokko.',
+  'landing.sec_subjects_desc':
+    "Barnoota, dandeettii, bashannana, kaka'umsa, saayikoolojii fi guddina dhuunfaa — mata duree filadhuutii eenyu torban kana bilisa akka jiru ilaali.",
+  'landing.sec_subjects_cta': "Barsiisota hunda sakatta'i",
+  'landing.sec_teachers_eyebrow': "Barsiisota mirkanaa'an",
+  'landing.sec_teachers_title': 'Barsiisota dhugaa, gamaaggama dhugaatiin.',
+  'landing.sec_teachers_desc':
+    'Kaardiin hundi mata duree, naannoo, haala fi gatii barnootaa tokkoo agarsiisa — kaffaltiin dhokate hin jiru, odeeffannoon quunnamtii cufame hin jiru.',
+  'landing.sec_teachers_cta': 'Barsiisota hunda ilaali',
+  'landing.sec_how_eyebrow': 'Akkamitti hojjeta',
+  'landing.sec_how_title':
+    "Karaa ifa ta'e: barbaacha jalqabaa irraa hanga guddina cimaatti.",
+  'landing.sec_how_desc':
+    'Tarkaanfii sadii, tokkoon tokkoon isaanii seera dirreen siif raawwatu qaba — namni tokkos eeguu yookaan tilmaamuu hin hafu.',
+  'landing.sec_needs_eyebrow': 'Fedhii barattootaa',
+  'landing.sec_needs_title': 'Barsiisaa sirrii hin argadne? Gaafadhu.',
+  'landing.sec_needs_desc':
+    "Wanti barachuu barbaaddu himi — “barsiisaa sagalee”, “meekaaniksii kutaa 11”, “daa'imaa waggaa 10f giitaar”. Barsiisota mirkanaa'an gatii, yeroo jalqabaa fi karoora isaanii siif ergu. Karaa isaanii walbira qabii filadhu.",
+  'landing.sec_needs_cta': 'Wanti barachuu barbaaddu maxxansi',
+  'landing.sec_needs_cta2': "Barsiisota sakatta'i",
+  'landing.sec_needs_note':
+    "Maxxansuun bilisa · barattoonni hedduun sa'aatii 24 keessatti dhiyeessii jalqabaa argatu.",
+  'landing.sec_workspace_eyebrow': 'Bakka hojii tokko',
+  'landing.sec_workspace_title':
+    'Wanti barnoota booda jiru hundi bakka tokkotti.',
+  'landing.sec_workspace_desc':
+    "Liinkii kutaa, yaadannoo, hojii manaa, argama, nagahee fi guddinni sarara yeroo tokkotti mul'atu — barataaf, maatiif fi barsiisaaf.",
+  'landing.sec_roles_eyebrow': 'Gahee hundaaf ijaarame',
+  'landing.sec_roles_title': 'Daashboordii afur, dirree tokko.',
+  'landing.sec_roles_desc':
+    'Barattoota, maatii, barsiisota fi gareen oopereeyshinii fuula barbaachisu argatu — kan nama biraa gonkumaa hin argatan.',
+  'landing.sec_voices_eyebrow': 'Maatii fi barsiisota',
+  'landing.sec_voices_title': "Ji'a jalqabaa booda namoonni maal jedhu.",
+  'landing.sec_safety_eyebrow': 'Nageenyi dursa',
+  'landing.sec_safety_title':
+    'Barattoota umrii hundaaf — fi maatii isaanii duubaa ijaarame.',
+  'landing.sec_safety_desc':
+    'Seerota shan dirreen barnoota tokkoon tokkoon dura, yeroo fi booda raawwatu.',
+  'landing.sec_faq_eyebrow': 'Gaaffii gaariin',
+  'landing.sec_faq_title': 'Wanti maatiin barnoota jalqabaa dura gaafatu.',
+  'landing.sec_faq_cta': 'Giddu-galeessa gargaarsaa',
+  'landing.next_lesson': "Barnoonni itti aanu mirkanaa'e",
+  'landing.attendance': 'Argama',
+  'landing.view_profile': 'Profaayilii ilaali',
+  'landing.per_lesson_price': 'ETB {price} / barnoota',
+  'landing.reviews_count': 'Gamaaggama {count}',
+  'landing.join_class': 'Makami',
+  'landing.stat.rating': 'Sadarkaa barnootaa giddu-galeessa',
+  'landing.stat.teachers': "Barsiisota mirkanaa'an",
+  'landing.stat.receipt': 'Yeroo mirkaneessa nagahee',
+  'landing.stat.reply': 'Yeroo deebii barsiisaa',
+  'landing.proof.1_title': 'Barsiisota qorataman',
+  'landing.proof.1_copy':
+    'Barsiisaan hundi qabsiisa jalqabaa dura qorannoo eenyummaa fi qormaata mata duree darba.',
+  'landing.proof.2_title': "Kaffaltiin harkaan sakatta'ama",
+  'landing.proof.2_copy':
+    "Dabarsi, nagahee ol kaa'i; bulchaan ibsa herregaa waliin walbira qaba.",
+  'landing.proof.3_title': "Guddina mul'atu",
+  'landing.proof.3_copy':
+    "Barnoota tokkoon tokkoon booda argamni, yaadannoon, hojiin manaa fi sadarkaan profaayilii irratti mul'atu.",
+  'landing.step.1_title': 'Barsiisaa argadhu',
+  'landing.step.1_copy':
+    'Mata duree, naannoo, online yookaan fuulduraa fi gatiin calaluudhaan walsima sirrii argadhu.',
+  'landing.step.2_title': 'Qabsiisiitii kaffali',
+  'landing.step.2_copy':
+    "Barsiisaan sa'aatii 24 keessatti deebisa. Sa'aatii 24 keessatti kaffali — nagaheen sa'aatii 12 keessatti sakatta'ama.",
+  'landing.step.3_title': 'Nagaan baradhu',
+  'landing.step.3_copy':
+    "Liinkiin kutaa mirkaneessa booda mul'ata. Barnoota tokkoon tokkoon booda yaadannoo fi waraqaan hojii dhufa.",
+  'landing.role.learners': 'Barattoota',
+  'landing.role.learners_copy':
+    "Barnoota qabsiisi, tuqulaa tokkotti kutaa seeni, yaadannoo fi hojii manaa bakka tokkotti kaa'i.",
+  'landing.role.parents': 'Maatii',
+  'landing.role.parents_copy':
+    'Herrega ijoollee, hayyama, kaffaltii, argama fi liinkii kutaa hunda.',
+  'landing.role.teachers': 'Barsiisota',
+  'landing.role.teachers_copy':
+    "Fedhii, sagantaa torbanii, meeshaa, galii fi kaffaltii ba'iinsaa daashboordii tokkotti.",
+  'landing.role.ops': 'Oopereeyshinii',
+  'landing.role.ops_copy':
+    "Mirkaneessa barsiisotaa, sakatta'a nagahee, gaaffii imalaa, gabaasa fi galmee hordoffii.",
+  'landing.safety.1_title': 'Hayyama maatii ijoolleef',
+  'landing.safety.1_copy':
+    'Maatiin herrega fi qabsiisa barattoota umrii 18 gadi mirkaneessa.',
+  'landing.safety.2_title': 'Namni guddaan naannoo',
+  'landing.safety.2_copy':
+    'Barnoota fuulduraa ijoolleef, namni guddaan mana keessa yookaan naannoo tura.',
+  'landing.safety.3_title': 'Hayyama malee waraabbii hin jiru',
+  'landing.safety.3_copy':
+    'Barnoonni kamiyyuu yoo kutaa keessa jiran hundi dura waliigalan malee hin waraabamu.',
+  'landing.safety.4_title': 'Haasawwi uummataa hin jiru',
+  'landing.safety.4_copy':
+    "Haasawwi barataa, barsiisaa fi maatii gidduutti dhuunfaa ta'ee hafa.",
+  'landing.safety.5_title': 'Beeksisni gonkumaa hin jiru',
+  'landing.safety.5_copy':
+    "Abki beeksisa hin agarsiisu — maatiin nagaan sakatta'uutii qabsiisaa.",
+  'landing.voice.1_quote':
+    "Halkan tokko Boolee keessatti barsiisaa herregaa argadhe. Nagaheen barii guyyaa itti aanu sakatta'ame; liinkiin kutaa mana barumsaa dura dhufe.",
+  'landing.voice.1_role': 'Maatii barataa kutaa 8',
+  'landing.voice.2_quote':
+    'Barsiisaan fedhii koo daqiiqaa 40 keessatti deebise. Barnoota booda yaadannoon fi waraqaan hojii galmee koo keessa turan — hordoffiin hin barbaachisne.',
+  'landing.voice.2_role': 'Barataa kutaa 11',
+  'landing.voice.3_quote':
+    'Akka barsiisaatti fedhii, haala kaffaltii fi torban koo bakka tokkotti nan ilaala. Kaffaltiin yeroon dhufa, kaffaltiin ifa.',
+  'landing.voice.3_role': 'Barsiisaa Ingiliffaa fi saayikoolojii',
+  'landing.footer.product': 'Oomisha',
+  'landing.footer.help': 'Gargaarsa',
+  'landing.footer.find_teachers': 'Barsiisota argadhu',
+  'landing.footer.requests': 'Fedhii barnootaa',
+  'landing.footer.signin': 'Seeni',
+  'landing.footer.teach': 'Abki irratti barsiisi',
+  'landing.footer.help_center': 'Giddu-galeessa gargaarsaa',
+  'landing.footer.report': 'Rakkoo gabaasi',
+  'landing.terms': 'Haalawwan',
+  'landing.privacy': 'Iccitii',
+  'landing.brand_line':
+    "Barnoota fi leenjii Itoophiyaa — barsiisota mirkanaa'an, kaffaltii sakatta'ame, guddina mul'atu.",
+  'landing.subjects_math': 'Herrega',
+  'landing.subjects_physics': 'Fiiziksii',
+  'landing.subjects_chemistry': 'Keemistirii',
+  'landing.subjects_biology': 'Baayoloojii',
+  'landing.subjects_english': 'Ingiliffa',
+  'landing.subjects_guitar': 'Giitaar',
+  'landing.subjects_music': "Ti'oorii muuziqaa",
+  'landing.subjects_science': 'Saayinsii fi hojii manaa',
+  'landing.format_both': 'Online fi fuulduraan',
+  'landing.format_online': 'Online',
+  'landing.badge_exam': 'Qophii qormaataa',
+  'landing.badge_conversation': 'Haasawa',
+  'landing.badge_lab': 'Yaadannoo laaboraatoorii',
+  'landing.area_bole': 'Boolee',
+  'landing.area_kazanchis': 'Kaazaanchis',
+  'landing.area_piassa': 'Piyaasaa',
+  'landing.teacher_one': 'barsiisaa',
+  'landing.teacher_many': 'barsiisota',
+  'landing.need.1_title': 'Yeroo tokko maxxansi — bilisa',
+  'landing.need.1_copy':
+    'Mata duree, sadarkaa, baajata, naannoo fi yeroo barachuu dandeessu.',
+  'landing.need.2_title': 'Barsiisotaan si bira dhufu',
+  'landing.need.2_copy':
+    'Dhiyeessiin tokkoon tokkoon gatii, yeroo jalqabaa fi karoora qabaata.',
+  'landing.need.3_title': 'Filadhu, baradhu, gamaaggami',
+  'landing.need.3_copy':
+    'Barsiisaa tokko fudhadhu, sana booda namoonni kaan akka sirriitti filatan barnoota gamaaggami.',
+  'landing.workspace.1':
+    "Liinkiin kutaa kaffaltiin erga mirkanaa'e qofa mul'ata.",
+  'landing.workspace.2':
+    'Barnoota tokkoon tokkoon booda yaadannoon fi waraqaan hojii galmee keessatti dhufu.',
+  'landing.workspace.3':
+    'Argamni fi gamaaggamni fuula guddinaa ofumaan ijaaru.',
+  'landing.workspace.4':
+    'Maatiin qabsiisaa, kaffaltii fi nagahee sana ni argu.',
+  'landing.workspace_cta': "Agarsiisa sakatta'i",
+  'landing.from_price': 'ETB 300 irraa',
+  'landing.per_lesson_checked': "barnoota tokkoof · mirkanaa'e",
+  'landing.city_addis': 'Addii Abaabaa',
+  'landing.in_person': 'Fuulduraan',
+  'landing.subjects_homework': 'Gargaarsa hojii manaa',
+  'landing.subjects_psychology': 'Saayikoolojii',
+  'landing.subjects_exam': 'Qophii qormaataa',
 }

@@ -125,137 +125,137 @@ export const featuredTeachers: FeaturedTeacher[] = [
 ]
 
 export const stats = [
-  ['4.9', 'Average lesson rating'],
-  ['10+', 'Verified teachers'],
-  ['12h', 'Receipt check target'],
-  ['24h', 'Teacher reply window'],
+  ['4.9', 'landing.stat.rating'],
+  ['10+', 'landing.stat.teachers'],
+  ['12h', 'landing.stat.receipt'],
+  ['24h', 'landing.stat.reply'],
 ] as const
 
 export const proofPoints = [
   {
     icon: ShieldCheck,
-    title: 'Tested teachers',
-    copy: 'Every teacher passes an ID check and a subject exam before their first booking.',
+    titleKey: 'landing.proof.1_title',
+    copyKey: 'landing.proof.1_copy',
     tint: 'bg-tint-mint text-success',
   },
   {
     icon: BadgeCheck,
-    title: 'Payments checked by hand',
-    copy: 'Transfer, upload the receipt, and an admin compares it with the account statement.',
+    titleKey: 'landing.proof.2_title',
+    copyKey: 'landing.proof.2_copy',
     tint: 'bg-tint-sky text-brand',
   },
   {
     icon: BookOpenCheck,
-    title: 'Progress you can see',
-    copy: 'Attendance, notes, homework and ratings land on the profile after each lesson.',
+    titleKey: 'landing.proof.3_title',
+    copyKey: 'landing.proof.3_copy',
     tint: 'bg-tint-butter text-warning',
   },
 ]
 
 export const steps: {
-  title: string
-  copy: string
+  titleKey: string
+  copyKey: string
   tint: string
   icon: LucideIcon
 }[] = [
   {
-    title: 'Find a teacher',
-    copy: 'Filter by subject, area, online or in person, and price until the right match appears.',
+    titleKey: 'landing.step.1_title',
+    copyKey: 'landing.step.1_copy',
     tint: 'bg-tint-lilac',
     icon: Sparkles,
   },
   {
-    title: 'Book & pay',
-    copy: 'The teacher answers within 24 hours. Pay within 24 hours — the receipt is checked within 12.',
+    titleKey: 'landing.step.2_title',
+    copyKey: 'landing.step.2_copy',
     tint: 'bg-tint-peach',
     icon: Receipt,
   },
   {
-    title: 'Learn safely',
-    copy: 'The class link appears after confirmation. Notes and a worksheet follow every lesson.',
+    titleKey: 'landing.step.3_title',
+    copyKey: 'landing.step.3_copy',
     tint: 'bg-tint-mint',
     icon: CalendarCheck,
   },
 ]
 
-export const safetyRules: { icon: LucideIcon; title: string; copy: string }[] =
-  [
-    {
-      icon: UsersRound,
-      title: 'Parent consent for children',
-      copy: 'A parent approves the account and every booking for under-18 learners.',
-    },
-    {
-      icon: ShieldCheck,
-      title: 'An adult nearby',
-      copy: 'For in-person lessons with children, an adult stays in the house or nearby.',
-    },
-    {
-      icon: Video,
-      title: 'No recording without consent',
-      copy: 'No lesson is recorded unless everyone in the room agrees first.',
-    },
-    {
-      icon: MessageSquareOff,
-      title: 'No public chat',
-      copy: 'Conversations stay private between learner, teacher and parent.',
-    },
-    {
-      icon: Ban,
-      title: 'No ads, ever',
-      copy: 'Abki shows no ads — families browse and book in peace.',
-    },
-  ]
+export const safetyRules: {
+  icon: LucideIcon
+  titleKey: string
+  copyKey: string
+}[] = [
+  {
+    icon: UsersRound,
+    titleKey: 'landing.safety.1_title',
+    copyKey: 'landing.safety.1_copy',
+  },
+  {
+    icon: ShieldCheck,
+    titleKey: 'landing.safety.2_title',
+    copyKey: 'landing.safety.2_copy',
+  },
+  {
+    icon: Video,
+    titleKey: 'landing.safety.3_title',
+    copyKey: 'landing.safety.3_copy',
+  },
+  {
+    icon: MessageSquareOff,
+    titleKey: 'landing.safety.4_title',
+    copyKey: 'landing.safety.4_copy',
+  },
+  {
+    icon: Ban,
+    titleKey: 'landing.safety.5_title',
+    copyKey: 'landing.safety.5_copy',
+  },
+]
 
 export const roles = [
   {
-    title: 'Learners',
+    titleKey: 'landing.role.learners',
     icon: GraduationCap,
     tint: 'bg-tint-lilac text-brand',
-    copy: 'Book lessons, join class from one tap, keep notes and homework in one place.',
+    copyKey: 'landing.role.learners_copy',
   },
   {
-    title: 'Parents',
+    titleKey: 'landing.role.parents',
     icon: UsersRound,
     tint: 'bg-tint-peach text-on-tint',
-    copy: 'Children accounts, consent, payments, attendance and every class link.',
+    copyKey: 'landing.role.parents_copy',
   },
   {
-    title: 'Teachers',
+    titleKey: 'landing.role.teachers',
     icon: BookOpenCheck,
     tint: 'bg-tint-mint text-success',
-    copy: 'Requests, weekly schedule, materials, earnings and payouts in one dashboard.',
+    copyKey: 'landing.role.teachers_copy',
   },
   {
-    title: 'Operations',
+    titleKey: 'landing.role.ops',
     icon: ShieldCheck,
     tint: 'bg-tint-sky text-brand',
-    copy: 'Teacher verification, receipt checks, ride claims, reports and audit trail.',
+    copyKey: 'landing.role.ops_copy',
   },
 ] as const
 
 export const testimonials = [
   {
-    quote:
-      'I found a maths teacher in Bole in one evening. The receipt was checked the next morning and the class link arrived before school.',
+    quoteKey: 'landing.voice.1_quote',
     name: 'Hanna T.',
-    role: 'Parent of a Grade 8 learner',
+    roleKey: 'landing.voice.1_role',
     initials: 'HT',
     tint: 'bg-tint-lilac text-brand',
   },
   {
-    quote:
-      'The teacher answered my request in 40 minutes. Notes and the worksheet were in my documents after the lesson — no chasing.',
+    quoteKey: 'landing.voice.2_quote',
     name: 'Nahom A.',
-    role: 'Grade 11 learner',
+    roleKey: 'landing.voice.2_role',
     initials: 'NA',
     tint: 'bg-tint-mint text-success',
   },
   {
-    quote:
-      'As a tutor I see the request, the payment status and my week in one place. Payouts land on time and the fees are clear.',
+    quoteKey: 'landing.voice.3_quote',
     name: 'Selamawit G.',
-    role: 'English & psychology tutor',
+    roleKey: 'landing.voice.3_role',
     initials: 'SG',
     tint: 'bg-tint-peach text-on-tint',
   },
@@ -294,19 +294,19 @@ export const faqs = [
 
 export const footerColumns = [
   {
-    title: 'Product',
+    titleKey: 'landing.footer.product',
     links: [
-      { label: 'Find teachers', to: '/teachers' as const },
-      { label: 'Learning requests', to: '/needs' as const },
-      { label: 'Sign in', to: '/sign-in' as const },
-      { label: 'Teach on Abki', to: '/sign-up' as const },
+      { labelKey: 'landing.footer.find_teachers', to: '/teachers' as const },
+      { labelKey: 'landing.footer.requests', to: '/needs' as const },
+      { labelKey: 'landing.footer.signin', to: '/sign-in' as const },
+      { labelKey: 'landing.footer.teach', to: '/sign-up' as const },
     ],
   },
   {
-    title: 'Help',
+    titleKey: 'landing.footer.help',
     links: [
-      { label: 'Help center', to: '/help-center' as const },
-      { label: 'Report a problem', to: '/help-center' as const },
+      { labelKey: 'landing.footer.help_center', to: '/help-center' as const },
+      { labelKey: 'landing.footer.report', to: '/help-center' as const },
     ],
   },
 ] as const
@@ -314,4 +314,72 @@ export const footerColumns = [
 export const CTA_HREF = {
   to: '/teachers' as const,
   icon: ArrowRight,
+}
+
+/* ------------------------------------------------------------------ */
+/* Localisation maps                                                  */
+/* ------------------------------------------------------------------ */
+
+export type Translate = (
+  key: string,
+  vars?: Record<string, string | number>
+) => string
+
+/** Canonical English values stay in the data; the label is localised. */
+export const SUBJECT_KEYS: Record<string, string> = {
+  Mathematics: 'landing.subjects_math',
+  Physics: 'landing.subjects_physics',
+  Chemistry: 'landing.subjects_chemistry',
+  Biology: 'landing.subjects_biology',
+  English: 'landing.subjects_english',
+  Guitar: 'landing.subjects_guitar',
+  'Music theory': 'landing.subjects_music',
+  'Science & homework': 'landing.subjects_science',
+  'Homework help': 'landing.subjects_homework',
+  Psychology: 'landing.subjects_psychology',
+  'Exam prep': 'landing.subjects_exam',
+  'Online & in person': 'landing.format_both',
+  'Addii Abaabaa': 'landing.city_addis',
+  'Addis Ababa': 'landing.city_addis',
+}
+
+export const FORMAT_KEYS: Record<string, string> = {
+  'Online & in person': 'landing.format_both',
+  Online: 'landing.format_online',
+}
+
+export const BADGE_KEYS: Record<string, string> = {
+  'Exam prep': 'landing.badge_exam',
+  Conversation: 'landing.badge_conversation',
+  'Lab notes': 'landing.badge_lab',
+}
+
+export const AREA_KEYS: Record<string, string> = {
+  Bole: 'landing.area_bole',
+  Kazanchis: 'landing.area_kazanchis',
+  Piassa: 'landing.area_piassa',
+}
+
+function lookup(map: Record<string, string>, value: string, t: Translate) {
+  const key = map[value]
+  return key ? t(key) : value
+}
+
+export function subjectLabel(name: string, t: Translate) {
+  return name
+    .split(' · ')
+    .map((part) => lookup(SUBJECT_KEYS, part.trim(), t))
+    .join(' · ')
+}
+
+export function formatLabel(format: string, t: Translate) {
+  return lookup(FORMAT_KEYS, format, t)
+}
+
+export function badgeLabel(badge: string, t: Translate) {
+  return lookup(BADGE_KEYS, badge, t)
+}
+
+export function areaLabel(area: string, t: Translate) {
+  return lookup(AREA_KEYS, area, t)
 }
