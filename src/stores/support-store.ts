@@ -17,6 +17,12 @@ import { getCookie, setCookie } from '@/lib/cookies'
  */
 
 export type SupportRoom = 'students' | 'teachers'
+
+/** Which kinds belong to which room. The two rooms never share a kind. */
+export const ROOM_KINDS: Record<SupportRoom, SupportKind[]> = {
+  students: ['question', 'buddy', 'tip'],
+  teachers: ['question', 'cover', 'mentor', 'resource'],
+}
 export type SupportKind =
   'question' | 'buddy' | 'tip' | 'cover' | 'mentor' | 'resource'
 export type SupportStatus = 'open' | 'resolved' | 'closed'
@@ -422,7 +428,7 @@ function syncPostStatus(post: SupportPost) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       status: post.status,
-      acceptedReplyId: post.acceptedReplyId,
+      acceptedReplyId: post.acceptedReplyId ?? null,
       flagged: post.flagged,
       hidden: post.hidden,
     }),
@@ -468,8 +474,14 @@ export const useSupportStore = create<SupportState>()((set, get) => ({
   ...load(),
 
   createPost: (input) => {
+    // A kind that does not belong to the room is downgraded to a question, so
+    // the two rooms can never mix (a cover request has no place among students).
+    const kind = ROOM_KINDS[input.room].includes(input.kind)
+      ? input.kind
+      : 'question'
     const post: SupportPost = {
       ...input,
+      kind,
       id: `sp-${Date.now()}`,
       status: 'open',
       helpfulBy: [],
@@ -482,6 +494,11 @@ export const useSupportStore = create<SupportState>()((set, get) => ({
   },
 
   addReply: (input) => {
+    const parent = get().posts.find((post) => post.id === input.postId)
+    if (parent?.status === 'closed') {
+      // Closed threads are read-only; the author can reopen from the thread.
+      throw new Error('This thread is closed')
+    }
     const reply: SupportReply = {
       ...input,
       id: `sr-${Date.now()}`,
@@ -525,6 +542,9 @@ export const useSupportStore = create<SupportState>()((set, get) => ({
   },
 
   acceptReply: (postId, replyId) => {
+    const reply = get().replies.find((item) => item.id === replyId)
+    // Only a visible answer on the same thread can be accepted.
+    if (!reply || reply.postId !== postId || reply.hidden) return
     const posts = get().posts.map((post) =>
       post.id === postId
         ? {
@@ -621,9 +641,17 @@ export function helpfulPoints(
 ) {
   const fromPosts = posts
     .filter((post) => post.authorEmail === email)
-    .reduce((sum, post) => sum + post.helpfulBy.length, 0)
+    .reduce(
+      (sum, post) =>
+        sum + post.helpfulBy.filter((mark) => mark !== email).length,
+      0
+    )
   const fromReplies = replies
     .filter((reply) => reply.authorEmail === email)
-    .reduce((sum, reply) => sum + reply.helpfulBy.length, 0)
+    .reduce(
+      (sum, reply) =>
+        sum + reply.helpfulBy.filter((mark) => mark !== email).length,
+      0
+    )
   return fromPosts + fromReplies
 }

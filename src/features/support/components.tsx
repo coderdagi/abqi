@@ -3,7 +3,6 @@ import {
   BadgeCheck,
   Check,
   CheckCircle2,
-  Coins,
   EyeOff,
   Flag,
   MapPin,
@@ -14,7 +13,6 @@ import {
   ThumbsUp,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { useNotificationsStore } from '@/stores/notifications-store'
 import {
   repliesFor,
   useSupportStore,
@@ -105,15 +103,19 @@ export function PostCard({
   post,
   replyCount,
   viewerEmail,
+  isOps = false,
   onOpen,
 }: {
   post: SupportPost
   replyCount: number
   viewerEmail: string
+  isOps?: boolean
   onOpen: () => void
 }) {
   const toggleHelpful = useSupportStore((s) => s.toggleHelpful)
   const helped = post.helpfulBy.includes(viewerEmail)
+  // Your own post cannot be marked helpful by you — points only come from others.
+  const isOwn = post.authorEmail === viewerEmail
 
   return (
     <article className='flex flex-col gap-3 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-soft sm:p-5'>
@@ -133,6 +135,22 @@ export function PostCard({
           </span>
         </div>
         <div className='flex flex-wrap items-center gap-1.5'>
+          {isOps && post.flagged && (
+            <Badge
+              variant='outline'
+              className='gap-1 border-destructive/30 bg-tint-blush text-destructive'
+            >
+              <Flag className='size-3' /> Flagged
+            </Badge>
+          )}
+          {isOps && post.hidden && (
+            <Badge
+              variant='outline'
+              className='gap-1 bg-muted text-muted-foreground'
+            >
+              <EyeOff className='size-3' /> Hidden
+            </Badge>
+          )}
           {post.pinned && (
             <Badge variant='outline' className='bg-tint-butter text-warning'>
               Pinned
@@ -142,14 +160,20 @@ export function PostCard({
         </div>
       </div>
 
-      <button type='button' onClick={onOpen} className='text-start'>
-        <h3 className='font-display text-lg leading-snug font-semibold hover:text-brand'>
-          {post.title}
+      <div>
+        <h3 className='font-display text-lg leading-snug font-semibold'>
+          <button
+            type='button'
+            onClick={onOpen}
+            className='text-start hover:text-brand'
+          >
+            {post.title}
+          </button>
         </h3>
         <p className='mt-1 line-clamp-3 text-sm leading-6 text-muted-foreground'>
           {post.body}
         </p>
-      </button>
+      </div>
 
       {(post.place || post.when) && (
         <div className='flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground'>
@@ -185,7 +209,16 @@ export function PostCard({
                   .toUpperCase()}
           </span>
           <span className='truncate'>
-            {post.anonymous ? 'Anonymous learner' : post.authorName}
+            {isOwn ? (
+              <span className='font-semibold text-brand'>
+                You
+                {post.anonymous ? ' · anonymous' : ` · ${post.authorName}`}
+              </span>
+            ) : post.anonymous ? (
+              'Anonymous learner'
+            ) : (
+              post.authorName
+            )}
             {post.authorRole === 'teacher' && !post.anonymous && (
               <BadgeCheck
                 className='ms-1 inline size-3.5 text-teal'
@@ -197,21 +230,30 @@ export function PostCard({
           </span>
         </div>
         <div className='flex items-center gap-1.5'>
-          <Button
-            size='sm'
-            variant='ghost'
-            className={cn('gap-1.5', helped && 'text-brand')}
-            aria-pressed={helped}
-            onClick={() => {
-              toggleHelpful(post.id, viewerEmail)
-              toast.success(
-                helped ? 'Removed your helpful mark' : 'Marked as helpful'
-              )
-            }}
-          >
-            <ThumbsUp className={cn('size-4', helped && 'fill-current')} />
-            {post.helpfulBy.length}
-          </Button>
+          {isOwn ? (
+            <span
+              className='inline-flex items-center gap-1.5 px-2 text-xs text-muted-foreground'
+              title='Others mark your post helpful — you cannot mark your own'
+            >
+              <ThumbsUp className='size-4' /> {post.helpfulBy.length}
+            </span>
+          ) : (
+            <Button
+              size='sm'
+              variant='ghost'
+              className={cn('gap-1.5', helped && 'text-brand')}
+              aria-pressed={helped}
+              onClick={() => {
+                toggleHelpful(post.id, viewerEmail)
+                toast.success(
+                  helped ? 'Removed your helpful mark' : 'Marked as helpful'
+                )
+              }}
+            >
+              <ThumbsUp className={cn('size-4', helped && 'fill-current')} />
+              {post.helpfulBy.length}
+            </Button>
+          )}
           <Button
             size='sm'
             variant='outline'
@@ -251,7 +293,6 @@ export function PostDialog({
   const flagPost = useSupportStore((s) => s.flagPost)
   const togglePostHidden = useSupportStore((s) => s.togglePostHidden)
   const toggleReplyHidden = useSupportStore((s) => s.toggleReplyHidden)
-  const addNotification = useNotificationsStore((s) => s.addNotification)
 
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -270,24 +311,23 @@ export function PostDialog({
       return
     }
     setError(null)
-    addReply({
-      postId: current.id,
-      body: body.trim(),
-      authorName: viewer.name,
-      authorEmail: viewer.email,
-      authorRole: viewer.role,
-      anonymous: false,
-    })
-    setDraft('')
-    toast.success('Reply posted')
-    if (current.authorEmail !== viewer.email) {
-      addNotification({
-        title: `${viewer.name} answered your post`,
-        body: `“${current.title}” · open the support circle to read it.`,
-        kind: 'support',
-        createdAt: new Date().toISOString(),
+    try {
+      addReply({
+        postId: current.id,
+        body: body.trim(),
+        authorName: viewer.name,
+        authorEmail: viewer.email,
+        authorRole: viewer.role,
+        anonymous: false,
       })
+    } catch {
+      setError('This thread is closed. The author has to reopen it first.')
+      return
     }
+    setDraft('')
+    toast.success(
+      current.status === 'resolved' ? 'Follow-up posted' : 'Reply posted'
+    )
   }
 
   return (
@@ -313,8 +353,14 @@ export function PostDialog({
             {current.title}
           </DialogTitle>
           <DialogDescription>
-            {current.anonymous ? 'Anonymous learner' : current.authorName} ·{' '}
-            {relativeTime(current.createdAt)}
+            {current.anonymous ? 'Anonymous learner' : current.authorName}
+            {current.anonymous && viewer.isOps && (
+              <span className='text-brand'>
+                {' '}
+                · posted by {current.authorName} ({current.authorEmail})
+              </span>
+            )}{' '}
+            · {relativeTime(current.createdAt)}
             {current.place ? ` · ${current.place}` : ''}
             {current.when ? ` · ${current.when}` : ''}
           </DialogDescription>
@@ -353,7 +399,7 @@ export function PostDialog({
                 <EyeOff className='size-4' />
                 {current.hidden ? 'Restore post' : 'Hide post'}
               </Button>
-              {current.status !== 'closed' && (
+              {current.status !== 'closed' ? (
                 <Button
                   size='sm'
                   variant='outline'
@@ -364,7 +410,30 @@ export function PostDialog({
                 >
                   Close thread
                 </Button>
+              ) : (
+                <Button
+                  size='sm'
+                  variant='outline'
+                  onClick={() => {
+                    reopenPost(current.id)
+                    toast.success('Thread reopened')
+                  }}
+                >
+                  Reopen thread
+                </Button>
               )}
+            </div>
+          )}
+
+          {current.status === 'resolved' && (
+            <div className='rounded-2xl border border-success/30 bg-tint-mint/40 p-3 text-xs leading-5 text-muted-foreground'>
+              <span className='font-semibold text-success'>
+                Answer accepted.
+              </span>{' '}
+              The thread stays open for follow-ups.
+              {current.kind === 'cover'
+                ? ' Swap the address and phone numbers privately once you agree — never on the board.'
+                : ' Keep logistics here so the next person with the same question can follow along.'}
             </div>
           )}
 
@@ -426,34 +495,52 @@ export function PostDialog({
                   </div>
                   <p className='mt-1.5 leading-6'>{reply.body}</p>
                   <div className='mt-2 flex flex-wrap items-center gap-1.5'>
-                    <Button
-                      size='sm'
-                      variant='ghost'
-                      className={cn('gap-1.5', helped && 'text-brand')}
-                      aria-pressed={helped}
-                      onClick={() => toggleReplyHelpful(reply.id, viewer.email)}
-                    >
-                      <ThumbsUp
-                        className={cn('size-4', helped && 'fill-current')}
-                      />
-                      {reply.helpfulBy.length > 0
-                        ? reply.helpfulBy.length
-                        : 'Helpful'}
-                    </Button>
-                    {isAuthor && !accepted && (
+                    {reply.authorEmail === viewer.email ? (
+                      <span className='inline-flex items-center gap-1.5 px-2 text-xs text-muted-foreground'>
+                        <ThumbsUp className='size-4' />
+                        {reply.helpfulBy.length > 0
+                          ? reply.helpfulBy.length
+                          : 'Your reply'}
+                        {reply.helpfulBy.length > 0 && ' found this helpful'}
+                      </span>
+                    ) : (
                       <Button
                         size='sm'
-                        variant='outline'
+                        variant='ghost'
+                        className={cn('gap-1.5', helped && 'text-brand')}
+                        aria-pressed={helped}
                         onClick={() => {
-                          acceptReply(current.id, reply.id)
+                          toggleReplyHelpful(reply.id, viewer.email)
                           toast.success(
-                            'Marked as the answer — thank you for closing the loop'
+                            helped
+                              ? 'Removed your helpful mark'
+                              : `Thanks — that is +1 helpful point for ${reply.authorName.split(' ')[0]}`
                           )
                         }}
                       >
-                        Accept answer
+                        <ThumbsUp
+                          className={cn('size-4', helped && 'fill-current')}
+                        />
+                        {reply.helpfulBy.length > 0
+                          ? reply.helpfulBy.length
+                          : 'Helpful'}
                       </Button>
                     )}
+                    {isAuthor &&
+                      current.status === 'open' &&
+                      reply.authorEmail !== viewer.email &&
+                      !accepted && (
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          onClick={() => {
+                            acceptReply(current.id, reply.id)
+                            toast.success('Accepted — the thread is resolved')
+                          }}
+                        >
+                          Accept answer
+                        </Button>
+                      )}
                     {viewer.isOps && (
                       <Button
                         size='sm'
@@ -476,7 +563,7 @@ export function PostDialog({
             })}
           </div>
 
-          {current.status !== 'closed' && !viewer.isOps && (
+          {current.status !== 'closed' && (
             <div className='space-y-2 rounded-2xl border border-border/70 bg-card p-3'>
               <div className='flex flex-wrap gap-1.5'>
                 {QUICK_REPLIES[current.kind].map((quick) => (
@@ -495,7 +582,11 @@ export function PostDialog({
                 value={draft}
                 maxLength={600}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder={`Reply to ${current.anonymous ? 'this learner' : current.authorName.split(' ')[0]}…`}
+                placeholder={
+                  isAuthor
+                    ? 'Add a follow-up to your post…'
+                    : `Reply to ${current.anonymous ? 'this learner' : current.authorName.split(' ')[0]}…`
+                }
                 aria-label='Your reply'
               />
               {error && <p className='text-sm text-destructive'>{error}</p>}
@@ -513,6 +604,18 @@ export function PostDialog({
 
           {isAuthor && (
             <div className='flex flex-wrap gap-2 border-t border-border/70 pt-3'>
+              {current.status === 'resolved' && (
+                <Button
+                  size='sm'
+                  variant='outline'
+                  onClick={() => {
+                    reopenPost(current.id)
+                    toast.success('Answer released — pick another whenever')
+                  }}
+                >
+                  Change the accepted answer
+                </Button>
+              )}
               {current.status === 'closed' ? (
                 <Button
                   size='sm'
@@ -564,9 +667,10 @@ export function AskDialog({
 }) {
   const createPost = useSupportStore((s) => s.createPost)
   const kinds = ROOM_KINDS[room]
+  const stages = STAGE_OPTIONS[room]
   const [kind, setKind] = useState<SupportKind>(kinds[0])
   const [subject, setSubject] = useState(subjects[0] ?? 'Mathematics')
-  const [stage, setStage] = useState(STAGE_OPTIONS[room][0])
+  const [stage, setStage] = useState<string>(stages[0])
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [place, setPlace] = useState('')
@@ -574,7 +678,11 @@ export function AskDialog({
   const [anonymous, setAnonymous] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const needsLogistics = kind === 'buddy' || kind === 'cover'
+  // The dialog stays mounted while ops switch rooms, so the previous choice has
+  // to be clamped — otherwise a student kind could be posted to the teacher lounge.
+  const activeKind: SupportKind = kinds.includes(kind) ? kind : kinds[0]
+  const activeStage = stages.includes(stage) ? stage : stages[0]
+  const needsLogistics = activeKind === 'buddy' || activeKind === 'cover'
 
   function submit() {
     if (title.trim().length < 8) return setError('Give it a clear title.')
@@ -582,18 +690,18 @@ export function AskDialog({
       return setError('Add a sentence or two of detail.')
     if (needsLogistics && !when.trim())
       return setError(
-        kind === 'cover'
+        activeKind === 'cover'
           ? 'Add the date and time of the lesson.'
           : 'Add when you can study.'
       )
     setError(null)
     const post = createPost({
       room,
-      kind,
+      kind: activeKind,
       title: title.trim(),
       body: body.trim(),
       subject,
-      stage,
+      stage: activeStage,
       place: needsLogistics ? place.trim() || 'Online' : undefined,
       when: needsLogistics ? when.trim() : undefined,
       authorName: viewer.name,
@@ -627,7 +735,7 @@ export function AskDialog({
             {kinds.map((option) => {
               const meta = KIND_META[option]
               const Icon = meta.icon
-              const active = kind === option
+              const active = activeKind === option
               return (
                 <button
                   key={option}
@@ -666,11 +774,17 @@ export function AskDialog({
               maxLength={110}
               onChange={(event) => setTitle(event.target.value)}
               placeholder={
-                kind === 'cover'
+                activeKind === 'cover'
                   ? 'Cover needed: Thursday 6 PM physics (Bole)'
-                  : kind === 'buddy'
+                  : activeKind === 'buddy'
                     ? 'Study buddy for grade 8 maths, Tuesdays'
-                    : 'What do you want help with?'
+                    : activeKind === 'tip'
+                      ? 'What worked for you in the exam?'
+                      : activeKind === 'resource'
+                        ? 'Free: worksheet template + marking rubric'
+                        : activeKind === 'mentor'
+                          ? 'Mentoring available: exam-prep pacing'
+                          : 'What do you want help with?'
               }
             />
           </div>
@@ -714,11 +828,11 @@ export function AskDialog({
               </Label>
               <select
                 id='support-stage'
-                value={stage}
+                value={activeStage}
                 onChange={(event) => setStage(event.target.value)}
                 className='flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm sm:h-10'
               >
-                {STAGE_OPTIONS[room].map((item) => (
+                {stages.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
@@ -729,7 +843,7 @@ export function AskDialog({
               <>
                 <div className='space-y-1.5'>
                   <Label htmlFor='support-when'>
-                    {kind === 'cover'
+                    {activeKind === 'cover'
                       ? 'Lesson date & time'
                       : 'When you can study'}
                   </Label>
@@ -738,7 +852,9 @@ export function AskDialog({
                     value={when}
                     onChange={(event) => setWhen(event.target.value)}
                     placeholder={
-                      kind === 'cover' ? 'Thu 6:00–7:00 PM' : 'Tuesdays 4–5 PM'
+                      activeKind === 'cover'
+                        ? 'Thu 6:00–7:00 PM'
+                        : 'Tuesdays 4–5 PM'
                     }
                   />
                 </div>
@@ -749,7 +865,7 @@ export function AskDialog({
                     value={place}
                     onChange={(event) => setPlace(event.target.value)}
                     placeholder={
-                      kind === 'cover' ? 'Bole, Addis Ababa' : 'Online'
+                      activeKind === 'cover' ? 'Bole, Addis Ababa' : 'Online'
                     }
                   />
                 </div>
@@ -804,7 +920,7 @@ export function RulesCard({ room }: { room: SupportRoom }) {
       <ul className='mt-2 space-y-1.5 text-xs leading-5 text-muted-foreground'>
         {RULES[room].map((rule) => (
           <li key={rule} className='flex items-start gap-1.5'>
-            <Coins
+            <Check
               className='mt-0.5 size-3 shrink-0 text-brand/70'
               aria-hidden
             />

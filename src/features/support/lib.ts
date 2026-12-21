@@ -51,10 +51,9 @@ export const KIND_META: Record<
   },
 }
 
-export const ROOM_KINDS: Record<SupportRoom, SupportKind[]> = {
-  students: ['question', 'buddy', 'tip'],
-  teachers: ['question', 'cover', 'mentor', 'resource'],
-}
+// One source of truth: the store needs the same mapping to reject a kind that
+// does not belong to a room, so it lives there and is re-exported here.
+export { ROOM_KINDS } from '@/stores/support-store'
 
 export const ROOM_META: Record<
   SupportRoom,

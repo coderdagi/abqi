@@ -103,6 +103,96 @@ describe('useSupportStore', () => {
     expect(store.getState().posts).toHaveLength(11)
   })
 
+  it('refuses to put a cover request in the students room', async () => {
+    const store = await importStore()
+    const created = store.getState().createPost({
+      ...learnerPost,
+      kind: 'cover',
+      title: 'Cover needed: Thursday physics',
+    })
+
+    expect(created.kind).toBe('question')
+  })
+
+  it('only accepts an answer that belongs to the thread', async () => {
+    const store = await importStore()
+    const post = store.getState().createPost(learnerPost)
+    const otherPost = store.getState().createPost({
+      ...learnerPost,
+      title: 'A different question about fractions',
+    })
+    const foreignReply = store.getState().addReply({
+      postId: otherPost.id,
+      body: 'This answer belongs somewhere else entirely.',
+      authorName: 'Helper',
+      authorEmail: 'helper@example.com',
+      authorRole: 'learner',
+      anonymous: false,
+      hidden: false,
+    })
+
+    store.getState().acceptReply(post.id, foreignReply.id)
+
+    const updated = store.getState().posts.find((item) => item.id === post.id)
+    expect(updated?.status).toBe('open')
+    expect(updated?.acceptedReplyId).toBeUndefined()
+  })
+
+  it('rejects replies on a closed thread until it is reopened', async () => {
+    const store = await importStore()
+    const post = store.getState().createPost(learnerPost)
+    store.getState().closePost(post.id)
+
+    expect(() =>
+      store.getState().addReply({
+        postId: post.id,
+        body: 'Trying to answer a closed thread.',
+        authorName: 'Helper',
+        authorEmail: 'helper@example.com',
+        authorRole: 'learner',
+        anonymous: false,
+        hidden: false,
+      })
+    ).toThrow()
+
+    store.getState().reopenPost(post.id)
+    store.getState().addReply({
+      postId: post.id,
+      body: 'Now the thread is open again.',
+      authorName: 'Helper',
+      authorEmail: 'helper@example.com',
+      authorRole: 'learner',
+      anonymous: false,
+      hidden: false,
+    })
+    expect(
+      store.getState().replies.filter((reply) => reply.postId === post.id)
+    ).toHaveLength(1)
+  })
+
+  it('does not pay helpful points for marking your own work', async () => {
+    const store = await importStore()
+    const { helpfulPoints } = await import('./support-store')
+    const post = store.getState().createPost(learnerPost)
+
+    store.getState().toggleHelpful(post.id, learnerPost.authorEmail)
+
+    const { posts, replies } = store.getState()
+    expect(helpfulPoints(learnerPost.authorEmail, posts, replies)).toBe(0)
+  })
+
+  it('clears the accepted answer when a thread is reopened', async () => {
+    const store = await importStore()
+    const post = store.getState().posts.find((item) => item.id === 'sp-1')
+    expect(post?.acceptedReplyId).toBeTruthy()
+
+    store.getState().reopenPost('sp-1')
+
+    const reopened = store.getState().posts.find((item) => item.id === 'sp-1')
+    expect(reopened?.status).toBe('open')
+    expect(reopened?.acceptedReplyId).toBeUndefined()
+  })
+
   it('keeps replies scoped to their post', async () => {
     const store = await importStore()
     const { repliesFor } = await import('./support-store')

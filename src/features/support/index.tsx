@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { getRouteApi } from '@tanstack/react-router'
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import {
+  EyeOff,
   Flag,
   HeartHandshake,
   Inbox,
@@ -34,13 +35,11 @@ import {
 } from './components'
 import { KIND_META, ROOM_KINDS, ROOM_META } from './lib'
 
-const SUBJECTS = [
-  ...subjects,
-  'Vocal & singing',
-  'Coding',
-  'Language conversation',
-  'Exam prep',
-] as const
+// `subjects` already carries vocal, coding and language conversation — dedupe so
+// the select never renders two identical options.
+const SUBJECTS: string[] = Array.from(
+  new Set([...subjects, 'Exam prep', 'Study skills'])
+)
 
 function displayName(email: string | undefined) {
   if (!email) return 'Hana M.'
@@ -82,11 +81,13 @@ function RoomView({
   viewer,
   postParam,
   switcher,
+  onDismissPost,
 }: {
   room: SupportRoom
   viewer: Viewer
   postParam?: string
   switcher?: React.ReactNode
+  onDismissPost?: () => void
 }) {
   const posts = useSupportStore((s) => s.posts)
   const replies = useSupportStore((s) => s.replies)
@@ -94,6 +95,9 @@ function RoomView({
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<SupportKind | 'all'>('all')
   const [onlyUnanswered, setOnlyUnanswered] = useState(false)
+  const [moderation, setModeration] = useState<'all' | 'flagged' | 'hidden'>(
+    'all'
+  )
   const [askOpen, setAskOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(postParam ?? null)
 
@@ -113,10 +117,17 @@ function RoomView({
     [posts, room, viewer.isOps]
   )
 
+  // Ops switch rooms while the kind chip stays selected — clamp it to the room
+  // so the board never looks empty for no reason.
+  const activeKind: SupportKind | 'all' =
+    kind === 'all' || ROOM_KINDS[room].includes(kind) ? kind : 'all'
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return roomPosts.filter((post) => {
-      if (kind !== 'all' && post.kind !== kind) return false
+      if (activeKind !== 'all' && post.kind !== activeKind) return false
+      if (moderation === 'flagged' && !post.flagged) return false
+      if (moderation === 'hidden' && !post.hidden) return false
       if (onlyUnanswered && repliesFor(post.id, replies).length > 0)
         return false
       if (
@@ -129,16 +140,27 @@ function RoomView({
         return false
       return true
     })
-  }, [roomPosts, kind, onlyUnanswered, query, replies])
+  }, [roomPosts, activeKind, moderation, onlyUnanswered, query, replies])
 
-  const selected = posts.find((post) => post.id === selectedId) ?? null
+  const selected =
+    posts.find(
+      (post) =>
+        post.id === selectedId &&
+        post.room === room &&
+        (viewer.isOps || !post.hidden)
+    ) ?? null
+  const visibleReplies = (postId: string) =>
+    repliesFor(postId, replies).filter((reply) => viewer.isOps || !reply.hidden)
+      .length
   const myPosts = roomPosts.filter((post) => post.authorEmail === viewer.email)
   const answered = roomPosts.filter((post) => post.status === 'resolved').length
   const openCount = roomPosts.filter((post) => post.status === 'open').length
   const points = helpfulPoints(viewer.email, posts, replies)
-  const responseCount = replies.filter((reply) =>
-    roomPosts.some((post) => post.id === reply.postId)
-  ).length
+  // Count only replies the viewer can see — hidden ones leave the room.
+  const responseCount = roomPosts.reduce(
+    (sum, post) => sum + visibleReplies(post.id),
+    0
+  )
 
   return (
     <>
@@ -152,11 +174,17 @@ function RoomView({
             {switcher}
             <Button onClick={() => setAskOpen(true)} className='gap-1.5'>
               <Plus className='size-4' />
-              {room === 'students' ? 'Ask your circle' : 'Post to the lounge'}
+              {viewer.isOps
+                ? 'New post'
+                : room === 'students'
+                  ? 'Ask your circle'
+                  : 'Post to the lounge'}
             </Button>
-            <span className='rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft'>
-              {meta.label}
-            </span>
+            {!switcher && (
+              <span className='rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft'>
+                {meta.label}
+              </span>
+            )}
           </>
         }
       />
@@ -172,7 +200,7 @@ function RoomView({
             {
               label: 'Answered',
               value: String(answered),
-              hint: 'Closed by the author',
+              hint: 'Answer accepted',
             },
             {
               label: 'Replies',
@@ -182,7 +210,7 @@ function RoomView({
             {
               label: 'Helpful points',
               value: String(points),
-              hint: points > 0 ? 'Thanks you earned' : 'Mark answers to earn',
+              hint: points > 0 ? 'From other people' : 'Earn by helping',
             },
           ]}
         />
@@ -207,7 +235,7 @@ function RoomView({
                   onClick={() => setKind('all')}
                   className={cn(
                     'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                    kind === 'all'
+                    activeKind === 'all'
                       ? 'border-brand/40 bg-brand-soft/60 text-brand'
                       : 'border-border/70 text-muted-foreground hover:text-foreground'
                   )}
@@ -224,7 +252,7 @@ function RoomView({
                       onClick={() => setKind(option)}
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                        kind === option
+                        activeKind === option
                           ? 'border-brand/40 bg-brand-soft/60 text-brand'
                           : 'border-border/70 text-muted-foreground hover:text-foreground'
                       )}
@@ -247,6 +275,38 @@ function RoomView({
                   <Inbox className='size-3.5' /> No replies yet
                 </button>
               </div>
+              {viewer.isOps && (
+                <div className='flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-2'>
+                  <span className='text-[0.68rem] font-semibold tracking-[0.1em] text-muted-foreground uppercase'>
+                    Moderation
+                  </span>
+                  {(
+                    [
+                      { id: 'all', label: 'Everything', icon: Inbox },
+                      { id: 'flagged', label: 'Flagged', icon: Flag },
+                      { id: 'hidden', label: 'Hidden', icon: EyeOff },
+                    ] as const
+                  ).map((option) => {
+                    const Icon = option.icon
+                    return (
+                      <button
+                        key={option.id}
+                        type='button'
+                        onClick={() => setModeration(option.id)}
+                        aria-pressed={moderation === option.id}
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                          moderation === option.id
+                            ? 'border-destructive/40 bg-tint-blush text-destructive'
+                            : 'border-border/70 text-muted-foreground hover:text-foreground'
+                        )}
+                      >
+                        <Icon className='size-3.5' /> {option.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
 
             {filtered.length === 0 ? (
@@ -258,11 +318,16 @@ function RoomView({
                   className='mx-auto w-36 rounded-[1.5rem]'
                 />
                 <p className='mt-3 font-display text-lg font-semibold'>
-                  Nothing matches those filters
+                  {moderation === 'flagged'
+                    ? 'Nothing is flagged in this room'
+                    : moderation === 'hidden'
+                      ? 'Nothing is hidden in this room'
+                      : 'Nothing matches those filters'}
                 </p>
                 <p className='mx-auto mt-1 max-w-sm text-sm text-muted-foreground'>
-                  Clear the filters, or post the first question — the circle
-                  answers fastest in the first hour.
+                  {moderation === 'all'
+                    ? 'Clear the filters, or post the first question — the circle answers fastest in the first hour.'
+                    : 'Switch back to everything to see the full board.'}
                 </p>
                 <div className='mt-4 flex flex-wrap justify-center gap-2'>
                   <Button
@@ -271,6 +336,7 @@ function RoomView({
                       setKind('all')
                       setQuery('')
                       setOnlyUnanswered(false)
+                      setModeration('all')
                     }}
                   >
                     Clear filters
@@ -286,8 +352,9 @@ function RoomView({
                   <PostCard
                     key={post.id}
                     post={post}
-                    replyCount={repliesFor(post.id, replies).length}
+                    replyCount={visibleReplies(post.id)}
                     viewerEmail={viewer.email}
+                    isOps={viewer.isOps}
                     onOpen={() => setSelectedId(post.id)}
                   />
                 ))}
@@ -322,7 +389,7 @@ function RoomView({
                         </span>
                         <span className='mt-0.5 flex items-center gap-1.5 text-[0.65rem] text-muted-foreground'>
                           <MessageSquare className='size-3' />
-                          {repliesFor(post.id, replies).length} replies ·{' '}
+                          {visibleReplies(post.id)} replies ·{' '}
                           {post.status === 'resolved'
                             ? 'answered'
                             : post.status}
@@ -403,7 +470,11 @@ function RoomView({
       <PostDialog
         post={selected}
         open={Boolean(selected)}
-        onOpenChange={(value) => !value && setSelectedId(null)}
+        onOpenChange={(value) => {
+          if (value) return
+          setSelectedId(null)
+          onDismissPost?.()
+        }}
         viewer={viewer}
       />
     </>
@@ -412,6 +483,7 @@ function RoomView({
 
 export function SupportPage() {
   const route = getRouteApi('/_authenticated/support/')
+  const navigate = useNavigate()
   const { post: postParam, room: roomParam } = route.useSearch()
   const user = useAuthStore((s) => s.auth.user)
   const role = user?.role[0] ?? 'learner'
@@ -428,6 +500,16 @@ export function SupportPage() {
     s.posts.find((post) => post.id === postParam)
   )?.room
 
+  // Closing a thread drops `?post=` so the same notification link opens it again.
+  const dismissPost = () => {
+    if (!postParam) return
+    navigate({
+      to: '/support',
+      search: (prev) => ({ ...prev, post: undefined }),
+      replace: true,
+    })
+  }
+
   const [room, setRoom] = useState<SupportRoom>(() => {
     if (isOps) return postRoom ?? roomParam ?? 'students'
     // Students never land in the teachers room, even by URL.
@@ -441,6 +523,7 @@ export function SupportPage() {
         room={room}
         viewer={viewer}
         postParam={postParam}
+        onDismissPost={dismissPost}
         switcher={
           <div className='inline-flex rounded-full border border-border/70 bg-card/80 p-1 shadow-soft'>
             {(['students', 'teachers'] as const).map((option) => (
@@ -470,5 +553,12 @@ export function SupportPage() {
     )
   }
 
-  return <RoomView room={room} viewer={viewer} postParam={postParam} />
+  return (
+    <RoomView
+      room={room}
+      viewer={viewer}
+      postParam={postParam}
+      onDismissPost={dismissPost}
+    />
+  )
 }

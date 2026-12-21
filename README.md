@@ -195,8 +195,8 @@ Two rooms, deliberately separate — students never share a board with adults.
 
 1. **Ask** — a learner or parent opens a question, a study-buddy ask (place + when) or a tip; a teacher opens a question, a cover request (date + area), a mentoring offer/ask, or a resource share. Students may post anonymously.
 2. **Answer** — anyone in the same room replies. Quick replies cover the common cases (“I can cover that”, “Free Sunday morning”, “Here is the worksheet”).
-3. **Accept & thank** — the author accepts the answer that helped, which resolves the thread and pins the solution; anyone can tap _Helpful_, and the points land on the helper's tally.
-4. **Keep it safe** — no phone numbers or addresses on the board (share them in `/messages` once matched); ops read both rooms and can flag, hide or close a post or a single reply. Hidden content leaves the room but stays in the record.
+3. **Accept & thank** — the author accepts the answer that helped, which resolves the thread and pins the solution, and can release it again if a better answer arrives. Anyone else can tap _Helpful_ — points only ever come from other people, never from marking your own post.
+4. **Keep it safe** — no phone numbers or addresses on the board (share them in `/messages` once matched); ops read both rooms, can flag, hide, close or reopen a post or a single reply, and can filter the board down to _flagged_ or _hidden_ posts. Hidden content leaves the room but stays in the record, and ops still see who posted anonymously.
 
 **Files** — `src/features/support/{index,components,lib}.tsx`, state in
 `src/stores/support-store.ts` (cookie `abki_support_v1`, so the preview works

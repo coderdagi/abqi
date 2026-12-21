@@ -11,6 +11,11 @@ const router = Router()
 
 const KINDS = ['question', 'buddy', 'tip', 'cover', 'mentor', 'resource']
 const ROOMS = ['students', 'teachers']
+/** A kind only exists inside one room — cover requests have no place among students. */
+const ROOM_KINDS: Record<string, string[]> = {
+  students: ['question', 'buddy', 'tip'],
+  teachers: ['question', 'cover', 'mentor', 'resource'],
+}
 const STATUSES = ['open', 'resolved', 'closed']
 
 function toPost(r: Record<string, any>) {
@@ -72,6 +77,9 @@ router.post('/', async (req, res) => {
   const b = req.body ?? {}
   if (!ROOMS.includes(b.room)) return res.status(400).json({ error: 'room must be students|teachers' })
   if (!KINDS.includes(b.kind)) return res.status(400).json({ error: `kind must be ${KINDS.join('|')}` })
+  if (!ROOM_KINDS[b.room].includes(b.kind)) {
+    return res.status(400).json({ error: `kind ${b.kind} does not belong in the ${b.room} room` })
+  }
 
   const missing = ['title', 'body', 'authorName', 'authorEmail', 'authorRole'].filter(
     (key) => !isText(b[key])
@@ -150,6 +158,14 @@ router.post('/:id/replies', async (req, res) => {
   )
   if (missing.length) {
     return res.status(400).json({ error: `Missing fields: ${missing.join(', ')}` })
+  }
+
+  const parent = await getDb().query('SELECT status FROM support_posts WHERE id = $1', [
+    req.params.id,
+  ])
+  if (!parent.rows[0]) return res.status(404).json({ error: 'Post not found' })
+  if (parent.rows[0].status === 'closed') {
+    return res.status(409).json({ error: 'This thread is closed' })
   }
 
   const id = isText(b.id) ? b.id : `sr-${Date.now()}`
