@@ -237,8 +237,8 @@ export function LandingPage() {
                 {t('landing.trust_receipt')}
               </li>
               <li className='inline-flex items-center gap-1.5'>
-                <CalendarCheck className='size-4 text-teal' /> Parents get every
-                class link
+                <CalendarCheck className='size-4 text-teal' />{' '}
+                {t('landing.trust_parents')}
               </li>
             </ul>
           </div>
@@ -656,26 +656,31 @@ export function LandingPage() {
                 <div className='space-y-3'>
                   {[
                     {
-                      subject: 'Vocal & singing',
+                      subject: 'landing.subjects_vocal',
                       tint: 'bg-tint-lilac text-brand',
-                      title:
-                        'Vocal lessons for a beginner who freezes on stage',
-                      meta: 'Bole · Online & in person · ETB 450',
-                      foot: '2 approaches · 2h ago',
+                      title: 'landing.preview.title1',
+                      meta: 'landing.preview.meta1',
+                      foot: t('landing.preview.approaches', {
+                        count: 2,
+                        time: t('landing.preview.hours_ago', { count: 2 }),
+                      }),
                     },
                     {
-                      subject: 'Mathematics',
+                      subject: 'landing.subjects_math',
                       tint: 'bg-tint-butter text-warning',
-                      title: 'Grade 10 trigonometry before the exam',
-                      meta: 'Sarbet · ETB 500 · 3 sessions',
-                      foot: '1 approach · 5h ago',
+                      title: 'landing.preview.title2',
+                      meta: 'landing.preview.meta2',
+                      foot: t('landing.preview.approach_one', {
+                        count: 1,
+                        time: t('landing.preview.hours_ago', { count: 5 }),
+                      }),
                     },
                     {
-                      subject: 'Guitar',
+                      subject: 'landing.subjects_guitar',
                       tint: 'bg-tint-mint text-success',
-                      title: 'Guitar for a 10-year-old — first chords',
-                      meta: 'Kazanchis · In person · ETB 380',
-                      foot: 'just posted',
+                      title: 'landing.preview.title3',
+                      meta: 'landing.preview.meta3',
+                      foot: t('landing.preview.just_posted'),
                     },
                   ].map((item, index) => (
                     <div
@@ -694,7 +699,7 @@ export function LandingPage() {
                             item.tint
                           )}
                         >
-                          {item.subject}
+                          {t(item.subject)}
                         </span>
                         <span className='text-[0.68rem] text-muted-foreground'>
                           {item.foot}
@@ -710,7 +715,7 @@ export function LandingPage() {
                   ))}
                 </div>
                 <div className='absolute -end-2 -top-3 hidden rounded-full bg-highlight px-3 py-1.5 text-[0.68rem] font-semibold text-[#14131a] shadow-pill sm:block'>
-                  3 teachers approached
+                  {t('landing.preview.teachers_approached', { count: 3 })}
                 </div>
               </div>
             </div>
@@ -777,21 +782,25 @@ export function LandingPage() {
                     />
                     <div className='min-w-0 flex-1'>
                       <p className='truncate text-sm font-semibold'>
-                        Mathematics · Dawit B.
+                        {t('landing.subjects_math')} · Dawit B.
                       </p>
                       <p className='flex items-center gap-1 text-xs text-muted-foreground'>
-                        <Clock3 className='size-3' /> Today 4:00 PM · Online
+                        <Clock3 className='size-3' />{' '}
+                        {t('landing.preview.today')} 4:00 PM ·{' '}
+                        {t('landing.format_online')}
                       </p>
                     </div>
                     <span className='rounded-full bg-primary px-3 py-1.5 text-[0.7rem] font-semibold text-primary-foreground'>
-                      Join
+                      {t('landing.preview.join')}
                     </span>
                   </div>
 
                   <div className='grid gap-3 sm:grid-cols-2'>
                     <div className='rounded-[1.15rem] border border-border/60 bg-card/70 p-3'>
                       <p className='text-[0.7rem] text-muted-foreground'>
-                        Progress · Mathematics
+                        {t('landing.preview.progress', {
+                          subject: t('landing.subjects_math'),
+                        })}
                       </p>
                       <div className='mt-2 flex items-center gap-3'>
                         <div
@@ -807,33 +816,45 @@ export function LandingPage() {
                         </div>
                         <div className='text-xs leading-5 text-muted-foreground'>
                           <p className='font-semibold text-foreground'>
-                            9 of 12 lessons
+                            {t('landing.preview.lessons', {
+                              done: 9,
+                              total: 12,
+                            })}
                           </p>
-                          <p>3 worksheets left</p>
+                          <p>{t('landing.preview.worksheets', { count: 3 })}</p>
                         </div>
                       </div>
                     </div>
 
                     <div className='rounded-[1.15rem] border border-border/60 bg-card/70 p-3'>
                       <p className='text-[0.7rem] text-muted-foreground'>
-                        Payment
+                        {t('landing.preview.payment')}
                       </p>
                       <p className='mt-1 font-display text-lg font-semibold'>
                         ETB 450
                       </p>
                       <span className='mt-1 inline-flex items-center gap-1 rounded-full bg-tint-butter px-2 py-0.5 text-[0.65rem] font-semibold text-warning'>
-                        <Receipt className='size-3' /> Receipt checked
+                        <Receipt className='size-3' />{' '}
+                        {t('landing.preview.receipt_checked')}
                       </span>
                       <p className='mt-2 text-[0.65rem] leading-4 text-muted-foreground'>
-                        Verified 11h ago · reference 8842
+                        {t('landing.preview.verified', {
+                          time: t('landing.preview.hours_ago', { count: 11 }),
+                          ref: '8842',
+                        })}
                       </p>
                     </div>
                   </div>
 
                   <div className='flex items-center justify-between rounded-[1.15rem] border border-border/60 bg-card/70 px-3 py-2.5'>
-                    <p className='text-xs font-medium'>Next invoice</p>
+                    <p className='text-xs font-medium'>
+                      {t('landing.preview.next_invoice')}
+                    </p>
                     <p className='text-xs text-muted-foreground'>
-                      Fri 4:00 PM · reminder 24h before
+                      {t('landing.preview.reminder', {
+                        day: 'Fri',
+                        time: '4:00 PM',
+                      })}
                     </p>
                   </div>
                 </div>
@@ -847,8 +868,8 @@ export function LandingPage() {
       <section className='mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8'>
         <SectionHeading
           eyebrow={t('landing.sec_roles_eyebrow')}
-          title='Four dashboards, one platform.'
-          description='Learners, parents, teachers and the operations team each get the screens they need — and never see anyone else’s.'
+          title={t('landing.sec_roles_title')}
+          description={t('landing.sec_roles_desc')}
         />
         <div className='mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
           {roles.map((role, index) => {
