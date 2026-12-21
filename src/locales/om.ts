@@ -723,7 +723,7 @@ export const om: Record<string, string> = {
   'landing.preview.worksheets': 'Waraqaa hojii {count} hafe',
   'landing.preview.payment': 'Kaffaltii',
   'landing.preview.receipt_checked': "Nagaheen mirkanaa'e",
-  'landing.preview.verified': "{time} dura mirkanaa'e · wabii {ref}",
+  'landing.preview.verified': "{time} mirkanaa'e · wabii {ref}",
   'landing.preview.next_invoice': 'Nagahee itti aanu',
   'landing.preview.reminder': "{day} {time} · sa'aatii 24 dura yaadachiisa",
   'landing.preview.today': 'Har’a',

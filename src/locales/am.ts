@@ -658,7 +658,7 @@ export const am: Record<string, string> = {
   'landing.preview.worksheets': '{count} የሉህ ስራ ቀርቷል',
   'landing.preview.payment': 'ክፍያ',
   'landing.preview.receipt_checked': 'ደረሰኝ ተረጋግጧል',
-  'landing.preview.verified': '{time} በፊት ተረጋግጧል · ማጣቀሻ {ref}',
+  'landing.preview.verified': '{time} ተረጋግጧል · ማጣቀሻ {ref}',
   'landing.preview.next_invoice': 'ቀጣይ ደረሰኝ',
   'landing.preview.reminder': '{day} {time} · 24 ሰዓት በፊት ማሳሰቢያ',
   'landing.preview.today': 'ዛሬ',
