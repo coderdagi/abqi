@@ -1,26 +1,31 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, type RenderResult } from 'vitest-browser-react'
 import { type Locator, userEvent } from 'vitest/browser'
 import { SignUpForm } from './sign-up-form'
 
 const FORM_MESSAGES = {
+  nameEmpty: 'Please enter your full name.',
   emailEmpty: 'Please enter your email.',
   passwordEmpty: 'Please enter your password.',
   confirmPasswordEmpty: 'Please confirm your password.',
   passwordMismatch: "Passwords don't match.",
 } as const
 
-const toastPromise = vi.hoisted(() =>
-  vi.fn((p: Promise<unknown>, opts: { success?: () => unknown }) => {
-    p.then(() => opts.success?.())
-  })
-)
-
 const navigate = vi.fn()
 const setUserMock = vi.fn()
 const setAccessTokenMock = vi.fn()
 
-vi.mock('sonner', () => ({ toast: { promise: toastPromise } }))
+const signUpMock = vi.hoisted(() => vi.fn())
+const fetchOwnProfileMock = vi.hoisted(() => vi.fn())
+
+vi.mock('@/lib/supabase', () => ({
+  supabase: {
+    auth: {
+      signUp: signUpMock,
+    },
+  },
+  fetchOwnProfile: fetchOwnProfileMock,
+}))
 
 vi.mock('@tanstack/react-router', async (orig) => {
   const actual = await orig<typeof import('@tanstack/react-router')>()
@@ -38,6 +43,7 @@ vi.mock('@/stores/auth-store', () => ({
 
 describe('SignUpForm', () => {
   let screen: RenderResult
+  let nameInput: Locator
   let emailInput: Locator
   let passwordInput: Locator
   let confirmPasswordInput: Locator
@@ -45,19 +51,31 @@ describe('SignUpForm', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
+    signUpMock.mockResolvedValue({
+      data: {
+        user: {
+          id: '12345678-aaaa-bbbb-cccc-ddddddddddd',
+          email: 'new@abqi.com',
+        },
+        session: { access_token: 'real-access-token' },
+      },
+      error: null,
+    })
+    fetchOwnProfileMock.mockResolvedValue({
+      name: 'Hana Mekonnen',
+      role: 'learner',
+    })
 
     screen = await render(<SignUpForm />)
+    nameInput = screen.getByLabelText(/^Full name$/i)
     emailInput = screen.getByRole('textbox', { name: /^Email$/i })
     passwordInput = screen.getByLabelText(/^Password$/i)
     confirmPasswordInput = screen.getByLabelText(/^Confirm Password$/i)
     submitButton = screen.getByRole('button', { name: /^Create Account$/i })
   })
 
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
   it('renders fields and submit button', async () => {
+    await expect.element(nameInput).toBeInTheDocument()
     await expect.element(emailInput).toBeInTheDocument()
     await expect.element(passwordInput).toBeInTheDocument()
     await expect.element(confirmPasswordInput).toBeInTheDocument()
@@ -68,6 +86,9 @@ describe('SignUpForm', () => {
     await userEvent.click(submitButton)
 
     await expect
+      .element(screen.getByText(FORM_MESSAGES.nameEmpty))
+      .toBeInTheDocument()
+    await expect
       .element(screen.getByText(FORM_MESSAGES.emailEmpty))
       .toBeInTheDocument()
     await expect
@@ -76,9 +97,12 @@ describe('SignUpForm', () => {
     await expect
       .element(screen.getByText(FORM_MESSAGES.confirmPasswordEmpty))
       .toBeInTheDocument()
+
+    expect(signUpMock).not.toHaveBeenCalled()
   })
 
   it('shows a mismatch error when passwords do not match', async () => {
+    await userEvent.fill(nameInput, 'Hana Mekonnen')
     await userEvent.fill(emailInput, 'a@b.com')
     await userEvent.fill(passwordInput, '1234567')
     await userEvent.fill(confirmPasswordInput, '7654321')
@@ -87,45 +111,77 @@ describe('SignUpForm', () => {
     await expect
       .element(screen.getByText(FORM_MESSAGES.passwordMismatch))
       .toBeInTheDocument()
+
+    expect(signUpMock).not.toHaveBeenCalled()
   })
 
-  it('disables submit while submitting and re-enables after timeout', async () => {
-    vi.useFakeTimers()
-
-    await userEvent.fill(emailInput, 'a@b.com')
+  it('disables submit while submitting and re-enables once Supabase responds', async () => {
+    await userEvent.fill(nameInput, 'Hana Mekonnen')
+    await userEvent.fill(emailInput, 'new@abqi.com')
     await userEvent.fill(passwordInput, '1234567')
     await userEvent.fill(confirmPasswordInput, '1234567')
 
     await userEvent.click(submitButton)
     await expect.element(submitButton).toBeDisabled()
 
-    await vi.advanceTimersByTimeAsync(2000)
     await expect.element(submitButton).toBeEnabled()
-    expect(toastPromise).toHaveBeenCalledOnce()
+    expect(signUpMock).toHaveBeenCalledOnce()
   })
 
   it('signs the new account in and opens the dashboard', async () => {
-    vi.useFakeTimers()
-
+    await userEvent.fill(nameInput, 'Hana Mekonnen')
     await userEvent.fill(emailInput, 'new@abqi.com')
     await userEvent.fill(passwordInput, '1234567')
     await userEvent.fill(confirmPasswordInput, '1234567')
 
     await userEvent.click(submitButton)
 
-    await vi.advanceTimersByTimeAsync(2000)
+    expect(signUpMock).toHaveBeenCalledWith({
+      email: 'new@abqi.com',
+      password: '1234567',
+      options: { data: { name: 'Hana Mekonnen', role: 'learner' } },
+    })
 
+    await vi.waitFor(() => expect(setUserMock).toHaveBeenCalledOnce())
     expect(setUserMock).toHaveBeenCalledWith(
       expect.objectContaining({
         email: 'new@abqi.com',
-        role: expect.any(Array),
+        name: 'Hana Mekonnen',
+        role: ['learner'],
         exp: expect.any(Number),
       })
     )
-    expect(setAccessTokenMock).toHaveBeenCalledWith('mock-access-token')
-    expect(navigate).toHaveBeenCalledWith({
-      to: '/dashboard',
-      replace: true,
+    expect(setAccessTokenMock).toHaveBeenCalledWith('real-access-token')
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: '/dashboard',
+        replace: true,
+      })
+    )
+  })
+
+  it('sends the visitor back to sign-in when email confirmation is required', async () => {
+    signUpMock.mockResolvedValue({
+      data: {
+        user: {
+          id: '12345678-aaaa-bbbb-cccc-ddddddddddd',
+          email: 'new@abqi.com',
+        },
+        session: null,
+      },
+      error: null,
     })
+
+    await userEvent.fill(nameInput, 'Hana Mekonnen')
+    await userEvent.fill(emailInput, 'new@abqi.com')
+    await userEvent.fill(passwordInput, '1234567')
+    await userEvent.fill(confirmPasswordInput, '1234567')
+
+    await userEvent.click(submitButton)
+
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({ to: '/sign-in', replace: true })
+    )
+    expect(setUserMock).not.toHaveBeenCalled()
   })
 })
