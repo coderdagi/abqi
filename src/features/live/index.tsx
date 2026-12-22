@@ -1,49 +1,23 @@
-import { useState } from 'react'
-import { Copy, ExternalLink, Plus, Radio, Trash2, Video } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Plus, Radio, Trash2, Video } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
-import { apiDelete, apiPatch, apiPost } from '@/lib/api'
-import { liveSessions as seedLive, type LiveSession } from '@/lib/db'
-import { useLive } from '@/lib/use-live'
+import {
+  createBroadcastRoom,
+  deleteRoom,
+  fetchBroadcastRooms,
+  updateRoomStatus,
+  type LiveRoom,
+} from '@/lib/live-rooms'
+import { supabase } from '@/lib/supabase'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { PageHero } from '@/components/dashboard/page-hero'
-import { toEmbed } from './embed'
-
-function StreamPlayer({ url, title }: { url: string; title: string }) {
-  const embed = toEmbed(url)
-  if (!embed) {
-    return (
-      <div className='grid aspect-video w-full place-items-center rounded-xl bg-muted text-sm text-muted-foreground'>
-        Invalid stream link
-      </div>
-    )
-  }
-  if (embed.type === 'video') {
-    return (
-      <video
-        className='aspect-video w-full rounded-xl bg-black'
-        controls
-        playsInline
-        preload='metadata'
-        src={embed.src}
-      />
-    )
-  }
-  return (
-    <iframe
-      src={embed.src}
-      title={title}
-      className='aspect-video w-full rounded-xl border-0 bg-black'
-      allow='autoplay; fullscreen; picture-in-picture; encrypted-media; camera; microphone'
-      allowFullScreen
-      referrerPolicy='strict-origin-when-cross-origin'
-    />
-  )
-}
+import { LiveRoomDialog } from './room-dialog'
 
 function formatWhen(iso: string): string {
   const d = new Date(iso)
@@ -72,188 +46,173 @@ function statusClass(status: string): string {
 }
 
 export function LivePage() {
-  const [tick, setTick] = useState(0)
+  const [rooms, setRooms] = useState<LiveRoom[]>([])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [title, setTitle] = useState('')
   const [subject, setSubject] = useState('')
-  const [streamUrl, setStreamUrl] = useState('')
   const [startsAt, setStartsAt] = useState(defaultStart)
   const [description, setDescription] = useState('')
+  const [activeRoom, setActiveRoom] = useState<LiveRoom | null>(null)
 
   const authUser = useAuthStore((s) => s.auth.user)
   const role = authUser?.role[0]
-  const canManage = role === 'teacher' || role === 'admin' || role === 'owner'
+  const isStaff = role === 'admin' || role === 'owner'
+  const canManage = role === 'teacher' || isStaff
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
 
-  const sessions = useLive<LiveSession[]>(`/live?r=${tick}`, seedLive)
-  const liveNow = sessions.filter((s) => s.status === 'live')
-  const upcoming = sessions.filter((s) => s.status === 'scheduled')
-  const ended = sessions.filter((s) => s.status === 'ended')
+  useEffect(() => {
+    let cancelled = false
+    supabase.auth.getUser().then(({ data }) => {
+      if (!cancelled) setCurrentUserId(data.user?.id ?? null)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
-  function refresh() {
-    setTick((t) => t + 1)
+  function load() {
+    setStatus('loading')
+    fetchBroadcastRooms().then((result) => {
+      setRooms(result.rooms)
+      setError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
   }
+
+  useEffect(() => {
+    let cancelled = false
+    fetchBroadcastRooms().then((result) => {
+      if (cancelled) return
+      setRooms(result.rooms)
+      setError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const liveNow = rooms.filter((r) => r.status === 'live')
+  const upcoming = rooms.filter((r) => r.status === 'scheduled')
+  const ended = rooms.filter((r) => r.status === 'ended')
 
   async function handleCreate(event: React.FormEvent) {
     event.preventDefault()
-    if (!title.trim() || !streamUrl.trim()) {
-      toast.error('Title and stream link are required')
+    if (!title.trim()) {
+      toast.error('Title is required')
       return
     }
     setBusy(true)
-    try {
-      const when = startsAt ? new Date(startsAt) : new Date()
-      await apiPost<LiveSession>('/live', {
-        title: title.trim(),
-        subject: subject.trim() || undefined,
-        streamUrl: streamUrl.trim(),
-        startsAt: when.toISOString(),
-        description: description.trim() || undefined,
-        status: 'scheduled',
-      })
-      toast.success('Live class scheduled')
-      setTitle('')
-      setSubject('')
-      setStreamUrl('')
-      setDescription('')
-      setStartsAt(defaultStart())
-      setShowForm(false)
-      refresh()
-    } catch {
-      toast.error('Could not schedule the live class')
-    } finally {
-      setBusy(false)
+    const when = startsAt ? new Date(startsAt) : new Date()
+    const { error: createError } = await createBroadcastRoom({
+      title: title.trim(),
+      subject: subject.trim() || undefined,
+      description: description.trim() || undefined,
+      scheduledAt: when.toISOString(),
+    })
+    setBusy(false)
+    if (createError) {
+      toast.error(createError)
+      return
     }
+    toast.success('Live class scheduled')
+    setTitle('')
+    setSubject('')
+    setDescription('')
+    setStartsAt(defaultStart())
+    setShowForm(false)
+    load()
   }
 
-  async function changeStatus(
-    session: LiveSession,
-    status: LiveSession['status']
-  ) {
-    try {
-      await apiPatch(`/live/${session.id}`, { status })
-      toast.success(
-        status === 'live'
-          ? `"${session.title}" is live`
-          : status === 'ended'
-            ? `"${session.title}" ended`
-            : 'Status updated'
-      )
-      refresh()
-    } catch {
-      toast.error('Could not update the live class')
+  async function changeStatus(room: LiveRoom, next: LiveRoom['status']) {
+    const { error: statusError } = await updateRoomStatus(room.id, next)
+    if (statusError) {
+      toast.error(statusError)
+      return
     }
+    toast.success(
+      next === 'live'
+        ? `"${room.title}" is live`
+        : next === 'ended'
+          ? `"${room.title}" ended`
+          : 'Status updated'
+    )
+    load()
+    if (next === 'live') setActiveRoom({ ...room, status: 'live' })
   }
 
-  async function remove(session: LiveSession) {
-    try {
-      await apiDelete(`/live/${session.id}`)
-      toast.success('Live class removed')
-      refresh()
-    } catch {
-      toast.error('Could not remove the live class')
+  async function remove(room: LiveRoom) {
+    const { error: deleteError } = await deleteRoom(room.id)
+    if (deleteError) {
+      toast.error(deleteError)
+      return
     }
+    toast.success('Live class removed')
+    load()
   }
 
-  function copyLink(url: string) {
-    navigator.clipboard
-      ?.writeText(url)
-      .then(() => toast.success('Stream link copied'))
-      .catch(() => toast.error('Could not copy the link'))
-  }
-
-  function renderSession(session: LiveSession, featured = false) {
+  function renderRoom(room: LiveRoom, featured = false) {
+    const isHost = currentUserId !== null && (room.hostId === currentUserId || isStaff)
     return (
-      <Card
-        key={session.id}
-        className={featured ? 'overflow-hidden' : undefined}
-      >
+      <Card key={room.id} className={featured ? 'overflow-hidden' : undefined}>
         <CardHeader className='flex flex-row flex-wrap items-start justify-between gap-2 space-y-0'>
           <div className='min-w-0'>
             <div className='flex flex-wrap items-center gap-2'>
-              <Badge className={statusClass(session.status)}>
-                {session.status === 'live' && (
+              <Badge className={statusClass(room.status)}>
+                {room.status === 'live' && (
                   <span className='me-1 inline-block size-1.5 animate-pulse rounded-full bg-white' />
                 )}
-                {STATUS_LABEL[session.status] ?? session.status}
+                {STATUS_LABEL[room.status] ?? room.status}
               </Badge>
-              {session.subject && (
-                <span className='text-xs text-muted-foreground'>
-                  {session.subject}
-                </span>
+              {room.subject && (
+                <span className='text-xs text-muted-foreground'>{room.subject}</span>
               )}
             </div>
-            <CardTitle className='mt-2 text-base sm:text-lg'>
-              {session.title}
-            </CardTitle>
+            <CardTitle className='mt-2 text-base sm:text-lg'>{room.title}</CardTitle>
             <p className='mt-1 text-sm text-muted-foreground'>
-              {session.teacherName} · {formatWhen(session.startsAt)}
+              {room.hostName} · {formatWhen(room.scheduledAt)}
             </p>
-          </div>
-          <div className='flex flex-wrap gap-2'>
-            <Button
-              size='sm'
-              variant='ghost'
-              onClick={() => copyLink(session.streamUrl)}
-            >
-              <Copy className='me-1 size-4' /> Copy link
-            </Button>
-            <Button size='sm' variant='ghost' asChild>
-              <a
-                href={session.streamUrl}
-                target='_blank'
-                rel='noopener noreferrer'
-              >
-                <ExternalLink className='me-1 size-4' /> Open
-              </a>
-            </Button>
           </div>
         </CardHeader>
         <CardContent className='space-y-4'>
-          <StreamPlayer url={session.streamUrl} title={session.title} />
-          {session.description && (
-            <p className='text-sm text-muted-foreground'>
-              {session.description}
-            </p>
+          {room.description && (
+            <p className='text-sm text-muted-foreground'>{room.description}</p>
           )}
-          {canManage && (
-            <div className='flex flex-wrap gap-2 border-t pt-3'>
-              {session.status !== 'live' && (
-                <Button
-                  size='sm'
-                  onClick={() => void changeStatus(session, 'live')}
-                >
-                  <Radio className='me-1 size-4' /> Go live
-                </Button>
-              )}
-              {session.status === 'live' && (
-                <Button
-                  size='sm'
-                  variant='outline'
-                  onClick={() => void changeStatus(session, 'ended')}
-                >
-                  End class
-                </Button>
-              )}
-              {session.status === 'ended' && (
-                <Button
-                  size='sm'
-                  variant='outline'
-                  onClick={() => void changeStatus(session, 'scheduled')}
-                >
-                  Reschedule
-                </Button>
-              )}
+          <div className='flex flex-wrap gap-2'>
+            {room.status === 'live' && (
+              <Button size='sm' onClick={() => setActiveRoom(room)}>
+                <Video className='me-1 size-4' /> Join
+              </Button>
+            )}
+            {canManage && isHost && room.status !== 'live' && (
+              <Button size='sm' onClick={() => changeStatus(room, 'live')}>
+                <Radio className='me-1 size-4' /> Go live
+              </Button>
+            )}
+            {canManage && isHost && room.status === 'live' && (
+              <Button size='sm' variant='outline' onClick={() => changeStatus(room, 'ended')}>
+                End class
+              </Button>
+            )}
+            {canManage && isHost && room.status === 'ended' && (
+              <Button size='sm' variant='outline' onClick={() => changeStatus(room, 'scheduled')}>
+                Reschedule
+              </Button>
+            )}
+            {canManage && isHost && (
               <Button
                 size='sm'
                 variant='ghost'
                 className='text-destructive'
-                onClick={() => void remove(session)}
+                onClick={() => remove(room)}
               >
                 <Trash2 className='me-1 size-4' /> Delete
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </CardContent>
       </Card>
     )
@@ -268,23 +227,32 @@ export function LivePage() {
               Live classes
             </p>
             <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
-              Watch &amp; teach live
+              Watch &amp; teach live, right here
             </h1>
             <p className='mt-1 text-sm text-muted-foreground'>
-              Embedded live streams for every teacher and student — no extra app
-              needed.
+              Native Abqi video — camera + mic in your browser, no external
+              app, no extra account, ever.
             </p>
           </div>
           {canManage && (
             <Button size='sm' onClick={() => setShowForm((v) => !v)}>
-              <Plus className='me-1 size-4' />{' '}
-              {showForm ? 'Close' : 'Schedule class'}
+              <Plus className='me-1 size-4' /> {showForm ? 'Close' : 'Schedule class'}
             </Button>
           )}
         </div>
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        {status === 'error' && (
+          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
+            <p className='font-medium text-destructive'>Could not load live classes</p>
+            <p className='mt-1 text-muted-foreground'>{error}</p>
+            <Button className='mt-2' size='sm' variant='outline' onClick={load}>
+              Try again
+            </Button>
+          </div>
+        )}
+
         {canManage && showForm && (
           <form
             onSubmit={handleCreate}
@@ -293,7 +261,8 @@ export function LivePage() {
             <div>
               <h2 className='font-semibold'>New live class</h2>
               <p className='text-sm text-muted-foreground'>
-                Paste a YouTube, Jitsi, Twitch or direct video link (mp4/webm).
+                No link to share — students join your camera feed right in Abqi
+                once you go live.
               </p>
             </div>
             <div className='grid gap-3 sm:grid-cols-2'>
@@ -312,16 +281,6 @@ export function LivePage() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder='e.g. Mathematics · Grade 6'
-                />
-              </label>
-              <label className='space-y-1.5 text-sm sm:col-span-2'>
-                <span className='font-medium'>Stream link</span>
-                <Input
-                  type='url'
-                  value={streamUrl}
-                  onChange={(e) => setStreamUrl(e.target.value)}
-                  placeholder='https://www.youtube.com/watch?v=… or https://meet.jit.si/…'
-                  required
                 />
               </label>
               <label className='space-y-1.5 text-sm'>
@@ -347,42 +306,62 @@ export function LivePage() {
                 <Video className='me-1 size-4' />
                 {busy ? 'Saving…' : 'Schedule live class'}
               </Button>
-              <Button
-                type='button'
-                variant='outline'
-                onClick={() => setShowForm(false)}
-              >
+              <Button type='button' variant='outline' onClick={() => setShowForm(false)}>
                 Cancel
               </Button>
             </div>
           </form>
         )}
 
-        {liveNow.length > 0 && (
-          <section className='space-y-4'>
-            <h2 className='text-lg font-semibold'>Live now</h2>
-            {liveNow.map((session) => renderSession(session, true))}
-          </section>
+        {status === 'loading' && (
+          <div className='space-y-4'>
+            {Array.from({ length: 2 }).map((_, i) => (
+              <Skeleton key={i} className='h-40 w-full rounded-2xl' />
+            ))}
+          </div>
         )}
 
-        <section className='space-y-4'>
-          <h2 className='text-lg font-semibold'>Upcoming</h2>
-          {upcoming.length === 0 ? (
-            <div className='rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground'>
-              No upcoming live classes yet.
-            </div>
-          ) : (
-            upcoming.map((session) => renderSession(session))
-          )}
-        </section>
+        {status === 'ready' && (
+          <>
+            {liveNow.length > 0 && (
+              <section className='space-y-4'>
+                <h2 className='text-lg font-semibold'>Live now</h2>
+                {liveNow.map((room) => renderRoom(room, true))}
+              </section>
+            )}
 
-        {ended.length > 0 && (
-          <section className='space-y-4'>
-            <h2 className='text-lg font-semibold'>Past broadcasts</h2>
-            {ended.map((session) => renderSession(session))}
-          </section>
+            <section className='space-y-4'>
+              <h2 className='text-lg font-semibold'>Upcoming</h2>
+              {upcoming.length === 0 ? (
+                <div className='rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground'>
+                  No upcoming live classes yet.
+                </div>
+              ) : (
+                upcoming.map((room) => renderRoom(room))
+              )}
+            </section>
+
+            {ended.length > 0 && (
+              <section className='space-y-4'>
+                <h2 className='text-lg font-semibold'>Past broadcasts</h2>
+                {ended.map((room) => renderRoom(room))}
+              </section>
+            )}
+          </>
         )}
       </main>
+
+      <LiveRoomDialog
+        open={activeRoom !== null}
+        onOpenChange={(open) => {
+          if (!open) setActiveRoom(null)
+        }}
+        roomId={activeRoom?.id ?? null}
+        title={activeRoom?.title ?? 'Live class'}
+        mode={
+          activeRoom && currentUserId === activeRoom.hostId ? 'send-only' : 'recv-only'
+        }
+      />
     </>
   )
 }

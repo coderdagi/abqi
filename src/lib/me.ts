@@ -1,6 +1,16 @@
-import { apiGet, apiPatch, apiPut } from '@/lib/api'
+/**
+ * Current-user settings — real Supabase storage (profiles.name/phone/prefs).
+ *
+ * This used to call the Express API's `/api/me` endpoints. That server is
+ * not deployed anywhere the production SPA can reach (Vercel serves static
+ * files only), so every call silently failed there and the UI faked a
+ * "(preview)" success — nothing a user typed into Settings was ever really
+ * saved. `profiles` (RLS: a user can only read/update their own row) is now
+ * the real, single source of truth, matching how auth/teachers already work.
+ */
+import { supabase } from './supabase'
 
-/** Response shape of GET/PATCH /api/me. */
+/** Mirrors the old `/api/me` response shape so every caller stays unchanged. */
 export interface Me {
   id: string | null
   name: string
@@ -12,22 +22,117 @@ export interface Me {
   prefs: Record<string, unknown>
 }
 
-function emailQuery(email?: string | null): string {
-  return email ? `?email=${encodeURIComponent(email)}` : ''
+interface ProfileRow {
+  id: string
+  email: string
+  name: string
+  role: string
+  phone: string | null
+  created_at: string
+  prefs: Record<string, unknown> | null
 }
 
-export function fetchMe(email?: string | null): Promise<Me> {
-  return apiGet<Me>(`/me${emailQuery(email)}`)
+function fromRow(row: ProfileRow): Me {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    phone: row.phone ?? '',
+    status: 'active',
+    createdAt: row.created_at,
+    prefs: row.prefs ?? {},
+  }
 }
 
-export function patchMe(
+async function requireUserId(): Promise<string> {
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) throw new Error('Not signed in')
+  return data.user.id
+}
+
+/**
+ * Fetches the signed-in user's profile + saved preferences. The `email`
+ * parameter is accepted only to keep the old call sites working — a real
+ * session always resolves to the current user's own row (RLS forbids
+ * reading anyone else's), so it is not sent anywhere.
+ */
+export async function fetchMe(_email?: string | null): Promise<Me> {
+  const userId = await requireUserId()
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single()
+  if (error) throw error
+  return fromRow(data as ProfileRow)
+}
+
+/** Merge a patch into the stored prefs, one level deep per section — same contract the old API used. */
+function mergePrefs(
+  existing: Record<string, unknown>,
+  patch: Record<string, unknown>
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...existing }
+  for (const [key, value] of Object.entries(patch)) {
+    const prior = existing[key]
+    if (
+      value &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      prior &&
+      typeof prior === 'object' &&
+      !Array.isArray(prior)
+    ) {
+      out[key] = { ...(prior as Record<string, unknown>), ...value }
+    } else {
+      out[key] = value
+    }
+  }
+  return out
+}
+
+/** Updates name/phone and/or merges one or more preference sections. */
+export async function patchMe(
   body: Record<string, unknown>,
-  email?: string | null
+  _email?: string | null
 ): Promise<Me> {
-  return apiPatch<Me>(`/me${emailQuery(email)}`, body)
+  const userId = await requireUserId()
+  const { name, phone, prefs: prefsPatch, ...rest } = body as {
+    name?: string
+    phone?: string
+    prefs?: Record<string, unknown>
+    [key: string]: unknown
+  }
+
+  const update: Record<string, unknown> = { ...rest }
+  if (typeof name === 'string') update.name = name
+  if (typeof phone === 'string') update.phone = phone
+
+  if (prefsPatch && typeof prefsPatch === 'object') {
+    const { data: current, error: readError } = await supabase
+      .from('profiles')
+      .select('prefs')
+      .eq('id', userId)
+      .single()
+    if (readError) throw readError
+    update.prefs = mergePrefs(
+      (current?.prefs as Record<string, unknown> | null) ?? {},
+      prefsPatch
+    )
+  }
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(update)
+    .eq('id', userId)
+    .select('*')
+    .single()
+  if (error) throw error
+  return fromRow(data as ProfileRow)
 }
 
-/** Merge one settings section (notifications, appearance…) into user_prefs. */
+/** Merge one settings section (notifications, appearance…) into saved prefs. */
 export function savePrefs(
   section: string,
   data: Record<string, unknown>,
@@ -37,9 +142,10 @@ export function savePrefs(
 }
 
 /** Merge several preference sections (e.g. display + language) at once. */
-export function savePrefsPatch(
+export async function savePrefsPatch(
   patch: Record<string, unknown>,
-  email?: string | null
+  _email?: string | null
 ): Promise<Record<string, unknown>> {
-  return apiPut<Record<string, unknown>>(`/me/prefs${emailQuery(email)}`, patch)
+  const me = await patchMe({ prefs: patch })
+  return me.prefs
 }

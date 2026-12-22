@@ -10,6 +10,8 @@ interface AuthUser {
   name?: string
   role: string[]
   exp: number
+  /** Whether the post-signup role onboarding splash has been seen/skipped. */
+  onboardingCompleted?: boolean
 }
 
 interface AuthState {

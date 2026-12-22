@@ -26,7 +26,7 @@ import {
 } from '@/stores/needs-store'
 import { useNotificationsStore } from '@/stores/notifications-store'
 import { useThreadsStore } from '@/stores/threads-store'
-import type { Teacher } from '@/lib/db'
+import type { Teacher } from '@/lib/teachers'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

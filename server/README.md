@@ -49,6 +49,38 @@ pnpm server
 `GET /api/health` reports which engine answered: `"db":"postgres"`,
 `"db":"mysql"` or `"db":"pglite"`.
 
+## Teacher directory and Supabase
+
+The React SPA reads the teacher directory straight from Supabase
+(`public.teachers`, via `src/lib/teachers.ts` + the Supabase JS client and
+its anon-key RLS policies) — it no longer has any hardcoded teacher data
+baked into the bundle. `GET /api/teachers` / `GET /api/teachers/:id` in this
+server (`server/src/routes/teachers.ts`) read from a plain `teachers` table
+over a normal Postgres connection, using the exact same column layout
+(`id, name, subjects, grades, rating, reviews, price_etb, area, online,
+in_person, verified, bio, free_times, recent_reviews`, plus `user_id`), so
+you have two ways to run this server against real data:
+
+1. **Shared live data** — point `DATABASE_URL` at the *same* Supabase
+   Postgres instance the frontend uses (Project Settings → Database →
+   Connection string in the Supabase dashboard, e.g.
+   `postgres://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres`
+   for the pooled connection, or `db.<project-ref>.supabase.co:5432` for a
+   direct one), with `PG_SSL=require`. `/api/teachers` then returns exactly
+   what the UI shows, because both read the one real table.
+2. **Standalone sample data** — leave `DATABASE_URL` unset (or point it at
+   AletCloud/MySQL/PGlite as below) and this server seeds its own decoupled
+   copy of the sample teacher rows from `server/src/teachers-seed.ts` on
+   first boot. Handy for developing the Express API without a Supabase
+   connection, but it is a separate dataset from what signed-in users see
+   in the SPA.
+
+This sandbox's outbound network does not reach Supabase's database host, so
+option 1 could not be exercised live here — the schema match above was
+verified directly against the Supabase project instead (`information_schema`
+query), and option 2 was run end-to-end locally (`pnpm server:setup` +
+`GET /api/teachers` returning the 11 seeded rows).
+
 ## Using MySQL 8 (Plesk / Ethio Telecom)
 
 The engine is picked from `DATABASE_URL` — anything starting with `mysql://`

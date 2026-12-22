@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, getRouteApi, useNavigate } from '@tanstack/react-router'
 import {
   Bookmark,
@@ -26,8 +26,10 @@ import {
   type LearningNeed,
 } from '@/stores/needs-store'
 import { useNotificationsStore } from '@/stores/notifications-store'
+import { useTeachersStore } from '@/stores/teachers-store'
 import { useThreadsStore } from '@/stores/threads-store'
-import { areas, teachers } from '@/lib/db'
+import { areas } from '@/lib/db'
+import type { Teacher } from '@/lib/teachers'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -70,20 +72,48 @@ function displayName(email: string | undefined) {
   return local.replace(/\b\w/g, (char) => char.toUpperCase())
 }
 
+/** Used only until the real teacher directory (Supabase) has loaded. */
+const FALLBACK_TEACHER: Teacher = {
+  id: '',
+  name: 'Teacher',
+  subjects: [],
+  grades: '',
+  rating: 0,
+  reviews: 0,
+  priceEtb: 0,
+  area: '',
+  online: true,
+  inPerson: true,
+  verified: false,
+  bio: '',
+  freeTimes: [],
+  headline: '',
+  languages: [],
+  experienceYears: null,
+  qualifications: '',
+  certifications: '',
+  cvUrl: '',
+  introVideoUrl: '',
+}
+
 /**
- * The signed-in teacher's directory profile. Demo accounts store only a short
- * name ("Dawit B."), so match on the first name.
+ * The signed-in teacher's directory profile, matched against the real
+ * Supabase-backed directory. Demo accounts store only a short name
+ * ("Dawit B."), so match on the first name.
  */
 function useCurrentTeacher(email?: string) {
+  const teachers = useTeachersStore((s) => s.teachers)
   return useMemo(() => {
     const name = displayName(email)
     const first = name.split(' ')[0]?.toLowerCase()
     return (
       teachers.find((teacher) =>
         teacher.name.toLowerCase().startsWith(first ?? '')
-      ) ?? teachers[0]
+      ) ??
+      teachers[0] ??
+      FALLBACK_TEACHER
     )
-  }, [email])
+  }, [email, teachers])
 }
 
 /** Offers carry the teacher's contact — the directory does not store emails. */
@@ -98,8 +128,10 @@ function teacherEmail(teacherName: string) {
  */
 function simulateApproaches(
   need: LearningNeed,
-  notify: (title: string, body: string) => void
+  notify: (title: string, body: string) => void,
+  teachers: Teacher[]
 ) {
+  if (teachers.length === 0) return
   const matches = teachers.filter((teacher) =>
     subjectMatches(need.subject, teacher.subjects)
   )
@@ -162,6 +194,7 @@ function LearnerView({
   const needs = useNeedsStore((s) => s.needs)
   const offers = useNeedsStore((s) => s.offers)
   const addNotification = useNotificationsStore((s) => s.addNotification)
+  const directoryTeachers = useTeachersStore((s) => s.teachers)
   const name = displayName(email)
 
   const [tab, setTab] = useState<'open' | 'matched' | 'closed'>('open')
@@ -413,13 +446,16 @@ function LearnerView({
         areas={areas}
         onPosted={(need) => {
           setTab('open')
-          simulateApproaches(need, (title, body) =>
-            addNotification({
-              title,
-              body,
-              kind: 'need',
-              createdAt: new Date().toISOString(),
-            })
+          simulateApproaches(
+            need,
+            (title, body) =>
+              addNotification({
+                title,
+                body,
+                kind: 'need',
+                createdAt: new Date().toISOString(),
+              }),
+            directoryTeachers
           )
         }}
       />
@@ -1134,6 +1170,10 @@ export function NeedsPage() {
   const user = useCurrentUser()
   const role = (user?.role[0] ?? 'learner') as Role
   const email = user?.email
+  const loadTeachers = useTeachersStore((s) => s.load)
+  useEffect(() => {
+    loadTeachers()
+  }, [loadTeachers])
 
   if (role === 'teacher') {
     return (

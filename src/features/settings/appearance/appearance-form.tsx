@@ -7,7 +7,6 @@ import { fonts } from '@/config/fonts'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { fetchMe, savePrefs } from '@/lib/me'
-import { mutate } from '@/lib/mutate'
 import { cn } from '@/lib/utils'
 import { useFont } from '@/context/font-provider'
 import { useTheme } from '@/context/theme-provider'
@@ -82,13 +81,8 @@ export function AppearanceForm() {
     if (data.font != font) setFont(data.font)
     if (data.theme != theme) setTheme(data.theme)
 
-    mutate(
-      () => savePrefs('appearance', data, authEmail),
-      () => toast.success('Appearance updated (preview)')
-    )
-      .then((result) => {
-        if (result) toast.success('Appearance updated')
-      })
+    savePrefs('appearance', data, authEmail)
+      .then(() => toast.success('Appearance updated'))
       .catch(() => toast.error('Could not save appearance settings'))
   }
 

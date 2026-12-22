@@ -20,7 +20,6 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { PasswordInput } from '@/components/password-input'
 import {
   Select,
   SelectContent,
@@ -28,6 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { PasswordInput } from '@/components/password-input'
 
 const SIGNUP_ROLES = [
   { value: 'learner', label: 'Learner' },
@@ -82,6 +82,8 @@ async function createAccount(data: z.infer<typeof formSchema>) {
       name: profile?.name ?? data.name,
       role: [profile?.role ?? data.role],
       exp: Date.now() + 24 * 60 * 60 * 1000,
+      // A brand-new profile row always starts false — send them to /welcome.
+      onboardingCompleted: profile?.onboarding_completed ?? false,
     },
     token: signUpData.session.access_token,
   }
@@ -116,8 +118,12 @@ export function SignUpForm({
         setIsLoading(false)
 
         if (result.needsConfirmation) {
-          navigate({ to: '/sign-in', replace: true })
-          return 'Check your email to confirm your account, then sign in.'
+          navigate({
+            to: '/otp',
+            search: { email: data.email, purpose: 'signup' },
+            replace: true,
+          })
+          return `We sent a code to ${data.email}.`
         }
 
         auth.setUser(result.user)

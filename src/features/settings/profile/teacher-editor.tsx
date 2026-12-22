@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   BadgeCheck,
   BookOpen,
@@ -20,8 +20,14 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useOwnProfile } from '@/hooks/use-own-profile'
+import {
+  fetchOwnTeacherRow,
+  saveOwnTeacherProfile,
+  type Teacher,
+} from '@/lib/teachers'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { QrCard } from '@/components/qr-card'
 import {
@@ -41,8 +47,6 @@ import {
   SectionCard,
   SelectField,
   ToggleRow,
-  asBool,
-  asNumberString,
   asString,
   asStringArray,
   initialsOf,
@@ -52,37 +56,73 @@ import {
   type EditorProps,
 } from './shared'
 
-export function TeacherEditor({ me, email, onSaved }: EditorProps) {
+/**
+ * Loads the signed-in teacher's own directory row from Supabase before
+ * mounting the form — the row (not `me.prefs`) is the real source of truth
+ * for every public-directory field now, so the "basics/teaching" tabs must
+ * start from what is actually stored, not a stale local default.
+ */
+export function TeacherEditor(props: EditorProps) {
+  const [ownTeacher, setOwnTeacher] = useState<Teacher | null | undefined>(
+    undefined
+  )
+
+  useEffect(() => {
+    let cancelled = false
+    fetchOwnTeacherRow().then((row) => {
+      if (!cancelled) setOwnTeacher(row)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (ownTeacher === undefined) {
+    return (
+      <div className='space-y-4' aria-busy='true' aria-label='Loading teacher profile'>
+        <Skeleton className='h-28 w-full rounded-2xl' />
+        <Skeleton className='h-96 w-full rounded-2xl' />
+      </div>
+    )
+  }
+
+  return <TeacherEditorForm {...props} ownTeacher={ownTeacher} />
+}
+
+function TeacherEditorForm({
+  me,
+  email,
+  onSaved,
+  ownTeacher,
+}: EditorProps & { ownTeacher: Teacher | null }) {
   const profile = prefsSection(me, 'profile')
-  const teacher = prefsSection(me, 'teacher')
 
   const initial = {
     name: me.name,
     phone: me.phone,
     username: asString(profile.username, me.email.split('@')[0]),
-    headline: asString(teacher.headline),
-    bio: asString(profile.bio, asString(teacher.bio)),
-    subjects: asStringArray(teacher.subjects).length
-      ? asStringArray(teacher.subjects)
-      : ['Mathematics'],
-    grades: asStringArray(teacher.grades).length
-      ? asStringArray(teacher.grades)
+    headline: ownTeacher?.headline ?? '',
+    bio: asString(profile.bio, ownTeacher?.bio ?? ''),
+    subjects: ownTeacher?.subjects.length ? ownTeacher.subjects : ['Mathematics'],
+    grades: ownTeacher?.grades
+      ? ownTeacher.grades.split(',').map((g) => g.trim()).filter(Boolean)
       : ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
-    languages: asStringArray(teacher.languages).length
-      ? asStringArray(teacher.languages)
+    languages: ownTeacher?.languages.length
+      ? ownTeacher.languages
       : ['Amharic', 'English'],
-    priceEtb: asNumberString(teacher.priceEtb, '350'),
-    area: AREA_OPTIONS.includes(asString(teacher.area))
-      ? asString(teacher.area)
+    priceEtb: String(ownTeacher?.priceEtb ?? 350),
+    area: AREA_OPTIONS.includes(ownTeacher?.area ?? '')
+      ? (ownTeacher?.area ?? AREA_OPTIONS[0])
       : AREA_OPTIONS[0],
-    online: asBool(teacher.online, true),
-    inPerson: asBool(teacher.inPerson, false),
-    experienceYears: asNumberString(teacher.experienceYears, ''),
-    qualifications: asString(teacher.qualifications),
-    certifications: asString(teacher.certifications),
-    cvUrl: asString(teacher.cvUrl),
-    introVideoUrl: asString(teacher.introVideoUrl),
-    freeTimes: asStringArray(teacher.freeTimes),
+    online: ownTeacher?.online ?? true,
+    inPerson: ownTeacher?.inPerson ?? false,
+    experienceYears:
+      ownTeacher?.experienceYears != null ? String(ownTeacher.experienceYears) : '',
+    qualifications: ownTeacher?.qualifications ?? '',
+    certifications: ownTeacher?.certifications ?? '',
+    cvUrl: ownTeacher?.cvUrl ?? '',
+    introVideoUrl: ownTeacher?.introVideoUrl ?? '',
+    freeTimes: ownTeacher?.freeTimes ?? [],
     urls: asStringArray(profile.urls),
   }
 
@@ -180,6 +220,36 @@ export function TeacherEditor({ me, email, onSaved }: EditorProps) {
     setError('')
     const freeTimes = form.freeTimes.map((slot) => slot.trim()).filter(Boolean)
     const urls = form.urls.map((url) => url.trim()).filter(Boolean)
+
+    // The real source of truth for the public directory: writes straight to
+    // the `teachers` table in Supabase (RLS: only the signed-in owner can
+    // insert/update their own row), not a local preview-only preference blob.
+    const { error: directoryError } = await saveOwnTeacherProfile({
+      name: form.name.trim(),
+      subjects: form.subjects,
+      grades: form.grades.join(', '),
+      priceEtb: Math.round(Number(form.priceEtb) || 0),
+      area: form.area,
+      online: form.online,
+      inPerson: form.inPerson,
+      bio: form.bio.trim(),
+      freeTimes,
+      headline: form.headline.trim(),
+      languages: form.languages,
+      experienceYears: form.experienceYears.trim()
+        ? Math.max(0, Math.round(Number(form.experienceYears) || 0))
+        : null,
+      qualifications: form.qualifications.trim(),
+      certifications: form.certifications.trim(),
+      cvUrl: form.cvUrl.trim(),
+      introVideoUrl: form.introVideoUrl.trim(),
+    })
+    if (directoryError) {
+      setError(directoryError)
+      toast.error(directoryError)
+      return
+    }
+
     await save(
       {
         name: form.name.trim(),
@@ -190,29 +260,9 @@ export function TeacherEditor({ me, email, onSaved }: EditorProps) {
             bio: form.bio.trim(),
             urls,
           },
-          teacher: {
-            headline: form.headline.trim(),
-            subjects: form.subjects,
-            grades: form.grades,
-            languages: form.languages,
-            priceEtb: Math.round(Number(form.priceEtb) || 0),
-            area: form.area,
-            online: form.online,
-            inPerson: form.inPerson,
-            experienceYears: Math.max(
-              0,
-              Math.round(Number(form.experienceYears) || 0)
-            ),
-            qualifications: form.qualifications.trim(),
-            certifications: form.certifications.trim(),
-            cvUrl: form.cvUrl.trim(),
-            introVideoUrl: form.introVideoUrl.trim(),
-            freeTimes,
-            bio: form.bio.trim(),
-          },
         },
       },
-      'Teacher profile saved'
+      'Teacher profile saved — now live in the public directory'
     )
   }
 

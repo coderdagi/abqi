@@ -39,6 +39,9 @@ export async function syncAuthFromSupabaseSession(): Promise<boolean> {
     name,
     role: [profile?.role ?? 'learner'],
     exp: (session.expires_at ?? Date.now() / 1000 + 3600) * 1000,
+    // Default true (don't force) when the profile row can't be read — only
+    // a confirmed `false` from the database should send someone to /welcome.
+    onboardingCompleted: profile?.onboarding_completed ?? true,
   })
   useAuthStore.getState().auth.setAccessToken(session.access_token)
   return true

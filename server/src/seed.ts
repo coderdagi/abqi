@@ -1,8 +1,12 @@
 /**
  * Database seeder — runs once against an empty database.
  *
- * The domain seeds come straight from the frontend's single source of truth
+ * Most domain seeds come straight from the frontend's single source of truth
  * (`src/lib/db.ts`) so the API returns exactly the shapes the UI expects.
+ * `teachers` is the one exception: the frontend's mock teacher directory was
+ * removed once the real directory moved to the `teachers` table in Supabase
+ * (see src/lib/teachers.ts) — this server now seeds its own decoupled copy
+ * from `./teachers-seed` so `pnpm server:dev` still has sample rows locally.
  *
  * There are no demo/mock login accounts: every seeded `users` row gets a
  * random, unknown password hash purely so the rest of the sample data (which
@@ -24,8 +28,8 @@ import {
   payouts,
   progress,
   rides,
-  teachers,
 } from '../../src/lib/db'
+import { teachers } from './teachers-seed'
 import type { Db } from './db'
 
 function randomPassword(): string {

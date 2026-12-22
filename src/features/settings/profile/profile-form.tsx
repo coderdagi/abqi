@@ -105,8 +105,8 @@ function ProfileLoader({
     <div className='space-y-3'>
       {offline && (
         <p className='rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-muted-foreground'>
-          Could not reach the profile service — this editor still works in
-          preview mode and will sync as soon as the API is reachable.
+          Could not load your saved profile — try refreshing the page or
+          signing in again.
         </p>
       )}
       {role === 'teacher' ? (

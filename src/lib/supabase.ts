@@ -37,6 +37,7 @@ export interface Profile {
   teacher_slug: string | null
   created_at: string
   updated_at: string
+  onboarding_completed: boolean
 }
 
 /** Fetch the signed-in user's profile row (created automatically on sign-up). */

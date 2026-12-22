@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
-import { apiPatch } from '@/lib/api'
-import { mutate } from '@/lib/mutate'
-import { useLive } from '@/lib/use-live'
+import { fetchMyBookings, updateBookingStatus, type Booking } from '@/lib/bookings'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -15,81 +14,66 @@ import {
 } from '@/components/ui/table'
 import { AdminHeader, PageMain, StatusBadge } from './components'
 
-type QueueRow = {
-  id: string
-  learner: string
-  amount: string
-  txn: string
-  proof: string
-  age: string
+function ageLabel(createdAt: string): { label: string; hours: number } {
+  const hours = Math.max(
+    0,
+    Math.round((Date.now() - new Date(createdAt).getTime()) / 3600000)
+  )
+  return { label: hours < 1 ? '<1h' : `${hours}h`, hours }
 }
 
-// Seed rows shown while the backend is offline (mirror the API queue shape).
-const seedQueue: QueueRow[] = [
-  {
-    id: 'seed-txn-48213',
-    learner: 'Hana M.',
-    amount: 'ETB 450',
-    txn: 'TXN-48213',
-    proof: 'receipt-48213.jpg',
-    age: '2h',
-  },
-  {
-    id: 'seed-txn-48210',
-    learner: 'Yonas G.',
-    amount: 'ETB 500',
-    txn: 'TXN-48210',
-    proof: 'receipt-48210.pdf',
-    age: '3h',
-  },
-  {
-    id: 'seed-txn-48205',
-    learner: 'Miki A.',
-    amount: 'ETB 550',
-    txn: 'TXN-48205',
-    proof: 'receipt-48205.jpg',
-    age: '5h',
-  },
-  {
-    id: 'seed-txn-48201',
-    learner: 'Selam T.',
-    amount: 'ETB 400',
-    txn: 'TXN-48201',
-    proof: 'receipt-48201.jpg',
-    age: '6h',
-  },
-  {
-    id: 'seed-txn-48198',
-    learner: 'Lia K.',
-    amount: 'ETB 300',
-    txn: 'TXN-48198',
-    proof: 'receipt-48198.pdf',
-    age: '11h',
-  },
-]
-
 export function AdminPayments() {
-  // Bumped after every decision so useLive refetches the queue.
-  const [tick, setTick] = useState(0)
-  const queue = useLive<QueueRow[]>(
-    `/admin/payments/queue?r=${tick}`,
-    seedQueue
+  const [queue, setQueue] = useState<Booking[]>([])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
   )
+  const [error, setError] = useState<string | null>(null)
 
-  function decide(id: string, txn: string, action: 'verify' | 'reject') {
-    const label = action === 'verify' ? 'verified' : 'rejected'
-    mutate(
-      () => apiPatch(`/payments/${id}`, { action }),
-      () => toast.success(`${txn} ${label} (preview)`)
-    )
-      .then((result) => {
-        if (result) {
-          toast.success(`${txn} ${label}`)
-          setTick((t) => t + 1)
-        }
-      })
-      .catch(() => toast.error(`Could not ${action} this receipt`))
+  function load() {
+    setStatus('loading')
+    fetchMyBookings().then((result) => {
+      setQueue(
+        result.bookings.filter((b) => b.status === 'awaiting_verification')
+      )
+      setError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
   }
+
+  // Initial load: the state already starts as 'loading', so the effect only
+  // needs to kick off the fetch — it must not call setState synchronously.
+  useEffect(() => {
+    let cancelled = false
+    fetchMyBookings().then((result) => {
+      if (cancelled) return
+      setQueue(
+        result.bookings.filter((b) => b.status === 'awaiting_verification')
+      )
+      setError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  async function decide(booking: Booking, action: 'verify' | 'reject') {
+    const nextStatus = action === 'verify' ? 'confirmed' : 'accepted'
+    const { error: decideError } = await updateBookingStatus(
+      booking.id,
+      nextStatus,
+      action === 'reject' ? 'Receipt rejected — please resubmit' : undefined
+    )
+    if (decideError) {
+      toast.error(`Could not ${action} this receipt: ${decideError}`)
+      return
+    }
+    toast.success(
+      `${booking.subject} booking ${action === 'verify' ? 'verified' : 'sent back for payment'}`
+    )
+    load()
+  }
+
   return (
     <>
       <AdminHeader
@@ -108,60 +92,86 @@ export function AdminPayments() {
           </p>
         </div>
 
-        <div className='overflow-x-auto rounded-2xl border bg-card'>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Learner</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Transaction no.</TableHead>
-                <TableHead>Proof</TableHead>
-                <TableHead>Age</TableHead>
-                <TableHead className='text-end'>Decision</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {queue.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className='font-medium'>{row.learner}</TableCell>
-                  <TableCell>{row.amount}</TableCell>
-                  <TableCell className='font-mono text-sm'>{row.txn}</TableCell>
-                  <TableCell className='text-muted-foreground'>
-                    {row.proof}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge
-                      tone={
-                        row.age.endsWith('h') && parseInt(row.age) >= 8
-                          ? 'danger'
-                          : 'warning'
-                      }
-                    >
-                      {row.age}
-                    </StatusBadge>
-                  </TableCell>
-                  <TableCell>
-                    <div className='flex justify-end gap-2'>
-                      <Button
-                        size='sm'
-                        onClick={() => decide(row.id, row.txn, 'verify')}
-                      >
-                        Verify
-                      </Button>
-                      <Button
-                        size='sm'
-                        variant='outline'
-                        onClick={() => decide(row.id, row.txn, 'reject')}
-                      >
-                        Reject
-                      </Button>
-                    </div>
-                  </TableCell>
+        {status === 'error' && (
+          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
+            <p className='font-medium text-destructive'>
+              Could not load the payment queue
+            </p>
+            <p className='mt-1 text-muted-foreground'>{error}</p>
+            <Button className='mt-2' size='sm' variant='outline' onClick={load}>
+              Try again
+            </Button>
+          </div>
+        )}
+
+        {status === 'loading' ? (
+          <Skeleton className='h-48 w-full rounded-2xl' />
+        ) : (
+          <div className='overflow-x-auto rounded-2xl border bg-card'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Child</TableHead>
+                  <TableHead>Subject &amp; teacher</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Age</TableHead>
+                  <TableHead className='text-end'>Decision</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {queue.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={5}
+                      className='py-8 text-center text-muted-foreground'
+                    >
+                      No receipts waiting for verification.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  queue.map((row) => {
+                    const age = ageLabel(row.createdAt)
+                    return (
+                      <TableRow key={row.id}>
+                        <TableCell className='font-medium'>
+                          {row.childName}
+                        </TableCell>
+                        <TableCell className='text-muted-foreground'>
+                          {row.subject} · {row.teacherName}
+                        </TableCell>
+                        <TableCell>ETB {row.priceEtb}</TableCell>
+                        <TableCell>
+                          <StatusBadge
+                            tone={age.hours >= 8 ? 'danger' : 'warning'}
+                          >
+                            {age.label}
+                          </StatusBadge>
+                        </TableCell>
+                        <TableCell>
+                          <div className='flex justify-end gap-2'>
+                            <Button
+                              size='sm'
+                              onClick={() => decide(row, 'verify')}
+                            >
+                              Verify
+                            </Button>
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              onClick={() => decide(row, 'reject')}
+                            >
+                              Reject
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
       </PageMain>
     </>
   )

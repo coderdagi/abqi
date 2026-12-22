@@ -58,6 +58,7 @@ async function attemptSignIn(email: string, password: string) {
       name,
       role: [role],
       exp: Date.now() + 24 * 60 * 60 * 1000,
+      onboardingCompleted: profile?.onboarding_completed ?? true,
     },
     token: data.session?.access_token ?? '',
     message: `Welcome back, ${name}!`,

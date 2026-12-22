@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { getRouteApi } from '@tanstack/react-router'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, getRouteApi } from '@tanstack/react-router'
 import {
   ChevronDown,
   MapPin,
@@ -11,16 +11,12 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { useAuthStore } from '@/stores/auth-store'
-import { useNeedsStore } from '@/stores/needs-store'
-import { useRequestsStore } from '@/stores/requests-store'
-import {
-  areas,
-  subjects,
-  teachers as seedTeachers,
-  type Teacher,
-} from '@/lib/db'
-import { useLive } from '@/lib/use-live'
+import { useTeachersStore } from '@/stores/teachers-store'
+import { createBooking } from '@/lib/bookings'
+import { fetchMyChildren, type Child } from '@/lib/children'
+import { areas, subjects } from '@/lib/db'
+import { fetchTeacherReviews, type Review } from '@/lib/reviews'
+import type { Teacher } from '@/lib/teachers'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -78,13 +74,21 @@ function TeacherProfile({
   onOpenChange: (open: boolean) => void
   startRequest?: boolean
 }) {
-  const addRequest = useRequestsStore((s) => s.addRequest)
-  const user = useAuthStore((s) => s.auth.user)
-  // Reviews left from a matched learning request join the directory reviews.
-  const boardReviews = useNeedsStore((s) => s.reviews).filter(
-    (review) =>
-      review.teacherId === teacher.id || review.teacherName === teacher.name
+  const [reviews, setReviews] = useState<Review[]>([])
+  const [reviewsStatus, setReviewsStatus] = useState<'loading' | 'ready'>(
+    'loading'
   )
+  useEffect(() => {
+    let cancelled = false
+    fetchTeacherReviews(teacher.id).then((result) => {
+      if (cancelled) return
+      setReviews(result.reviews)
+      setReviewsStatus('ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [teacher.id])
   const [showForm, setShowForm] = useState(startRequest)
   const [subject, setSubject] = useState(teacher.subjects[0] ?? 'Homework help')
   const [date, setDate] = useState('')
@@ -93,31 +97,57 @@ function TeacherProfile({
   const [format, setFormat] = useState<'online' | 'in-person'>('online')
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [children, setChildren] = useState<Child[]>([])
+  const [childrenStatus, setChildrenStatus] = useState<
+    'loading' | 'ready' | 'error'
+  >('loading')
+  const [childId, setChildId] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!showForm) return
+    let cancelled = false
+    fetchMyChildren().then((result) => {
+      if (cancelled) return
+      setChildren(result.children)
+      setChildId((current) => current || (result.children[0]?.id ?? ''))
+      setChildrenStatus(result.error ? 'error' : 'ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [showForm])
 
   const today = new Date().toISOString().slice(0, 10)
 
-  function submitRequest() {
+  async function submitRequest() {
+    if (!childId) return setError('Add a child profile before requesting a lesson.')
     if (!date) return setError('Pick a date for the lesson.')
     if (endTime <= startTime)
       return setError('End time must be after start time.')
     setError(null)
-    addRequest({
-      learnerName: user?.email?.split('@')[0] ?? 'You',
-      learnerEmail: user?.email ?? 'learner@abqi.com',
+    const child = children.find((c) => c.id === childId)
+    if (!child) return setError('Pick which child this lesson is for.')
+    setSubmitting(true)
+    const { error: bookingError } = await createBooking({
+      childId: child.id,
+      childName: child.name,
+      teacherId: teacher.id,
       teacherName: teacher.name,
       subject: `${subject} · ${teacher.grades}`,
       date,
-      startTime,
-      endTime,
-      format,
-      note,
+      time: `${startTime}–${endTime}`,
+      format: format === 'online' ? 'Online' : 'In person',
       area: format === 'online' ? 'Online' : 'Addis Ababa',
       priceEtb: teacher.priceEtb,
-      mine: true,
+      note: note || undefined,
     })
-    toast.success(
-      `Request sent to ${teacher.name} — reply within 24h (preview)`
-    )
+    setSubmitting(false)
+    if (bookingError) {
+      setError(bookingError)
+      return
+    }
+    toast.success(`Request sent to ${teacher.name} — reply within 24h`)
     onOpenChange(false)
   }
   return (
@@ -140,6 +170,37 @@ function TeacherProfile({
         {showForm ? (
           <>
             <p className='font-medium'>Request a lesson with {teacher.name}</p>
+            <div className='space-y-1.5'>
+              <Label>Child</Label>
+              {childrenStatus === 'loading' && (
+                <p className='text-sm text-muted-foreground'>
+                  Loading your children…
+                </p>
+              )}
+              {childrenStatus !== 'loading' && children.length === 0 && (
+                <p className='text-sm text-muted-foreground'>
+                  You need to add a child profile before requesting a lesson.{' '}
+                  <Link to='/children' className='font-medium text-primary underline'>
+                    Add a child
+                  </Link>
+                </p>
+              )}
+              {children.length > 0 && (
+                <Select value={childId} onValueChange={setChildId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder='Choose a child' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {children.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                        {c.grade ? ` · ${c.grade}` : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
             <div className='space-y-1.5'>
               <Label>Subject</Label>
               <Select value={subject} onValueChange={setSubject}>
@@ -219,8 +280,12 @@ function TeacherProfile({
             </div>
             {error && <p className='text-sm text-destructive'>{error}</p>}
             <div className='flex flex-col gap-2 sm:flex-row'>
-              <Button className='flex-1' onClick={submitRequest}>
-                Send request
+              <Button
+                className='flex-1'
+                onClick={submitRequest}
+                disabled={submitting || children.length === 0}
+              >
+                {submitting ? 'Sending…' : 'Send request'}
               </Button>
               <Button
                 variant='outline'
@@ -236,7 +301,7 @@ function TeacherProfile({
             <div className='flex flex-wrap items-center gap-3'>
               <Stars value={teacher.rating} />
               <span className='text-muted-foreground'>
-                {teacher.reviews + boardReviews.length} reviews
+                {reviews.length} review{reviews.length === 1 ? '' : 's'}
               </span>
               <span className='font-semibold'>
                 ETB {teacher.priceEtb} / lesson
@@ -259,45 +324,42 @@ function TeacherProfile({
               </ul>
             </div>
             <div className='space-y-2'>
-              <p className='font-medium'>Recent reviews</p>
-              {boardReviews.map((review) => (
-                <div
-                  key={review.id}
-                  className='rounded-xl border border-brand/25 bg-tint-lilac/40 p-3'
-                >
+              <p className='font-medium'>Reviews</p>
+              {reviewsStatus === 'loading' && (
+                <p className='text-sm text-muted-foreground'>
+                  Loading reviews…
+                </p>
+              )}
+              {reviewsStatus === 'ready' && reviews.length === 0 && (
+                <p className='text-sm text-muted-foreground'>
+                  No reviews yet — reviews appear here once a parent rates a
+                  completed lesson with {teacher.name.split(' ')[0]}.
+                </p>
+              )}
+              {reviews.map((review) => (
+                <div key={review.id} className='rounded-xl border p-3'>
                   <div className='flex items-center justify-between gap-2'>
-                    <span className='font-medium'>{review.by}</span>
+                    <span className='font-medium'>{review.reviewerName}</span>
                     <span className='flex items-center gap-1 text-xs text-muted-foreground'>
                       <Star className='size-3 fill-warning text-warning' />
                       {review.stars}
                     </span>
                   </div>
-                  <p className='mt-1 text-muted-foreground'>{review.text}</p>
+                  {review.body && (
+                    <p className='mt-1 text-muted-foreground'>
+                      {review.body}
+                    </p>
+                  )}
                   {review.reply && (
                     <div className='mt-2 rounded-lg border-s-2 border-brand/40 bg-card/70 p-2.5'>
                       <p className='text-[0.65rem] font-semibold tracking-[0.12em] text-brand uppercase'>
                         {teacher.name.split(' ')[0]} replied
                       </p>
                       <p className='mt-0.5 text-sm text-muted-foreground'>
-                        {review.reply}
+                        {review.reply.body}
                       </p>
                     </div>
                   )}
-                  <p className='mt-1 text-[0.68rem] font-semibold tracking-wide text-brand uppercase'>
-                    From a matched request
-                  </p>
-                </div>
-              ))}
-              {teacher.recentReviews.map((review) => (
-                <div key={review.by} className='rounded-xl border p-3'>
-                  <div className='flex items-center justify-between gap-2'>
-                    <span className='font-medium'>{review.by}</span>
-                    <span className='flex items-center gap-1 text-xs text-muted-foreground'>
-                      <Star className='size-3 fill-warning text-warning' />
-                      {review.stars}
-                    </span>
-                  </div>
-                  <p className='mt-1 text-muted-foreground'>{review.text}</p>
                 </div>
               ))}
             </div>
@@ -337,13 +399,34 @@ export function TeachersPage() {
   const [sort, setSort] = useState<SortKey>('rating')
   // ?teacher=t1 (from the landing page) opens that profile straight away.
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [selected, setSelected] = useState<Teacher | null>(
-    () => seedTeachers.find((item) => item.id === teacherParam) ?? null
-  )
+  // `undefined` = no explicit user choice yet (fall back to the ?teacher=
+  // deep link once it resolves); `null` = explicitly closed by the user.
+  const [selectedOverride, setSelectedOverride] = useState<
+    Teacher | null | undefined
+  >(undefined)
   const [requestOnOpen, setRequestOnOpen] = useState(false)
 
-  // Live directory from the API, seed data when the backend is offline.
-  const teachers = useLive<Teacher[]>('/teachers', seedTeachers)
+  // Real teacher directory from Supabase, fetched once and shared across
+  // pages via useTeachersStore.
+  const {
+    teachers,
+    status: teachersStatus,
+    load: loadTeachers,
+  } = useTeachersStore()
+  useEffect(() => {
+    loadTeachers()
+  }, [loadTeachers])
+
+  const deepLinkedTeacher = useMemo(
+    () =>
+      teacherParam
+        ? (teachers.find((item) => item.id === teacherParam) ?? null)
+        : null,
+    [teacherParam, teachers]
+  )
+  const selected =
+    selectedOverride !== undefined ? selectedOverride : deepLinkedTeacher
+  const setSelected = setSelectedOverride
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -513,7 +596,28 @@ export function TeachersPage() {
         </div>
 
         {/* Results */}
-        {results.length === 0 ? (
+        {teachersStatus === 'loading' || teachersStatus === 'idle' ? (
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={index}
+                className='h-56 animate-pulse rounded-[1.75rem] border border-border/70 bg-card/60 shadow-soft'
+              />
+            ))}
+          </div>
+        ) : teachersStatus === 'error' ? (
+          <div className='rounded-[1.75rem] border border-border/70 bg-card p-8 text-center shadow-soft'>
+            <p className='mt-1 font-display text-lg font-semibold'>
+              Couldn't load the teacher directory
+            </p>
+            <p className='mt-1 text-sm text-muted-foreground'>
+              Check your connection and try again.
+            </p>
+            <Button className='mt-4' variant='outline' onClick={loadTeachers}>
+              Retry
+            </Button>
+          </div>
+        ) : results.length === 0 ? (
           <div className='rounded-[1.75rem] border border-border/70 bg-card p-8 text-center shadow-soft'>
             <img
               src='/images/brand/empty-state.webp'

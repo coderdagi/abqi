@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, getRouteApi } from '@tanstack/react-router'
 import { useI18n } from '@/lib/i18n'
 import {
   Card,
@@ -11,8 +11,12 @@ import {
 import { AuthLayout } from '../auth-layout'
 import { OtpForm } from './components/otp-form'
 
+const route = getRouteApi('/(auth)/otp')
+
 export function Otp() {
   const { t } = useI18n()
+  const { email, purpose } = route.useSearch()
+
   return (
     <AuthLayout>
       <Card className='w-full max-w-md gap-5 rounded-[1.75rem] border-0 shadow-none glass-panel'>
@@ -23,19 +27,23 @@ export function Otp() {
           <CardTitle className='font-display text-[2rem] leading-none tracking-tight'>
             {t('auth.two_factor')}
           </CardTitle>
-          <CardDescription>{t('auth.otp_desc')}</CardDescription>
+          <CardDescription>
+            {email
+              ? `We sent a code to ${email}. Enter it below to continue.`
+              : t('auth.otp_desc')}
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <OtpForm />
+          <OtpForm email={email} purpose={purpose} />
         </CardContent>
         <CardFooter>
           <p className='px-8 text-center text-sm text-muted-foreground'>
-            {t('auth.otp_resend_q')}{' '}
+            Wrong email or stuck?{' '}
             <Link
               to='/sign-in'
               className='font-semibold text-brand underline-offset-4 hover:underline'
             >
-              {t('auth.otp_resend_link')}
+              Back to sign in
             </Link>
             .
           </p>

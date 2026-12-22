@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
@@ -11,34 +12,11 @@ import {
   Users,
   Video,
 } from 'lucide-react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
-import {
-  bookings as seedBookings,
-  payments as dbPayments,
-  getChild,
-  type Booking,
-  type BookingStatus,
-  type Payment,
-} from '@/lib/db'
-import { useLive } from '@/lib/use-live'
+import { fetchMyBookings, type Booking, type BookingStatus } from '@/lib/bookings'
+import { fetchMyChildren, type Child } from '@/lib/children'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  CHART_AXIS,
-  CHART_GRID,
-  CHART_TOOLTIP,
-  InsightCard,
-} from '@/components/charts/insight-card'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   LessonHero,
   ListRow,
@@ -48,22 +26,6 @@ import {
 import { PageHeader } from '@/components/dashboard/page-header'
 import { ProgressRing } from '@/components/dashboard/progress-ring'
 import { StatTile } from '@/components/dashboard/stat-tile'
-
-const spending = [
-  { subject: 'Mathematics', etb: 2400 },
-  { subject: 'English', etb: 1800 },
-  { subject: 'Guitar', etb: 1350 },
-  { subject: 'Physics', etb: 1200 },
-]
-
-const childProgress = [
-  { week: 'W1', math: 58, english: 44 },
-  { week: 'W2', math: 61, english: 47 },
-  { week: 'W3', math: 63, english: 49 },
-  { week: 'W4', math: 67, english: 52 },
-  { week: 'W5', math: 70, english: 55 },
-  { week: 'W6', math: 74, english: 58 },
-]
 
 type Tone = 'success' | 'warning' | 'muted' | 'danger' | 'lilac'
 
@@ -78,38 +40,124 @@ const STATUS_LABEL: Record<BookingStatus, { label: string; tone: Tone }> = {
   refunded: { label: 'Refunded', tone: 'success' },
 }
 
-function buildLessons(list: Booking[]) {
-  return list.map((booking) => {
-    const childName = getChild(booking.childId)?.name ?? booking.teacher
-    const badge = STATUS_LABEL[booking.status]
-    return [
-      childName,
-      booking.subject,
-      booking.date,
-      badge.label,
-      badge.tone,
-    ] as const
-  })
-}
-
-function buildPayments(list: Payment[]) {
-  return list.map(
-    (payment) =>
-      [
-        `${payment.subject} · ${payment.date}`,
-        payment.amount,
-        payment.status,
-        payment.statusClass,
-      ] as const
-  )
+const PAYMENT_STATUS: Record<
+  BookingStatus,
+  { label: string; className: string } | null
+> = {
+  requested: null,
+  accepted: { label: 'Awaiting payment', className: 'text-warning' },
+  awaiting_verification: {
+    label: 'Checking receipt',
+    className: 'text-warning',
+  },
+  confirmed: { label: 'Verified', className: 'text-success' },
+  completed: { label: 'Verified', className: 'text-success' },
+  declined: null,
+  cancelled: null,
+  refunded: { label: 'Refunded', className: 'text-muted-foreground' },
 }
 
 export function ParentDashboard({ name }: { name: string }) {
-  // Live rows from the API, seed data when the backend is offline.
-  const apiBookings = useLive<Booking[]>('/bookings', seedBookings)
-  const apiPayments = useLive<Payment[]>('/payments', dbPayments)
-  const lessons = buildLessons(apiBookings)
-  const payments = buildPayments(apiPayments)
+  const [bookings, setBookings] = useState<Booking[]>([])
+  const [children, setChildren] = useState<Child[]>([])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
+  )
+
+  useEffect(() => {
+    Promise.all([fetchMyBookings(), fetchMyChildren()]).then(
+      ([bookingsResult, childrenResult]) => {
+        setBookings(bookingsResult.bookings)
+        setChildren(childrenResult.children)
+        setStatus('ready')
+      }
+    )
+  }, [])
+
+  const childById = useMemo(
+    () => new Map(children.map((c) => [c.id, c])),
+    [children]
+  )
+
+  const lessons = useMemo(
+    () =>
+      bookings.map((booking) => {
+        const childName = childById.get(booking.childId)?.name ?? '—'
+        const badge = STATUS_LABEL[booking.status]
+        return [
+          childName,
+          booking.subject,
+          booking.date,
+          badge.label,
+          badge.tone,
+        ] as const
+      }),
+    [bookings, childById]
+  )
+
+  const payments = useMemo(
+    () =>
+      bookings
+        .filter((b) => PAYMENT_STATUS[b.status] !== null)
+        .map((b) => {
+          const p = PAYMENT_STATUS[b.status]!
+          return [
+            `${b.subject} · ${b.date}`,
+            `ETB ${b.priceEtb}`,
+            p.label,
+            p.className,
+          ] as const
+        }),
+    [bookings]
+  )
+
+  const nextLesson = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.status === 'confirmed')
+        .sort(
+          (a, b) =>
+            new Date(`${a.date}T00:00:00`).getTime() -
+            new Date(`${b.date}T00:00:00`).getTime()
+        )[0],
+    [bookings]
+  )
+
+  const lessonsThisMonth = bookings.filter((b) => {
+    const d = new Date(`${b.date}T00:00:00`)
+    return (
+      !Number.isNaN(d.getTime()) &&
+      d.getMonth() === new Date().getMonth() &&
+      d.getFullYear() === new Date().getFullYear()
+    )
+  })
+  const confirmedThisMonth = lessonsThisMonth.filter(
+    (b) => b.status === 'confirmed' || b.status === 'completed'
+  ).length
+  const waitingThisMonth = lessonsThisMonth.filter(
+    (b) => b.status === 'requested'
+  ).length
+
+  const payableCount = bookings.filter(
+    (b) => PAYMENT_STATUS[b.status] !== null
+  ).length
+  const verifiedCount = bookings.filter(
+    (b) => b.status === 'confirmed' || b.status === 'completed'
+  ).length
+
+  if (status === 'loading') {
+    return (
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        <Skeleton className='h-40 w-full rounded-2xl' />
+        <div className='grid gap-3 sm:grid-cols-3'>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className='h-28 w-full rounded-2xl' />
+          ))}
+        </div>
+        <Skeleton className='h-64 w-full rounded-2xl' />
+      </main>
+    )
+  }
 
   return (
     <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
@@ -144,13 +192,17 @@ export function ParentDashboard({ name }: { name: string }) {
           label='Children accounts'
           value={
             <>
-              2{' '}
+              {children.length}{' '}
               <span className='text-sm font-normal text-on-tint-muted'>
                 managed by you
               </span>
             </>
           }
-          hint='Hana · Grade 8, Mimi · Grade 5'
+          hint={
+            children.length > 0
+              ? children.map((c) => `${c.name} · ${c.grade || '—'}`).join(', ')
+              : 'Add a child to start booking lessons'
+          }
         />
         <StatTile
           tint='mint'
@@ -158,52 +210,65 @@ export function ParentDashboard({ name }: { name: string }) {
           label='Lessons this month'
           value={
             <>
-              5{' '}
+              {lessonsThisMonth.length}{' '}
               <span className='text-sm font-normal text-on-tint-muted'>
                 booked
               </span>
             </>
           }
-          hint='4 confirmed · 1 awaiting answer'
+          hint={`${confirmedThisMonth} confirmed · ${waitingThisMonth} awaiting answer`}
         />
         <StatTile
           tint='butter'
           icon={CreditCard}
           label='Payments confirmed'
-          value={<>4 / 5</>}
-          hint='1 receipt is being checked'
+          value={<>{verifiedCount} / {payableCount || 0}</>}
+          hint={
+            payableCount - verifiedCount > 0
+              ? `${payableCount - verifiedCount} receipt(s) being checked`
+              : 'All caught up'
+          }
         />
       </div>
 
       <div className='grid gap-6 xl:grid-cols-[1.4fr_1fr]'>
         <div className='min-w-0 space-y-6'>
-          <LessonHero
-            kicker='Next lesson · link sent to you'
-            title='Mathematics · Grade 8'
-            subtitle='Hana with Teacher Dawit · Today, 4:00 PM'
-            status='Confirmed'
-            image='/images/brand/hero-learner.webp'
-            meta={
-              <>
-                <span className='flex items-center gap-2'>
-                  <Video className='size-4' /> Online
-                </span>
-                <span className='flex items-center gap-2'>
-                  <CalendarDays className='size-4' /> 60 minutes
-                </span>
-                <span className='flex items-center gap-2'>
-                  <ShieldCheck className='size-4' /> Adult nearby
-                </span>
-              </>
-            }
-            action={
-              <Button asChild variant='secondary' size='lg'>
-                <Link to='/learn'>
-                  Open class link <ArrowUpRight className='size-4' />
-                </Link>
-              </Button>
-            }
-          />
+          {nextLesson ? (
+            <LessonHero
+              kicker='Next lesson · link sent to you'
+              title={`${nextLesson.subject} · ${childById.get(nextLesson.childId)?.name ?? ''}`}
+              subtitle={`${nextLesson.childName} with ${nextLesson.teacherName} · ${nextLesson.date}, ${nextLesson.time}`}
+              status='Confirmed'
+              image='/images/brand/hero-learner.webp'
+              meta={
+                <>
+                  <span className='flex items-center gap-2'>
+                    <Video className='size-4' /> {nextLesson.format}
+                  </span>
+                  <span className='flex items-center gap-2'>
+                    <CalendarDays className='size-4' /> {nextLesson.time}
+                  </span>
+                  <span className='flex items-center gap-2'>
+                    <ShieldCheck className='size-4' /> Adult nearby
+                  </span>
+                </>
+              }
+              action={
+                <Button asChild variant='secondary' size='lg'>
+                  <Link to='/lessons'>
+                    Open class link <ArrowUpRight className='size-4' />
+                  </Link>
+                </Button>
+              }
+            />
+          ) : (
+            <Card>
+              <CardContent className='p-6 text-center text-sm text-muted-foreground'>
+                No confirmed lessons yet. Book a teacher to see your next
+                lesson here.
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader className='flex flex-row items-center justify-between gap-3'>
@@ -213,35 +278,41 @@ export function ParentDashboard({ name }: { name: string }) {
               </Button>
             </CardHeader>
             <CardContent>
-              <div className='overflow-x-auto'>
-                <table className='w-full text-left text-sm'>
-                  <thead className='text-muted-foreground'>
-                    <tr className='text-[0.65rem] tracking-[0.12em] uppercase'>
-                      <th className='pb-3 font-semibold'>Child</th>
-                      <th className='pb-3 font-semibold'>Subject</th>
-                      <th className='pb-3 font-semibold'>Date</th>
-                      <th className='pb-3 font-semibold'>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lessons.map(([child, subject, date, status, tone]) => (
-                      <tr
-                        key={`${child}-${subject}-${date}`}
-                        className='border-t border-border/60'
-                      >
-                        <td className='py-3 font-medium'>{child}</td>
-                        <td className='py-3 text-muted-foreground'>
-                          {subject}
-                        </td>
-                        <td className='py-3 text-muted-foreground'>{date}</td>
-                        <td className='py-3'>
-                          <StatusBadge tone={tone}>{status}</StatusBadge>
-                        </td>
+              {lessons.length === 0 ? (
+                <p className='py-6 text-center text-sm text-muted-foreground'>
+                  No bookings yet.
+                </p>
+              ) : (
+                <div className='overflow-x-auto'>
+                  <table className='w-full text-left text-sm'>
+                    <thead className='text-muted-foreground'>
+                      <tr className='text-[0.65rem] tracking-[0.12em] uppercase'>
+                        <th className='pb-3 font-semibold'>Child</th>
+                        <th className='pb-3 font-semibold'>Subject</th>
+                        <th className='pb-3 font-semibold'>Date</th>
+                        <th className='pb-3 font-semibold'>Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {lessons.map(([child, subject, date, label, tone]) => (
+                        <tr
+                          key={`${child}-${subject}-${date}`}
+                          className='border-t border-border/60'
+                        >
+                          <td className='py-3 font-medium'>{child}</td>
+                          <td className='py-3 text-muted-foreground'>
+                            {subject}
+                          </td>
+                          <td className='py-3 text-muted-foreground'>{date}</td>
+                          <td className='py-3'>
+                            <StatusBadge tone={tone}>{label}</StatusBadge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -253,22 +324,31 @@ export function ParentDashboard({ name }: { name: string }) {
               </p>
             </CardHeader>
             <CardContent className='space-y-2.5'>
-              <ListRow
-                icon={Video}
-                title="Join link for today's lesson"
-                meta='Delivered to your account · opens at 3:55 PM'
-                hint={
-                  <span className='font-medium text-success'>
-                    Payment confirmed
-                  </span>
-                }
-              />
-              <ListRow
-                icon={MapPin}
-                title='In-person place &amp; time'
-                meta='18 Dec · 3:30 PM · agreed Addis Ababa area'
-                hint='Adult must stay nearby for under-18 learners'
-              />
+              {nextLesson?.format === 'Online' && (
+                <ListRow
+                  icon={Video}
+                  title="Join link for today's lesson"
+                  meta={nextLesson.classLink || 'Link shared before class'}
+                  hint={
+                    <span className='font-medium text-success'>
+                      Payment confirmed
+                    </span>
+                  }
+                />
+              )}
+              {nextLesson?.format === 'In person' && (
+                <ListRow
+                  icon={MapPin}
+                  title='In-person place &amp; time'
+                  meta={`${nextLesson.date} · ${nextLesson.time} · ${nextLesson.area || 'agreed area'}`}
+                  hint='Adult must stay nearby for under-18 learners'
+                />
+              )}
+              {!nextLesson && (
+                <p className='text-sm text-muted-foreground'>
+                  Nothing scheduled yet.
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -284,19 +364,39 @@ export function ParentDashboard({ name }: { name: string }) {
               </Button>
             </CardHeader>
             <CardContent className='space-y-4'>
-              <ProgressRing
-                value={74}
-                size={80}
-                label='Hana · Grade 8'
-                caption='Mathematics, English'
-              />
-              <ProgressRing
-                value={61}
-                size={80}
-                color='var(--teal)'
-                label='Mimi · Grade 5'
-                caption='Guitar, English'
-              />
+              {children.length === 0 ? (
+                <p className='text-sm text-muted-foreground'>
+                  No children added yet.
+                </p>
+              ) : (
+                children.map((child) => {
+                  const childBookings = bookings.filter(
+                    (b) => b.childId === child.id
+                  )
+                  const completedCount = childBookings.filter(
+                    (b) => b.status === 'completed'
+                  ).length
+                  const percent =
+                    childBookings.length === 0
+                      ? 0
+                      : Math.round(
+                          (completedCount / childBookings.length) * 100
+                        )
+                  return (
+                    <ProgressRing
+                      key={child.id}
+                      value={percent}
+                      size={80}
+                      label={`${child.name} · ${child.grade || '—'}`}
+                      caption={
+                        child.subjects.length > 0
+                          ? child.subjects.join(', ')
+                          : 'No bookings yet'
+                      }
+                    />
+                  )
+                })
+              )}
             </CardContent>
           </Card>
 
@@ -307,22 +407,26 @@ export function ParentDashboard({ name }: { name: string }) {
               </CardTitle>
             </CardHeader>
             <CardContent className='space-y-2.5 text-sm'>
-              {payments.map(([label, amount, state, stateClass]) => (
-                <div
-                  key={label}
-                  className='flex items-center justify-between gap-3 rounded-2xl bg-muted/45 px-3.5 py-3'
-                >
-                  <span className='min-w-0 truncate text-muted-foreground'>
-                    {label}
-                  </span>
-                  <span className='font-medium whitespace-nowrap'>
-                    {amount}{' '}
-                    <span className={`text-xs font-normal ${stateClass}`}>
-                      {state}
+              {payments.length === 0 ? (
+                <p className='text-muted-foreground'>No payments yet.</p>
+              ) : (
+                payments.map(([label, amount, state, stateClass]) => (
+                  <div
+                    key={label}
+                    className='flex items-center justify-between gap-3 rounded-2xl bg-muted/45 px-3.5 py-3'
+                  >
+                    <span className='min-w-0 truncate text-muted-foreground'>
+                      {label}
                     </span>
-                  </span>
-                </div>
-              ))}
+                    <span className='font-medium whitespace-nowrap'>
+                      {amount}{' '}
+                      <span className={`text-xs font-normal ${stateClass}`}>
+                        {state}
+                      </span>
+                    </span>
+                  </div>
+                ))
+              )}
               <Button
                 asChild
                 variant='outline'
@@ -335,7 +439,7 @@ export function ParentDashboard({ name }: { name: string }) {
           </Card>
 
           <NoteCard tint='butter' icon={Star} title='Rate a lesson'>
-            After Thursday&apos;s lesson you can rate the teacher or report a
+            After a completed lesson you can rate the teacher or report a
             problem within 48 hours.
           </NoteCard>
 
@@ -350,61 +454,6 @@ export function ParentDashboard({ name }: { name: string }) {
           </NoteCard>
         </div>
       </div>
-
-      <section aria-label='Insights' className='grid gap-4 lg:grid-cols-2'>
-        <InsightCard
-          title='Spending by subject'
-          description='Paid lessons this term (ETB)'
-        >
-          <ResponsiveContainer width='100%' height='100%'>
-            <BarChart data={spending}>
-              <CartesianGrid {...CHART_GRID} />
-              <XAxis dataKey='subject' {...CHART_AXIS} />
-              <YAxis {...CHART_AXIS} width={40} />
-              <Tooltip {...CHART_TOOLTIP} cursor={{ fill: 'var(--muted)' }} />
-              <Bar
-                dataKey='etb'
-                name='ETB'
-                fill='var(--chart-5)'
-                radius={[999, 999, 6, 6]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </InsightCard>
-        <InsightCard
-          title="Hana's progress"
-          description='Mastery trend over 6 weeks (%)'
-        >
-          <ResponsiveContainer width='100%' height='100%'>
-            <LineChart data={childProgress}>
-              <CartesianGrid {...CHART_GRID} />
-              <XAxis dataKey='week' {...CHART_AXIS} />
-              <YAxis domain={[0, 100]} {...CHART_AXIS} width={34} />
-              <Tooltip {...CHART_TOOLTIP} />
-              <Line
-                type='monotone'
-                dataKey='math'
-                name='Mathematics'
-                stroke='var(--chart-1)'
-                strokeWidth={2.5}
-                dot={false}
-              />
-              <Line
-                type='monotone'
-                dataKey='english'
-                name='English'
-                stroke='var(--chart-2)'
-                strokeWidth={2.5}
-                dot={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </InsightCard>
-      </section>
-
-      <p className='pb-2 text-center text-xs text-muted-foreground'>
-        Sample data · Phase 1 preview
-      </p>
     </main>
   )
 }

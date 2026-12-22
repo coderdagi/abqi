@@ -1,0 +1,196 @@
+/**
+ * Real booking data — backed by `public.bookings` in Supabase. RLS: a parent
+ * sees and manages their own bookings, a teacher sees and updates bookings
+ * assigned to them, and admin/owner accounts can read and update all of
+ * them (needed for the payment-verification step). Replaces the sample
+ * `bookings` array in `src/lib/db.ts`.
+ *
+ * `rated` / `rated_at` below are a read-only cache kept in sync by a
+ * database trigger (`reviews_sync_booking_rated`) whenever a real row is
+ * written to `public.reviews` — see `src/lib/reviews.ts` for the actual
+ * rating + comment submission flow. There is no direct write path for
+ * these two columns from the client any more.
+ */
+import { supabase } from './supabase'
+
+export type BookingFormat = 'Online' | 'In person'
+
+export type BookingStatus =
+  | 'requested'
+  | 'accepted'
+  | 'awaiting_verification'
+  | 'confirmed'
+  | 'completed'
+  | 'declined'
+  | 'cancelled'
+  | 'refunded'
+
+export interface Booking {
+  id: string
+  parentId: string
+  childId: string
+  childName: string
+  teacherId: string | null
+  teacherName: string
+  subject: string
+  date: string // ISO date, e.g. '2026-12-24'
+  time: string
+  format: BookingFormat
+  area: string
+  priceEtb: number
+  status: BookingStatus
+  note: string
+  rejectReason: string
+  classLink: string
+  attended: boolean | null
+  notes: string
+  homework: string
+  rated: number
+  disputeOpened: boolean
+  createdAt: string
+}
+
+export interface BookingInput {
+  childId: string
+  childName: string
+  teacherId: string | null
+  teacherName: string
+  subject: string
+  date: string
+  time: string
+  format: BookingFormat
+  area: string
+  priceEtb: number
+  note?: string
+}
+
+interface BookingRow {
+  id: string
+  parent_id: string
+  child_id: string
+  child_name: string
+  teacher_id: string | null
+  teacher_name: string
+  subject: string
+  booking_date: string
+  booking_time: string
+  format: BookingFormat
+  area: string | null
+  price_etb: number
+  status: BookingStatus
+  note: string | null
+  reject_reason: string | null
+  class_link: string | null
+  attended: boolean | null
+  notes: string | null
+  homework: string | null
+  rated: number
+  dispute_opened: boolean
+  created_at: string
+}
+
+function fromRow(row: BookingRow): Booking {
+  return {
+    id: row.id,
+    parentId: row.parent_id,
+    childId: row.child_id,
+    childName: row.child_name,
+    teacherId: row.teacher_id,
+    teacherName: row.teacher_name,
+    subject: row.subject,
+    date: row.booking_date,
+    time: row.booking_time,
+    format: row.format,
+    area: row.area ?? '',
+    priceEtb: row.price_etb,
+    status: row.status,
+    note: row.note ?? '',
+    rejectReason: row.reject_reason ?? '',
+    classLink: row.class_link ?? '',
+    attended: row.attended,
+    notes: row.notes ?? '',
+    homework: row.homework ?? '',
+    rated: row.rated,
+    disputeOpened: row.dispute_opened,
+    createdAt: row.created_at,
+  }
+}
+
+/**
+ * Loads every booking the signed-in user can see: a parent's own bookings,
+ * a teacher's assigned bookings, or — for admin/owner — every booking.
+ * RLS already scopes this; this is a single query for all three roles.
+ */
+export async function fetchMyBookings(): Promise<{
+  bookings: Booking[]
+  error: string | null
+}> {
+  const { data, error } = await supabase
+    .from('bookings')
+    .select('*')
+    .order('created_at', { ascending: false })
+  if (error) {
+    // eslint-disable-next-line no-console
+    console.error('[supabase] failed to load bookings:', error.message)
+    return { bookings: [], error: error.message }
+  }
+  return { bookings: (data as BookingRow[]).map(fromRow), error: null }
+}
+
+export async function createBooking(
+  input: BookingInput
+): Promise<{ booking: Booking | null; error: string | null }> {
+  const { data: auth } = await supabase.auth.getUser()
+  if (!auth.user) return { booking: null, error: 'You must be signed in.' }
+  const { data, error } = await supabase
+    .from('bookings')
+    .insert({
+      parent_id: auth.user.id,
+      child_id: input.childId,
+      child_name: input.childName,
+      teacher_id: input.teacherId,
+      teacher_name: input.teacherName,
+      subject: input.subject,
+      booking_date: input.date,
+      booking_time: input.time,
+      format: input.format,
+      area: input.area,
+      price_etb: input.priceEtb,
+      note: input.note ?? null,
+    })
+    .select('*')
+    .single()
+  if (error) return { booking: null, error: error.message }
+  return { booking: fromRow(data as BookingRow), error: null }
+}
+
+export async function openBookingDispute(
+  id: string
+): Promise<{ booking: Booking | null; error: string | null }> {
+  const { data, error } = await supabase
+    .from('bookings')
+    .update({ dispute_opened: true })
+    .eq('id', id)
+    .select('*')
+    .single()
+  if (error) return { booking: null, error: error.message }
+  return { booking: fromRow(data as BookingRow), error: null }
+}
+
+export async function updateBookingStatus(
+  id: string,
+  status: BookingStatus,
+  rejectReason?: string
+): Promise<{ booking: Booking | null; error: string | null }> {
+  const { data, error } = await supabase
+    .from('bookings')
+    .update({
+      status,
+      ...(rejectReason !== undefined ? { reject_reason: rejectReason } : {}),
+    })
+    .eq('id', id)
+    .select('*')
+    .single()
+  if (error) return { booking: null, error: error.message }
+  return { booking: fromRow(data as BookingRow), error: null }
+}

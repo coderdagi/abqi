@@ -6,7 +6,6 @@ import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { fetchMe, savePrefs } from '@/lib/me'
-import { mutate } from '@/lib/mutate'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -76,13 +75,8 @@ export function NotificationsForm() {
   }, [authEmail, form])
 
   function onSubmit(data: NotificationsFormValues) {
-    mutate(
-      () => savePrefs('notifications', data, authEmail),
-      () => toast.success('Notification preferences saved (preview)')
-    )
-      .then((result) => {
-        if (result) toast.success('Notification preferences saved')
-      })
+    savePrefs('notifications', data, authEmail)
+      .then(() => toast.success('Notification preferences saved'))
       .catch(() => toast.error('Could not save notification preferences'))
   }
 

@@ -160,7 +160,7 @@ describe('SignUpForm', () => {
     )
   })
 
-  it('sends the visitor back to sign-in when email confirmation is required', async () => {
+  it('sends the visitor to enter their email code when confirmation is required', async () => {
     signUpMock.mockResolvedValue({
       data: {
         user: {
@@ -180,7 +180,11 @@ describe('SignUpForm', () => {
     await userEvent.click(submitButton)
 
     await vi.waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith({ to: '/sign-in', replace: true })
+      expect(navigate).toHaveBeenCalledWith({
+        to: '/otp',
+        search: { email: 'new@abqi.com', purpose: 'signup' },
+        replace: true,
+      })
     )
     expect(setUserMock).not.toHaveBeenCalled()
   })

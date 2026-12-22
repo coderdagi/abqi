@@ -12,7 +12,6 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { useI18n } from '@/lib/i18n'
 import { fetchMe, savePrefsPatch } from '@/lib/me'
-import { mutate } from '@/lib/mutate'
 import { useComfortLevel } from '@/context/comfort-provider'
 import { Button } from '@/components/ui/button'
 import {
@@ -85,13 +84,8 @@ export function DisplayForm() {
 
   function onSubmit(data: DisplayFormValues) {
     if (data.comfort !== comfort) setComfort(data.comfort)
-    mutate(
-      () => savePrefsPatch({ display: data, language: lang }, authEmail),
-      () => toast.success('Display updated (preview)')
-    )
-      .then((result) => {
-        if (result) toast.success('Display updated')
-      })
+    savePrefsPatch({ display: data, language: lang }, authEmail)
+      .then(() => toast.success('Display updated'))
       .catch(() => toast.error('Could not save display settings'))
   }
 

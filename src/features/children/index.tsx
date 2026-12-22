@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Pencil, Plus, ShieldCheck, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { apiDelete, apiPatch, apiPost } from '@/lib/api'
-import { children as seedChildren, type Child } from '@/lib/db'
-import { mutate } from '@/lib/mutate'
-import { useLive } from '@/lib/use-live'
+import {
+  createChild,
+  deleteChild,
+  fetchMyChildren,
+  updateChild,
+  type Child,
+} from '@/lib/children'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -17,6 +20,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHero } from '@/components/dashboard/page-hero'
 
@@ -37,15 +41,39 @@ const emptyForm: FormState = {
 }
 
 export function ChildrenPage() {
-  // Bumped after every successful write so useLive refetches the list.
-  const [tick, setTick] = useState(0)
-  // Live family accounts from the API, seed children when offline.
-  const children = useLive<Child[]>(`/children?r=${tick}`, seedChildren)
+  const [children, setChildren] = useState<Child[]>([])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [error, setError] = useState<string | null>(null)
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
   const [form, setForm] = useState<FormState>(emptyForm)
   const [pendingDelete, setPendingDelete] = useState<Child | null>(null)
+
+  function load() {
+    setStatus('loading')
+    fetchMyChildren().then((result) => {
+      setChildren(result.children)
+      setError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+  }
+
+  // Initial load: the state already starts as 'loading', so the effect only
+  // needs to kick off the fetch — it must not call setState synchronously.
+  useEffect(() => {
+    let cancelled = false
+    fetchMyChildren().then((result) => {
+      if (cancelled) return
+      setChildren(result.children)
+      setError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   function openAdd() {
     setEditingId(null)
@@ -65,7 +93,7 @@ export function ChildrenPage() {
     setDialogOpen(true)
   }
 
-  function save() {
+  async function save() {
     const name = form.name.trim()
     if (!name) return toast.error('Name is required')
     const payload = {
@@ -79,53 +107,33 @@ export function ChildrenPage() {
       consent: form.consent.trim() || null,
     }
     const isEdit = editingId !== null
-    mutate(
-      () =>
-        isEdit
-          ? apiPatch(`/children/${editingId}`, payload)
-          : apiPost('/children', payload),
-      () =>
-        toast.success(
-          isEdit
-            ? `Editing ${name}'s account (preview)`
-            : 'Add a child account (preview)'
-        )
+    setSaving(true)
+    const result = isEdit
+      ? await updateChild(editingId, payload)
+      : await createChild(payload)
+    setSaving(false)
+    if (result.error || !result.child) {
+      toast.error(result.error ?? 'Could not save the account')
+      return
+    }
+    toast.success(
+      isEdit ? `${name}'s account updated` : `${name} added to your family`
     )
-      .then((result) => {
-        if (result) {
-          toast.success(
-            isEdit
-              ? `${name}'s account updated`
-              : `${name} added to your family`
-          )
-          setTick((t) => t + 1)
-        }
-        setDialogOpen(false)
-      })
-      .catch(() => toast.error('Could not save the account'))
+    setDialogOpen(false)
+    load()
   }
 
-  function removeChild() {
+  async function removeChild() {
     const child = pendingDelete
-    if (!child) return
-    mutate(
-      () => apiDelete(`/children/${child.id}`),
-      () => toast.success(`Removing ${child.name}'s account (preview)`)
-    )
-      .then((result) => {
-        if (result) {
-          toast.success(`${child.name}'s account removed`)
-          setTick((t) => t + 1)
-        }
-      })
-      .catch((error) =>
-        toast.error(
-          error?.status === 409
-            ? 'This child has bookings — cancel them first'
-            : 'Could not remove this account'
-        )
-      )
     setPendingDelete(null)
+    if (!child) return
+    const { error: deleteError } = await deleteChild(child.id)
+    if (deleteError) {
+      toast.error(deleteError)
+      return
+    }
+    toast.success(`${child.name}'s account removed`)
+    load()
   }
 
   return (
@@ -145,62 +153,80 @@ export function ChildrenPage() {
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
-        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-          {children.map((child) => (
-            <Card key={child.id}>
-              <CardHeader>
-                <div className='flex items-start justify-between gap-3'>
-                  <CardTitle className='flex items-center gap-2'>
-                    <span className='grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary'>
-                      <Users className='size-4' />
-                    </span>
-                    {child.name} · {child.grade}
-                  </CardTitle>
-                  <div className='flex shrink-0 gap-1'>
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      aria-label={`Edit ${child.name}`}
-                      onClick={() => openEdit(child)}
-                    >
-                      <Pencil className='size-4' />
-                    </Button>
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      aria-label={`Remove ${child.name}`}
-                      onClick={() => setPendingDelete(child)}
-                    >
-                      <X className='size-4' />
-                    </Button>
+        {status === 'loading' ? (
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className='h-40 w-full rounded-2xl' />
+            ))}
+          </div>
+        ) : status === 'error' ? (
+          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-center'>
+            <p className='font-medium text-destructive'>
+              Could not load your children
+            </p>
+            <p className='mt-1 text-sm text-muted-foreground'>{error}</p>
+            <Button className='mt-3' variant='outline' onClick={load}>
+              Try again
+            </Button>
+          </div>
+        ) : (
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+            {children.map((child) => (
+              <Card key={child.id}>
+                <CardHeader>
+                  <div className='flex items-start justify-between gap-3'>
+                    <CardTitle className='flex items-center gap-2'>
+                      <span className='grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary'>
+                        <Users className='size-4' />
+                      </span>
+                      {child.name} · {child.grade}
+                    </CardTitle>
+                    <div className='flex shrink-0 gap-1'>
+                      <Button
+                        variant='ghost'
+                        size='icon'
+                        aria-label={`Edit ${child.name}`}
+                        onClick={() => openEdit(child)}
+                      >
+                        <Pencil className='size-4' />
+                      </Button>
+                      <Button
+                        variant='ghost'
+                        size='icon'
+                        aria-label={`Remove ${child.name}`}
+                        onClick={() => setPendingDelete(child)}
+                      >
+                        <X className='size-4' />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent className='space-y-3'>
-                <p className='text-sm text-muted-foreground'>
-                  Born {child.birthYear} · {(child.subjects ?? []).join(', ')}
-                </p>
-                <Badge className='bg-tint-mint text-success'>
-                  {child.consent}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
+                </CardHeader>
+                <CardContent className='space-y-3'>
+                  <p className='text-sm text-muted-foreground'>
+                    Born {child.birthYear} · {(child.subjects ?? []).join(', ')}
+                  </p>
+                  <Badge className='bg-tint-mint text-success'>
+                    {child.consent}
+                  </Badge>
+                </CardContent>
+              </Card>
+            ))}
 
-          <button
-            type='button'
-            onClick={openAdd}
-            className='flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed p-5 text-muted-foreground transition-colors hover:border-teal/40 hover:text-foreground'
-          >
-            <span className='grid size-10 shrink-0 place-items-center rounded-full bg-teal/5 text-teal'>
-              <Plus className='size-5' />
-            </span>
-            <span className='font-medium'>Add child</span>
-            <span className='text-sm'>
-              One account per child, managed by you
-            </span>
-          </button>
-        </div>
+            <button
+              type='button'
+              onClick={openAdd}
+              className='flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed p-5 text-muted-foreground transition-colors hover:border-teal/40 hover:text-foreground'
+            >
+              <span className='grid size-10 shrink-0 place-items-center rounded-full bg-teal/5 text-teal'>
+                <Plus className='size-5' />
+              </span>
+              <span className='font-medium'>Add child</span>
+              <span className='text-sm'>
+                One account per child, managed by you
+              </span>
+            </button>
+          </div>
+        )}
 
         <Card className='border-teal/20 bg-teal/5'>
           <CardContent className='flex flex-col gap-4 p-5 sm:flex-row sm:items-start'>
@@ -214,10 +240,6 @@ export function ChildrenPage() {
             </div>
           </CardContent>
         </Card>
-
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
-        </p>
       </main>
 
       {/* Add / edit dialog */}
@@ -306,7 +328,7 @@ export function ChildrenPage() {
             <Button variant='outline' onClick={() => setDialogOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={save}>
+            <Button onClick={save} disabled={saving}>
               {editingId ? 'Save changes' : 'Add child'}
             </Button>
           </DialogFooter>
