@@ -5,7 +5,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { sleep, cn } from '@/lib/utils'
+import { useI18n } from '@/lib/i18n'
+import { supabase } from '@/lib/supabase'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -23,10 +25,17 @@ const formSchema = z.object({
   }),
 })
 
+/** Real Supabase password-reset email — sends a code to verify on /otp. */
+async function sendResetEmail(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email)
+  if (error) throw new Error(error.message)
+}
+
 export function ForgotPasswordForm({
   className,
   ...props
 }: React.HTMLAttributes<HTMLFormElement>) {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(false)
 
@@ -38,15 +47,21 @@ export function ForgotPasswordForm({
   function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
 
-    toast.promise(sleep(2000), {
+    toast.promise(sendResetEmail(data.email), {
       loading: 'Sending email...',
       success: () => {
         setIsLoading(false)
         form.reset()
-        navigate({ to: '/otp' })
-        return `Email sent to ${data.email}`
+        navigate({
+          to: '/otp',
+          search: { email: data.email, purpose: 'recovery' },
+        })
+        return `Code sent to ${data.email}`
       },
-      error: 'Error',
+      error: (err: unknown) => {
+        setIsLoading(false)
+        return err instanceof Error ? err.message : 'Could not send the email.'
+      },
     })
   }
 
@@ -62,7 +77,7 @@ export function ForgotPasswordForm({
           name='email'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>{t('common.email')}</FormLabel>
               <FormControl>
                 <Input placeholder='name@example.com' {...field} />
               </FormControl>
@@ -71,7 +86,7 @@ export function ForgotPasswordForm({
           )}
         />
         <Button className='mt-2' disabled={isLoading}>
-          Continue
+          {t('auth.continue')}
           {isLoading ? <Loader2 className='animate-spin' /> : <ArrowRight />}
         </Button>
       </form>

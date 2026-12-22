@@ -19,23 +19,23 @@ export function PasswordInput({
   const [showPassword, setShowPassword] = React.useState(false)
 
   return (
-    <div className={cn('relative rounded-md', className)}>
+    <div className={cn('relative', className)}>
       <input
         type={showPassword ? 'text' : 'password'}
-        className='flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50'
+        className='flex h-12 w-full rounded-2xl border border-input bg-card/70 px-4 py-2 pe-12 text-sm shadow-soft transition-[color,box-shadow,border-color] placeholder:text-muted-foreground/80 focus-visible:border-brand/60 focus-visible:ring-4 focus-visible:ring-brand/15 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50'
         ref={ref}
         disabled={disabled}
         {...props}
       />
       <Button
         type='button'
-        size='icon'
+        size='icon-sm'
         variant='ghost'
         disabled={disabled}
-        className='absolute inset-e-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-md text-muted-foreground'
+        className='absolute inset-e-2 top-1/2 size-8 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground'
         onClick={() => setShowPassword((prev) => !prev)}
       >
-        {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+        {showPassword ? <Eye size={17} /> : <EyeOff size={17} />}
         <span className='sr-only'>
           {showPassword ? 'Hide password' : 'Show password'}
         </span>

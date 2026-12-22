@@ -331,7 +331,7 @@ export function LearnerEditor({ me, email, onSaved }: EditorProps) {
               )}
               <div className='flex items-center gap-1.5 border-t pt-3 text-[11px] text-muted-foreground'>
                 <Laptop className='size-3.5' />
-                Learner · Abki
+                Learner · Abqi
               </div>
             </div>
           </section>

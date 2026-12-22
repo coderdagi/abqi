@@ -16,10 +16,14 @@ export function GeneralError({
     <div className={cn('h-svh w-full', className)}>
       <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
         {!minimal && (
-          <h1 className='text-[7rem] leading-tight font-bold'>500</h1>
+          <h1 className='text-gradient font-display text-[5rem] leading-none font-semibold tracking-tight'>
+            500
+          </h1>
         )}
-        <span className='font-medium'>Oops! Something went wrong {`:')`}</span>
-        <p className='text-center text-muted-foreground'>
+        <span className='mt-2 font-medium'>
+          Oops! Something went wrong {`:')`}
+        </span>
+        <p className='mt-1 text-center text-sm leading-6 text-muted-foreground'>
           We apologize for the inconvenience. <br /> Please try again later.
         </p>
         {!minimal && (

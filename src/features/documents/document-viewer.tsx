@@ -392,7 +392,7 @@ export function DocumentViewer({
               <span className='truncate'>
                 {document.uploadedByName
                   ? `Uploaded by ${document.uploadedByName}`
-                  : 'Abki class material'}
+                  : 'Abqi class material'}
                 {document.uploadedAt
                   ? ` · ${new Date(document.uploadedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`
                   : ''}

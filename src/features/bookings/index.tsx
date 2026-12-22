@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   AlertTriangle,
@@ -11,29 +11,21 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
-  useRequestsStore,
-  hydrateRequestsFromApi,
-} from '@/stores/requests-store'
-import { apiPatch, apiPost } from '@/lib/api'
-import { bookings } from '@/lib/db'
-import { mutate } from '@/lib/mutate'
-import { useLive } from '@/lib/use-live'
+  fetchMyBookings,
+  updateBookingStatus,
+  type Booking as RealBooking,
+  type BookingStatus as RealBookingStatus,
+} from '@/lib/bookings'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { PageHero } from '@/components/dashboard/page-hero'
 
-type Status =
-  | 'requested'
-  | 'accepted'
-  | 'awaiting_verification'
-  | 'confirmed'
-  | 'completed'
-  | 'declined'
-  | 'cancelled'
-  | 'refunded'
+type Status = RealBookingStatus
 
 type Booking = {
   id: string
@@ -47,6 +39,25 @@ type Booking = {
   status: Status
   note?: string
   rejectReason?: string
+}
+
+function fromReal(booking: RealBooking): Booking {
+  return {
+    id: booking.id,
+    subject: booking.subject,
+    teacher: booking.teacherName,
+    date: new Date(`${booking.date}T00:00:00`).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+    }),
+    time: booking.time,
+    format: booking.format,
+    area: booking.area || undefined,
+    priceEtb: booking.priceEtb,
+    status: booking.status,
+    note: booking.note || undefined,
+    rejectReason: booking.rejectReason || undefined,
+  }
 }
 
 type TabDef = {
@@ -73,12 +84,12 @@ const STATUS_BADGE: Record<Status, { label: string; className: string }> = {
     label: 'Waiting for answer',
     className: 'bg-muted text-muted-foreground',
   },
-  accepted: { label: 'To pay', className: 'bg-[#fff1cf] text-warning' },
+  accepted: { label: 'To pay', className: 'bg-tint-butter text-warning' },
   awaiting_verification: {
     label: 'Checking receipt',
-    className: 'bg-[#fff1cf] text-warning',
+    className: 'bg-tint-butter text-warning',
   },
-  confirmed: { label: 'Confirmed', className: 'bg-[#dff4e8] text-success' },
+  confirmed: { label: 'Confirmed', className: 'bg-tint-mint text-success' },
   completed: {
     label: 'Completed',
     className: 'bg-muted text-muted-foreground',
@@ -91,7 +102,7 @@ const STATUS_BADGE: Record<Status, { label: string; className: string }> = {
     label: 'Cancelled',
     className: 'bg-muted text-muted-foreground',
   },
-  refunded: { label: 'Refunded', className: 'bg-[#dff4e8] text-success' },
+  refunded: { label: 'Refunded', className: 'bg-tint-mint text-success' },
 }
 
 const TIMELINE: Status[] = [
@@ -143,6 +154,30 @@ function BookingCard({
   const badge = STATUS_BADGE[booking.status]
   const [disputeOpen, setDisputeOpen] = useState(false)
 
+  async function markPaid() {
+    const { error } = await updateBookingStatus(
+      booking.id,
+      'awaiting_verification'
+    )
+    if (error) {
+      toast.error(error)
+      return
+    }
+    toast.success('Receipt submitted — verification target 12 hours')
+    onChanged()
+  }
+
+  async function cancelRequest() {
+    const { error } = await updateBookingStatus(booking.id, 'cancelled')
+    if (error) {
+      toast.error(error)
+    } else {
+      toast.success('Request cancelled')
+      onChanged()
+    }
+    setDisputeOpen(false)
+  }
+
   return (
     <Card className='gap-0 p-0'>
       <CardContent className='space-y-3 p-4 sm:p-5'>
@@ -179,13 +214,13 @@ function BookingCard({
         <Timeline status={booking.status} />
 
         {booking.status === 'accepted' && (
-          <div className='space-y-2 rounded-xl border bg-[#fff1cf]/40 p-3 text-sm'>
+          <div className='space-y-2 rounded-xl border bg-tint-butter/40 p-3 text-sm'>
             <p className='flex items-center gap-1.5 font-medium'>
               <Clock3 className='size-4 text-warning' /> Pay within 24 hours
             </p>
             <div className='space-y-1 text-muted-foreground'>
-              <p>Telebirr: 0911 234 567 · name: Abki Platform</p>
-              <p>CBE Birr: 1000 1234 5678 · name: Abki Platform</p>
+              <p>Telebirr: 0911 234 567 · name: Abqi Platform</p>
+              <p>CBE Birr: 1000 1234 5678 · name: Abqi Platform</p>
               <p className='font-medium text-foreground'>
                 Amount: ETB {booking.priceEtb} · transaction numbers are used
                 once
@@ -195,30 +230,14 @@ function BookingCard({
               <Button
                 size='sm'
                 onClick={() =>
-                  toast.success('Receipt upload opens here (preview)')
+                  toast.info(
+                    'Receipt file upload is not built yet — use "I have paid" to move this booking to review.'
+                  )
                 }
               >
                 <Upload className='me-1 size-4' /> Upload receipt
               </Button>
-              <Button
-                size='sm'
-                variant='outline'
-                onClick={() =>
-                  mutate(
-                    () => apiPost(`/bookings/${booking.id}/payment`),
-                    () => toast.success('Receipt submitted (preview)')
-                  )
-                    .then((result) => {
-                      if (result) {
-                        toast.success(
-                          'Receipt submitted — verification target 12 hours'
-                        )
-                        onChanged()
-                      }
-                    })
-                    .catch(() => toast.error('Could not submit the receipt'))
-                }
-              >
+              <Button size='sm' variant='outline' onClick={markPaid}>
                 I have paid
               </Button>
             </div>
@@ -272,7 +291,9 @@ function BookingCard({
           <Button
             size='sm'
             variant='ghost'
-            onClick={() => toast.success('Report submitted (preview)')}
+            onClick={() =>
+              toast.info('Reporting is not built yet — contact support instead.')
+            }
           >
             <AlertTriangle className='me-1 size-4' /> Report
           </Button>
@@ -286,29 +307,7 @@ function BookingCard({
         desc='The teacher will be notified. You can request the lesson again later if the time is still free.'
         confirmText='Cancel request'
         destructive
-        handleConfirm={() => {
-          if (booking.id.startsWith('req-')) {
-            // Learner's own request lives in the store, not the bookings table.
-            useRequestsStore.getState().setStatus(booking.id, 'declined')
-            toast.success('Request cancelled')
-          } else {
-            mutate(
-              () =>
-                apiPatch(`/bookings/${booking.id}/status`, {
-                  status: 'cancelled',
-                }),
-              () => toast.success('Request cancelled (preview)')
-            )
-              .then((result) => {
-                if (result) {
-                  toast.success('Request cancelled')
-                  onChanged()
-                }
-              })
-              .catch(() => toast.error('Could not cancel this request'))
-          }
-          setDisputeOpen(false)
-        }}
+        handleConfirm={cancelRequest}
       />
     </Card>
   )
@@ -316,39 +315,37 @@ function BookingCard({
 
 export function BookingsPage() {
   const [tab, setTab] = useState<string>('waiting')
-  // Bumped after every successful write so useLive refetches the list.
-  const [tick, setTick] = useState(0)
-  const storeRequests = useRequestsStore((s) => s.requests)
+  const [apiBookings, setApiBookings] = useState<Booking[]>([])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
+  )
+  const [loadError, setLoadError] = useState<string | null>(null)
 
-  // Live bookings from the API, seed rows when the backend is offline.
-  const apiBookings = useLive<Booking[]>(`/bookings?r=${tick}`, bookings)
-  hydrateRequestsFromApi()
+  function load() {
+    setStatus('loading')
+    fetchMyBookings().then((result) => {
+      setApiBookings(result.bookings.map(fromReal))
+      setLoadError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+  }
 
-  const all = useMemo(() => {
-    const mine = storeRequests
-      .filter((r) => r.mine)
-      .map<Booking>((r) => ({
-        id: r.id,
-        subject: r.subject,
-        teacher: r.teacherName,
-        date: new Date(`${r.date}T00:00:00`).toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'short',
-        }),
-        time: `${r.startTime}–${r.endTime}`,
-        format: r.format === 'online' ? 'Online' : 'In person',
-        area: r.area,
-        priceEtb: r.priceEtb ?? 600,
-        status:
-          r.status === 'pending'
-            ? 'requested'
-            : r.status === 'accepted'
-              ? 'accepted'
-              : 'declined',
-        note: r.note || undefined,
-      }))
-    return [...mine, ...apiBookings]
-  }, [storeRequests, apiBookings])
+  // Initial load: the state already starts as 'loading', so the effect only
+  // needs to kick off the fetch — it must not call setState synchronously.
+  useEffect(() => {
+    let cancelled = false
+    fetchMyBookings().then((result) => {
+      if (cancelled) return
+      setApiBookings(result.bookings.map(fromReal))
+      setLoadError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const all = apiBookings
 
   const counts = useMemo(() => {
     const map = new Map<string, number>()
@@ -363,59 +360,81 @@ export function BookingsPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <p className='text-sm font-semibold text-teal'>Bookings</p>
-        <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+      <PageHero art='learning'>
+        <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+          Bookings
+        </p>
+        <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
           Your lesson bookings
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
           Follow each booking from request to confirmation, payment and
           completion.
         </p>
-      </header>
+      </PageHero>
 
-      <main className='space-y-5 p-4 sm:p-6 lg:p-10'>
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className='flex h-auto w-full flex-wrap justify-start gap-1'>
-            {TABS.map((def) => (
-              <TabsTrigger key={def.id} value={def.id} className='gap-1'>
-                {def.label}
-                <span className='rounded-full bg-background/70 px-1.5 text-xs'>
-                  {counts.get(def.id) ?? 0}
-                </span>
-              </TabsTrigger>
+      <main className='mx-auto w-full max-w-[92rem] space-y-5 p-4 sm:p-6 lg:p-8'>
+        {status === 'error' && (
+          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
+            <p className='font-medium text-destructive'>
+              Could not load your bookings
+            </p>
+            <p className='mt-1 text-muted-foreground'>{loadError}</p>
+            <Button className='mt-2' size='sm' variant='outline' onClick={load}>
+              Try again
+            </Button>
+          </div>
+        )}
+
+        {status === 'loading' ? (
+          <div className='space-y-4'>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className='h-32 w-full rounded-2xl' />
             ))}
-          </TabsList>
+          </div>
+        ) : (
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList className='no-scrollbar flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto sm:flex-wrap'>
+              {TABS.map((def) => (
+                <TabsTrigger
+                  key={def.id}
+                  value={def.id}
+                  className='shrink-0 gap-1'
+                >
+                  {def.label}
+                  <span className='rounded-full bg-background/70 px-1.5 text-xs'>
+                    {counts.get(def.id) ?? 0}
+                  </span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-          {TABS.map((def) => {
-            const list = all.filter((booking) =>
-              def.statuses.includes(booking.status)
-            )
-            return (
-              <TabsContent key={def.id} value={def.id} className='mt-4'>
-                {list.length === 0 ? (
-                  <div className='rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground'>
-                    No bookings in this tab yet.
-                  </div>
-                ) : (
-                  <div className='space-y-4'>
-                    {list.map((booking) => (
-                      <BookingCard
-                        key={booking.id}
-                        booking={booking}
-                        onChanged={() => setTick((t) => t + 1)}
-                      />
-                    ))}
-                  </div>
-                )}
-              </TabsContent>
-            )
-          })}
-        </Tabs>
-
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
-        </p>
+            {TABS.map((def) => {
+              const list = all.filter((booking) =>
+                def.statuses.includes(booking.status)
+              )
+              return (
+                <TabsContent key={def.id} value={def.id} className='mt-4'>
+                  {list.length === 0 ? (
+                    <div className='rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground'>
+                      No bookings in this tab yet.
+                    </div>
+                  ) : (
+                    <div className='space-y-4'>
+                      {list.map((booking) => (
+                        <BookingCard
+                          key={booking.id}
+                          booking={booking}
+                          onChanged={load}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+              )
+            })}
+          </Tabs>
+        )}
       </main>
     </>
   )

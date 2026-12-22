@@ -1,5 +1,9 @@
 packages:
   - '.'
+  - 'server'
 
 allowBuilds:
   esbuild: true
+
+overrides:
+  '@types/express-serve-static-core': 5.1.4

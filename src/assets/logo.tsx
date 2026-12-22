@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      id='abki-logo'
+      id='abqi-logo'
       viewBox='0 0 24 24'
       xmlns='http://www.w3.org/2000/svg'
       height='24'
@@ -17,8 +17,46 @@ export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
       className={cn('size-6', className)}
       {...props}
     >
-      <title>Abki</title>
+      <title>Abqi</title>
       <path d='M5 19 10.2 5h3.6L19 19M7.4 13h9.2' />
     </svg>
+  )
+}
+
+/**
+ * Rendered brand mark (generated artwork).
+ * The artwork already includes its own squircle tile, so we only soften the
+ * corners and let it sit on any background — light or dark.
+ */
+export function LogoMark({
+  className,
+  alt = '',
+}: {
+  className?: string
+  alt?: string
+}) {
+  return (
+    <img
+      src='/images/brand/logo-mark.webp'
+      alt={alt}
+      aria-hidden={alt === '' ? true : undefined}
+      draggable={false}
+      className={cn(
+        'size-9 shrink-0 rounded-[28%] object-cover shadow-soft select-none',
+        className
+      )}
+    />
+  )
+}
+
+/** Logo lockup used on marketing + auth screens. */
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cn('flex items-center gap-2.5', className)}>
+      <LogoMark className='size-9' />
+      <span className='font-display text-lg font-semibold tracking-tight'>
+        Abqi
+      </span>
+    </span>
   )
 }

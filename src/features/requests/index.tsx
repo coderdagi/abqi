@@ -1,19 +1,31 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Clock3, Inbox, MapPin, Video } from 'lucide-react'
 import { toast } from 'sonner'
 import {
-  useRequestsStore,
-  hydrateRequestsFromApi,
-  type LessonRequest,
-} from '@/stores/requests-store'
+  fetchMyBookings,
+  updateBookingStatus,
+  type Booking,
+} from '@/lib/bookings'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PageHero } from '@/components/dashboard/page-hero'
 
-function when(r: LessonRequest) {
-  const d = new Date(`${r.date}T00:00:00`)
+type RequestStatus = 'pending' | 'accepted' | 'declined'
+
+function toRequestStatus(status: Booking['status']): RequestStatus | null {
+  if (status === 'requested') return 'pending'
+  if (status === 'declined' || status === 'cancelled') return 'declined'
+  // accepted, awaiting_verification, confirmed, completed, refunded all mean
+  // the teacher already said yes.
+  return 'accepted'
+}
+
+function when(booking: Booking) {
+  const d = new Date(`${booking.date}T00:00:00`)
   return d.toLocaleDateString('en-GB', {
     weekday: 'short',
     day: 'numeric',
@@ -21,42 +33,43 @@ function when(r: LessonRequest) {
   })
 }
 
-function timeLeft(r: LessonRequest) {
-  const created = new Date(r.createdAt).getTime()
+function timeLeft(booking: Booking) {
+  const created = new Date(booking.createdAt).getTime()
   const hrs = Math.max(0, 24 - Math.round((Date.now() - created) / 3_600_000))
   return hrs > 0 ? `${hrs}h left` : 'due now'
 }
 
 function RequestCard({
-  request,
+  booking,
   onAccept,
   onDecline,
 }: {
-  request: LessonRequest
+  booking: Booking
   onAccept: () => void
   onDecline: () => void
 }) {
-  const pending = request.status === 'pending'
+  const status = toRequestStatus(booking.status)
+  const pending = status === 'pending'
   return (
     <Card>
       <CardContent className='space-y-3 p-5'>
         <div className='flex flex-wrap items-start justify-between gap-2'>
           <div>
-            <p className='font-semibold'>{request.learnerName}</p>
-            <p className='text-sm text-muted-foreground'>{request.subject}</p>
+            <p className='font-semibold'>{booking.childName}</p>
+            <p className='text-sm text-muted-foreground'>{booking.subject}</p>
           </div>
           <Badge
             variant='outline'
             className={cn(
               'font-medium',
-              request.status === 'pending' && 'bg-[#fff1cf] text-warning',
-              request.status === 'accepted' && 'bg-[#dff4e8] text-success',
-              request.status === 'declined' && 'bg-muted text-muted-foreground'
+              status === 'pending' && 'bg-tint-butter text-warning',
+              status === 'accepted' && 'bg-tint-mint text-success',
+              status === 'declined' && 'bg-muted text-muted-foreground'
             )}
           >
-            {request.status === 'pending'
-              ? timeLeft(request)
-              : request.status === 'accepted'
+            {status === 'pending'
+              ? timeLeft(booking)
+              : status === 'accepted'
                 ? 'Accepted'
                 : 'Declined'}
           </Badge>
@@ -64,21 +77,22 @@ function RequestCard({
 
         <div className='flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground'>
           <span className='flex items-center gap-1'>
-            <Clock3 className='size-4' /> {when(request)} · {request.startTime}–
-            {request.endTime}
+            <Clock3 className='size-4' /> {when(booking)} · {booking.time}
           </span>
           <span className='flex items-center gap-1'>
-            <MapPin className='size-4' /> {request.area}
+            <MapPin className='size-4' /> {booking.area || 'Online'}
           </span>
           <span className='flex items-center gap-1'>
-            <Video className='size-4' />{' '}
-            {request.format === 'online' ? 'Online' : 'In person'}
+            <Video className='size-4' /> {booking.format}
+          </span>
+          <span className='font-medium text-foreground'>
+            ETB {booking.priceEtb}
           </span>
         </div>
 
-        {request.note && (
+        {booking.note && (
           <p className='rounded-xl bg-muted/40 p-3 text-sm text-muted-foreground'>
-            {request.note}
+            {booking.note}
           </p>
         )}
 
@@ -90,10 +104,10 @@ function RequestCard({
                 Decline
               </Button>
             </>
-          ) : request.status === 'accepted' ? (
+          ) : status === 'accepted' ? (
             <Button
               variant='outline'
-              onClick={() => toast.success('Message sent (preview)')}
+              onClick={() => toast.info('Messaging is not built yet.')}
             >
               Message learner
             </Button>
@@ -109,93 +123,161 @@ function RequestCard({
 }
 
 export function RequestsPage() {
-  const requests = useRequestsStore((s) => s.requests)
-  const setStatus = useRequestsStore((s) => s.setStatus)
-
-  // Pull server-side requests on first mount (no-op when offline).
-  hydrateRequestsFromApi()
+  const [bookings, setBookings] = useState<Booking[]>([])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
+  )
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [tab, setTab] = useState('pending')
+
+  function load() {
+    setStatus('loading')
+    fetchMyBookings().then((result) => {
+      setBookings(result.bookings)
+      setLoadError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    fetchMyBookings().then((result) => {
+      if (cancelled) return
+      setBookings(result.bookings)
+      setLoadError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // RLS already scopes `fetchMyBookings()` to this teacher's assignments
+  // (or a parent's own bookings, or admin's full view) — a teacher account
+  // only ever sees bookings where `teacher_id = auth.uid()`.
+  const requests = useMemo(
+    () =>
+      bookings.filter((b) => toRequestStatus(b.status) !== null),
+    [bookings]
+  )
 
   const counts = useMemo(
     () => ({
-      pending: requests.filter((r) => r.status === 'pending').length,
-      accepted: requests.filter((r) => r.status === 'accepted').length,
-      declined: requests.filter((r) => r.status === 'declined').length,
+      pending: requests.filter((r) => toRequestStatus(r.status) === 'pending')
+        .length,
+      accepted: requests.filter(
+        (r) => toRequestStatus(r.status) === 'accepted'
+      ).length,
+      declined: requests.filter(
+        (r) => toRequestStatus(r.status) === 'declined'
+      ).length,
       all: requests.length,
     }),
     [requests]
   )
 
-  const list = (status: 'pending' | 'accepted' | 'declined' | 'all') =>
-    status === 'all' ? requests : requests.filter((r) => r.status === status)
+  const list = (key: 'pending' | 'accepted' | 'declined' | 'all') =>
+    key === 'all'
+      ? requests
+      : requests.filter((r) => toRequestStatus(r.status) === key)
 
-  function handleAccept(r: LessonRequest) {
-    setStatus(r.id, 'accepted')
-    toast.success(`Request from ${r.learnerName} accepted (preview)`)
+  async function handleAccept(b: Booking) {
+    const { error } = await updateBookingStatus(b.id, 'accepted')
+    if (error) {
+      toast.error(error)
+      return
+    }
+    toast.success(`Request from ${b.childName} accepted`)
+    load()
   }
 
-  function handleDecline(r: LessonRequest) {
-    setStatus(r.id, 'declined')
-    toast.success(`Request from ${r.learnerName} declined (preview)`)
+  async function handleDecline(b: Booking) {
+    const { error } = await updateBookingStatus(b.id, 'declined')
+    if (error) {
+      toast.error(error)
+      return
+    }
+    toast.success(`Request from ${b.childName} declined`)
+    load()
   }
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <p className='text-sm font-semibold text-teal'>Teaching</p>
-        <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+      <PageHero art='teaching'>
+        <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+          Teaching
+        </p>
+        <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
           Lesson requests
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
           Accept or decline before the timer runs out — replies are expected
           within 24h.
         </p>
-      </header>
+      </PageHero>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList>
-            <TabsTrigger value='pending'>
-              Pending ({counts.pending})
-            </TabsTrigger>
-            <TabsTrigger value='accepted'>
-              Accepted ({counts.accepted})
-            </TabsTrigger>
-            <TabsTrigger value='declined'>
-              Declined ({counts.declined})
-            </TabsTrigger>
-            <TabsTrigger value='all'>All ({counts.all})</TabsTrigger>
-          </TabsList>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        {status === 'error' && (
+          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
+            <p className='font-medium text-destructive'>
+              Could not load your lesson requests
+            </p>
+            <p className='mt-1 text-muted-foreground'>{loadError}</p>
+            <Button className='mt-2' size='sm' variant='outline' onClick={load}>
+              Try again
+            </Button>
+          </div>
+        )}
 
-          {(['pending', 'accepted', 'declined', 'all'] as const).map((key) => (
-            <TabsContent key={key} value={key} className='space-y-4'>
-              {list(key).length === 0 ? (
-                <div className='grid place-items-center rounded-2xl border border-dashed border-border py-12 text-center'>
-                  <Inbox className='size-8 text-muted-foreground' />
-                  <p className='mt-3 text-sm font-medium'>
-                    No {key === 'all' ? '' : key} requests
-                  </p>
-                  <p className='mt-1 text-sm text-muted-foreground'>
-                    New lesson requests from learners appear here.
-                  </p>
-                </div>
-              ) : (
-                list(key).map((r) => (
-                  <RequestCard
-                    key={r.id}
-                    request={r}
-                    onAccept={() => handleAccept(r)}
-                    onDecline={() => handleDecline(r)}
-                  />
-                ))
-              )}
-            </TabsContent>
-          ))}
-        </Tabs>
+        {status === 'loading' ? (
+          <div className='space-y-4'>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className='h-32 w-full rounded-2xl' />
+            ))}
+          </div>
+        ) : (
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList>
+              <TabsTrigger value='pending'>
+                Pending ({counts.pending})
+              </TabsTrigger>
+              <TabsTrigger value='accepted'>
+                Accepted ({counts.accepted})
+              </TabsTrigger>
+              <TabsTrigger value='declined'>
+                Declined ({counts.declined})
+              </TabsTrigger>
+              <TabsTrigger value='all'>All ({counts.all})</TabsTrigger>
+            </TabsList>
 
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
-        </p>
+            {(['pending', 'accepted', 'declined', 'all'] as const).map(
+              (key) => (
+                <TabsContent key={key} value={key} className='space-y-4'>
+                  {list(key).length === 0 ? (
+                    <div className='grid place-items-center rounded-2xl border border-dashed border-border py-12 text-center'>
+                      <Inbox className='size-8 text-muted-foreground' />
+                      <p className='mt-3 text-sm font-medium'>
+                        No {key === 'all' ? '' : key} requests
+                      </p>
+                      <p className='mt-1 text-sm text-muted-foreground'>
+                        New lesson requests from learners appear here.
+                      </p>
+                    </div>
+                  ) : (
+                    list(key).map((b) => (
+                      <RequestCard
+                        key={b.id}
+                        booking={b}
+                        onAccept={() => handleAccept(b)}
+                        onDecline={() => handleDecline(b)}
+                      />
+                    ))
+                  )}
+                </TabsContent>
+              )
+            )}
+          </Tabs>
+        )}
       </main>
     </>
   )

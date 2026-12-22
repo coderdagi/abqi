@@ -1,9 +1,10 @@
+import { useEffect, useState } from 'react'
 import { CheckCircle2, Clock3, Info } from 'lucide-react'
 import { toast } from 'sonner'
-import { payments as seedPayments, type Payment } from '@/lib/db'
-import { useLive } from '@/lib/use-live'
+import { fetchMyBookings, type Booking, type BookingStatus } from '@/lib/bookings'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -12,112 +13,194 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PageHero } from '@/components/dashboard/page-hero'
 
-const stats = [
-  {
-    label: 'Paid this month',
-    value: 'ETB 1,650',
-    note: '3 bookings',
-    icon: CheckCircle2,
-    iconClass: 'text-success bg-[#dff4e8]',
+const PAYMENT_STATUS: Record<
+  BookingStatus,
+  { label: string; className: string } | null
+> = {
+  requested: null,
+  accepted: { label: 'Awaiting payment', className: 'text-warning' },
+  awaiting_verification: {
+    label: 'Checking receipt',
+    className: 'text-warning',
   },
-  {
-    label: 'Awaiting check',
-    value: 'ETB 600',
-    note: '1 receipt in review',
-    icon: Clock3,
-    iconClass: 'text-warning bg-[#fff1cf]',
-  },
-]
+  confirmed: { label: 'Verified', className: 'text-success' },
+  completed: { label: 'Verified', className: 'text-success' },
+  declined: null,
+  cancelled: null,
+  refunded: { label: 'Refunded', className: 'text-muted-foreground' },
+}
 
 function paymentHelp() {
-  toast.success('Opening payment help (preview)')
+  toast.info('Payment help: contact support from the Support page.')
 }
 
 export function PaymentsPage() {
-  // Live payment history from the API, seed rows when offline.
-  const payments = useLive<Payment[]>('/payments', seedPayments)
+  const [bookings, setBookings] = useState<Booking[]>([])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
+  )
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetchMyBookings().then((result) => {
+      setBookings(result.bookings)
+      setError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+  }, [])
+
+  const payable = bookings.filter((b) => PAYMENT_STATUS[b.status] !== null)
+
+  const now = new Date()
+  const paidThisMonth = bookings.filter((b) => {
+    if (b.status !== 'confirmed' && b.status !== 'completed') return false
+    const d = new Date(`${b.date}T00:00:00`)
+    return (
+      !Number.isNaN(d.getTime()) &&
+      d.getMonth() === now.getMonth() &&
+      d.getFullYear() === now.getFullYear()
+    )
+  })
+  const paidTotal = paidThisMonth.reduce((sum, b) => sum + b.priceEtb, 0)
+
+  const awaitingChecking = bookings.filter(
+    (b) => b.status === 'awaiting_verification'
+  )
+  const awaitingTotal = awaitingChecking.reduce(
+    (sum, b) => sum + b.priceEtb,
+    0
+  )
+
+  const stats = [
+    {
+      label: 'Paid this month',
+      value: `ETB ${paidTotal.toLocaleString()}`,
+      note: `${paidThisMonth.length} booking${paidThisMonth.length === 1 ? '' : 's'}`,
+      icon: CheckCircle2,
+      iconClass: 'text-success bg-tint-mint',
+    },
+    {
+      label: 'Awaiting check',
+      value: `ETB ${awaitingTotal.toLocaleString()}`,
+      note: `${awaitingChecking.length} receipt${awaitingChecking.length === 1 ? '' : 's'} in review`,
+      icon: Clock3,
+      iconClass: 'text-warning bg-tint-butter',
+    },
+  ]
+
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+      <PageHero art='family'>
         <div>
-          <p className='text-sm font-semibold text-teal'>Family</p>
-          <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+          <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+            Family
+          </p>
+          <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
             Payments
           </h1>
           <p className='mt-1 text-sm text-muted-foreground'>
             History, status and refunds for your bookings.
           </p>
         </div>
-      </header>
+      </PageHero>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
-        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-          {stats.map((stat) => (
-            <Card key={stat.label}>
-              <CardContent className='flex items-center gap-4 p-5'>
-                <span
-                  className={`grid size-11 shrink-0 place-items-center rounded-2xl ${stat.iconClass}`}
-                >
-                  <stat.icon className='size-5' />
-                </span>
-                <div className='min-w-0'>
-                  <p className='text-sm text-muted-foreground'>{stat.label}</p>
-                  <p className='mt-1 text-2xl font-semibold'>
-                    {stat.value}{' '}
-                    <span className='text-sm font-normal text-muted-foreground'>
-                      {stat.note}
-                    </span>
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        {status === 'error' && (
+          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
+            <p className='font-medium text-destructive'>
+              Could not load your payments
+            </p>
+            <p className='mt-1 text-muted-foreground'>{error}</p>
+          </div>
+        )}
+
+        {status === 'loading' ? (
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+            {Array.from({ length: 2 }).map((_, i) => (
+              <Skeleton key={i} className='h-24 w-full rounded-2xl' />
+            ))}
+          </div>
+        ) : (
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+            {stats.map((stat) => (
+              <Card key={stat.label}>
+                <CardContent className='flex items-center gap-4 p-5'>
+                  <span
+                    className={`grid size-11 shrink-0 place-items-center rounded-2xl ${stat.iconClass}`}
+                  >
+                    <stat.icon className='size-5' />
+                  </span>
+                  <div className='min-w-0'>
+                    <p className='text-sm text-muted-foreground'>
+                      {stat.label}
+                    </p>
+                    <p className='mt-1 text-2xl font-semibold'>
+                      {stat.value}{' '}
+                      <span className='text-sm font-normal text-muted-foreground'>
+                        {stat.note}
+                      </span>
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
 
         <Card>
           <CardHeader>
             <CardTitle>Payment history</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className='overflow-x-auto'>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Subject</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Reference</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {payments.map((payment) => (
-                    <TableRow key={payment.id}>
-                      <TableCell className='font-medium'>
-                        {payment.subject}
-                      </TableCell>
-                      <TableCell className='text-muted-foreground'>
-                        {payment.date}
-                      </TableCell>
-                      <TableCell className='whitespace-nowrap'>
-                        {payment.amount}
-                      </TableCell>
-                      <TableCell>
-                        <span
-                          className={`text-sm font-medium ${payment.statusClass}`}
-                        >
-                          {payment.status}
-                        </span>
-                      </TableCell>
-                      <TableCell className='text-muted-foreground'>
-                        {payment.reference}
-                      </TableCell>
+            {status === 'loading' ? (
+              <Skeleton className='h-48 w-full rounded-2xl' />
+            ) : payable.length === 0 ? (
+              <p className='py-6 text-center text-sm text-muted-foreground'>
+                No payments yet.
+              </p>
+            ) : (
+              <div className='overflow-x-auto'>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Subject</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Amount</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Booking</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {payable.map((booking) => {
+                      const p = PAYMENT_STATUS[booking.status]!
+                      return (
+                        <TableRow key={booking.id}>
+                          <TableCell className='font-medium'>
+                            {booking.subject}
+                          </TableCell>
+                          <TableCell className='text-muted-foreground'>
+                            {booking.date}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap'>
+                            ETB {booking.priceEtb}
+                          </TableCell>
+                          <TableCell>
+                            <span className={`text-sm font-medium ${p.className}`}>
+                              {p.label}
+                            </span>
+                          </TableCell>
+                          <TableCell className='text-muted-foreground'>
+                            {booking.id}
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -126,10 +209,6 @@ export function PaymentsPage() {
             <Info className='me-1 size-4' /> Payment help
           </Button>
         </div>
-
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
-        </p>
       </main>
     </>
   )

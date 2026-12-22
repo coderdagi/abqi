@@ -1,5 +1,6 @@
-import { Outlet } from '@tanstack/react-router'
-import { Monitor, Bell, Palette, Wrench, UserCog } from 'lucide-react'
+import { Link, Outlet } from '@tanstack/react-router'
+import { Monitor, Bell, Palette, Sparkles, Wrench, UserCog } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -49,15 +50,26 @@ export function Settings() {
       </Header>
 
       <Main fixed>
-        <div className='space-y-0.5'>
-          <h1 className='text-2xl font-bold tracking-tight md:text-3xl'>
-            Settings
-          </h1>
-          <p className='text-muted-foreground'>
-            Manage your account settings and set e-mail preferences.
-          </p>
+        <div className='flex flex-wrap items-start justify-between gap-4'>
+          <div>
+            <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+              <span className='size-1.5 rounded-full bg-brand' />
+              Workspace
+            </p>
+            <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
+              Settings
+            </h1>
+            <p className='mt-2 max-w-2xl text-sm text-muted-foreground'>
+              Manage your account settings and set e-mail preferences.
+            </p>
+          </div>
+          <Button asChild variant='outline' className='gap-2'>
+            <Link to='/welcome'>
+              <Sparkles className='size-4' /> Replay welcome tour
+            </Link>
+          </Button>
         </div>
-        <Separator className='my-4 lg:my-6' />
+        <Separator className='my-4 opacity-70 lg:my-6' />
         <div className='flex flex-1 flex-col space-y-2 overflow-hidden md:space-y-2 lg:flex-row lg:space-y-0 lg:space-x-12'>
           <aside className='top-0 lg:sticky lg:w-1/5'>
             <SidebarNav items={sidebarNavItems} />

@@ -93,7 +93,10 @@ export const tasksColumns: ColumnDef<Task>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Priority' />
     ),
-    meta: { className: 'ps-1', tdClassName: 'ps-3' },
+    meta: {
+      className: 'ps-1 max-sm:hidden',
+      tdClassName: 'ps-3 max-sm:hidden',
+    },
     cell: ({ row }) => {
       const priority = priorities.find(
         (priority) => priority.value === row.getValue('priority')

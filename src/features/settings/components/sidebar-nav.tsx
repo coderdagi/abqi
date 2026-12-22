@@ -1,7 +1,6 @@
 import { useState, type JSX } from 'react'
 import { useLocation, useNavigate, Link } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
-import { buttonVariants } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Select,
@@ -33,15 +32,15 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
     <>
       <div className='p-1 md:hidden'>
         <Select value={val} onValueChange={handleSelect}>
-          <SelectTrigger className='h-12 sm:w-48'>
+          <SelectTrigger className='h-12 rounded-full sm:w-48'>
             <SelectValue placeholder='Theme' />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className='rounded-2xl'>
             {items.map((item) => (
               <SelectItem key={item.href} value={item.href}>
-                <div className='flex gap-x-4 px-2 py-1'>
-                  <span className='scale-125'>{item.icon}</span>
-                  <span className='text-md'>{item.title}</span>
+                <div className='flex gap-x-3 px-1 py-1'>
+                  <span className='text-muted-foreground'>{item.icon}</span>
+                  <span>{item.title}</span>
                 </div>
               </SelectItem>
             ))}
@@ -52,31 +51,40 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
       <ScrollArea
         orientation='horizontal'
         type='always'
-        className='hidden w-full min-w-40 bg-background px-1 py-2 md:block'
+        className='hidden w-full min-w-40 px-1 py-2 md:block'
       >
         <nav
-          className={cn(
-            'flex space-x-2 py-1 lg:flex-col lg:space-y-1 lg:space-x-0',
-            className
-          )}
+          className={cn('flex gap-2 py-1 lg:flex-col lg:gap-1.5', className)}
           {...props}
         >
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              to={item.href}
-              className={cn(
-                buttonVariants({ variant: 'ghost' }),
-                pathname === item.href
-                  ? 'bg-muted hover:bg-accent'
-                  : 'hover:bg-accent hover:underline',
-                'justify-start'
-              )}
-            >
-              <span className='me-2'>{item.icon}</span>
-              {item.title}
-            </Link>
-          ))}
+          {items.map((item) => {
+            const active = pathname === item.href
+            return (
+              <Link
+                key={item.href}
+                to={item.href}
+                data-active={active}
+                className={cn(
+                  'group inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-all',
+                  active
+                    ? 'border-border/60 bg-card text-foreground shadow-soft'
+                    : 'border-transparent text-muted-foreground hover:border-border/60 hover:bg-card/60 hover:text-foreground'
+                )}
+              >
+                <span
+                  className={cn(
+                    'grid size-7 shrink-0 place-items-center rounded-full transition-colors',
+                    active
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground group-hover:bg-tint-lilac group-hover:text-primary'
+                  )}
+                >
+                  {item.icon}
+                </span>
+                {item.title}
+              </Link>
+            )
+          })}
         </nav>
       </ScrollArea>
     </>

@@ -7,8 +7,9 @@ import { Loader2, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
 import { useAuthStore } from '@/stores/auth-store'
-import { getDemoAccount } from '@/lib/demo-accounts'
-import { sleep, cn } from '@/lib/utils'
+import { useI18n } from '@/lib/i18n'
+import { fetchOwnProfile, supabase } from '@/lib/supabase'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -19,14 +20,29 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { PasswordInput } from '@/components/password-input'
+
+const SIGNUP_ROLES = [
+  { value: 'learner', label: 'Learner' },
+  { value: 'parent', label: 'Parent' },
+  { value: 'teacher', label: 'Teacher' },
+] as const
 
 const formSchema = z
   .object({
+    name: z.string().min(2, 'Please enter your full name.'),
     email: z.email({
       error: (iss) =>
         iss.input === '' ? 'Please enter your email.' : undefined,
     }),
+    role: z.enum(['learner', 'parent', 'teacher']),
     password: z
       .string()
       .min(1, 'Please enter your password.')
@@ -38,10 +54,46 @@ const formSchema = z
     path: ['confirmPassword'],
   })
 
+/** Real Supabase sign-up. A database trigger creates the profile row. */
+async function createAccount(data: z.infer<typeof formSchema>) {
+  const { data: signUpData, error } = await supabase.auth.signUp({
+    email: data.email,
+    password: data.password,
+    options: {
+      data: { name: data.name, role: data.role },
+    },
+  })
+  if (error) throw new Error(error.message)
+  if (!signUpData.user) {
+    throw new Error('Account created — check your email to confirm it.')
+  }
+
+  // Session is only present when email confirmation is not required.
+  if (!signUpData.session) {
+    return { needsConfirmation: true as const }
+  }
+
+  const profile = await fetchOwnProfile()
+  return {
+    needsConfirmation: false as const,
+    user: {
+      accountNo: signUpData.user.id.slice(0, 8).toUpperCase(),
+      email: signUpData.user.email ?? data.email,
+      name: profile?.name ?? data.name,
+      role: [profile?.role ?? data.role],
+      exp: Date.now() + 24 * 60 * 60 * 1000,
+      // A brand-new profile row always starts false — send them to /welcome.
+      onboardingCompleted: profile?.onboarding_completed ?? false,
+    },
+    token: signUpData.session.access_token,
+  }
+}
+
 export function SignUpForm({
   className,
   ...props
 }: React.HTMLAttributes<HTMLFormElement>) {
+  const { t } = useI18n()
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
   const { auth } = useAuthStore()
@@ -49,7 +101,9 @@ export function SignUpForm({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: '',
       email: '',
+      role: 'learner',
       password: '',
       confirmPassword: '',
     },
@@ -58,29 +112,30 @@ export function SignUpForm({
   function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
 
-    const demoAccount = getDemoAccount(data.email)
-
-    toast.promise(sleep(2000), {
+    toast.promise(createAccount(data), {
       loading: 'Creating account...',
-      success: () => {
+      success: (result) => {
         setIsLoading(false)
 
-        // Mock signing in the newly created account
-        auth.setUser({
-          accountNo: demoAccount
-            ? `${demoAccount.role.slice(0, 3).toUpperCase()}001`
-            : 'ACC001',
-          email: data.email,
-          role: demoAccount ? [demoAccount.role] : ['user'],
-          exp: Date.now() + 24 * 60 * 60 * 1000, // 24 hours from now
-        })
-        auth.setAccessToken('mock-access-token')
+        if (result.needsConfirmation) {
+          navigate({
+            to: '/otp',
+            search: { email: data.email, purpose: 'signup' },
+            replace: true,
+          })
+          return `We sent a code to ${data.email}.`
+        }
 
+        auth.setUser(result.user)
+        auth.setAccessToken(result.token)
         navigate({ to: '/dashboard', replace: true })
 
         return `Account created for ${data.email}.`
       },
-      error: 'Error',
+      error: (err: unknown) => {
+        setIsLoading(false)
+        return err instanceof Error ? err.message : 'Could not create account.'
+      },
     })
   }
 
@@ -93,10 +148,23 @@ export function SignUpForm({
       >
         <FormField
           control={form.control}
+          name='name'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Full name</FormLabel>
+              <FormControl>
+                <Input placeholder='Hana Mekonnen' {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name='email'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>{t('common.email')}</FormLabel>
               <FormControl>
                 <Input placeholder='name@example.com' {...field} />
               </FormControl>
@@ -106,10 +174,34 @@ export function SignUpForm({
         />
         <FormField
           control={form.control}
+          name='role'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>I am a...</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder='Select a role' />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {SIGNUP_ROLES.map((r) => (
+                    <SelectItem key={r.value} value={r.value}>
+                      {r.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name='password'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <FormLabel>{t('common.password')}</FormLabel>
               <FormControl>
                 <PasswordInput placeholder='********' {...field} />
               </FormControl>
@@ -122,7 +214,7 @@ export function SignUpForm({
           name='confirmPassword'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Confirm Password</FormLabel>
+              <FormLabel>{t('auth.confirm_password')}</FormLabel>
               <FormControl>
                 <PasswordInput placeholder='********' {...field} />
               </FormControl>
@@ -132,7 +224,7 @@ export function SignUpForm({
         />
         <Button className='mt-2' disabled={isLoading}>
           {isLoading ? <Loader2 className='animate-spin' /> : <UserPlus />}
-          Create Account
+          {t('auth.create_account_cta')}
         </Button>
 
         <div className='relative my-2'>
@@ -141,7 +233,7 @@ export function SignUpForm({
           </div>
           <div className='relative flex justify-center text-xs uppercase'>
             <span className='bg-background px-2 text-muted-foreground'>
-              Or continue with
+              {t('auth.or_continue')}
             </span>
           </div>
         </div>

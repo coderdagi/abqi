@@ -11,7 +11,10 @@ export const config = {
   /**
    * PostgreSQL connection string. Empty = embedded PGlite (zero setup,
    * data persisted under server/data/). Set this to your AletCloud
-   * connection string to use the managed database instead.
+   * connection string to use the managed database instead, or to the
+   * project's Supabase Postgres connection string to read/write the same
+   * `teachers` table the frontend reads via Supabase's JS client (see
+   * "Teacher directory and Supabase" in server/README.md).
    */
   databaseUrl: (process.env.DATABASE_URL ?? '').trim(),
 
@@ -21,7 +24,7 @@ export const config = {
   /** 'verify-full' | 'require' | 'disable' */
   sslMode: (process.env.PG_SSL ?? '').trim() || 'verify-full',
 
-  jwtSecret: process.env.JWT_SECRET ?? 'abki-dev-secret-change-me',
+  jwtSecret: process.env.JWT_SECRET ?? 'abqi-dev-secret-change-me',
 
   /** When true, /api routes require a valid session (admin for /api/admin). */
   requireAuth: process.env.REQUIRE_AUTH === 'true',

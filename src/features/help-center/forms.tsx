@@ -48,7 +48,7 @@ export function ReportForm() {
     toast.success(
       data.kind === 'safety'
         ? 'Safety report received — handled the same day (preview)'
-        : 'Report sent to the Abki team (preview)'
+        : 'Report sent to the Abqi team (preview)'
     )
     form.reset()
   }
@@ -151,7 +151,7 @@ export function FeedbackForm() {
           <MessageSquare className='size-4 shrink-0 text-teal' /> Send feedback
         </CardTitle>
         <CardDescription>
-          Ideas, praise or a feature you wish Abki had — it all goes straight to
+          Ideas, praise or a feature you wish Abqi had — it all goes straight to
           the product team.
         </CardDescription>
       </CardHeader>

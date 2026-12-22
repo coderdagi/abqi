@@ -5,7 +5,7 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
   return (
     <div
       data-slot='table-container'
-      className='relative w-full overflow-x-auto'
+      className='relative w-full overflow-x-auto rounded-[1.25rem] border border-border/60 bg-card/60'
     >
       <table
         data-slot='table'
@@ -20,7 +20,11 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot='table-header'
-      className={cn('[&_tr]:border-b', className)}
+      className={cn(
+        '[&_tr]:border-b [&_tr]:border-border/60',
+        '[&_th]:h-10 [&_th]:bg-muted/40 [&_th]:text-[0.68rem] [&_th]:font-semibold [&_th]:tracking-[0.1em] [&_th]:text-muted-foreground [&_th]:uppercase',
+        className
+      )}
       {...props}
     />
   )
@@ -54,7 +58,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot='table-row'
       className={cn(
-        'border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted',
+        'border-b border-border/60 transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted',
         className
       )}
       {...props}
@@ -67,7 +71,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot='table-head'
       className={cn(
-        'h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground *:[[role=checkbox]]:translate-y-0.5',
+        'h-11 px-3 text-start align-middle text-[0.7rem] font-semibold tracking-[0.12em] whitespace-nowrap text-muted-foreground uppercase *:[[role=checkbox]]:translate-y-0.5',
         className
       )}
       {...props}
@@ -80,7 +84,7 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     <td
       data-slot='table-cell'
       className={cn(
-        'p-2 align-middle whitespace-nowrap *:[[role=checkbox]]:translate-y-0.5',
+        'px-3 py-3 align-middle whitespace-nowrap *:[[role=checkbox]]:translate-y-0.5',
         className
       )}
       {...props}

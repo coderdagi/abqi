@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { ApiError } from '@/lib/api'
 import { areas, subjects } from '@/lib/db'
 import { patchMe, type Me } from '@/lib/me'
-import { mutate } from '@/lib/mutate'
 
 export const SUBJECT_OPTIONS: string[] = [...subjects]
 
@@ -97,20 +95,14 @@ export function useSaver(email: string, onSaved: (me: Me) => void) {
   ): Promise<boolean> {
     setSaving(true)
     try {
-      const result = await mutate(
-        () => patchMe(payload, email),
-        () => toast.success(`${message} (preview)`)
-      )
-      if (result) {
-        onSaved(result)
-        toast.success(message)
-      }
+      const result = await patchMe(payload, email)
+      onSaved(result)
+      toast.success(message)
       return true
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+      const text = err instanceof Error ? err.message : ''
+      if (text.toLowerCase().includes('not signed in')) {
         toast.error('Please sign in again to save your profile')
-      } else if (err instanceof ApiError && err.status === 403) {
-        toast.error('You do not have permission to update this profile')
       } else {
         toast.error('Could not save your profile. Please try again.')
       }

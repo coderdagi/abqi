@@ -4,9 +4,11 @@ import {
   Bell,
   ChevronsUpDown,
   LogOut,
+  MessagesSquare,
   Settings,
   Sparkles,
 } from 'lucide-react'
+import { useI18n } from '@/lib/i18n'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -24,6 +26,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { MessagesButton } from '@/components/messages-button'
 import { NotificationBell } from '@/components/notification-bell'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
@@ -36,6 +39,7 @@ type NavUserProps = {
 }
 
 export function NavUser({ user }: NavUserProps) {
+  const { t } = useI18n()
   const { isMobile } = useSidebar()
   const [open, setOpen] = useDialogState()
 
@@ -50,9 +54,11 @@ export function NavUser({ user }: NavUserProps) {
                   size='lg'
                   className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
                 >
-                  <Avatar className='h-8 w-8 rounded-lg'>
+                  <Avatar className='size-9 rounded-full'>
                     <AvatarImage src={user.avatar} alt={user.name} />
-                    <AvatarFallback className='rounded-lg'>SN</AvatarFallback>
+                    <AvatarFallback className='rounded-full bg-tint-lilac text-brand'>
+                      SN
+                    </AvatarFallback>
                   </Avatar>
                   <div className='grid flex-1 text-start text-sm leading-tight'>
                     <span className='truncate font-semibold'>{user.name}</span>
@@ -62,16 +68,18 @@ export function NavUser({ user }: NavUserProps) {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+                className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-2xl'
                 side={isMobile ? 'bottom' : 'right'}
                 align='end'
                 sideOffset={4}
               >
                 <DropdownMenuLabel className='p-0 font-normal'>
                   <div className='flex items-center gap-2 px-1 py-1.5 text-start text-sm'>
-                    <Avatar className='h-8 w-8 rounded-lg'>
+                    <Avatar className='size-9 rounded-full'>
                       <AvatarImage src={user.avatar} alt={user.name} />
-                      <AvatarFallback className='rounded-lg'>SN</AvatarFallback>
+                      <AvatarFallback className='rounded-full bg-tint-lilac text-brand'>
+                        SN
+                      </AvatarFallback>
                     </Avatar>
                     <div className='grid flex-1 text-start text-sm leading-tight'>
                       <span className='truncate font-semibold'>
@@ -86,7 +94,7 @@ export function NavUser({ user }: NavUserProps) {
                   <DropdownMenuItem asChild>
                     <Link to='/settings'>
                       <Sparkles />
-                      Edit profile
+                      {t('nav.edit_profile')}
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -95,19 +103,25 @@ export function NavUser({ user }: NavUserProps) {
                   <DropdownMenuItem asChild>
                     <Link to='/settings/account'>
                       <BadgeCheck />
-                      Account
+                      {t('nav.account')}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to='/settings/account'>
                       <Settings />
-                      Settings
+                      {t('nav.settings')}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to='/messages'>
+                      <MessagesSquare />
+                      {t('nav.messages')}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to='/settings/notifications'>
                       <Bell />
-                      Notifications
+                      {t('nav.notifications')}
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -117,12 +131,13 @@ export function NavUser({ user }: NavUserProps) {
                   onClick={() => setOpen(true)}
                 >
                   <LogOut />
-                  Sign out
+                  {t('nav.signout')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
+        <MessagesButton />
         <NotificationBell />
       </div>
 

@@ -2,13 +2,16 @@ import { create } from 'zustand'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 
 const ACCESS_TOKEN = 'thisisjustarandomstring'
-const AUTH_USER = 'abki_auth_user'
+const AUTH_USER = 'abqi_auth_user'
 
 interface AuthUser {
   accountNo: string
   email: string
+  name?: string
   role: string[]
   exp: number
+  /** Whether the post-signup role onboarding splash has been seen/skipped. */
+  onboardingCompleted?: boolean
 }
 
 interface AuthState {

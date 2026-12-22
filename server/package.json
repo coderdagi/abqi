@@ -1,9 +1,9 @@
 {
-  "name": "abki-server",
+  "name": "abqi-server",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Abki REST API — Express + PostgreSQL (AletCloud) or embedded PGlite",
+  "description": "Abqi REST API — Express + PostgreSQL (AletCloud) or embedded PGlite",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",

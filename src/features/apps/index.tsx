@@ -94,11 +94,15 @@ export function Apps() {
       {/* ===== Content ===== */}
       <Main fixed>
         <div>
-          <h1 className='text-2xl font-bold tracking-tight'>
-            App Integrations
+          <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+            <span className='size-1.5 rounded-full bg-brand' />
+            Workspace
+          </p>
+          <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight'>
+            App integrations
           </h1>
-          <p className='text-muted-foreground'>
-            Here&apos;s a list of your apps for the integration!
+          <p className='mt-2 text-sm text-muted-foreground'>
+            Here&apos;s a list of your apps for the integration.
           </p>
         </div>
         <div className='my-4 flex items-end justify-between sm:my-0 sm:items-center'>

@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { PageHero } from '@/components/dashboard/page-hero'
 import {
   formatDocDate,
   formatSize,
@@ -136,15 +137,17 @@ export function MaterialsPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+      <PageHero art='learning'>
         <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
           <div>
-            <p className='text-sm font-semibold text-teal'>Materials</p>
-            <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+            <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+              Materials
+            </p>
+            <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
               Modules &amp; worksheets
             </h1>
             <p className='mt-1 text-sm text-muted-foreground'>
-              Real class documents from Abki teachers — preview PDFs, images and
+              Real class documents from Abqi teachers — preview PDFs, images and
               notes instantly, then download for offline study.
             </p>
           </div>
@@ -155,9 +158,9 @@ export function MaterialsPage() {
             </Link>
           </Button>
         </div>
-      </header>
+      </PageHero>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <div className='space-y-3 rounded-2xl border bg-card p-3 sm:p-4'>
           <div className='relative'>
             <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
@@ -278,7 +281,7 @@ export function MaterialsPage() {
                       {material.title}
                     </h2>
                     <p className='mt-0.5 truncate text-xs text-muted-foreground'>
-                      {material.uploadedByName ?? 'Abki teacher'} · uploaded{' '}
+                      {material.uploadedByName ?? 'Abqi teacher'} · uploaded{' '}
                       {formatDocDate(material.uploadedAt)}
                     </p>
                   </div>

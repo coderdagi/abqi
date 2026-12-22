@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { fetchMe, patchMe } from '@/lib/me'
-import { mutate } from '@/lib/mutate'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -100,25 +99,19 @@ export function AccountForm() {
   }, [authEmail, form])
 
   function onSubmit(data: AccountFormValues) {
-    mutate(
-      () =>
-        patchMe(
-          {
-            name: data.name,
-            prefs: {
-              account: {
-                dob: data.dob.toISOString(),
-                language: data.language,
-              },
-            },
+    patchMe(
+      {
+        name: data.name,
+        prefs: {
+          account: {
+            dob: data.dob.toISOString(),
+            language: data.language,
           },
-          authEmail
-        ),
-      () => toast.success('Account updated (preview)')
+        },
+      },
+      authEmail
     )
-      .then((result) => {
-        if (result) toast.success('Account updated')
-      })
+      .then(() => toast.success('Account updated'))
       .catch(() => toast.error('Could not update your account'))
   }
 

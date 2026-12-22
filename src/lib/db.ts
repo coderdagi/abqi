@@ -1,9 +1,14 @@
 /**
- * Abki shared mock database layer (Phase 1 preview data).
+ * Abqi sample domain-content layer (Phase 2 migration target).
  *
- * Central source of truth for the domain entities and seed data that power all
- * authenticated pages and workflows. Until Supabase is added (planned product
- * sequence step 2), this file is the "database structure."
+ * Accounts and auth are real now — Supabase Auth + `public.profiles` is the
+ * only source of truth for who can sign in (see src/lib/supabase.ts). There
+ * are no demo/mock accounts anywhere in the app.
+ *
+ * This file still holds the sample *domain* content (bookings, lessons,
+ * teachers, messages…) that the authenticated pages render today. It is
+ * being migrated feature-by-feature onto real Supabase tables; until a given
+ * feature is migrated, it reads from here.
  *
  * Design notes
  * ------------
@@ -23,12 +28,6 @@ export interface Account {
   role: RoleName
   name: string
   label?: string
-}
-
-/** Mock sign-in credentials only — never stored or transmitted in production. */
-export interface MockCredential {
-  email: string
-  password: string
 }
 
 export interface Child {
@@ -112,26 +111,12 @@ export interface Notification {
   createdAt: string
 }
 
-export interface Teacher {
-  id: string
-  name: string
-  subjects: string[]
-  courseName?: string // teacher-set course name
-  grades: string
-  rating: number
-  reviews: number
-  priceEtb: number
-  area: string
-  online: boolean
-  inPerson: boolean
-  verified: boolean
-  bio: string
-  cvUrl?: string // link to teacher CV / resume
-  qualifications?: string // e.g. 'BSc Mathematics, Addis Ababa University'
-  experienceYears?: number
-  freeTimes: string[]
-  recentReviews: { by: string; stars: number; text: string }[]
-}
+// The real teacher directory (Teacher type + fetched rows) now lives in
+// `src/lib/teachers.ts`, backed by the Supabase `teachers` table — this used
+// to be a hardcoded array here. `TEACHER_ID_ALIASES` below is a small,
+// separate internal lookup kept only so the still-mock "Sample data · Phase 1
+// preview" Courses/Attendance pages (whose seed courses/enrollments reference
+// teacher ids like 't1') keep working; it is not the live teacher directory.
 
 export type DocumentKind =
   | 'pdf'
@@ -215,7 +200,10 @@ export const subjects = [
   'English',
   'Psychology',
   'Guitar',
+  'Vocal & singing',
   'Music theory',
+  'Coding',
+  'Language conversation',
   'Homework help',
 ] as const
 
@@ -234,47 +222,39 @@ export const areas = [
 export const accounts: Account[] = [
   {
     id: 'a-learner',
-    email: 'learner@abki.com',
+    email: 'learner@abqi.com',
     role: 'learner',
     name: 'Hana M.',
     label: 'Learner',
   },
   {
     id: 'a-teacher',
-    email: 'teacher@abki.com',
+    email: 'teacher@abqi.com',
     role: 'teacher',
     name: 'Dawit B.',
     label: 'Teacher',
   },
   {
     id: 'a-parent',
-    email: 'parent@abki.com',
+    email: 'parent@abqi.com',
     role: 'parent',
     name: 'Selam T.',
     label: 'Parent',
   },
   {
     id: 'a-admin',
-    email: 'admin@abki.com',
+    email: 'admin@abqi.com',
     role: 'admin',
-    name: 'Abki Admin',
+    name: 'Abqi Admin',
     label: 'Admin',
   },
   {
     id: 'a-owner',
-    email: 'owner@abki.com',
+    email: 'owner@abqi.com',
     role: 'owner',
-    name: 'Abki Founder',
+    name: 'Abqi Founder',
     label: 'Owner',
   },
-]
-
-export const mockCredentials: MockCredential[] = [
-  { email: 'learner@abki.com', password: 'learner123' },
-  { email: 'teacher@abki.com', password: 'teacher123' },
-  { email: 'parent@abki.com', password: 'parent123' },
-  { email: 'admin@abki.com', password: 'admin123' },
-  { email: 'owner@abki.com', password: 'owner123' },
 ]
 
 export const children: Child[] = [
@@ -297,257 +277,26 @@ export const children: Child[] = [
     consent: 'Consent recorded · 12 Sep 2026',
   },
 ]
-export const teachers: Teacher[] = [
-  {
-    id: 't1',
-    name: 'Dawit Bekele',
-    subjects: ['Mathematics', 'Physics'],
-    grades: 'Grades 6–12',
-    rating: 4.9,
-    reviews: 26,
-    priceEtb: 450,
-    area: 'Bole, Addis Ababa',
-    online: true,
-    inPerson: true,
-    verified: true,
-    bio: 'Mathematics and physics teacher with eight years of experience preparing students for national exams.',
-    freeTimes: ['Mon 4:00–6:00 PM', 'Wed 4:00–6:00 PM', 'Sat 9:00 AM–1:00 PM'],
-    recentReviews: [
-      {
-        by: 'Parent of Hana',
-        stars: 5,
-        text: 'Explains fractions clearly and sends the worksheet before class.',
-      },
-      {
-        by: 'Selam',
-        stars: 5,
-        text: 'Patient and well prepared. My exam score improved a lot.',
-      },
-    ],
-  },
-  {
-    id: 't2',
-    name: 'Selamawit Girma',
-    subjects: ['English', 'Psychology'],
-    grades: 'Grades 4–12',
-    rating: 4.8,
-    reviews: 31,
-    priceEtb: 400,
-    area: 'Kazanchis, Addis Ababa',
-    online: true,
-    inPerson: false,
-    verified: true,
-    bio: 'English language teacher and counsellor. Focuses on conversation, writing structure and study habits.',
-    freeTimes: [
-      'Tue 5:00–7:00 PM',
-      'Thu 5:00–7:00 PM',
-      'Sun 10:00 AM–12:00 PM',
-    ],
-    recentReviews: [
-      {
-        by: "Mimi's parent",
-        stars: 5,
-        text: 'My daughter now reads aloud without fear. Very kind teacher.',
-      },
-      {
-        by: 'Jonas',
-        stars: 4,
-        text: 'Great writing feedback, homework is corrected quickly.',
-      },
-    ],
-  },
-  {
-    id: 't3',
-    name: 'Yonas Tesfaye',
-    subjects: ['Guitar', 'Music theory'],
-    grades: 'All ages',
-    rating: 4.7,
-    reviews: 18,
-    priceEtb: 500,
-    area: 'Sarbet, Addis Ababa',
-    online: true,
-    inPerson: true,
-    verified: true,
-    bio: 'Guitar teacher performing since high school. First lesson covers posture, tuning and one song you actually like.',
-    freeTimes: ['Mon 6:00–8:00 PM', 'Fri 4:00–7:00 PM'],
-    recentReviews: [
-      {
-        by: 'Miki',
-        stars: 5,
-        text: 'Played my first song in three weeks. Fun lessons.',
-      },
-      {
-        by: 'Abel',
-        stars: 4,
-        text: 'Clear explanations, brings printed tabs.',
-      },
-    ],
-  },
-  {
-    id: 't4',
-    name: 'Ruth Hailu',
-    subjects: ['Chemistry', 'Biology'],
-    grades: 'Grades 9–12',
-    rating: 4.9,
-    reviews: 42,
-    priceEtb: 550,
-    area: 'Piassa, Addis Ababa',
-    online: true,
-    inPerson: true,
-    verified: true,
-    bio: 'Science teacher for Grade 10–12 students. Uses past exam questions every session and tracks where marks are lost.',
-    freeTimes: ['Tue 2:00–5:00 PM', 'Thu 2:00–5:00 PM', 'Sat 2:00–5:00 PM'],
-    recentReviews: [
-      {
-        by: 'Parent of Miki',
-        stars: 5,
-        text: 'Strict about practice, but the results are real.',
-      },
-      {
-        by: 'Hana',
-        stars: 5,
-        text: 'Chemistry finally makes sense. Diagrams are very clear.',
-      },
-    ],
-  },
-  {
-    id: 't5',
-    name: 'Abel Kebede',
-    subjects: ['Mathematics'],
-    grades: 'Grades 6–10',
-    rating: 4.6,
-    reviews: 15,
-    priceEtb: 350,
-    area: 'Megenagna, Addis Ababa',
-    online: true,
-    inPerson: false,
-    verified: true,
-    bio: 'Friendly mathematics tutor for middle school students who need confidence back. Short quizzes at the start of every lesson.',
-    freeTimes: ['Mon 5:00–7:00 PM', 'Wed 5:00–7:00 PM', 'Sun 2:00–5:00 PM'],
-    recentReviews: [
-      {
-        by: 'Parent of Jonas',
-        stars: 5,
-        text: 'Very patient with a shy learner. Homework is reasonable.',
-      },
-      { by: 'Sara', stars: 4, text: 'Good pace, explains step by step.' },
-    ],
-  },
-  {
-    id: 't6',
-    name: 'Tigist Alemu',
-    subjects: ['English', 'Homework help'],
-    grades: 'Grades 1–8',
-    rating: 4.8,
-    reviews: 22,
-    priceEtb: 300,
-    area: 'Gerji, Addis Ababa',
-    online: true,
-    inPerson: true,
-    verified: true,
-    bio: 'Primary school teacher helping young learners with reading, spelling and homework routines. Parents receive a short note after each lesson.',
-    freeTimes: ['Tue 3:00–5:00 PM', 'Thu 3:00–5:00 PM', 'Sat 9:00–11:00 AM'],
-    recentReviews: [
-      {
-        by: 'Parent of Lidiya',
-        stars: 5,
-        text: 'Sends a note after every class. We know exactly what to practise.',
-      },
-      { by: 'Noam', stars: 5, text: 'Kind and structured. Recommended.' },
-    ],
-  },
-  {
-    id: 't7',
-    name: 'Samuel Desalegn',
-    subjects: ['Physics', 'Mathematics'],
-    grades: 'Grades 9–12',
-    rating: 4.5,
-    reviews: 12,
-    priceEtb: 480,
-    area: 'Summit, Addis Ababa',
-    online: true,
-    inPerson: true,
-    verified: false,
-    bio: 'Engineering student tutoring senior students. Focus on solving under time pressure with past papers.',
-    freeTimes: ['Mon 7:00–9:00 PM', 'Thu 7:00–9:00 PM', 'Sat 4:00–6:00 PM'],
-    recentReviews: [
-      {
-        by: 'Yared',
-        stars: 5,
-        text: 'Great at explaining mechanics problems quickly.',
-      },
-      { by: 'Lia', stars: 4, text: 'Clear and friendly, good notes.' },
-    ],
-  },
-  {
-    id: 't8',
-    name: 'Eleni Mengistu',
-    subjects: ['Biology', 'Psychology'],
-    grades: 'Grades 10–12',
-    rating: 4.7,
-    reviews: 19,
-    priceEtb: 420,
-    area: 'Bole, Addis Ababa',
-    online: true,
-    inPerson: false,
-    verified: true,
-    bio: 'Biology teacher with a counselling background. Combines exam preparation with study-planning sessions for stressed students.',
-    freeTimes: ['Wed 4:00–6:00 PM', 'Fri 4:00–6:00 PM', 'Sun 4:00–6:00 PM'],
-    recentReviews: [
-      {
-        by: 'Parent of Sara',
-        stars: 5,
-        text: 'Helped more with confidence than with biology alone.',
-      },
-      {
-        by: 'Ephrem',
-        stars: 4,
-        text: 'Well organised notes before each class.',
-      },
-    ],
-  },
-  {
-    id: 't9',
-    name: 'Mulugeta Assefa',
-    subjects: ['Mathematics', 'Homework help'],
-    grades: 'Grades 1–8',
-    rating: 4.4,
-    reviews: 9,
-    priceEtb: 280,
-    area: 'Kality, Addis Ababa',
-    online: false,
-    inPerson: true,
-    verified: true,
-    bio: 'Retired mathematics teacher offering in-person lessons for primary students. Small groups of up to three learners.',
-    freeTimes: ['Mon 9:00–11:00 AM', 'Wed 9:00–11:00 AM', 'Fri 9:00–11:00 AM'],
-    recentReviews: [
-      {
-        by: 'Parent of two',
-        stars: 5,
-        text: 'Old-school teaching that works. The children enjoy the group.',
-      },
-      { by: 'Bethel', stars: 4, text: 'Very experienced and punctual.' },
-    ],
-  },
-  {
-    id: 't10',
-    name: 'Hanna Wolde',
-    subjects: ['Guitar', 'English'],
-    grades: 'All ages',
-    rating: 4.6,
-    reviews: 14,
-    priceEtb: 380,
-    area: 'Approved area · online first',
-    online: true,
-    inPerson: false,
-    verified: true,
-    bio: 'Guitar and English lessons with a focus on songs and pronunciation. Good fit for beginners of any age.',
-    freeTimes: ['Tue 6:00–8:00 PM', 'Sat 10:00 AM–12:00 PM'],
-    recentReviews: [
-      { by: 'Mimi', stars: 5, text: 'Learned a full song in four lessons.' },
-      { by: 'Noam', stars: 4, text: 'Fun and relaxed sessions.' },
-    ],
-  },
+
+/**
+ * Internal id/name lookup for the Courses/Attendance "Sample data · Phase 1
+ * preview" pages only (their seed courses/enrollments/attendance rows
+ * reference these ids as foreign keys). This is NOT the live teacher
+ * directory — that's `fetchTeachers()` in `src/lib/teachers.ts`, backed by
+ * the real `teachers` table in Supabase.
+ */
+const TEACHER_ID_ALIASES: { id: string; name: string }[] = [
+  { id: 't1', name: 'Dawit Bekele' },
+  { id: 't2', name: 'Selamawit Girma' },
+  { id: 't3', name: 'Yonas Tesfaye' },
+  { id: 't4', name: 'Ruth Hailu' },
+  { id: 't5', name: 'Abel Kebede' },
+  { id: 't6', name: 'Tigist Alemu' },
+  { id: 't7', name: 'Samuel Desalegn' },
+  { id: 't8', name: 'Eleni Mengistu' },
+  { id: 't9', name: 'Mulugeta Assefa' },
+  { id: 't10', name: 'Hanna Wolde' },
+  { id: 't11', name: 'Meron Tadesse' },
 ]
 
 export const bookings: Booking[] = [
@@ -653,7 +402,7 @@ export const lessons: Lesson[] = [
     teacher: 'Dawit Bekele',
     when: 'Today · 4:00 PM · 60 minutes',
     format: 'Online',
-    link: 'https://meet.abki.example/math-grade8-8f3a',
+    link: 'https://meet.abqi.example/math-grade8-8f3a',
   },
   {
     id: 'L-209',
@@ -812,14 +561,9 @@ export function getTeacherIdForUser(email: string): string | undefined {
   const account = getAccountByEmail(email)
   if (!account || account.role !== 'teacher') return undefined
   const firstName = account.name.split(' ')[0]
-  return teachers.find((teacher) => teacher.name.startsWith(firstName))?.id
-}
-
-export function getCredential(email: string): MockCredential | undefined {
-  const normalized = email.trim().toLowerCase()
-  return mockCredentials.find(
-    (credential) => credential.email.toLowerCase() === normalized
-  )
+  return TEACHER_ID_ALIASES.find((teacher) =>
+    teacher.name.startsWith(firstName)
+  )?.id
 }
 
 export function getChild(id: string): Child | undefined {
@@ -830,8 +574,10 @@ export function getChildrenForParent(parentId: string): Child[] {
   return children.filter((child) => child.parentId === parentId)
 }
 
-export function getTeacher(id: string): Teacher | undefined {
-  return teachers.find((teacher) => teacher.id === id)
+export function getTeacher(
+  id: string
+): { id: string; name: string } | undefined {
+  return TEACHER_ID_ALIASES.find((teacher) => teacher.id === id)
 }
 
 export function getBookingsForChild(childId: string): Booking[] {
@@ -1086,62 +832,6 @@ export const documents: Document[] = [
   },
 ]
 
-export interface LiveSession {
-  id: string
-  title: string
-  subject?: string
-  teacherName: string
-  teacherEmail?: string
-  streamUrl: string
-  startsAt: string
-  status: 'scheduled' | 'live' | 'ended'
-  description?: string
-  createdAt?: string
-}
-
-/** Live classes — embedded streams play right inside /live. */
-export const liveSessions: LiveSession[] = [
-  {
-    id: 'live-001',
-    title: 'Linear equations — live clinic',
-    subject: 'Mathematics · Grade 8',
-    teacherName: 'Dawit Tesfaye',
-    teacherEmail: 'dawit@abki.com',
-    // Public sample MP4 — plays in the native <video> element.
-    streamUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
-    startsAt: '2026-12-20T15:00:00.000Z',
-    status: 'live',
-    description:
-      'Step-by-step practice on solving one-variable equations. Ask questions in the chat.',
-    createdAt: '2026-12-18T09:00:00.000Z',
-  },
-  {
-    id: 'live-002',
-    title: 'English reading comprehension',
-    subject: 'English · Grade 6',
-    teacherName: 'Selamawit Girma',
-    teacherEmail: 'selamawit@abki.com',
-    // Jitsi rooms embed directly in an iframe.
-    streamUrl: 'https://meet.jit.si/Abki-English-Grade6',
-    startsAt: '2026-12-21T17:00:00.000Z',
-    status: 'scheduled',
-    description: 'Unit 2 reading passage and vocabulary review.',
-    createdAt: '2026-12-18T10:30:00.000Z',
-  },
-  {
-    id: 'live-003',
-    title: 'Guitar open chords — replay',
-    subject: 'Guitar · Beginner',
-    teacherName: 'Yonas Kebede',
-    teacherEmail: 'yonas@abki.com',
-    streamUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
-    startsAt: '2026-12-15T18:00:00.000Z',
-    status: 'ended',
-    description: 'First lesson: C, G, Am and F chord shapes.',
-    createdAt: '2026-12-12T08:00:00.000Z',
-  },
-]
-
 export const courses: Course[] = [
   {
     id: 'c-101',
@@ -1313,35 +1003,35 @@ export const auditLog: AuditEntry[] = [
   {
     id: 'aud-1201',
     action: 'payment.verified',
-    actor: 'admin@abki.com',
+    actor: 'admin@abqi.com',
     target: 'TXN-48213 · ETB 600',
     at: '2026-12-15T08:12:00.000Z',
   },
   {
     id: 'aud-1200',
     action: 'teacher.approved',
-    actor: 'owner@abki.com',
+    actor: 'owner@abqi.com',
     target: 'Abel Tesfaye',
     at: '2026-12-14T16:45:00.000Z',
   },
   {
     id: 'aud-1199',
     action: 'user.suspended',
-    actor: 'admin@abki.com',
+    actor: 'admin@abqi.com',
     target: 'spam.account@example.com',
     at: '2026-12-14T11:30:00.000Z',
   },
   {
     id: 'aud-1198',
     action: 'payout.sent',
-    actor: 'owner@abki.com',
+    actor: 'owner@abqi.com',
     target: 'PO-2026-048 · ETB 3,150',
     at: '2026-12-12T14:05:00.000Z',
   },
   {
     id: 'aud-1197',
     action: 'report.resolved',
-    actor: 'admin@abki.com',
+    actor: 'admin@abqi.com',
     target: 'Missed lesson report · learner',
     at: '2026-12-11T09:50:00.000Z',
   },

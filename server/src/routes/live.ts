@@ -103,7 +103,7 @@ router.post('/', requireStaff, async (req, res) => {
      RETURNING *`,
     [id, title, subject, teacherName, teacherEmail, streamUrl, startsAt, status, description],
   )
-  await audit(teacherEmail ?? 'demo@abki.com', 'live.create', `${id} (${title})`)
+  await audit(teacherEmail ?? 'demo@abqi.com', 'live.create', `${id} (${title})`)
   res.status(201).json(mapSession(rows[0]))
 })
 
@@ -148,7 +148,7 @@ router.patch('/:id', requireStaff, async (req, res) => {
     `UPDATE live_sessions SET ${updates.join(', ')} WHERE id = $${params.length} RETURNING *`,
     params,
   )
-  await audit(req.user?.email ?? 'demo@abki.com', 'live.update', `${req.params.id} → ${b.status ?? 'details'}`)
+  await audit(req.user?.email ?? 'demo@abqi.com', 'live.update', `${req.params.id} → ${b.status ?? 'details'}`)
   res.json(mapSession(rows[0]))
 })
 
@@ -158,7 +158,7 @@ router.delete('/:id', requireStaff, async (req, res) => {
     req.params.id,
   ])
   if (!rowCount) return res.status(404).json({ error: 'Live session not found' })
-  await audit(req.user?.email ?? 'demo@abki.com', 'live.delete', String(req.params.id))
+  await audit(req.user?.email ?? 'demo@abqi.com', 'live.delete', String(req.params.id))
   res.json({ ok: true })
 })
 

@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { PageHero } from '@/components/dashboard/page-hero'
 
 const STEPS = [
   { key: 'account', label: 'Account', icon: GraduationCap },
@@ -129,7 +130,7 @@ export function OnboardingPage() {
   // Account
   const [name, setName] = useState('Dawit Tesfaye')
   const [phone, setPhone] = useState('+251 91 234 5678')
-  const [email, setEmail] = useState('teacher@abki.com')
+  const [email, setEmail] = useState('teacher@abqi.com')
 
   // Application
   const [bio, setBio] = useState('')
@@ -253,20 +254,20 @@ export function OnboardingPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <p className='text-sm font-semibold text-teal'>
-          Teach on Abki · business rule R01
+      <PageHero art='teaching'>
+        <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+          Teach on Abqi · business rule R01
         </p>
-        <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+        <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
           Teacher onboarding
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
           Application, ID review and subject exam — pass mark 70%, retry after
           30 days.
         </p>
-      </header>
+      </PageHero>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         {/* Status overview */}
         <Card>
           <CardHeader className='pb-3'>
@@ -276,8 +277,8 @@ export function OnboardingPage() {
                 className={cn(
                   'rounded-full px-3 py-1 text-xs font-semibold',
                   status === 'Draft' && 'bg-muted text-muted-foreground',
-                  status === 'Submitted' && 'bg-[#dff4e8] text-success',
-                  status === 'Rejected' && 'bg-[#fff1cf] text-warning'
+                  status === 'Submitted' && 'bg-tint-mint text-success',
+                  status === 'Rejected' && 'bg-tint-butter text-warning'
                 )}
               >
                 {status}
@@ -306,7 +307,7 @@ export function OnboardingPage() {
               ))}
             </ul>
             {!passed && examSubmitted && (
-              <p className='mt-3 rounded-xl bg-[#fff1cf] px-3 py-2 text-sm text-warning'>
+              <p className='mt-3 rounded-xl bg-tint-butter px-3 py-2 text-sm text-warning'>
                 Below the pass mark — retry available after 30 days (
                 {formatRetryDate(30)}).
               </p>
@@ -382,7 +383,7 @@ export function OnboardingPage() {
                     onChange={(e) => setEmail(e.target.value)}
                   />
                   <p className='text-xs text-muted-foreground'>
-                    Prefilled from your Abki account.
+                    Prefilled from your Abqi account.
                   </p>
                 </div>
               </div>
@@ -601,7 +602,7 @@ export function OnboardingPage() {
                   <div
                     className={cn(
                       'rounded-2xl p-6 text-center',
-                      passed ? 'bg-[#dff4e8]' : 'bg-[#fff1cf]'
+                      passed ? 'bg-tint-mint' : 'bg-tint-butter'
                     )}
                   >
                     {passed ? (
@@ -643,7 +644,7 @@ export function OnboardingPage() {
               <div className='space-y-3 text-sm'>
                 <p className='text-muted-foreground'>
                   {passed
-                    ? 'Your application is with the Abki review team. You will get a notification as soon as the review finishes — usually within 3 working days.'
+                    ? 'Your application is with the Abqi review team. You will get a notification as soon as the review finishes — usually within 3 working days.'
                     : 'Complete the exam to send your application to admin review.'}
                 </p>
                 <ul className='grid gap-2 sm:grid-cols-2'>

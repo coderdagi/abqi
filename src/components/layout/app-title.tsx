@@ -25,7 +25,7 @@ export function AppTitle() {
               onClick={() => setOpenMobile(false)}
               className='grid flex-1 text-start text-sm leading-tight'
             >
-              <span className='truncate font-bold'>Abki</span>
+              <span className='truncate font-bold'>Abqi</span>
               <span className='truncate text-xs'>Tutoring and training</span>
             </Link>
             <ToggleSidebar />

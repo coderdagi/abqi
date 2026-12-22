@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PageHero } from '@/components/dashboard/page-hero'
 
 const stats = [
   {
@@ -29,14 +30,14 @@ const stats = [
     value: '92%',
     note: '1 missed lesson',
     icon: CalendarDays,
-    iconClass: 'text-success bg-[#dff4e8]',
+    iconClass: 'text-success bg-tint-mint',
   },
   {
     label: 'Homework done',
     value: '14/16',
     note: '2 left this week',
     icon: BookOpen,
-    iconClass: 'text-warning bg-[#fff1cf]',
+    iconClass: 'text-warning bg-tint-butter',
   },
 ]
 
@@ -97,16 +98,18 @@ export function ProgressPage() {
 
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
+      <PageHero art='learning'>
         <div>
-          <p className='text-sm font-semibold text-teal'>Progress</p>
-          <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
+          <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
+            Progress
+          </p>
+          <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
             Your progress
           </h1>
         </div>
-      </header>
+      </PageHero>
 
-      <main className='space-y-6 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
           {stats.map((stat) => (
             <Card key={stat.label}>

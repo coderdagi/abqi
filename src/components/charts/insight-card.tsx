@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/card'
 
 export const CHART_GRID = {
-  strokeDasharray: '3 3',
+  strokeDasharray: '4 6',
   stroke: 'var(--border)',
   vertical: false,
 } as const
@@ -16,18 +16,22 @@ export const CHART_GRID = {
 export const CHART_AXIS = {
   stroke: 'transparent',
   tick: { fill: 'var(--muted-foreground)', fontSize: 11 },
+  tickLine: false,
+  axisLine: false,
 } as const
 
 export const CHART_TOOLTIP = {
   contentStyle: {
-    background: 'var(--background)',
+    background: 'var(--popover)',
     border: '1px solid var(--border)',
-    borderRadius: '0.625rem',
+    borderRadius: '1rem',
     fontSize: '12px',
-    boxShadow: '0 4px 12px rgb(0 0 0 / 0.08)',
+    padding: '0.6rem 0.8rem',
+    boxShadow: 'var(--shadow-float)',
   },
   labelStyle: { color: 'var(--foreground)', fontWeight: 600 },
   itemStyle: { color: 'var(--muted-foreground)' },
+  cursor: { fill: 'var(--muted)', opacity: 0.5 },
 } as const
 
 export function InsightCard({
@@ -40,12 +44,12 @@ export function InsightCard({
   children: ReactNode
 }) {
   return (
-    <Card>
-      <CardHeader className='pb-2'>
-        <CardTitle className='text-sm font-semibold'>{title}</CardTitle>
+    <Card className='overflow-hidden'>
+      <CardHeader className='pb-1'>
+        <CardTitle>{title}</CardTitle>
         <CardDescription className='text-xs'>{description}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className='pt-3'>
         <div className='h-[220px] w-full'>{children}</div>
       </CardContent>
     </Card>

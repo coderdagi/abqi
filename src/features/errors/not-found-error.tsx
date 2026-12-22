@@ -5,15 +5,22 @@ export function NotFoundError() {
   const navigate = useNavigate()
   const { history } = useRouter()
   return (
-    <div className='h-svh'>
-      <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
-        <h1 className='text-[7rem] leading-tight font-bold'>404</h1>
-        <span className='font-medium'>Oops! Page Not Found!</span>
-        <p className='text-center text-muted-foreground'>
-          It seems like the page you're looking for <br />
-          does not exist or might have been removed.
+    <div className='aurora grid min-h-svh place-items-center px-6'>
+      <div className='flex w-full max-w-md flex-col items-center rounded-[1.75rem] p-8 text-center glass-panel'>
+        <img
+          src='/images/brand/empty-state.webp'
+          alt=''
+          aria-hidden
+          className='w-40 rounded-[1.5rem]'
+        />
+        <h1 className='mt-5 text-gradient font-display text-[4rem] leading-none font-semibold tracking-tight'>
+          404
+        </h1>
+        <span className='mt-2 font-medium'>Oops! Page not found</span>
+        <p className='mt-1 text-sm leading-6 text-muted-foreground'>
+          The page you are looking for does not exist or may have been removed.
         </p>
-        <div className='mt-6 flex gap-4'>
+        <div className='mt-6 flex gap-3'>
           <Button variant='outline' onClick={() => history.go(-1)}>
             Go Back
           </Button>

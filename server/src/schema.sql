@@ -1,5 +1,5 @@
 -- ---------------------------------------------------------------------------
--- Abki schema — PostgreSQL 17 (AletCloud) and PGlite compatible.
+-- Abqi schema — PostgreSQL 17 (AletCloud) and PGlite compatible.
 -- Idempotent: every statement uses IF NOT EXISTS so it can run on every boot.
 --
 -- Naming notes (kept API-friendly):
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS teachers (
   id             text PRIMARY KEY,
-  user_id        text REFERENCES users (id) ON DELETE SET NULL,
+  user_id        text UNIQUE REFERENCES users (id) ON DELETE SET NULL,
   name           text NOT NULL,
   subjects       jsonb NOT NULL DEFAULT '[]',
   grades         text,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS teachers (
 
 CREATE TABLE IF NOT EXISTS children (
   id         text PRIMARY KEY,
-  parent_id  text REFERENCES users (id),
+  parent_id  text REFERENCES users (id) ON DELETE CASCADE,
   name       text NOT NULL,
   grade      text,
   birth_year integer,
@@ -57,8 +57,8 @@ CREATE TABLE IF NOT EXISTS children (
 
 CREATE TABLE IF NOT EXISTS bookings (
   id            text PRIMARY KEY,
-  child_id      text REFERENCES children (id),
-  teacher_id    text REFERENCES teachers (id),
+  child_id      text REFERENCES children (id) ON DELETE SET NULL,
+  teacher_id    text REFERENCES teachers (id) ON DELETE SET NULL,
   subject       text NOT NULL,
   teacher       text NOT NULL,
   booking_date  text NOT NULL,
@@ -201,6 +201,104 @@ CREATE TABLE IF NOT EXISTS live_sessions (
   created_at   timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS learning_needs (
+  id                    text PRIMARY KEY,
+  title                 text NOT NULL,
+  subject               text NOT NULL,
+  level                 text NOT NULL DEFAULT 'any'
+                        CHECK (level IN ('beginner', 'intermediate', 'advanced', 'any')),
+  goal                  text NOT NULL,
+  format                text NOT NULL DEFAULT 'both'
+                        CHECK (format IN ('online', 'in-person', 'both')),
+  area                  text,
+  budget_etb            integer NOT NULL DEFAULT 0,
+  frequency             text,
+  schedule              text,
+  learner_name          text NOT NULL,
+  learner_email         text NOT NULL,
+  for_name              text,
+  status                text NOT NULL DEFAULT 'open'
+                        CHECK (status IN ('open', 'matched', 'closed')),
+  expires_at            timestamptz,
+  matched_offer_id      text,
+  matched_teacher_name  text,
+  completed_at          timestamptz,
+  reviewed              boolean NOT NULL DEFAULT false,
+  urgent                boolean NOT NULL DEFAULT false,
+  views                 integer NOT NULL DEFAULT 0,
+  created_at            timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS need_offers (
+  id           text PRIMARY KEY,
+  need_id      text NOT NULL,
+  teacher_id   text,
+  teacher_name text NOT NULL,
+  teacher_email text NOT NULL,
+  rating       numeric(2,1),
+  price_etb    integer NOT NULL DEFAULT 0,
+  availability text,
+  message      text,
+  format       text NOT NULL DEFAULT 'online'
+               CHECK (format IN ('online', 'in-person', 'both')),
+  status       text NOT NULL DEFAULT 'sent'
+               CHECK (status IN ('sent', 'accepted', 'declined', 'withdrawn')),
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS support_posts (
+  id                text PRIMARY KEY,
+  room              text NOT NULL CHECK (room IN ('students', 'teachers')),
+  kind              text NOT NULL
+                    CHECK (kind IN ('question', 'buddy', 'tip', 'cover', 'mentor', 'resource')),
+  title             text NOT NULL,
+  body              text NOT NULL,
+  subject           text,
+  stage             text,
+  place             text,
+  schedule          text,
+  author_name       text NOT NULL,
+  author_email      text NOT NULL,
+  author_role       text NOT NULL,
+  anonymous         boolean NOT NULL DEFAULT false,
+  status            text NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open', 'resolved', 'closed')),
+  accepted_reply_id text,
+  helpful_by        text[],
+  flagged           boolean NOT NULL DEFAULT false,
+  hidden            boolean NOT NULL DEFAULT false,
+  created_at        timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS support_replies (
+  id           text PRIMARY KEY,
+  post_id      text NOT NULL,
+  body         text NOT NULL,
+  author_name  text NOT NULL,
+  author_email text NOT NULL,
+  author_role  text NOT NULL,
+  anonymous    boolean NOT NULL DEFAULT false,
+  helpful_by   text[],
+  hidden       boolean NOT NULL DEFAULT false,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS thread_messages (
+  id         text PRIMARY KEY,
+  thread_id  text NOT NULL,
+  need_id    text,
+  author     text NOT NULL CHECK (author IN ('learner', 'teacher', 'system')),
+  body       text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS need_reviews (
+  id           text PRIMARY KEY,
+  need_id      text NOT NULL,
+  teacher_id   text,
+  teacher_name text NOT NULL,
+  author       text NOT NULL,
+  stars        integer NOT NULL DEFAULT 5 CHECK (stars BETWEEN 1 AND 5),
+  body         text,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id        text PRIMARY KEY,
   action    text NOT NULL,
@@ -209,6 +307,11 @@ CREATE TABLE IF NOT EXISTS audit_log (
   acted_at  timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_users_role        ON users (role);
+CREATE INDEX IF NOT EXISTS idx_users_status       ON users (status);
+CREATE INDEX IF NOT EXISTS idx_teachers_verified  ON teachers (verified);
+CREATE INDEX IF NOT EXISTS idx_bookings_teacher   ON bookings (teacher_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_status    ON bookings (status);
 CREATE INDEX IF NOT EXISTS idx_bookings_child    ON bookings (child_id);
 CREATE INDEX IF NOT EXISTS idx_children_parent   ON children (parent_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_usr ON notifications (email);
@@ -218,3 +321,12 @@ CREATE INDEX IF NOT EXISTS idx_lessons_teacher   ON lessons (teacher);
 CREATE INDEX IF NOT EXISTS idx_live_starts       ON live_sessions (starts_at);
 CREATE INDEX IF NOT EXISTS idx_documents_uploaded ON documents (uploaded_at);
 CREATE INDEX IF NOT EXISTS idx_audit_acted       ON audit_log (acted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_needs_status      ON learning_needs (status);
+CREATE INDEX IF NOT EXISTS idx_needs_learner     ON learning_needs (learner_email);
+CREATE INDEX IF NOT EXISTS idx_needs_subject     ON learning_needs (subject);
+CREATE INDEX IF NOT EXISTS idx_offers_need       ON need_offers (need_id);
+CREATE INDEX IF NOT EXISTS idx_offers_teacher    ON need_offers (teacher_email);
+CREATE INDEX IF NOT EXISTS idx_reviews_teacher   ON need_reviews (teacher_name);
+CREATE INDEX IF NOT EXISTS idx_thread_messages_thread ON thread_messages (thread_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_support_room    ON support_posts (room, status);
+CREATE INDEX IF NOT EXISTS idx_support_replies ON support_replies (post_id);

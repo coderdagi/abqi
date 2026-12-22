@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { LogOut, Settings, CircleHelp, X } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
+import { useI18n } from '@/lib/i18n'
+import { useSidebarData } from '@/lib/nav-keys'
 import { type Role, visibleForRole } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import {
@@ -10,7 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { sidebarData } from '@/components/layout/data/sidebar-data'
+import { LanguageSwitcher } from '@/components/language-switcher'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
@@ -50,11 +52,13 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
     return (raw === 'user' ? 'learner' : raw) as Role | undefined
   })
   const user = useAuthStore((s) => s.auth.user)
-  const groups = filterGroups(sidebarData.navGroups, role)
+  const { navGroups } = useSidebarData()
+  const { t } = useI18n()
+  const groups = filterGroups(navGroups, role)
 
   const displayName = user?.email
     ? user.email.split('@')[0].replace(/[._-]/g, ' ')
-    : 'Abki user'
+    : 'Abqi user'
   const initials = displayName
     .split(' ')
     .map((p: string) => p[0])
@@ -66,17 +70,17 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
-          side='right'
-          className='flex w-[85%] max-w-sm flex-col gap-0 overflow-y-auto p-0'
+          side='bottom'
+          className='flex w-full max-w-none flex-col gap-0 overflow-y-auto p-0 sm:max-w-none'
         >
           <SheetHeader className='border-b border-border px-4 py-4'>
             <SheetTitle className='flex items-center justify-between text-base'>
-              <span>Menu</span>
+              <span>{t('nav.menu')}</span>
               <button
                 type='button'
-                aria-label='Close menu'
+                aria-label={t('common.close')}
                 onClick={() => onOpenChange(false)}
-                className='rounded-full p-1 text-muted-foreground hover:text-foreground'
+                className='grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
               >
                 <X className='size-4' />
               </button>
@@ -137,19 +141,25 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
           </nav>
 
           <div className='border-t border-border px-2 py-3'>
+            <div className='flex items-center justify-between gap-2 px-2 pb-2'>
+              <span className='text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase'>
+                {t('common.language')}
+              </span>
+              <LanguageSwitcher />
+            </div>
             <Link
               to='/settings'
               onClick={() => onOpenChange(false)}
               className='flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
             >
-              <Settings className='size-4' /> Settings
+              <Settings className='size-4' /> {t('nav.settings')}
             </Link>
             <Link
               to='/help-center'
               onClick={() => onOpenChange(false)}
               className='flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
             >
-              <CircleHelp className='size-4' /> Help center
+              <CircleHelp className='size-4' /> {t('nav.help')}
             </Link>
             <button
               type='button'
@@ -161,7 +171,7 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
                 'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-sm text-destructive hover:bg-destructive/10'
               )}
             >
-              <LogOut className='size-4' /> Sign out
+              <LogOut className='size-4' /> {t('nav.signout')}
             </button>
           </div>
         </SheetContent>

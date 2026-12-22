@@ -7,54 +7,61 @@ import { UserAuthForm } from './components/user-auth-form'
 
 export function SignIn2() {
   return (
-    <div className='relative container grid h-svh flex-col items-center justify-center lg:max-w-none lg:grid-cols-2 lg:px-0'>
-      <div className='lg:p-8'>
-        <div className='mx-auto flex w-full flex-col justify-center space-y-2 py-8 sm:w-120 sm:p-8'>
-          <div className='mb-4 flex items-center justify-center'>
-            <Logo className='me-2' />
-            <h1 className='text-xl font-medium'>Abki</h1>
+    <div className='aurora relative grid min-h-svh flex-col items-center justify-center px-4 py-10 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:px-10'>
+      <div className='flex w-full flex-col items-center lg:items-end'>
+        <div className='w-full max-w-md'>
+          <div className='mb-6 flex items-center gap-2'>
+            <Logo className='me-1' />
+            <span className='font-display text-xl font-semibold tracking-tight'>
+              Abqi
+            </span>
           </div>
-        </div>
-        <div className='mx-auto flex w-full max-w-sm flex-col justify-center space-y-2'>
-          <div className='flex flex-col space-y-2 text-start'>
-            <h2 className='text-lg font-semibold tracking-tight'>Sign in</h2>
-            <p className='text-sm text-muted-foreground'>
-              Enter your email and password below to log into{' '}
-              <br className='max-sm:hidden' /> your account. Don't have an
-              account?{' '}
-              <Link
-                to='/sign-up'
-                className='text-nowrap underline underline-offset-4 hover:text-primary'
+
+          <div className='rounded-[1.75rem] p-6 glass-panel sm:p-8'>
+            <div className='mb-6'>
+              <p className='inline-flex items-center gap-2 rounded-full bg-tint-lilac px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-brand uppercase'>
+                Welcome back
+              </p>
+              <h1 className='mt-4 font-display text-[2rem] leading-none font-semibold tracking-tight'>
+                Sign in
+              </h1>
+              <p className='mt-2 text-sm text-muted-foreground'>
+                Enter your email and password below to log into your account.
+                Don't have an account?{' '}
+                <Link
+                  to='/sign-up'
+                  className='font-semibold text-brand underline-offset-4 hover:underline'
+                >
+                  Sign up
+                </Link>
+              </p>
+            </div>
+            <UserAuthForm />
+            <p className='mt-6 text-center text-[0.7rem] leading-5 text-muted-foreground/80'>
+              By clicking sign in, you agree to our{' '}
+              <a
+                href='/terms'
+                className='underline underline-offset-2 hover:text-foreground'
               >
-                Sign Up
-              </Link>
+                Terms of Service
+              </a>{' '}
+              and{' '}
+              <a
+                href='/privacy'
+                className='underline underline-offset-2 hover:text-foreground'
+              >
+                Privacy Policy
+              </a>
+              .
             </p>
           </div>
-          <UserAuthForm />
-          <p className='px-8 text-center text-sm text-muted-foreground'>
-            By clicking sign in, you agree to our{' '}
-            <a
-              href='/terms'
-              className='underline underline-offset-4 hover:text-primary'
-            >
-              Terms of Service
-            </a>{' '}
-            and{' '}
-            <a
-              href='/privacy'
-              className='underline underline-offset-4 hover:text-primary'
-            >
-              Privacy Policy
-            </a>
-            .
-          </p>
         </div>
       </div>
 
       <div
         className={cn(
-          'relative h-full overflow-hidden bg-muted max-lg:hidden',
-          '[&>img]:absolute [&>img]:top-[15%] [&>img]:left-20 [&>img]:h-full [&>img]:w-full [&>img]:object-cover [&>img]:object-top-left [&>img]:select-none'
+          'relative mt-10 hidden h-full max-h-[38rem] w-full max-w-xl overflow-hidden rounded-[2rem] border border-border/60 bg-card/70 shadow-float lg:block',
+          '[&>img]:absolute [&>img]:inset-0 [&>img]:size-full [&>img]:object-cover [&>img]:object-top-left [&>img]:select-none'
         )}
       >
         <img
@@ -62,14 +69,14 @@ export function SignIn2() {
           className='dark:hidden'
           width={1024}
           height={1151}
-          alt='Abki dashboard preview'
+          alt='Abqi dashboard preview'
         />
         <img
           src={dashboardDark}
           className='hidden dark:block'
           width={1024}
           height={1138}
-          alt='Abki dashboard preview'
+          alt='Abqi dashboard preview'
         />
       </div>
     </div>

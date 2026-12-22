@@ -9,7 +9,7 @@ import { apiGet } from '@/lib/api'
  * - If the API is down / unreachable, the seed stays — the page keeps working
  *   exactly as it did in the mock-only preview.
  *
- *   const teachers = useLive('/teachers', seedTeachers)
+ *   const bookings = useLive('/bookings', seedBookings)
  */
 export function useLive<T>(path: string, seed: T): T {
   const [data, setData] = useState<T>(seed)

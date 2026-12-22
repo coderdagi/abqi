@@ -32,3 +32,10 @@ dist-ssr
 # Vitest artifacts (browser screenshots/attachments)
 **/__screenshots__/
 .vitest-attachments/
+
+# TanStack Router generated scratch files
+.tanstack/tmp/
+
+# Scratch workspace output — logo exploration renders and visual-check screenshots
+/design/
+/shots/

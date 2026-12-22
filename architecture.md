@@ -1,8 +1,8 @@
-# Abki website architecture
+# Abqi website architecture
 
 ## Scope
 
-Abki is a tutoring and training platform for learners, families, and teachers in Ethiopia. This first permanent release uses the verified React/Vite dashboard base as the foundation for the product areas that will be added in the planned phases.
+Abqi is a tutoring and training platform for learners, families, and teachers in Ethiopia. This first permanent release uses the verified React/Vite dashboard base as the foundation for the product areas that will be added in the planned phases.
 
 ## Architecture
 
@@ -12,7 +12,7 @@ Abki is a tutoring and training platform for learners, families, and teachers in
 - TanStack Query is available for server data when Supabase-backed product flows are added.
 - The current release is a browser-only static frontend. Supabase, roles, booking rules, payment verification, and mobile apps remain future implementation phases and are not represented as completed functionality.
 - The managed Webdev static build installs the pinned pnpm dependencies and publishes `dist/`.
-- The current UI surface includes a public landing page plus learner dashboard, learning course, and admin operations previews. These screens share the starter's accessible shell while using Abki-specific content and mock state.
+- The current UI surface includes a public landing page plus learner dashboard, learning course, and admin operations previews. These screens share the starter's accessible shell while using Abqi-specific content and mock state.
 
 ## Design movement
 
@@ -27,7 +27,7 @@ Abki is a tutoring and training platform for learners, families, and teachers in
 
 ### Color philosophy
 
-Abki blue communicates guidance and trust, while gold signals opportunity and progress. Teal is reserved for positive learning and workflow states; the soft near-white background keeps dense dashboard information calm.
+Abqi blue communicates guidance and trust, while gold signals opportunity and progress. Teal is reserved for positive learning and workflow states; the soft near-white background keeps dense dashboard information calm.
 
 ### Layout paradigm
 
@@ -35,13 +35,13 @@ A persistent role-aware sidebar frames a spacious working canvas. Content begins
 
 ### Signature elements
 
-- Abki's angular A mark in the application shell.
+- Abqi's angular A mark in the application shell.
 - Gold progress accents paired with the signature indigo primary color.
 - A quiet, card-based information rhythm that can expand into booking and learning workflows.
 
 ### Interaction philosophy
 
-Interactions should be direct, reversible, and status-rich. Primary actions use Abki blue, success uses teal, and destructive actions remain visually distinct. Disabled or future areas should explain their status rather than appearing broken.
+Interactions should be direct, reversible, and status-rich. Primary actions use Abqi blue, success uses teal, and destructive actions remain visually distinct. Disabled or future areas should explain their status rather than appearing broken.
 
 ### Animation
 
@@ -68,4 +68,4 @@ The wordmark is paired with a simple outlined A mark that suggests a learner's u
 
 ### Signature brand color
 
-Abki Indigo `#3142a8`.
+Abqi Indigo `#3142a8`.

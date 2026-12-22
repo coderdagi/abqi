@@ -6,7 +6,7 @@ import { AdminHeader, PageMain, StatCard } from './components'
 const figures = [
   ['Bookings this month', '148'],
   ['Completed lessons', '312'],
-  ['Abki income', 'ETB 41,200'],
+  ['Abqi income', 'ETB 41,200'],
   ['Repeat bookings', '38%'],
 ]
 

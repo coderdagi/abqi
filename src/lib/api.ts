@@ -1,5 +1,5 @@
 /**
- * Thin fetch client for the Abki API (server/ — `pnpm server`).
+ * Thin fetch client for the Abqi API (server/ — `pnpm server`).
  *
  * Every call is best-effort: pages keep their seed data from `@/lib/db`
  * (React Query `initialData`) when the API is unreachable, so the UI works

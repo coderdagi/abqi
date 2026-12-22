@@ -1,5 +1,4 @@
 import { cn } from '@/lib/utils'
-import { Separator } from '@/components/ui/separator'
 
 type ContentSectionProps = {
   title: string
@@ -15,19 +14,20 @@ export function ContentSection({
   wide = false,
 }: ContentSectionProps) {
   return (
-    <div className='flex flex-1 flex-col'>
-      <div className='flex-none'>
-        <h3 className='text-lg font-medium'>{title}</h3>
-        <p className='text-sm text-muted-foreground'>{desc}</p>
+    <section className='flex flex-1 flex-col'>
+      <div className='flex-none rounded-[1.35rem] border border-border/60 bg-card/70 px-5 py-4 shadow-soft backdrop-blur'>
+        <h3 className='font-display text-lg leading-tight font-semibold tracking-tight'>
+          {title}
+        </h3>
+        <p className='mt-1 text-sm text-muted-foreground'>{desc}</p>
       </div>
-      <Separator className='my-4 flex-none' />
-      <div className='faded-bottom h-full w-full overflow-y-auto scroll-smooth pe-4 pb-12'>
+      <div className='faded-bottom mt-4 h-full w-full overflow-y-auto scroll-smooth pe-4 pb-12'>
         <div
           className={cn('-mx-1 px-1.5', wide ? 'lg:max-w-5xl' : 'lg:max-w-xl')}
         >
           {children}
         </div>
       </div>
-    </div>
+    </section>
   )
 }

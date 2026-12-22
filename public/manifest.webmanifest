@@ -1,15 +1,33 @@
 {
-  "name": "Abki — Tutoring & training in Ethiopia",
-  "short_name": "Abki",
+  "name": "Abqi — Tutoring & training in Ethiopia",
+  "short_name": "Abqi",
   "description": "Find verified teachers, book lessons and track progress — online and in-person across Addis Ababa.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f7f8fc",
-  "theme_color": "#3142a8",
+  "background_color": "#f4f1ea",
+  "theme_color": "#4a3df0",
   "lang": "en",
   "icons": [
+    {
+      "src": "/images/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/brand/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "/icon.svg",
       "sizes": "any",
@@ -17,10 +35,55 @@
       "purpose": "any"
     },
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
+      "src": "/images/brand/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Find a teacher",
+      "short_name": "Teachers",
+      "url": "/teachers",
+      "icons": [
+        {
+          "src": "/images/brand/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Post a learning request",
+      "short_name": "Requests",
+      "url": "/needs",
+      "icons": [
+        {
+          "src": "/images/brand/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "My lessons",
+      "short_name": "Dashboard",
+      "url": "/dashboard",
+      "icons": [
+        {
+          "src": "/images/brand/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

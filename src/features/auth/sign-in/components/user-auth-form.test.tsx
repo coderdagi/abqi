@@ -13,6 +13,18 @@ const navigate = vi.fn()
 const setUserMock = vi.fn()
 const setAccessTokenMock = vi.fn()
 
+const signInWithPasswordMock = vi.hoisted(() => vi.fn())
+const fetchOwnProfileMock = vi.hoisted(() => vi.fn())
+
+vi.mock('@/lib/supabase', () => ({
+  supabase: {
+    auth: {
+      signInWithPassword: signInWithPasswordMock,
+    },
+  },
+  fetchOwnProfile: fetchOwnProfileMock,
+}))
+
 vi.mock('@/stores/auth-store', () => ({
   useAuthStore: () => ({
     auth: {
@@ -44,12 +56,22 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
-vi.mock('@/lib/utils', async (orig) => ({
-  ...(await orig()),
-  sleep: vi.fn(() => Promise.resolve()),
-}))
-
 describe('UserAuthForm', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    signInWithPasswordMock.mockResolvedValue({
+      data: {
+        user: { id: '12345678-aaaa-bbbb-cccc-ddddddddddd', email: 'a@b.com' },
+        session: { access_token: 'real-access-token' },
+      },
+      error: null,
+    })
+    fetchOwnProfileMock.mockResolvedValue({
+      name: 'Alex',
+      role: 'learner',
+    })
+  })
+
   describe('Rendering without redirectTo', () => {
     let screen: RenderResult
     let emailInput: Locator
@@ -58,7 +80,6 @@ describe('UserAuthForm', () => {
     let forgotPasswordLink: Locator
 
     beforeEach(async () => {
-      vi.clearAllMocks()
       screen = await render(<UserAuthForm />)
       emailInput = screen.getByRole('textbox', { name: /^Email$/i })
       passwordInput = screen.getByLabelText(/^Password$/i)
@@ -82,25 +103,33 @@ describe('UserAuthForm', () => {
       await expect
         .element(screen.getByText(FORM_MESSAGES.passwordEmpty))
         .toBeInTheDocument()
+
+      expect(signInWithPasswordMock).not.toHaveBeenCalled()
     })
 
-    it('authenticates and navigates to default route on success', async () => {
+    it('authenticates against Supabase and navigates to default route on success', async () => {
       await userEvent.fill(emailInput, 'a@b.com')
       await userEvent.fill(passwordInput, '1234567')
 
       await userEvent.click(signInButton)
 
+      expect(signInWithPasswordMock).toHaveBeenCalledWith({
+        email: 'a@b.com',
+        password: '1234567',
+      })
+
       await vi.waitFor(() => expect(setUserMock).toHaveBeenCalledOnce())
       expect(setUserMock).toHaveBeenCalledWith(
         expect.objectContaining({
           email: 'a@b.com',
+          name: 'Alex',
           accountNo: expect.any(String),
-          role: expect.any(Array),
+          role: ['learner'],
           exp: expect.any(Number),
         })
       )
       expect(setAccessTokenMock).toHaveBeenCalledOnce()
-      expect(setAccessTokenMock).toHaveBeenCalledWith('mock-access-token')
+      expect(setAccessTokenMock).toHaveBeenCalledWith('real-access-token')
 
       await vi.waitFor(() =>
         expect(navigate).toHaveBeenCalledWith({
@@ -109,11 +138,27 @@ describe('UserAuthForm', () => {
         })
       )
     })
+
+    it('does not sign the user in or navigate when Supabase rejects the credentials', async () => {
+      signInWithPasswordMock.mockResolvedValue({
+        data: { user: null, session: null },
+        error: { message: 'Invalid login credentials' },
+      })
+
+      await userEvent.fill(emailInput, 'a@b.com')
+      await userEvent.fill(passwordInput, '1234567')
+      await userEvent.click(signInButton)
+
+      // The button re-enables once the (rejected) sign-in promise settles.
+      await expect.element(signInButton).toBeEnabled()
+
+      expect(setUserMock).not.toHaveBeenCalled()
+      expect(setAccessTokenMock).not.toHaveBeenCalled()
+      expect(navigate).not.toHaveBeenCalled()
+    })
   })
 
   it('navigates to redirectTo when provided', async () => {
-    vi.clearAllMocks()
-
     const { getByRole, getByLabelText } = await render(
       <UserAuthForm redirectTo='/settings' />
     )

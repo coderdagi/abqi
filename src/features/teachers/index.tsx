@@ -1,23 +1,22 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, getRouteApi } from '@tanstack/react-router'
 import {
+  ChevronDown,
   MapPin,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Star,
   Video,
-  Users,
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { useAuthStore } from '@/stores/auth-store'
-import { useRequestsStore } from '@/stores/requests-store'
-import {
-  areas,
-  subjects,
-  teachers as seedTeachers,
-  type Teacher,
-} from '@/lib/db'
-import { useLive } from '@/lib/use-live'
+import { useTeachersStore } from '@/stores/teachers-store'
+import { createBooking } from '@/lib/bookings'
+import { fetchMyChildren, type Child } from '@/lib/children'
+import { areas, subjects } from '@/lib/db'
+import { fetchTeacherReviews, type Review } from '@/lib/reviews'
+import type { Teacher } from '@/lib/teachers'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -37,7 +36,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
+import { PageHeader } from '@/components/dashboard/page-header'
 
 type SortKey = 'rating' | 'price_low' | 'price_high'
 
@@ -52,7 +59,7 @@ function initials(name: string) {
 function Stars({ value }: { value: number }) {
   return (
     <span className='flex items-center gap-1 text-sm font-medium'>
-      <Star className='size-4 fill-highlight text-highlight' />
+      <Star className='size-4 fill-warning text-warning' />
       {value.toFixed(1)}
     </span>
   )
@@ -67,8 +74,21 @@ function TeacherProfile({
   onOpenChange: (open: boolean) => void
   startRequest?: boolean
 }) {
-  const addRequest = useRequestsStore((s) => s.addRequest)
-  const user = useAuthStore((s) => s.auth.user)
+  const [reviews, setReviews] = useState<Review[]>([])
+  const [reviewsStatus, setReviewsStatus] = useState<'loading' | 'ready'>(
+    'loading'
+  )
+  useEffect(() => {
+    let cancelled = false
+    fetchTeacherReviews(teacher.id).then((result) => {
+      if (cancelled) return
+      setReviews(result.reviews)
+      setReviewsStatus('ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [teacher.id])
   const [showForm, setShowForm] = useState(startRequest)
   const [subject, setSubject] = useState(teacher.subjects[0] ?? 'Homework help')
   const [date, setDate] = useState('')
@@ -77,31 +97,57 @@ function TeacherProfile({
   const [format, setFormat] = useState<'online' | 'in-person'>('online')
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [children, setChildren] = useState<Child[]>([])
+  const [childrenStatus, setChildrenStatus] = useState<
+    'loading' | 'ready' | 'error'
+  >('loading')
+  const [childId, setChildId] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!showForm) return
+    let cancelled = false
+    fetchMyChildren().then((result) => {
+      if (cancelled) return
+      setChildren(result.children)
+      setChildId((current) => current || (result.children[0]?.id ?? ''))
+      setChildrenStatus(result.error ? 'error' : 'ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [showForm])
 
   const today = new Date().toISOString().slice(0, 10)
 
-  function submitRequest() {
+  async function submitRequest() {
+    if (!childId) return setError('Add a child profile before requesting a lesson.')
     if (!date) return setError('Pick a date for the lesson.')
     if (endTime <= startTime)
       return setError('End time must be after start time.')
     setError(null)
-    addRequest({
-      learnerName: user?.email?.split('@')[0] ?? 'You',
-      learnerEmail: user?.email ?? 'learner@abki.com',
+    const child = children.find((c) => c.id === childId)
+    if (!child) return setError('Pick which child this lesson is for.')
+    setSubmitting(true)
+    const { error: bookingError } = await createBooking({
+      childId: child.id,
+      childName: child.name,
+      teacherId: teacher.id,
       teacherName: teacher.name,
       subject: `${subject} · ${teacher.grades}`,
       date,
-      startTime,
-      endTime,
-      format,
-      note,
+      time: `${startTime}–${endTime}`,
+      format: format === 'online' ? 'Online' : 'In person',
       area: format === 'online' ? 'Online' : 'Addis Ababa',
       priceEtb: teacher.priceEtb,
-      mine: true,
+      note: note || undefined,
     })
-    toast.success(
-      `Request sent to ${teacher.name} — reply within 24h (preview)`
-    )
+    setSubmitting(false)
+    if (bookingError) {
+      setError(bookingError)
+      return
+    }
+    toast.success(`Request sent to ${teacher.name} — reply within 24h`)
     onOpenChange(false)
   }
   return (
@@ -124,6 +170,37 @@ function TeacherProfile({
         {showForm ? (
           <>
             <p className='font-medium'>Request a lesson with {teacher.name}</p>
+            <div className='space-y-1.5'>
+              <Label>Child</Label>
+              {childrenStatus === 'loading' && (
+                <p className='text-sm text-muted-foreground'>
+                  Loading your children…
+                </p>
+              )}
+              {childrenStatus !== 'loading' && children.length === 0 && (
+                <p className='text-sm text-muted-foreground'>
+                  You need to add a child profile before requesting a lesson.{' '}
+                  <Link to='/children' className='font-medium text-primary underline'>
+                    Add a child
+                  </Link>
+                </p>
+              )}
+              {children.length > 0 && (
+                <Select value={childId} onValueChange={setChildId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder='Choose a child' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {children.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                        {c.grade ? ` · ${c.grade}` : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
             <div className='space-y-1.5'>
               <Label>Subject</Label>
               <Select value={subject} onValueChange={setSubject}>
@@ -203,8 +280,12 @@ function TeacherProfile({
             </div>
             {error && <p className='text-sm text-destructive'>{error}</p>}
             <div className='flex flex-col gap-2 sm:flex-row'>
-              <Button className='flex-1' onClick={submitRequest}>
-                Send request
+              <Button
+                className='flex-1'
+                onClick={submitRequest}
+                disabled={submitting || children.length === 0}
+              >
+                {submitting ? 'Sending…' : 'Send request'}
               </Button>
               <Button
                 variant='outline'
@@ -220,7 +301,7 @@ function TeacherProfile({
             <div className='flex flex-wrap items-center gap-3'>
               <Stars value={teacher.rating} />
               <span className='text-muted-foreground'>
-                {teacher.reviews} reviews
+                {reviews.length} review{reviews.length === 1 ? '' : 's'}
               </span>
               <span className='font-semibold'>
                 ETB {teacher.priceEtb} / lesson
@@ -243,17 +324,42 @@ function TeacherProfile({
               </ul>
             </div>
             <div className='space-y-2'>
-              <p className='font-medium'>Recent reviews</p>
-              {teacher.recentReviews.map((review) => (
-                <div key={review.by} className='rounded-xl border p-3'>
+              <p className='font-medium'>Reviews</p>
+              {reviewsStatus === 'loading' && (
+                <p className='text-sm text-muted-foreground'>
+                  Loading reviews…
+                </p>
+              )}
+              {reviewsStatus === 'ready' && reviews.length === 0 && (
+                <p className='text-sm text-muted-foreground'>
+                  No reviews yet — reviews appear here once a parent rates a
+                  completed lesson with {teacher.name.split(' ')[0]}.
+                </p>
+              )}
+              {reviews.map((review) => (
+                <div key={review.id} className='rounded-xl border p-3'>
                   <div className='flex items-center justify-between gap-2'>
-                    <span className='font-medium'>{review.by}</span>
+                    <span className='font-medium'>{review.reviewerName}</span>
                     <span className='flex items-center gap-1 text-xs text-muted-foreground'>
-                      <Star className='size-3 fill-highlight text-highlight' />
+                      <Star className='size-3 fill-warning text-warning' />
                       {review.stars}
                     </span>
                   </div>
-                  <p className='mt-1 text-muted-foreground'>{review.text}</p>
+                  {review.body && (
+                    <p className='mt-1 text-muted-foreground'>
+                      {review.body}
+                    </p>
+                  )}
+                  {review.reply && (
+                    <div className='mt-2 rounded-lg border-s-2 border-brand/40 bg-card/70 p-2.5'>
+                      <p className='text-[0.65rem] font-semibold tracking-[0.12em] text-brand uppercase'>
+                        {teacher.name.split(' ')[0]} replied
+                      </p>
+                      <p className='mt-0.5 text-sm text-muted-foreground'>
+                        {review.reply.body}
+                      </p>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -277,16 +383,50 @@ function TeacherProfile({
 }
 
 export function TeachersPage() {
+  const route = getRouteApi('/_authenticated/teachers/')
+  const navigate = route.useNavigate()
+  // Landing subject cards link in as /teachers?subject=Physics.
+  const { subject: subjectParam, teacher: teacherParam } = route.useSearch()
+
   const [query, setQuery] = useState('')
-  const [subject, setSubject] = useState('all')
+  const [subject, setSubject] = useState(() =>
+    subjectParam && (subjects as readonly string[]).includes(subjectParam)
+      ? subjectParam
+      : 'all'
+  )
   const [area, setArea] = useState('all')
   const [format, setFormat] = useState('all')
   const [sort, setSort] = useState<SortKey>('rating')
-  const [selected, setSelected] = useState<Teacher | null>(null)
+  // ?teacher=t1 (from the landing page) opens that profile straight away.
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  // `undefined` = no explicit user choice yet (fall back to the ?teacher=
+  // deep link once it resolves); `null` = explicitly closed by the user.
+  const [selectedOverride, setSelectedOverride] = useState<
+    Teacher | null | undefined
+  >(undefined)
   const [requestOnOpen, setRequestOnOpen] = useState(false)
 
-  // Live directory from the API, seed data when the backend is offline.
-  const teachers = useLive<Teacher[]>('/teachers', seedTeachers)
+  // Real teacher directory from Supabase, fetched once and shared across
+  // pages via useTeachersStore.
+  const {
+    teachers,
+    status: teachersStatus,
+    load: loadTeachers,
+  } = useTeachersStore()
+  useEffect(() => {
+    loadTeachers()
+  }, [loadTeachers])
+
+  const deepLinkedTeacher = useMemo(
+    () =>
+      teacherParam
+        ? (teachers.find((item) => item.id === teacherParam) ?? null)
+        : null,
+    [teacherParam, teachers]
+  )
+  const selected =
+    selectedOverride !== undefined ? selectedOverride : deepLinkedTeacher
+  const setSelected = setSelectedOverride
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -315,11 +455,16 @@ export function TeachersPage() {
   const hasFilters =
     query !== '' || subject !== 'all' || area !== 'all' || format !== 'all'
 
+  const activeFilters = [subject, area, format].filter(
+    (v) => v !== 'all'
+  ).length
+
   function clearFilters() {
     setQuery('')
     setSubject('all')
     setArea('all')
     setFormat('all')
+    navigate({ search: {}, replace: true })
   }
 
   const selectClass = cn(
@@ -327,29 +472,84 @@ export function TeachersPage() {
     'w-full justify-start bg-background font-normal sm:w-auto dark:bg-background'
   )
 
+  // Shared filter controls: rendered inline on desktop, in a sheet on phones.
+  const filterFields = (
+    <>
+      <select
+        className={selectClass}
+        value={subject}
+        onChange={(event) => {
+          const next = event.target.value
+          setSubject(next)
+          navigate({
+            search: (prev) => ({
+              ...prev,
+              subject: next === 'all' ? undefined : next,
+            }),
+            replace: true,
+          })
+        }}
+        aria-label='Filter by subject'
+      >
+        <option value='all'>All subjects</option>
+        {subjects.map((item) => (
+          <option key={item} value={item}>
+            {item}
+          </option>
+        ))}
+      </select>
+      <select
+        className={selectClass}
+        value={area}
+        onChange={(event) => setArea(event.target.value)}
+        aria-label='Filter by area'
+      >
+        <option value='all'>All areas</option>
+        {areas.map((item) => (
+          <option key={item} value={item}>
+            {item}
+          </option>
+        ))}
+      </select>
+      <select
+        className={selectClass}
+        value={format}
+        onChange={(event) => setFormat(event.target.value)}
+        aria-label='Filter by format'
+      >
+        <option value='all'>Online & in person</option>
+        <option value='online'>Online only</option>
+        <option value='in_person'>In person only</option>
+      </select>
+      <select
+        className={selectClass}
+        value={sort}
+        onChange={(event) => setSort(event.target.value as SortKey)}
+        aria-label='Sort teachers'
+      >
+        <option value='rating'>Sort: highest rated</option>
+        <option value='price_low'>Sort: lowest price</option>
+        <option value='price_high'>Sort: highest price</option>
+      </select>
+    </>
+  )
+
   return (
     <>
-      <header className='border-b bg-background/90 px-4 py-5 backdrop-blur sm:px-6 lg:px-10'>
-        <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
-          <div>
-            <p className='text-sm font-semibold text-teal'>Find teachers</p>
-            <h1 className='mt-1 text-2xl font-semibold tracking-tight'>
-              Verified teachers near you
-            </h1>
-            <p className='mt-1 text-sm text-muted-foreground'>
-              Filter by subject, area and format — online or in person in Addis
-              Ababa.
-            </p>
-          </div>
-          <span className='text-sm text-muted-foreground'>
-            {results.length} of {teachers.length} teachers
-          </span>
-        </div>
-      </header>
-
-      <main className='space-y-5 p-4 sm:p-6 lg:p-10'>
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        <PageHeader
+          art='learning'
+          eyebrow='Find teachers'
+          title='Verified teachers near you'
+          description='Filter by subject, area and format — online or in person in Addis Ababa. Every teacher passes an ID check and a subject exam.'
+          actions={
+            <span className='rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft'>
+              {results.length} of {teachers.length} teachers
+            </span>
+          }
+        />
         {/* Search + filters */}
-        <div className='space-y-3 rounded-2xl border bg-card p-3 sm:p-4'>
+        <div className='space-y-3 rounded-[1.75rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur sm:p-4'>
           <div className='relative'>
             <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
             <Input
@@ -360,53 +560,33 @@ export function TeachersPage() {
               aria-label='Search teachers'
             />
           </div>
-          <div className='grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4'>
-            <select
-              className={selectClass}
-              value={subject}
-              onChange={(event) => setSubject(event.target.value)}
-              aria-label='Filter by subject'
+          <div className='hidden grid-cols-1 gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-4'>
+            {filterFields}
+          </div>
+
+          {/* Phones: one Filters button opens a bottom sheet */}
+          <div className='flex items-center gap-2 sm:hidden'>
+            <Button
+              variant='outline'
+              className='h-11 flex-1 justify-between px-4'
+              onClick={() => setFiltersOpen(true)}
             >
-              <option value='all'>All subjects</option>
-              {subjects.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            <select
-              className={selectClass}
-              value={area}
-              onChange={(event) => setArea(event.target.value)}
-              aria-label='Filter by area'
-            >
-              <option value='all'>All areas</option>
-              {areas.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            <select
-              className={selectClass}
-              value={format}
-              onChange={(event) => setFormat(event.target.value)}
-              aria-label='Filter by format'
-            >
-              <option value='all'>Online & in person</option>
-              <option value='online'>Online only</option>
-              <option value='in_person'>In person only</option>
-            </select>
-            <select
-              className={selectClass}
-              value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
-              aria-label='Sort teachers'
-            >
-              <option value='rating'>Sort: highest rated</option>
-              <option value='price_low'>Sort: lowest price</option>
-              <option value='price_high'>Sort: highest price</option>
-            </select>
+              <span className='inline-flex items-center gap-2'>
+                <SlidersHorizontal className='size-4' />
+                Filters
+                {activeFilters > 0 && (
+                  <span className='grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[0.65rem] font-semibold text-primary-foreground'>
+                    {activeFilters}
+                  </span>
+                )}
+              </span>
+              <ChevronDown className='size-4 opacity-60' />
+            </Button>
+            {hasFilters && (
+              <Button variant='ghost' size='sm' onClick={clearFilters}>
+                Clear
+              </Button>
+            )}
           </div>
           {hasFilters && (
             <Button variant='ghost' size='sm' onClick={clearFilters}>
@@ -416,10 +596,38 @@ export function TeachersPage() {
         </div>
 
         {/* Results */}
-        {results.length === 0 ? (
-          <div className='rounded-2xl border bg-card p-10 text-center'>
-            <Users className='mx-auto size-8 text-muted-foreground' />
-            <p className='mt-3 font-medium'>No teachers match your filters</p>
+        {teachersStatus === 'loading' || teachersStatus === 'idle' ? (
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={index}
+                className='h-56 animate-pulse rounded-[1.75rem] border border-border/70 bg-card/60 shadow-soft'
+              />
+            ))}
+          </div>
+        ) : teachersStatus === 'error' ? (
+          <div className='rounded-[1.75rem] border border-border/70 bg-card p-8 text-center shadow-soft'>
+            <p className='mt-1 font-display text-lg font-semibold'>
+              Couldn't load the teacher directory
+            </p>
+            <p className='mt-1 text-sm text-muted-foreground'>
+              Check your connection and try again.
+            </p>
+            <Button className='mt-4' variant='outline' onClick={loadTeachers}>
+              Retry
+            </Button>
+          </div>
+        ) : results.length === 0 ? (
+          <div className='rounded-[1.75rem] border border-border/70 bg-card p-8 text-center shadow-soft'>
+            <img
+              src='/images/brand/empty-state.webp'
+              alt=''
+              aria-hidden
+              className='mx-auto w-40 rounded-[1.5rem]'
+            />
+            <p className='mt-3 font-display text-lg font-semibold'>
+              No teachers match your filters
+            </p>
             <p className='mt-1 text-sm text-muted-foreground'>
               Try another subject or clear the filters.
             </p>
@@ -429,13 +637,27 @@ export function TeachersPage() {
           </div>
         ) : (
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-            {results.map((teacher) => (
+            {results.map((teacher, index) => (
               <article
                 key={teacher.id}
-                className='flex flex-col gap-3 rounded-2xl border bg-card p-4'
+                className={cn(
+                  'flex flex-col gap-3 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card',
+                  index % 3 === 1 && 'sm:mt-4',
+                  index % 3 === 2 && 'sm:mt-8'
+                )}
               >
                 <div className='flex items-start gap-3'>
-                  <span className='grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary'>
+                  <span
+                    className={cn(
+                      'grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold',
+                      [
+                        'bg-tint-lilac text-brand',
+                        'bg-tint-peach text-on-tint',
+                        'bg-tint-mint text-success',
+                        'bg-tint-butter text-warning',
+                      ][index % 4]
+                    )}
+                  >
                     {initials(teacher.name)}
                   </span>
                   <div className='min-w-0 flex-1'>
@@ -478,23 +700,25 @@ export function TeachersPage() {
                   )}
                 </div>
 
-                <div className='mt-auto flex items-center justify-between gap-2 border-t pt-3'>
-                  <span className='font-semibold'>
+                <div className='mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3'>
+                  <span className='shrink-0 font-semibold whitespace-nowrap'>
                     ETB {teacher.priceEtb}{' '}
                     <span className='text-xs font-normal text-muted-foreground'>
                       / lesson
                     </span>
                   </span>
-                  <div className='flex gap-2'>
+                  <div className='flex w-full gap-2 sm:w-auto'>
                     <Button
                       size='sm'
                       variant='outline'
+                      className='flex-1 sm:flex-none'
                       onClick={() => setSelected(teacher)}
                     >
                       View profile
                     </Button>
                     <Button
                       size='sm'
+                      className='flex-1 sm:flex-none'
                       onClick={() => {
                         setRequestOnOpen(true)
                         setSelected(teacher)
@@ -536,6 +760,34 @@ export function TeachersPage() {
           />
         )}
       </Dialog>
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <SheetContent side='bottom' className='sm:max-w-none'>
+          <SheetHeader className='px-1 pb-1 text-start'>
+            <SheetTitle className='font-display text-xl tracking-tight'>
+              Filter teachers
+            </SheetTitle>
+            <SheetDescription>
+              {results.length} of {teachers.length} teachers match.
+            </SheetDescription>
+          </SheetHeader>
+          <div className='grid gap-2.5 px-1 pt-2'>{filterFields}</div>
+          <div className='mt-4 flex items-center gap-2 px-1'>
+            <Button
+              variant='outline'
+              className='flex-1'
+              onClick={() => {
+                clearFilters()
+                setFiltersOpen(false)
+              }}
+            >
+              Clear all
+            </Button>
+            <Button className='flex-1' onClick={() => setFiltersOpen(false)}>
+              Show {results.length} teachers
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </>
   )
 }

@@ -5,8 +5,15 @@ import { SignOutDialog } from './sign-out-dialog'
 
 const navigate = vi.fn()
 const reset = vi.fn()
+const signOutMock = vi.hoisted(() => vi.fn().mockResolvedValue({ error: null }))
 
 const MOCK_HREF = 'https://app.test/dashboard?tab=1'
+
+// Keep this a no-op: signing out must never depend on a real network call to
+// Supabase inside a unit test.
+vi.mock('@/lib/supabase', () => ({
+  supabase: { auth: { signOut: signOutMock } },
+}))
 
 vi.mock('@/stores/auth-store', () => ({
   useAuthStore: () => ({
@@ -36,6 +43,7 @@ describe('SignOutDialog', () => {
     await userEvent.click(getByRole('button', { name: /^Sign out$/i }))
 
     expect(reset).toHaveBeenCalledOnce()
+    expect(signOutMock).toHaveBeenCalledOnce()
     expect(navigate).toHaveBeenCalledWith({
       to: '/sign-in',
       search: { redirect: MOCK_HREF },

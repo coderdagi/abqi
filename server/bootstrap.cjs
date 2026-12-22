@@ -20,7 +20,7 @@ const entry = path.join(root, 'src', 'index.ts')
 const distIndex = path.join(root, '..', 'dist', 'index.html')
 
 function die(msg) {
-  console.error(`[abki] ${msg}`)
+  console.error(`[abqi] ${msg}`)
   process.exit(1)
 }
 
@@ -32,7 +32,7 @@ if (!fs.existsSync(entry)) {
 }
 if (!fs.existsSync(distIndex)) {
   console.warn(
-    '[abki] WARNING: dist/index.html is missing — the API will run but the frontend will NOT be served. Run: pnpm build',
+    '[abqi] WARNING: dist/index.html is missing — the API will run but the frontend will NOT be served. Run: pnpm build',
   )
 }
 
@@ -63,11 +63,11 @@ process.on('SIGHUP', () => forward('SIGHUP'))
 process.on('exit', () => forward('SIGTERM'))
 
 child.on('error', (err) => {
-  console.error('[abki] failed to start the server process:', err.message)
+  console.error('[abqi] failed to start the server process:', err.message)
   process.exit(1)
 })
 child.on('exit', (code, signal) => {
-  if (signal) console.error(`[abki] server killed by ${signal}`)
-  else if (code) console.error(`[abki] server exited with code ${code}`)
+  if (signal) console.error(`[abqi] server killed by ${signal}`)
+  else if (code) console.error(`[abqi] server exited with code ${code}`)
   process.exit(code ?? (signal ? 1 : 0))
 })

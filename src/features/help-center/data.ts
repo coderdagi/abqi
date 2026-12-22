@@ -19,7 +19,7 @@ export const faqSections: FaqSection[] = [
         id: 'pay',
         question: 'How do I pay?',
         answer:
-          'You pay inside Abki when you confirm a booking — telebirr, CBE Birr or a bank card. The teacher only receives the booking once the payment clears, so no lesson ever starts unpaid. You will see the status change from Pending to Confirmed on the booking card.',
+          'You pay inside Abqi when you confirm a booking — telebirr, CBE Birr or a bank card. The teacher only receives the booking once the payment clears, so no lesson ever starts unpaid. You will see the status change from Pending to Confirmed on the booking card.',
       },
       {
         id: 'receipt-check',
@@ -107,7 +107,7 @@ export const faqSections: FaqSection[] = [
     entries: [
       {
         id: 'apply',
-        question: 'How do I become a teacher on Abki?',
+        question: 'How do I become a teacher on Abqi?',
         answer:
           'Four steps: apply with your profile and subjects, pass the subject exam, complete a short interview with our team, then finish the ID and reference check. Once all four are done your profile goes live and you can accept bookings — most applications take about a week.',
       },
@@ -127,7 +127,7 @@ export const faqSections: FaqSection[] = [
         id: 'payouts-rides',
         question: 'When do I get paid, and what about travel?',
         answer:
-          'Payouts run every week, on Thursday, for everything cleared before Tuesday — sent to your bank or mobile wallet with a statement you can download. For in-person lessons more than 5 km away, request ride support on the booking before you leave and Abki contributes to your trip.',
+          'Payouts run every week, on Thursday, for everything cleared before Tuesday — sent to your bank or mobile wallet with a statement you can download. For in-person lessons more than 5 km away, request ride support on the booking before you leave and Abqi contributes to your trip.',
       },
     ],
   },

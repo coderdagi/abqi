@@ -116,7 +116,7 @@ export function OwnerEditor({ me, email, onSaved }: EditorProps) {
     phone: me.phone,
     username: asString(profile.username, me.email.split('@')[0]),
     bio: asString(profile.bio, asString(owner.bio)),
-    orgName: asString(owner.orgName, 'Abki'),
+    orgName: asString(owner.orgName, 'Abqi'),
     supportEmail: asString(owner.supportEmail, me.email),
     tagline: asString(
       owner.tagline,
@@ -237,7 +237,7 @@ export function OwnerEditor({ me, email, onSaved }: EditorProps) {
                 <Input
                   value={form.name}
                   onChange={(e) => update('name', e.target.value)}
-                  placeholder='e.g. Abki Founder'
+                  placeholder='e.g. Abqi Founder'
                   autoComplete='name'
                 />
               </Field>
@@ -285,7 +285,7 @@ export function OwnerEditor({ me, email, onSaved }: EditorProps) {
                 <Input
                   value={form.orgName}
                   onChange={(e) => update('orgName', e.target.value)}
-                  placeholder='Abki'
+                  placeholder='Abqi'
                 />
               </Field>
               <Field label='Support email'>
@@ -337,7 +337,7 @@ export function OwnerEditor({ me, email, onSaved }: EditorProps) {
               </div>
             </div>
             <div className='rounded-xl border border-border bg-background/70 p-3'>
-              <p className='text-sm font-semibold'>{form.orgName || 'Abki'}</p>
+              <p className='text-sm font-semibold'>{form.orgName || 'Abqi'}</p>
               <p className='mt-0.5 text-xs leading-5 text-muted-foreground'>
                 {form.tagline || 'Your platform tagline appears here.'}
               </p>
