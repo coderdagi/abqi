@@ -1,5 +1,4 @@
 import { useAuthStore } from '@/stores/auth-store'
-import { getDemoAccount } from '@/lib/demo-accounts'
 import { useI18n } from '@/lib/i18n'
 // import { AppTitle } from './app-title'
 import { useSidebarData } from '@/lib/nav-keys'
@@ -46,12 +45,9 @@ export function AppSidebar() {
 
   const signedIn = auth.user
   const role = signedIn?.role[0] as Role | undefined
-  const demoAccount = signedIn ? getDemoAccount(signedIn.email) : undefined
   const navUser = signedIn
     ? {
-        name: demoAccount
-          ? `${demoAccount.name} · ${demoAccount.label}`
-          : signedIn.email.split('@')[0],
+        name: signedIn.name || signedIn.email.split('@')[0],
         email: signedIn.email,
         avatar: sidebarData.user.avatar,
       }

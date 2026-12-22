@@ -1,7 +1,13 @@
-import { useState } from 'react'
-import { CheckCircle2, Clock, AlertTriangle } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { CheckCircle2, Clock, AlertTriangle, QrCode, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import {
+  closeCheckinSession,
+  createCheckinSession,
+  listSessionCheckins,
+  type CheckinSession,
+} from '@/lib/supabase'
 import {
   getCourses,
   getStudentsForCourse,
@@ -19,6 +25,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
   Table,
   TableBody,
   TableCell,
@@ -27,6 +40,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { PageHero } from '@/components/dashboard/page-hero'
+import { QrCard } from '@/components/qr-card'
 
 type AttendanceStats = ReturnType<typeof getAttendanceStats>
 
@@ -153,6 +167,7 @@ export function AttendancePage() {
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         {tab === 'mark' ? (
           <MarkTab
+            role={role}
             courses={myCourses}
             courseId={courseId}
             setCourseId={setCourseId}
@@ -176,7 +191,111 @@ export function AttendancePage() {
   )
 }
 
+/** Teacher-side per-lesson QR: students scan it and self check-in while it's open. */
+function CheckinQrPanel({
+  courseName,
+  date,
+}: {
+  courseName: string
+  date: string
+}) {
+  const [open, setOpen] = useState(false)
+  const [session, setSession] = useState<CheckinSession | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [checkedInCount, setCheckedInCount] = useState(0)
+
+  useEffect(() => {
+    if (!open || !session) return
+    let cancelled = false
+    const refresh = () =>
+      listSessionCheckins(session.id).then((rows) => {
+        if (!cancelled) setCheckedInCount(rows.length)
+      })
+    refresh()
+    const interval = setInterval(refresh, 4000)
+    return () => {
+      cancelled = true
+      clearInterval(interval)
+    }
+  }, [open, session])
+
+  async function handleOpen() {
+    setOpen(true)
+    if (session) return
+    setCreating(true)
+    const created = await createCheckinSession(courseName, date)
+    setCreating(false)
+    if (!created) {
+      toast.error('Could not create a check-in session.')
+      setOpen(false)
+      return
+    }
+    setSession(created)
+  }
+
+  async function handleClose() {
+    if (session) await closeCheckinSession(session.id)
+    setOpen(false)
+    setSession(null)
+    setCheckedInCount(0)
+  }
+
+  const checkinUrl = session
+    ? `${window.location.origin}/checkin/${session.id}`
+    : ''
+
+  return (
+    <>
+      <Button type='button' variant='outline' onClick={handleOpen}>
+        <QrCode className='size-4' /> Check-in QR
+      </Button>
+
+      <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
+        <DialogContent className='sm:max-w-md'>
+          <DialogHeader>
+            <DialogTitle>Lesson check-in QR</DialogTitle>
+            <DialogDescription>
+              Show this code to your class. Students scan it to mark
+              themselves present for {courseName} on {date}.
+            </DialogDescription>
+          </DialogHeader>
+
+          {creating || !session ? (
+            <div className='py-8 text-center text-sm text-muted-foreground'>
+              Creating session…
+            </div>
+          ) : (
+            <div className='space-y-4'>
+              <QrCard
+                title='Scan to check in'
+                description='Open while taking attendance — closes when you leave this dialog.'
+                url={checkinUrl}
+                fileName={`checkin-${courseName}-${date}.png`}
+              />
+              <div className='flex items-center justify-between rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm'>
+                <span className='inline-flex items-center gap-1.5 font-medium'>
+                  <Users className='size-4 text-brand' /> {checkedInCount}{' '}
+                  checked in
+                </span>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  onClick={handleClose}
+                >
+                  <X className='size-3.5' /> Close session
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
 function MarkTab({
+  role,
   courses,
   courseId,
   setCourseId,
@@ -189,6 +308,7 @@ function MarkTab({
   handleSave,
   today,
 }: {
+  role: string
   courses: Course[]
   courseId: string
   setCourseId: (v: string) => void
@@ -201,13 +321,16 @@ function MarkTab({
   handleSave: () => void
   today: string
 }) {
+  const selectedCourse = courses.find((c) => c.id === courseId)
+
   return (
     <>
       <Card>
         <CardHeader>
           <CardTitle>Mark attendance</CardTitle>
           <p className='text-sm text-muted-foreground'>
-            Select a course and date, then mark each student.
+            Select a course and date, then mark each student — or let them
+            self check in with a QR code.
           </p>
         </CardHeader>
         <CardContent className='space-y-4 p-4 sm:p-5'>
@@ -237,15 +360,20 @@ function MarkTab({
                 onChange={(e) => setDate(e.target.value)}
               />
             </div>
-            {courseId && students.length > 0 && (
-              <Button
-                onClick={handleSave}
-                className='w-full sm:w-auto'
-                disabled={Object.keys(marks).length !== students.length}
-              >
-                <CheckCircle2 className='me-1.5 size-4' /> Save attendance
-              </Button>
-            )}
+            <div className='flex flex-wrap items-end gap-2'>
+              {role === 'teacher' && selectedCourse && (
+                <CheckinQrPanel courseName={selectedCourse.name} date={date} />
+              )}
+              {courseId && students.length > 0 && (
+                <Button
+                  onClick={handleSave}
+                  className='w-full sm:w-auto'
+                  disabled={Object.keys(marks).length !== students.length}
+                >
+                  <CheckCircle2 className='me-1.5 size-4' /> Save attendance
+                </Button>
+              )}
+            </div>
           </div>
 
           {courseId && students.length === 0 && (

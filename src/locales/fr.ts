@@ -89,7 +89,7 @@ export const fr: Record<string, string> = {
   'auth.welcome_back': 'Bon retour',
   'auth.signin_title': 'Connectez-vous pour continuer',
   'auth.signin_sub': 'Vos cours, réservations et progrès vous attendent.',
-  'auth.new_here': 'Nouveau sur Abki ?',
+  'auth.new_here': 'Nouveau sur Abqi ?',
   'auth.create_account': 'Créer un compte',
   'auth.have_account': 'Vous avez déjà un compte ?',
   'auth.signin': 'Se connecter',
@@ -121,7 +121,7 @@ export const fr: Record<string, string> = {
   'landing.nav_faq': 'FAQ',
   'landing.signin': 'Se connecter',
   'landing.find_teacher': 'Trouver un professeur',
-  'landing.teach': 'Enseigner sur Abki',
+  'landing.teach': 'Enseigner sur Abqi',
   'landing.hero_1': 'Apprenez tout, avec',
   'landing.hero_2': 'quelqu’un de confiance.',
   'landing.hero_sub':
@@ -135,7 +135,7 @@ export const fr: Record<string, string> = {
   'landing.post_request_suffix': 'et laissez les professeurs venir vers vous.',
   'landing.ready': 'Prêt à commencer ?',
   'landing.cta_sub':
-    'Réservez votre premier cours en quelques minutes — ou enseignez sur Abki et touchez des familles à Addis-Abeba. Navigation gratuite, vous payez seulement le cours réservé.',
+    'Réservez votre premier cours en quelques minutes — ou enseignez sur Abqi et touchez des familles à Addis-Abeba. Navigation gratuite, vous payez seulement le cours réservé.',
   'landing.footer_legal': 'Mentions légales',
   'landing.footer_rights': 'Tous droits réservés.',
   'settings.display.title': 'Affichage',
@@ -150,7 +150,7 @@ export const fr: Record<string, string> = {
     'L’amharique, l’oromo, le français, l’espagnol et l’arabe sont disponibles partout.',
   'settings.preview': 'Aperçu',
   'settings.preview_body':
-    'Abki est une plateforme de cours et de formation en Éthiopie — en ligne et en présentiel. Une pratique régulière rend le cours suivant plus facile.',
+    'Abqi est une plateforme de cours et de formation en Éthiopie — en ligne et en présentiel. Une pratique régulière rend le cours suivant plus facile.',
   'settings.preview_secondary': 'Texte secondaire au niveau choisi.',
   'settings.update': 'Mettre à jour',
   'notif.title': 'Notifications',
@@ -180,7 +180,7 @@ export const fr: Record<string, string> = {
   'help.eyebrow': 'Centre d’aide',
   'help.title': 'Comment pouvons-nous aider ?',
   'help.sub':
-    'Cherchez ci-dessous ou écrivez à l’équipe Abki — les signalements de sécurité sont traités le jour même.',
+    'Cherchez ci-dessous ou écrivez à l’équipe Abqi — les signalements de sécurité sont traités le jour même.',
   'help.peer_students_title': 'Les élèves s’entraident',
   'help.peer_students_desc':
     'Posez une question à un autre élève, trouvez un binôme ou lisez l’astuce qui a tout changé.',
@@ -313,7 +313,7 @@ export const fr: Record<string, string> = {
   'support.reply_min': 'Écrivez au moins une phrase.',
   'support.thread_closed': 'Ce fil est fermé. L’auteur doit le rouvrir.',
   'support.post_reply': 'Publier la réponse',
-  'support.no_contact': 'Pas de numéros ni d’adresses — restez sur Abki.',
+  'support.no_contact': 'Pas de numéros ni d’adresses — restez sur Abqi.',
   'support.accept': 'Accepter la réponse',
   'support.accept_toast': 'Acceptée — le fil est résolu',
   'support.accepted_answer': 'Réponse acceptée',
@@ -363,7 +363,7 @@ export const fr: Record<string, string> = {
   'nav.edit_profile': 'Modifier le profil',
   'nav.alerts': 'Alertes',
   'nav.needs': 'Demandes',
-  'auth.join': 'Rejoindre Abki',
+  'auth.join': 'Rejoindre Abqi',
   'auth.signup_desc':
     'Saisissez votre e-mail et un mot de passe pour créer un compte.',
   'auth.already_account': 'Vous avez déjà un compte ?',
@@ -424,7 +424,7 @@ export const fr: Record<string, string> = {
     'Je peux offrir un mentorat en retour sur le rythme d’examen.',
   'quick.resource.1': 'Oui, merci — pouvez-vous partager le fichier ?',
   'quick.resource.2': 'J’ai une version que je peux ajouter.',
-  'landing.explore': 'Explorer Abki',
+  'landing.explore': 'Explorer Abqi',
   'landing.explore_sub':
     'Allez à une section, ou commencez par la liste des professeurs.',
   'stage.grade6': '6e',
@@ -538,7 +538,7 @@ export const fr: Record<string, string> = {
   'help.matches_many': '{count} réponses correspondant à « {query} »',
   'help.none_title': 'Aucune réponse ne correspond',
   'help.none_sub': 'Essayez un autre mot, ou écrivez à l’équipe ci-dessous.',
-  'help.contact_title': 'Contacter l’équipe Abki',
+  'help.contact_title': 'Contacter l’équipe Abqi',
   'help.contact_desc': 'Réponse sous un jour ouvré, du dimanche au jeudi.',
   'help.phone_title': 'Assistance téléphonique · dim.–jeu.',
   'help.phone_hours': '9 h – 18 h (heure d’Addis-Abeba)',
@@ -641,7 +641,7 @@ export const fr: Record<string, string> = {
     'Les conversations restent privées entre élève, professeur et parent.',
   'landing.safety.5_title': 'Jamais de publicité',
   'landing.safety.5_copy':
-    'Abki n’affiche aucune publicité — les familles naviguent sereinement.',
+    'Abqi n’affiche aucune publicité — les familles naviguent sereinement.',
   'landing.voice.1_quote':
     'J’ai trouvé un professeur de maths à Bole en une soirée. Le reçu a été vérifié le lendemain matin et le lien du cours est arrivé avant l’école.',
   'landing.voice.1_role': 'Parent d’un élève de 8e',
@@ -656,7 +656,7 @@ export const fr: Record<string, string> = {
   'landing.footer.find_teachers': 'Trouver des professeurs',
   'landing.footer.requests': 'Demandes de cours',
   'landing.footer.signin': 'Se connecter',
-  'landing.footer.teach': 'Enseigner sur Abki',
+  'landing.footer.teach': 'Enseigner sur Abqi',
   'landing.footer.help_center': 'Centre d’aide',
   'landing.footer.report': 'Signaler un problème',
   'landing.terms': 'Conditions',
@@ -734,7 +734,7 @@ export const fr: Record<string, string> = {
   'landing.cta_eyebrow': 'Commencez cette semaine',
   'landing.trust_id_badge': 'Identité vérifiée',
   'landing.preview.friday': 'Ven.',
-  'landing.faq1_q': 'La navigation sur Abki est-elle gratuite ?',
+  'landing.faq1_q': 'La navigation sur Abqi est-elle gratuite ?',
   'landing.faq1_a':
     'Oui. Chercher, comparer les professeurs et lire les avis est gratuit. Vous ne payez que le cours réservé, au prix affiché sur la fiche du professeur.',
   'landing.faq2_q': 'Comment fonctionne la vérification du paiement ?',
@@ -755,13 +755,13 @@ export const fr: Record<string, string> = {
   'landing.faq7_q': 'Puis-je être remboursé ?',
   'landing.faq7_a':
     'Oui — si un cours est annulé avant de commencer, ou si un professeur ne vient pas, le remboursement est effectué sur le moyen de paiement d’origine et suivi dans votre page de paiements.',
-  'install.title': 'Installez l’application Abki',
+  'install.title': 'Installez l’application Abqi',
   'install.subtitle':
     'Plein écran, vos liens de cours à un toucher, et elle s’ouvre sans navigateur.',
   'install.cta': 'Installer',
   'install.how': 'Comment installer',
   'install.later': 'Plus tard',
-  'install.sheet_title': 'Ajoutez Abki à votre écran d’accueil',
+  'install.sheet_title': 'Ajoutez Abqi à votre écran d’accueil',
   'install.sheet_sub': 'Quelques secondes — sans store, sans téléchargement.',
   'install.ios_earlier_safari':
     'Ouvrez d’abord cette page dans Safari — sur iPhone, Chrome, Firefox et Edge ne peuvent pas ajouter d’app à l’écran d’accueil.',
@@ -770,19 +770,19 @@ export const fr: Record<string, string> = {
   'install.ios_add':
     'Faites défiler le menu et choisissez « Sur l’écran d’accueil ».',
   'install.ios_confirm':
-    'Touchez Ajouter. Abki apparaît sur votre écran d’accueil et s’ouvre en plein écran.',
+    'Touchez Ajouter. Abqi apparaît sur votre écran d’accueil et s’ouvre en plein écran.',
   'install.android_install':
     'Touchez Installer ci-dessous, puis confirmez dans le navigateur.',
   'install.android_menu':
     'Ou ouvrez le menu ⋮ de Chrome et choisissez « Installer l’application ».',
   'install.android_confirm':
-    'Confirmez : Abki rejoint votre écran d’accueil, sans store.',
+    'Confirmez : Abqi rejoint votre écran d’accueil, sans store.',
   'install.desktop_address':
     'Cliquez sur l’icône d’installation à droite de la barre d’adresse.',
   'install.desktop_menu':
-    'Ou ouvrez le menu du navigateur et choisissez « Installer Abki ».',
+    'Ou ouvrez le menu du navigateur et choisissez « Installer Abqi ».',
   'install.inapp':
-    'Ce navigateur ne peut pas installer d’application. Ouvrez abki.app dans Safari ou Chrome, puis installez depuis là.',
+    'Ce navigateur ne peut pas installer d’application. Ouvrez abqi.app dans Safari ou Chrome, puis installez depuis là.',
   'install.note':
     'Fonctionne sur iPhone, iPad, Android, Windows, Mac et Linux.',
   'install.menu_row': 'Installer l’application',
@@ -797,7 +797,7 @@ export const fr: Record<string, string> = {
     'Vue support — les conversations restent privées entre l’apprenant, l’enseignant et le parent. L’envoi est désactivé.',
   'messages.send_aria': 'Envoyer le message',
   'messages.privacy_note':
-    'Privé entre vous, l’autre partie et l’équipe support Abki. Jamais partagé publiquement.',
+    'Privé entre vous, l’autre partie et l’équipe support Abqi. Jamais partagé publiquement.',
   'messages.note_links':
     'Les liens de cours sont partagés dans la conversation, jamais dans un fil public.',
   'messages.note_guardian':

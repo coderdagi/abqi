@@ -107,7 +107,7 @@ describe('SignUpForm', () => {
   it('signs the new account in and opens the dashboard', async () => {
     vi.useFakeTimers()
 
-    await userEvent.fill(emailInput, 'new@abki.com')
+    await userEvent.fill(emailInput, 'new@abqi.com')
     await userEvent.fill(passwordInput, '1234567')
     await userEvent.fill(confirmPasswordInput, '1234567')
 
@@ -117,7 +117,7 @@ describe('SignUpForm', () => {
 
     expect(setUserMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        email: 'new@abki.com',
+        email: 'new@abqi.com',
         role: expect.any(Array),
         exp: expect.any(Number),
       })

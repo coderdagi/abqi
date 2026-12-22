@@ -1,9 +1,14 @@
 /**
- * Abki shared mock database layer (Phase 1 preview data).
+ * Abqi sample domain-content layer (Phase 2 migration target).
  *
- * Central source of truth for the domain entities and seed data that power all
- * authenticated pages and workflows. Until Supabase is added (planned product
- * sequence step 2), this file is the "database structure."
+ * Accounts and auth are real now — Supabase Auth + `public.profiles` is the
+ * only source of truth for who can sign in (see src/lib/supabase.ts). There
+ * are no demo/mock accounts anywhere in the app.
+ *
+ * This file still holds the sample *domain* content (bookings, lessons,
+ * teachers, messages…) that the authenticated pages render today. It is
+ * being migrated feature-by-feature onto real Supabase tables; until a given
+ * feature is migrated, it reads from here.
  *
  * Design notes
  * ------------
@@ -23,12 +28,6 @@ export interface Account {
   role: RoleName
   name: string
   label?: string
-}
-
-/** Mock sign-in credentials only — never stored or transmitted in production. */
-export interface MockCredential {
-  email: string
-  password: string
 }
 
 export interface Child {
@@ -237,47 +236,39 @@ export const areas = [
 export const accounts: Account[] = [
   {
     id: 'a-learner',
-    email: 'learner@abki.com',
+    email: 'learner@abqi.com',
     role: 'learner',
     name: 'Hana M.',
     label: 'Learner',
   },
   {
     id: 'a-teacher',
-    email: 'teacher@abki.com',
+    email: 'teacher@abqi.com',
     role: 'teacher',
     name: 'Dawit B.',
     label: 'Teacher',
   },
   {
     id: 'a-parent',
-    email: 'parent@abki.com',
+    email: 'parent@abqi.com',
     role: 'parent',
     name: 'Selam T.',
     label: 'Parent',
   },
   {
     id: 'a-admin',
-    email: 'admin@abki.com',
+    email: 'admin@abqi.com',
     role: 'admin',
-    name: 'Abki Admin',
+    name: 'Abqi Admin',
     label: 'Admin',
   },
   {
     id: 'a-owner',
-    email: 'owner@abki.com',
+    email: 'owner@abqi.com',
     role: 'owner',
-    name: 'Abki Founder',
+    name: 'Abqi Founder',
     label: 'Owner',
   },
-]
-
-export const mockCredentials: MockCredential[] = [
-  { email: 'learner@abki.com', password: 'learner123' },
-  { email: 'teacher@abki.com', password: 'teacher123' },
-  { email: 'parent@abki.com', password: 'parent123' },
-  { email: 'admin@abki.com', password: 'admin123' },
-  { email: 'owner@abki.com', password: 'owner123' },
 ]
 
 export const children: Child[] = [
@@ -679,7 +670,7 @@ export const lessons: Lesson[] = [
     teacher: 'Dawit Bekele',
     when: 'Today · 4:00 PM · 60 minutes',
     format: 'Online',
-    link: 'https://meet.abki.example/math-grade8-8f3a',
+    link: 'https://meet.abqi.example/math-grade8-8f3a',
   },
   {
     id: 'L-209',
@@ -839,13 +830,6 @@ export function getTeacherIdForUser(email: string): string | undefined {
   if (!account || account.role !== 'teacher') return undefined
   const firstName = account.name.split(' ')[0]
   return teachers.find((teacher) => teacher.name.startsWith(firstName))?.id
-}
-
-export function getCredential(email: string): MockCredential | undefined {
-  const normalized = email.trim().toLowerCase()
-  return mockCredentials.find(
-    (credential) => credential.email.toLowerCase() === normalized
-  )
 }
 
 export function getChild(id: string): Child | undefined {
@@ -1132,7 +1116,7 @@ export const liveSessions: LiveSession[] = [
     title: 'Linear equations — live clinic',
     subject: 'Mathematics · Grade 8',
     teacherName: 'Dawit Tesfaye',
-    teacherEmail: 'dawit@abki.com',
+    teacherEmail: 'dawit@abqi.com',
     // Public sample MP4 — plays in the native <video> element.
     streamUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
     startsAt: '2026-12-20T15:00:00.000Z',
@@ -1146,9 +1130,9 @@ export const liveSessions: LiveSession[] = [
     title: 'English reading comprehension',
     subject: 'English · Grade 6',
     teacherName: 'Selamawit Girma',
-    teacherEmail: 'selamawit@abki.com',
+    teacherEmail: 'selamawit@abqi.com',
     // Jitsi rooms embed directly in an iframe.
-    streamUrl: 'https://meet.jit.si/Abki-English-Grade6',
+    streamUrl: 'https://meet.jit.si/Abqi-English-Grade6',
     startsAt: '2026-12-21T17:00:00.000Z',
     status: 'scheduled',
     description: 'Unit 2 reading passage and vocabulary review.',
@@ -1159,7 +1143,7 @@ export const liveSessions: LiveSession[] = [
     title: 'Guitar open chords — replay',
     subject: 'Guitar · Beginner',
     teacherName: 'Yonas Kebede',
-    teacherEmail: 'yonas@abki.com',
+    teacherEmail: 'yonas@abqi.com',
     streamUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
     startsAt: '2026-12-15T18:00:00.000Z',
     status: 'ended',
@@ -1339,35 +1323,35 @@ export const auditLog: AuditEntry[] = [
   {
     id: 'aud-1201',
     action: 'payment.verified',
-    actor: 'admin@abki.com',
+    actor: 'admin@abqi.com',
     target: 'TXN-48213 · ETB 600',
     at: '2026-12-15T08:12:00.000Z',
   },
   {
     id: 'aud-1200',
     action: 'teacher.approved',
-    actor: 'owner@abki.com',
+    actor: 'owner@abqi.com',
     target: 'Abel Tesfaye',
     at: '2026-12-14T16:45:00.000Z',
   },
   {
     id: 'aud-1199',
     action: 'user.suspended',
-    actor: 'admin@abki.com',
+    actor: 'admin@abqi.com',
     target: 'spam.account@example.com',
     at: '2026-12-14T11:30:00.000Z',
   },
   {
     id: 'aud-1198',
     action: 'payout.sent',
-    actor: 'owner@abki.com',
+    actor: 'owner@abqi.com',
     target: 'PO-2026-048 · ETB 3,150',
     at: '2026-12-12T14:05:00.000Z',
   },
   {
     id: 'aud-1197',
     action: 'report.resolved',
-    actor: 'admin@abki.com',
+    actor: 'admin@abqi.com',
     target: 'Missed lesson report · learner',
     at: '2026-12-11T09:50:00.000Z',
   },

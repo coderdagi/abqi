@@ -3,8 +3,14 @@
  *
  * The domain seeds come straight from the frontend's single source of truth
  * (`src/lib/db.ts`) so the API returns exactly the shapes the UI expects.
- * Demo login accounts come from `src/lib/demo-accounts.ts` with bcrypt hashes.
+ *
+ * There are no demo/mock login accounts: every seeded `users` row gets a
+ * random, unknown password hash purely so the rest of the sample data (which
+ * references these ids as foreign keys) stays referentially valid in this
+ * embedded dev database. Real accounts — the only ones anyone can sign in
+ * with — live in Supabase Auth (see src/lib/supabase.ts), not here.
  */
+import { randomBytes } from 'node:crypto'
 import { hash } from 'bcryptjs'
 import {
   accounts,
@@ -13,7 +19,6 @@ import {
   children,
   lessons,
   materials,
-  mockCredentials,
   notifications,
   payments,
   payouts,
@@ -21,8 +26,11 @@ import {
   rides,
   teachers,
 } from '../../src/lib/db'
-import { DEMO_ACCOUNTS } from '../../src/lib/demo-accounts'
 import type { Db } from './db'
+
+function randomPassword(): string {
+  return randomBytes(24).toString('base64url')
+}
 
 function nextWeekday(offset: number) {
   const d = new Date()
@@ -39,7 +47,7 @@ const requestSeeds = [
   {
     id: 'req-1',
     learner_name: 'Hana Mekonnen',
-    learner_email: 'learner@abki.com',
+    learner_email: 'learner@abqi.com',
     teacher_name: 'Dawit Tesfaye',
     subject: 'Mathematics · Grade 8',
     request_date: nextWeekday(2),
@@ -120,7 +128,7 @@ const requestSeeds = [
 
 /**
  * Extra directory users so /users has a realistic roster (the mock UI used
- * 500 faker rows). Password for all of them: demo123
+ * 500 faker rows). No one can sign in as these — see randomPassword() below.
  */
 const extraUsers: {
   id: string
@@ -131,14 +139,14 @@ const extraUsers: {
   phone: string
   created: string
 }[] = [
-  ['Yonas Kebede', 'yonas.kebede@abki.com', 'teacher', 'active', '2026-09-04'],
-  ['Selamawit Girma', 'selamawit.girma@abki.com', 'teacher', 'active', '2026-09-06'],
-  ['Marta Alemu', 'marta.alemu@abki.com', 'teacher', 'active', '2026-09-11'],
-  ['Dawit Tesfaye', 'dawit.tesfaye@abki.com', 'teacher', 'active', '2026-09-15'],
-  ['Ruth Hailu', 'ruth.hailu@abki.com', 'teacher', 'invited', '2026-10-02'],
-  ['Tigist Alemu', 'tigist.alemu@abki.com', 'teacher', 'active', '2026-10-08'],
-  ['Abel Tesfaye', 'abel.tesfaye@abki.com', 'teacher', 'invited', '2026-11-21'],
-  ['Hana Mekonnen', 'hana.mekonnen@abki.com', 'learner', 'active', '2026-09-02'],
+  ['Yonas Kebede', 'yonas.kebede@abqi.com', 'teacher', 'active', '2026-09-04'],
+  ['Selamawit Girma', 'selamawit.girma@abqi.com', 'teacher', 'active', '2026-09-06'],
+  ['Marta Alemu', 'marta.alemu@abqi.com', 'teacher', 'active', '2026-09-11'],
+  ['Dawit Tesfaye', 'dawit.tesfaye@abqi.com', 'teacher', 'active', '2026-09-15'],
+  ['Ruth Hailu', 'ruth.hailu@abqi.com', 'teacher', 'invited', '2026-10-02'],
+  ['Tigist Alemu', 'tigist.alemu@abqi.com', 'teacher', 'active', '2026-10-08'],
+  ['Abel Tesfaye', 'abel.tesfaye@abqi.com', 'teacher', 'invited', '2026-11-21'],
+  ['Hana Mekonnen', 'hana.mekonnen@abqi.com', 'learner', 'active', '2026-09-02'],
   ['Mimi Alemu', 'mimi.alemu@example.com', 'learner', 'active', '2026-09-19'],
   ['Miki Tesfaye', 'miki.tesfaye@example.com', 'learner', 'active', '2026-10-01'],
   ['Sara Wolde', 'sara.wolde@example.com', 'learner', 'active', '2026-10-12'],
@@ -153,10 +161,10 @@ const extraUsers: {
   ['Rahel Tesfaye', 'rahel.tesfaye@example.com', 'parent', 'active', '2026-11-01'],
   ['Ephrem Kebede', 'ephrem@example.com', 'parent', 'active', '2026-11-19'],
   ['Meseret Alemu', 'meseret@example.com', 'parent', 'inactive', '2026-12-01'],
-  ['Abki Support', 'support@abki.com', 'admin', 'active', '2026-08-30'],
-  ['Operations Admin', 'ops.admin@abki.com', 'admin', 'active', '2026-09-25'],
-  ['Finance Admin', 'finance.admin@abki.com', 'admin', 'active', '2026-10-14'],
-  ['Co-founder', 'cofounder@abki.com', 'owner', 'active', '2026-08-28'],
+  ['Abqi Support', 'support@abqi.com', 'admin', 'active', '2026-08-30'],
+  ['Operations Admin', 'ops.admin@abqi.com', 'admin', 'active', '2026-09-25'],
+  ['Finance Admin', 'finance.admin@abqi.com', 'admin', 'active', '2026-10-14'],
+  ['Co-founder', 'cofounder@abqi.com', 'owner', 'active', '2026-08-28'],
   ['Girma Bekele', 'girma.bekele@example.com', 'learner', 'active', '2026-12-05'],
   ['Lidiya Worku', 'lidiya@example.com', 'learner', 'invited', '2026-12-08'],
   ['Yohannes Tesfaye', 'yohannes@example.com', 'teacher', 'suspended', '2026-10-29'],
@@ -206,19 +214,16 @@ export async function seedIfEmpty(db: Db): Promise<boolean> {
   const { rows } = await db.query('SELECT count(*) AS n FROM users')
   if (rows[0]?.n > 0) return false
 
-  console.log('[seed] empty database — seeding demo data…')
+  console.log('[seed] empty database — seeding sample directory + domain data…')
 
-  // 1. Demo login accounts (bcrypt) + directory users
-  const passwordByEmail = new Map(
-    mockCredentials.map((c) => [c.email, c.password]),
-  )
+  // 1. Directory users — no demo/mock login accounts. Every row gets its own
+  //    random, never-shared password hash; nobody can sign in as these.
   const userRows: unknown[][] = []
   for (const account of accounts) {
-    const password = passwordByEmail.get(account.email) ?? 'demo123'
     userRows.push([
       account.id,
       account.email,
-      await hash(password, 10),
+      await hash(randomPassword(), 10),
       account.name,
       account.role,
       'active',
@@ -231,7 +236,7 @@ export async function seedIfEmpty(db: Db): Promise<boolean> {
     userRows.push([
       user.id,
       user.email,
-      await hash('demo123', 10),
+      await hash(randomPassword(), 10),
       user.name,
       user.role,
       user.status,
@@ -315,7 +320,7 @@ export async function seedIfEmpty(db: Db): Promise<boolean> {
     'notifications',
     ['id', 'email', 'title', 'body', 'kind', 'is_read', 'created_at'],
     notifications.map((n) => [
-      n.id, 'learner@abki.com', n.title, n.body, n.kind, n.read, n.createdAt,
+      n.id, 'learner@abqi.com', n.title, n.body, n.kind, n.read, n.createdAt,
     ]),
   )
 
@@ -368,8 +373,6 @@ export async function seedIfEmpty(db: Db): Promise<boolean> {
   )
 
   const { rows: final } = await db.query('SELECT count(*) AS n FROM users')
-  console.log(`[seed] done — ${final[0].n} users, demo accounts ready`)
+  console.log(`[seed] done — ${final[0].n} directory users (no logins), sample domain data ready`)
   return true
 }
-
-export { DEMO_ACCOUNTS }

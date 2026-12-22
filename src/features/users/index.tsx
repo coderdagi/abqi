@@ -77,7 +77,7 @@ export function Users() {
                 Users &amp; roles
               </h1>
               <p className='mt-2 max-w-2xl text-sm text-muted-foreground'>
-                Manage Abki accounts, roles and access — admin and owner only.
+                Manage Abqi accounts, roles and access — admin and owner only.
               </p>
             </div>
             <UsersPrimaryButtons />

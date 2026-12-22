@@ -42,7 +42,7 @@ export type Thread = {
 
 export type NewThread = Omit<Thread, 'id' | 'messages' | 'unread' | 'createdAt'>
 
-const COOKIE_KEY = 'abki_threads_v1'
+const COOKIE_KEY = 'abqi_threads_v1'
 
 function hoursAgo(hours: number) {
   return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
@@ -59,7 +59,7 @@ const seedThreads: Thread[] = [
     needTitle: 'English conversation — confidence for grade 11 oral exams',
     subject: 'English',
     learnerName: 'Hana M.',
-    learnerEmail: 'learner@abki.com',
+    learnerEmail: 'learner@abqi.com',
     teacherName: 'Selamawit Girma',
     teacherEmail: 'selamawit.g@example.com',
     priceEtb: 400,
@@ -88,7 +88,7 @@ const seedThreads: Thread[] = [
       {
         id: 'th-1-m4',
         from: 'teacher',
-        body: 'Perfect. Here is the class link for Monday: meet.google.com/abki-english-hana. I will send the oral-exam question sheet the night before.',
+        body: 'Perfect. Here is the class link for Monday: meet.google.com/abqi-english-hana. I will send the oral-exam question sheet the night before.',
         at: hoursAgo(47),
       },
       {
@@ -111,9 +111,9 @@ const seedThreads: Thread[] = [
     needTitle: 'Grade 9 maths — weekly catch-up after school',
     subject: 'Mathematics',
     learnerName: 'Selam T.',
-    learnerEmail: 'parent@abki.com',
+    learnerEmail: 'parent@abqi.com',
     teacherName: 'Dawit Bekele',
-    teacherEmail: 'teacher@abki.com',
+    teacherEmail: 'teacher@abqi.com',
     priceEtb: 450,
     availability: 'Tuesdays 6:30–7:30 PM · online',
     createdAt: hoursAgo(30),

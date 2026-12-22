@@ -131,7 +131,7 @@ export function ParentEditor({ me, email, onSaved }: EditorProps) {
         icon={Users}
         eyebrow='Parent & guardian profile'
         title='Family profile'
-        description='Keep your contact preferences and children’s learning notes in one place so teachers and the Abki team can support your family smoothly.'
+        description='Keep your contact preferences and children’s learning notes in one place so teachers and the Abqi team can support your family smoothly.'
       >
         <Badge variant='secondary'>Parent / guardian</Badge>
       </EditorBanner>
@@ -188,7 +188,7 @@ export function ParentEditor({ me, email, onSaved }: EditorProps) {
           <SectionCard
             icon={Phone}
             title='Contact preferences'
-            description='How teachers and Abki support should reach you about lessons and payments.'
+            description='How teachers and Abqi support should reach you about lessons and payments.'
           >
             <div className='grid gap-3 sm:grid-cols-2'>
               <SelectField

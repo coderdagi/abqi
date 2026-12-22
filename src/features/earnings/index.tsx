@@ -225,7 +225,7 @@ export function EarningsPage() {
                 <MapPin className='size-5 text-teal' /> Ride claims
               </CardTitle>
               <p className='text-sm text-muted-foreground'>
-                Travel costs for in-person lessons, covered by Abki.
+                Travel costs for in-person lessons, covered by Abqi.
               </p>
             </CardHeader>
             <CardContent className='space-y-3'>

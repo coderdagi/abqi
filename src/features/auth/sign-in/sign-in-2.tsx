@@ -13,7 +13,7 @@ export function SignIn2() {
           <div className='mb-6 flex items-center gap-2'>
             <Logo className='me-1' />
             <span className='font-display text-xl font-semibold tracking-tight'>
-              Abki
+              Abqi
             </span>
           </div>
 
@@ -69,14 +69,14 @@ export function SignIn2() {
           className='dark:hidden'
           width={1024}
           height={1151}
-          alt='Abki dashboard preview'
+          alt='Abqi dashboard preview'
         />
         <img
           src={dashboardDark}
           className='hidden dark:block'
           width={1024}
           height={1138}
-          alt='Abki dashboard preview'
+          alt='Abqi dashboard preview'
         />
       </div>
     </div>

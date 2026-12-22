@@ -3,6 +3,7 @@ import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { Toaster } from '@/components/ui/sonner'
+import { AuthSessionBridge } from '@/components/auth-session-bridge'
 import { InstallPrompt } from '@/components/install-app'
 import { NavigationProgress } from '@/components/navigation-progress'
 import { GeneralError } from '@/features/errors/general-error'
@@ -14,6 +15,7 @@ export const Route = createRootRouteWithContext<{
   component: () => {
     return (
       <>
+        <AuthSessionBridge />
         <NavigationProgress />
         <Outlet />
         <InstallPrompt />

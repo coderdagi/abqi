@@ -64,7 +64,7 @@ export type SupportReply = {
   createdAt: string
 }
 
-const COOKIE_KEY = 'abki_support_v1'
+const COOKIE_KEY = 'abqi_support_v1'
 
 function hoursAgo(hours: number) {
   return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
@@ -84,7 +84,7 @@ const seedPosts: SupportPost[] = [
     subject: 'Mathematics',
     stage: 'Grade 10',
     authorName: 'Hana M.',
-    authorEmail: 'learner@abki.com',
+    authorEmail: 'learner@abqi.com',
     authorRole: 'learner',
     status: 'resolved',
     acceptedReplyId: 'sr-2',
@@ -141,7 +141,7 @@ const seedPosts: SupportPost[] = [
     authorRole: 'learner',
     status: 'open',
     helpfulBy: [
-      'learner@abki.com',
+      'learner@abqi.com',
       'nahom.a@example.com',
       'mimi.t@example.com',
       'bethel.y@example.com',
@@ -176,7 +176,7 @@ const seedPosts: SupportPost[] = [
     place: 'Bole, Addis Ababa',
     when: 'Thursday 6:00–7:00 PM',
     authorName: 'Dawit Bekele',
-    authorEmail: 'teacher@abki.com',
+    authorEmail: 'teacher@abqi.com',
     authorRole: 'teacher',
     status: 'open',
     helpfulBy: ['samuel.d@example.com'],
@@ -196,7 +196,7 @@ const seedPosts: SupportPost[] = [
     authorRole: 'teacher',
     status: 'open',
     helpfulBy: [
-      'teacher@abki.com',
+      'teacher@abqi.com',
       'tigist.a@example.com',
       'meron.t@example.com',
     ],
@@ -215,7 +215,7 @@ const seedPosts: SupportPost[] = [
     authorRole: 'teacher',
     status: 'open',
     helpfulBy: [
-      'teacher@abki.com',
+      'teacher@abqi.com',
       'yonas.t@example.com',
       'hanna.w@example.com',
     ],
@@ -264,7 +264,7 @@ const seedReplies: SupportReply[] = [
     authorName: 'Mimi T.',
     authorEmail: 'mimi.t@example.com',
     authorRole: 'learner',
-    helpfulBy: ['learner@abki.com', 'sara.w@example.com'],
+    helpfulBy: ['learner@abqi.com', 'sara.w@example.com'],
     createdAt: hoursAgo(28),
   },
   {
@@ -275,7 +275,7 @@ const seedReplies: SupportReply[] = [
     authorEmail: 'nahom.a@example.com',
     authorRole: 'learner',
     helpfulBy: [
-      'learner@abki.com',
+      'learner@abqi.com',
       'mimi.t@example.com',
       'bethel.y@example.com',
     ],
@@ -318,7 +318,7 @@ const seedReplies: SupportReply[] = [
     authorName: 'Samuel Desalegn',
     authorEmail: 'samuel.d@example.com',
     authorRole: 'teacher',
-    helpfulBy: ['teacher@abki.com'],
+    helpfulBy: ['teacher@abqi.com'],
     createdAt: hoursAgo(4),
   },
   {

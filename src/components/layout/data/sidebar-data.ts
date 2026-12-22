@@ -52,7 +52,7 @@ export const sidebarData: SidebarData = {
   },
   teams: [
     {
-      name: 'Abki',
+      name: 'Abqi',
       logo: Command,
       plan: 'Tutoring platform',
     },

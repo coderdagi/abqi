@@ -147,7 +147,7 @@ export function MaterialsPage() {
               Modules &amp; worksheets
             </h1>
             <p className='mt-1 text-sm text-muted-foreground'>
-              Real class documents from Abki teachers — preview PDFs, images and
+              Real class documents from Abqi teachers — preview PDFs, images and
               notes instantly, then download for offline study.
             </p>
           </div>
@@ -281,7 +281,7 @@ export function MaterialsPage() {
                       {material.title}
                     </h2>
                     <p className='mt-0.5 truncate text-xs text-muted-foreground'>
-                      {material.uploadedByName ?? 'Abki teacher'} · uploaded{' '}
+                      {material.uploadedByName ?? 'Abqi teacher'} · uploaded{' '}
                       {formatDocDate(material.uploadedAt)}
                     </p>
                   </div>

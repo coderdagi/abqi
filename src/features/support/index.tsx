@@ -21,7 +21,6 @@ import {
   type SupportRoom,
 } from '@/stores/support-store'
 import { subjects } from '@/lib/db'
-import { DEMO_ACCOUNTS } from '@/lib/demo-accounts'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -43,9 +42,7 @@ const SUBJECTS: string[] = Array.from(
 )
 
 function displayName(email: string | undefined) {
-  if (!email) return 'Hana M.'
-  const account = DEMO_ACCOUNTS.find((item) => item.email === email)
-  if (account) return account.name
+  if (!email) return 'there'
   const local = email.split('@')[0].replace(/[._-]+/g, ' ')
   return local.replace(/\b\w/g, (char) => char.toUpperCase())
 }
@@ -499,7 +496,7 @@ export function SupportPage() {
   const isOps = role === 'admin' || role === 'owner'
   const viewer: Viewer = {
     name: displayName(user?.email),
-    email: user?.email ?? 'learner@abki.com',
+    email: user?.email ?? 'learner@abqi.com',
     role,
     isOps,
   }

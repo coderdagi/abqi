@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
  * Chrome/Edge/Samsung fire `beforeinstallprompt`, which we keep for a custom
  * button. iOS never fires it — Safari only offers "Share → Add to Home
  * Screen" — so the UI falls back to written steps there. Both paths end with
- * the same outcome: Abki on the home screen, opened full-screen.
+ * the same outcome: Abqi on the home screen, opened full-screen.
  */
 
 export type InstallPlatform =
@@ -18,10 +18,10 @@ export type BeforeInstallPromptEvent = Event & {
   userChoice?: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
 }
 
-const DISMISS_KEY = 'abki_install_dismissed'
+const DISMISS_KEY = 'abqi_install_dismissed'
 
 /** Fired by any "Install the app" button to open the steps sheet. */
-export const INSTALL_EVENT = 'abki:install'
+export const INSTALL_EVENT = 'abqi:install'
 
 export function openInstallSteps() {
   window.dispatchEvent(new CustomEvent(INSTALL_EVENT))

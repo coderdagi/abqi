@@ -20,7 +20,7 @@ export function ProfileDropdown() {
   const [open, setOpen] = useDialogState()
   const user = useAuthStore((s) => s.auth.user)
   const email = user?.email ?? ''
-  const name = email ? email.split('@')[0].replace(/[._-]/g, ' ') : 'Abki user'
+  const name = email ? email.split('@')[0].replace(/[._-]/g, ' ') : 'Abqi user'
   const role = user?.role?.[0] ?? ''
   const initials =
     name
@@ -51,7 +51,7 @@ export function ProfileDropdown() {
                 {name}
               </p>
               <p className='text-xs leading-none text-muted-foreground'>
-                {email || 'Abki account'}
+                {email || 'Abqi account'}
                 {role ? ` · ${role}` : ''}
               </p>
             </div>

@@ -362,7 +362,7 @@ export function SaveBar({
         </Button>
       )}
       <span className='ms-auto hidden text-xs text-muted-foreground sm:inline'>
-        Saved securely to your Abki account
+        Saved securely to your Abqi account
       </span>
     </div>
   )

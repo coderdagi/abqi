@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useAuthStore } from '@/stores/auth-store'
-import { getDemoAccount } from '@/lib/demo-accounts'
 import { fetchMe, type Me } from '@/lib/me'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AdminEditor } from './admin-editor'
@@ -35,12 +34,14 @@ function ProfileSkeleton() {
 export function ProfileForm() {
   const authEmail = useAuthStore((s) => s.auth.user?.email)
   const storeRole = useAuthStore((s) => s.auth.user?.role[0])
+  const storeName = useAuthStore((s) => s.auth.user?.name)
 
   return (
     <ProfileLoader
       key={authEmail ?? 'signed-out'}
       authEmail={authEmail}
       storeRole={storeRole}
+      storeName={storeName}
     />
   )
 }
@@ -48,9 +49,11 @@ export function ProfileForm() {
 function ProfileLoader({
   authEmail,
   storeRole,
+  storeName,
 }: {
   authEmail?: string
   storeRole?: string
+  storeName?: string
 }) {
   const [me, setMe] = useState<Me | null>(null)
   const [offline, setOffline] = useState(false)
@@ -79,12 +82,11 @@ function ProfileLoader({
   if (loading) return <ProfileSkeleton />
 
   const email = me?.email || authEmail || ''
-  const demo = authEmail ? getDemoAccount(authEmail) : undefined
-  const role = storeRole || me?.role || demo?.role || 'learner'
+  const role = storeRole || me?.role || 'learner'
 
   const fallback: Me = {
     id: me?.id ?? null,
-    name: me?.name || demo?.name || (email ? email.split('@')[0] : 'Abki user'),
+    name: me?.name || storeName || (email ? email.split('@')[0] : 'Abqi user'),
     email,
     role,
     phone: me?.phone ?? '',

@@ -160,7 +160,7 @@ export function DisplayForm() {
           <p className='mt-2'>
             {tr(
               'settings.preview_body',
-              'Abki is a tutoring and training platform in Ethiopia — online and in person. Small, steady practice makes the next lesson easier.'
+              'Abqi is a tutoring and training platform in Ethiopia — online and in person. Small, steady practice makes the next lesson easier.'
             )}
           </p>
           <p className='mt-2 text-sm text-muted-foreground'>

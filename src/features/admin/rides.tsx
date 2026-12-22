@@ -96,7 +96,7 @@ export function AdminRides() {
           <StatCard
             label='Ride limit'
             value='ETB 300'
-            hint='Lower of 300 ETB and Abki share · owner may approve more'
+            hint='Lower of 300 ETB and Abqi share · owner may approve more'
           />
         </div>
 

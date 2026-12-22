@@ -1,5 +1,5 @@
 -- ---------------------------------------------------------------------------
--- Abki schema — MySQL 8.0 (Plesk / Ethio Telecom hosting).
+-- Abqi schema — MySQL 8.0 (Plesk / Ethio Telecom hosting).
 --
 -- Mirrors schema.sql (PostgreSQL) column-for-column; only types differ:
 --   jsonb            -> JSON (nullable, mappers tolerate NULL)
@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS teachers (
   bio            TEXT,
   free_times     JSON,
   recent_reviews JSON,
-  CONSTRAINT fk_teachers_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+  CONSTRAINT fk_teachers_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL,
+  UNIQUE KEY uq_teachers_user (user_id)
 );
 
 CREATE TABLE IF NOT EXISTS children (
@@ -53,7 +54,7 @@ CREATE TABLE IF NOT EXISTS children (
   birth_year INT,
   subjects   JSON,
   consent    VARCHAR(255),
-  CONSTRAINT fk_children_parent FOREIGN KEY (parent_id) REFERENCES users (id)
+  CONSTRAINT fk_children_parent FOREIGN KEY (parent_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS bookings (
@@ -70,8 +71,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   status        VARCHAR(32) NOT NULL,
   note          TEXT,
   reject_reason TEXT,
-  CONSTRAINT fk_bookings_child FOREIGN KEY (child_id) REFERENCES children (id),
-  CONSTRAINT fk_bookings_teacher FOREIGN KEY (teacher_id) REFERENCES teachers (id)
+  CONSTRAINT fk_bookings_child FOREIGN KEY (child_id) REFERENCES children (id) ON DELETE SET NULL,
+  CONSTRAINT fk_bookings_teacher FOREIGN KEY (teacher_id) REFERENCES teachers (id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS lessons (
@@ -280,6 +281,11 @@ CREATE TABLE IF NOT EXISTS audit_log (
   acted_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE INDEX idx_users_role ON users (role);
+CREATE INDEX idx_users_status ON users (status);
+CREATE INDEX idx_teachers_verified ON teachers (verified);
+CREATE INDEX idx_bookings_teacher ON bookings (teacher_id);
+CREATE INDEX idx_bookings_status ON bookings (status);
 CREATE INDEX idx_bookings_child ON bookings (child_id);
 CREATE INDEX idx_children_parent ON children (parent_id);
 CREATE INDEX idx_notifications_usr ON notifications (email);

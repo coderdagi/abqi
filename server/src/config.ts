@@ -21,7 +21,7 @@ export const config = {
   /** 'verify-full' | 'require' | 'disable' */
   sslMode: (process.env.PG_SSL ?? '').trim() || 'verify-full',
 
-  jwtSecret: process.env.JWT_SECRET ?? 'abki-dev-secret-change-me',
+  jwtSecret: process.env.JWT_SECRET ?? 'abqi-dev-secret-change-me',
 
   /** When true, /api routes require a valid session (admin for /api/admin). */
   requireAuth: process.env.REQUIRE_AUTH === 'true',

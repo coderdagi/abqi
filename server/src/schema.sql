@@ -1,5 +1,5 @@
 -- ---------------------------------------------------------------------------
--- Abki schema — PostgreSQL 17 (AletCloud) and PGlite compatible.
+-- Abqi schema — PostgreSQL 17 (AletCloud) and PGlite compatible.
 -- Idempotent: every statement uses IF NOT EXISTS so it can run on every boot.
 --
 -- Naming notes (kept API-friendly):
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS teachers (
   id             text PRIMARY KEY,
-  user_id        text REFERENCES users (id) ON DELETE SET NULL,
+  user_id        text UNIQUE REFERENCES users (id) ON DELETE SET NULL,
   name           text NOT NULL,
   subjects       jsonb NOT NULL DEFAULT '[]',
   grades         text,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS teachers (
 
 CREATE TABLE IF NOT EXISTS children (
   id         text PRIMARY KEY,
-  parent_id  text REFERENCES users (id),
+  parent_id  text REFERENCES users (id) ON DELETE CASCADE,
   name       text NOT NULL,
   grade      text,
   birth_year integer,
@@ -57,8 +57,8 @@ CREATE TABLE IF NOT EXISTS children (
 
 CREATE TABLE IF NOT EXISTS bookings (
   id            text PRIMARY KEY,
-  child_id      text REFERENCES children (id),
-  teacher_id    text REFERENCES teachers (id),
+  child_id      text REFERENCES children (id) ON DELETE SET NULL,
+  teacher_id    text REFERENCES teachers (id) ON DELETE SET NULL,
   subject       text NOT NULL,
   teacher       text NOT NULL,
   booking_date  text NOT NULL,
@@ -307,6 +307,11 @@ CREATE TABLE IF NOT EXISTS audit_log (
   acted_at  timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_users_role        ON users (role);
+CREATE INDEX IF NOT EXISTS idx_users_status       ON users (status);
+CREATE INDEX IF NOT EXISTS idx_teachers_verified  ON teachers (verified);
+CREATE INDEX IF NOT EXISTS idx_bookings_teacher   ON bookings (teacher_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_status    ON bookings (status);
 CREATE INDEX IF NOT EXISTS idx_bookings_child    ON bookings (child_id);
 CREATE INDEX IF NOT EXISTS idx_children_parent   ON children (parent_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_usr ON notifications (email);

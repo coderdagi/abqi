@@ -1,13 +1,12 @@
 import { useAuthStore } from '@/stores/auth-store'
-import type { DemoRole } from './demo-accounts'
-import { isAdminRole } from './permissions'
+import { isAdminRole, type Role } from './permissions'
 
 /** Primary role of the signed-in user ('visitor' when signed out). */
-export function currentUserRole(): DemoRole | 'user' | 'visitor' {
+export function currentUserRole(): Role {
   const user = useAuthStore.getState().auth.user
   const role = user?.role[0]
   if (!role) return 'visitor'
-  return role as DemoRole | 'user'
+  return role as Role
 }
 
 /** True when the signed-in user may open admin-only pages. */

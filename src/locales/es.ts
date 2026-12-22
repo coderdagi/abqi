@@ -89,7 +89,7 @@ export const es: Record<string, string> = {
   'auth.welcome_back': 'Bienvenido de nuevo',
   'auth.signin_title': 'Inicia sesión para continuar',
   'auth.signin_sub': 'Tus clases, reservas y progreso te esperan.',
-  'auth.new_here': '¿Nuevo en Abki?',
+  'auth.new_here': '¿Nuevo en Abqi?',
   'auth.create_account': 'Crear una cuenta',
   'auth.have_account': '¿Ya tienes una cuenta?',
   'auth.signin': 'Iniciar sesión',
@@ -120,7 +120,7 @@ export const es: Record<string, string> = {
   'landing.nav_faq': 'Preguntas frecuentes',
   'landing.signin': 'Iniciar sesión',
   'landing.find_teacher': 'Buscar un profesor',
-  'landing.teach': 'Enseña en Abki',
+  'landing.teach': 'Enseña en Abqi',
   'landing.hero_1': 'Aprende lo que sea, de',
   'landing.hero_2': 'alguien de confianza.',
   'landing.hero_sub':
@@ -134,7 +134,7 @@ export const es: Record<string, string> = {
   'landing.post_request_suffix': 'y deja que los profesores te contacten.',
   'landing.ready': '¿Listo para empezar?',
   'landing.cta_sub':
-    'Reserva tu primera clase en minutos — o enseña en Abki y llega a familias de Addis Abeba. Explorar es gratis; pagas solo la clase que reservas.',
+    'Reserva tu primera clase en minutos — o enseña en Abqi y llega a familias de Addis Abeba. Explorar es gratis; pagas solo la clase que reservas.',
   'landing.footer_legal': 'Legal',
   'landing.footer_rights': 'Todos los derechos reservados.',
   'settings.display.title': 'Pantalla',
@@ -149,7 +149,7 @@ export const es: Record<string, string> = {
     'Amárico, oromo, francés, español y árabe están disponibles en toda la app.',
   'settings.preview': 'Vista previa',
   'settings.preview_body':
-    'Abki es una plataforma de clases y formación en Etiopía — en línea y presencial. La práctica constante facilita la próxima clase.',
+    'Abqi es una plataforma de clases y formación en Etiopía — en línea y presencial. La práctica constante facilita la próxima clase.',
   'settings.preview_secondary': 'Texto secundario en el nivel elegido.',
   'settings.update': 'Actualizar pantalla',
   'notif.title': 'Notificaciones',
@@ -179,7 +179,7 @@ export const es: Record<string, string> = {
   'help.eyebrow': 'Centro de ayuda',
   'help.title': '¿Cómo podemos ayudarte?',
   'help.sub':
-    'Busca las respuestas o escribe al equipo de Abki — los reportes de seguridad se atienden el mismo día.',
+    'Busca las respuestas o escribe al equipo de Abqi — los reportes de seguridad se atienden el mismo día.',
   'help.peer_students_title': 'Alumnos ayudando a alumnos',
   'help.peer_students_desc':
     'Pregunta a otro alumno, encuentra un compañero de estudio o lee el consejo que lo hizo más fácil.',
@@ -308,7 +308,7 @@ export const es: Record<string, string> = {
   'support.reply_min': 'Escribe al menos una frase.',
   'support.thread_closed': 'Este hilo está cerrado. Su autor debe reabrirlo.',
   'support.post_reply': 'Publicar respuesta',
-  'support.no_contact': 'Sin teléfonos ni direcciones: mantente en Abki.',
+  'support.no_contact': 'Sin teléfonos ni direcciones: mantente en Abqi.',
   'support.accept': 'Aceptar respuesta',
   'support.accept_toast': 'Aceptada: el hilo queda resuelto',
   'support.accepted_answer': 'Respuesta aceptada',
@@ -360,7 +360,7 @@ export const es: Record<string, string> = {
   'nav.edit_profile': 'Editar perfil',
   'nav.alerts': 'Alertas',
   'nav.needs': 'Solicitudes',
-  'auth.join': 'Únete a Abki',
+  'auth.join': 'Únete a Abqi',
   'auth.signup_desc': 'Ingresa tu correo y contraseña para crear una cuenta.',
   'auth.already_account': '¿Ya tienes una cuenta?',
   'auth.confirm_password': 'Confirmar contraseña',
@@ -420,7 +420,7 @@ export const es: Record<string, string> = {
   'quick.mentor.2': 'Puedo ofrecer mentoría sobre ritmo de examen.',
   'quick.resource.1': 'Sí, por favor: ¿puedes compartir el archivo?',
   'quick.resource.2': 'Tengo una versión que puedo añadir.',
-  'landing.explore': 'Explora Abki',
+  'landing.explore': 'Explora Abqi',
   'landing.explore_sub':
     'Ve a una sección o empieza por la lista de profesores.',
   'stage.grade6': '6.º',
@@ -529,7 +529,7 @@ export const es: Record<string, string> = {
   'help.matches_many': '{count} respuestas para «{query}»',
   'help.none_title': 'Ninguna respuesta coincide',
   'help.none_sub': 'Prueba otra palabra o escribe al equipo abajo.',
-  'help.contact_title': 'Contacta al equipo de Abki',
+  'help.contact_title': 'Contacta al equipo de Abqi',
   'help.contact_desc': 'Respondemos en un día hábil, de domingo a jueves.',
   'help.phone_title': 'Soporte telefónico · dom.–jue.',
   'help.phone_hours': '9:00–18:00 (hora de Addis Abeba)',
@@ -633,7 +633,7 @@ export const es: Record<string, string> = {
     'Las conversaciones quedan privadas entre alumno, profesor y familia.',
   'landing.safety.5_title': 'Nunca hay anuncios',
   'landing.safety.5_copy':
-    'Abki no muestra anuncios: las familias navegan y reservan en paz.',
+    'Abqi no muestra anuncios: las familias navegan y reservan en paz.',
   'landing.voice.1_quote':
     'Encontré un profesor de matemáticas en Bole en una tarde. Revisaron el recibo a la mañana siguiente y el enlace llegó antes de clase.',
   'landing.voice.1_role': 'Familiar de un alumno de 8.º',
@@ -648,7 +648,7 @@ export const es: Record<string, string> = {
   'landing.footer.find_teachers': 'Buscar profesores',
   'landing.footer.requests': 'Solicitudes de aprendizaje',
   'landing.footer.signin': 'Iniciar sesión',
-  'landing.footer.teach': 'Enseña en Abki',
+  'landing.footer.teach': 'Enseña en Abqi',
   'landing.footer.help_center': 'Centro de ayuda',
   'landing.footer.report': 'Reportar un problema',
   'landing.terms': 'Términos',
@@ -725,7 +725,7 @@ export const es: Record<string, string> = {
   'landing.cta_eyebrow': 'Empieza esta semana',
   'landing.trust_id_badge': 'Identidad verificada',
   'landing.preview.friday': 'Vie.',
-  'landing.faq1_q': '¿Navegar en Abki es gratis?',
+  'landing.faq1_q': '¿Navegar en Abqi es gratis?',
   'landing.faq1_a':
     'Sí. Buscar, comparar profesores y leer reseñas es gratis. Solo pagas la clase que reservas, al precio que muestra la tarjeta del profesor.',
   'landing.faq2_q': '¿Cómo funciona la verificación del pago?',
@@ -746,13 +746,13 @@ export const es: Record<string, string> = {
   'landing.faq7_q': '¿Puedo obtener un reembolso?',
   'landing.faq7_a':
     'Sí: si una clase se cancela antes de empezar o el profesor no aparece, el reembolso va al método de pago original y se sigue en tu página de pagos.',
-  'install.title': 'Instala la app de Abki',
+  'install.title': 'Instala la app de Abqi',
   'install.subtitle':
     'Pantalla completa, tus enlaces de clase a un toque y se abre sin navegador.',
   'install.cta': 'Instalar',
   'install.how': 'Cómo instalar',
   'install.later': 'Ahora no',
-  'install.sheet_title': 'Añade Abki a tu pantalla de inicio',
+  'install.sheet_title': 'Añade Abqi a tu pantalla de inicio',
   'install.sheet_sub': 'Son unos segundos: sin tienda de apps ni descargas.',
   'install.ios_earlier_safari':
     'Abre esta página en Safari primero: en iPhone, Chrome, Firefox y Edge no pueden añadir apps a la pantalla de inicio.',
@@ -761,18 +761,18 @@ export const es: Record<string, string> = {
   'install.ios_add':
     'Desplázate por el menú y elige «Añadir a pantalla de inicio».',
   'install.ios_confirm':
-    'Toca Añadir. Abki aparece en tu pantalla de inicio y se abre a pantalla completa.',
+    'Toca Añadir. Abqi aparece en tu pantalla de inicio y se abre a pantalla completa.',
   'install.android_install': 'Toca Instalar abajo y confirma en el navegador.',
   'install.android_menu':
     'O abre el menú ⋮ de Chrome y elige «Instalar aplicación».',
   'install.android_confirm':
-    'Confirma: Abki queda en tu pantalla de inicio, sin tienda.',
+    'Confirma: Abqi queda en tu pantalla de inicio, sin tienda.',
   'install.desktop_address':
     'Haz clic en el icono de instalación al final de la barra de direcciones.',
   'install.desktop_menu':
-    'O abre el menú del navegador y elige «Instalar Abki».',
+    'O abre el menú del navegador y elige «Instalar Abqi».',
   'install.inapp':
-    'Este navegador no puede instalar aplicaciones. Abre abki.app en Safari o Chrome y instala desde ahí.',
+    'Este navegador no puede instalar aplicaciones. Abre abqi.app en Safari o Chrome y instala desde ahí.',
   'install.note': 'Funciona en iPhone, iPad, Android, Windows, Mac y Linux.',
   'install.menu_row': 'Instalar la app',
   'messages.qr_move': '¿Podemos cambiar la clase de esta semana?',
@@ -786,7 +786,7 @@ export const es: Record<string, string> = {
     'Vista de soporte: las conversaciones siguen siendo privadas entre el alumno, el profesor y el padre o la madre. El envío está desactivado.',
   'messages.send_aria': 'Enviar mensaje',
   'messages.privacy_note':
-    'Privado entre tú, la otra parte y el equipo de soporte de Abki. Nunca se comparte públicamente.',
+    'Privado entre tú, la otra parte y el equipo de soporte de Abqi. Nunca se comparte públicamente.',
   'messages.note_links':
     'Los enlaces de clase se comparten dentro de la conversación, nunca en un muro público.',
   'messages.note_guardian':

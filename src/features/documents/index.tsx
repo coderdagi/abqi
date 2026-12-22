@@ -656,7 +656,7 @@ export function DocumentsPage() {
                   <div className='min-w-0 flex-1'>
                     <h2 className='line-clamp-2 font-semibold'>{doc.title}</h2>
                     <p className='mt-0.5 truncate text-xs text-muted-foreground'>
-                      {doc.uploadedByName ?? 'Abki teacher'} ·{' '}
+                      {doc.uploadedByName ?? 'Abqi teacher'} ·{' '}
                       {formatDocDate(doc.uploadedAt)} ·{' '}
                       {formatSize(doc.sizeBytes)}
                     </p>

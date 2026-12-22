@@ -1,6 +1,6 @@
 {
-  "name": "Abki — Tutoring & training in Ethiopia",
-  "short_name": "Abki",
+  "name": "Abqi — Tutoring & training in Ethiopia",
+  "short_name": "Abqi",
   "description": "Find verified teachers, book lessons and track progress — online and in-person across Addis Ababa.",
   "start_url": "/",
   "scope": "/",
@@ -23,7 +23,7 @@
       "purpose": "any"
     },
     {
-      "src": "/images/brand/icon-512.png",
+      "src": "/images/brand/icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

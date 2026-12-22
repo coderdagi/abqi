@@ -106,7 +106,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Abki surface helpers
+   Abqi surface helpers
    -------------------------------------------------------------------------- */
 
 /* Frosted panel used on auth screens and marketing hero */
@@ -324,7 +324,7 @@
   );
 }
 
-@keyframes abki-marquee {
+@keyframes abqi-marquee {
   from {
     transform: translateX(0);
   }
@@ -334,7 +334,7 @@
 }
 
 @utility animate-marquee {
-  animation: abki-marquee 46s linear infinite;
+  animation: abqi-marquee 46s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

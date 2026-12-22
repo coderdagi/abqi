@@ -135,7 +135,7 @@ export function subjectMatches(needSubject: string, teacherSubjects: string[]) {
   return teacherSubjects.includes(needSubject)
 }
 
-const COOKIE_KEY = 'abki_needs_v1'
+const COOKIE_KEY = 'abqi_needs_v1'
 
 function hoursAgo(hours: number) {
   return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
@@ -182,7 +182,7 @@ const seedNeeds: LearningNeed[] = [
     frequency: 'Once a week',
     schedule: 'Weekdays 4–6 PM',
     learnerName: 'Hana M.',
-    learnerEmail: 'learner@abki.com',
+    learnerEmail: 'learner@abqi.com',
     forName: 'Myself',
     status: 'open',
     createdAt: hoursAgo(5),
@@ -201,7 +201,7 @@ const seedNeeds: LearningNeed[] = [
     frequency: 'Once a week',
     schedule: 'Saturday mornings',
     learnerName: 'Selam T.',
-    learnerEmail: 'parent@abki.com',
+    learnerEmail: 'parent@abqi.com',
     forName: 'Mimi (age 10)',
     status: 'open',
     createdAt: hoursAgo(9),
@@ -220,7 +220,7 @@ const seedNeeds: LearningNeed[] = [
     frequency: 'Twice a week',
     schedule: 'Weekday evenings 7–9 PM',
     learnerName: 'Hana M.',
-    learnerEmail: 'learner@abki.com',
+    learnerEmail: 'learner@abqi.com',
     forName: 'Myself',
     status: 'matched',
     createdAt: hoursAgo(96),
@@ -319,7 +319,7 @@ const seedNeeds: LearningNeed[] = [
     frequency: 'Once a week',
     schedule: 'Tuesdays 6:30–7:30 PM',
     learnerName: 'Selam T.',
-    learnerEmail: 'parent@abki.com',
+    learnerEmail: 'parent@abqi.com',
     forName: 'Hana (age 14)',
     status: 'matched',
     createdAt: hoursAgo(120),
@@ -465,7 +465,7 @@ const seedOffers: NeedOffer[] = [
     needId: 'need-5',
     teacherId: 't1',
     teacherName: 'Dawit Bekele',
-    teacherEmail: 'teacher@abki.com',
+    teacherEmail: 'teacher@abqi.com',
     rating: 4.9,
     priceEtb: 450,
     availability: 'Tuesdays 6:30–7:30 PM · online',
@@ -495,7 +495,7 @@ const seedOffers: NeedOffer[] = [
     needId: 'need-10',
     teacherId: 't1',
     teacherName: 'Dawit Bekele',
-    teacherEmail: 'teacher@abki.com',
+    teacherEmail: 'teacher@abqi.com',
     rating: 4.9,
     priceEtb: 450,
     availability: 'Tuesdays 6:30–7:30 PM · online',

@@ -83,7 +83,7 @@ export function AdminDashboard({ name }: { name: string }) {
             <span className='animate-float-slow inline-block'>🛡️</span>
           </>
         }
-        description='Receipts, teacher approvals and ride payouts are reviewed by the Abki team — keep the queue moving.'
+        description='Receipts, teacher approvals and ride payouts are reviewed by the Abqi team — keep the queue moving.'
         actions={
           <>
             <Button asChild variant='outline'>
@@ -297,7 +297,7 @@ export function AdminDashboard({ name }: { name: string }) {
 
           <NoteCard tint='mint' icon={ShieldCheck} title='Operations note'>
             Payment confirmation, teacher approval and ride payouts are reviewed
-            by the Abki team. Report anything that looks wrong so it can be
+            by the Abqi team. Report anything that looks wrong so it can be
             handled the same day.
           </NoteCard>
         </div>

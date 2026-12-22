@@ -1,6 +1,6 @@
-# Abki API server
+# Abqi API server
 
-REST backend for the Abki SPA — Express 5 + PostgreSQL 17 or MySQL 8.
+REST backend for the Abqi SPA — Express 5 + PostgreSQL 17 or MySQL 8.
 
 ```
 browser SPA  ──►  Express API (server/)  ──►  PostgreSQL (AletCloud / PGlite) or MySQL 8 (Plesk)
@@ -34,7 +34,7 @@ pnpm dev              # frontend on :5173 (proxies /api → :4000)
 3. Copy `server/.env.example` → `server/.env` and fill in:
 
 ```env
-DATABASE_URL=postgres://admin_abqi:PASSWORD@db.aletcloud.com:5432/abki
+DATABASE_URL=postgres://admin_abqi:PASSWORD@db.aletcloud.com:5432/abqi
 PGSSLROOTCERT=./ca.pem
 JWT_SECRET=some-long-random-string
 ```
@@ -115,7 +115,7 @@ directory is writable by the Node app user on Plesk.
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/health` | engine + timestamp |
-| POST | `/api/auth/login` | bcrypt check, sets `abki_session` cookie (JWT, 7d) |
+| POST | `/api/auth/login` | bcrypt check, sets `abqi_session` cookie (JWT, 7d) |
 | GET | `/api/auth/me` | current session or `null` |
 | POST | `/api/auth/logout` | clears cookie |
 | GET/PATCH | `/api/me` | current user profile + saved preferences |

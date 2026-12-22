@@ -19,9 +19,11 @@ import {
   Wallet,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useOwnProfile } from '@/hooks/use-own-profile'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { QrCard } from '@/components/qr-card'
 import {
   AREA_OPTIONS,
   ChipPicker,
@@ -641,10 +643,54 @@ export function TeacherEditor({ me, email, onSaved }: EditorProps) {
               )}
             </div>
           </SectionCard>
+
+          <ProfileQrCard />
         </aside>
       </div>
 
       <SaveBar saving={saving} label='Save teacher profile' onReset={reset} />
     </form>
+  )
+}
+
+/**
+ * Permanent QR code for this teacher's public profile. Always encodes the
+ * same URL (keyed on their Supabase `teacher_slug`), so it can be printed
+ * once and reused — unlike the per-lesson attendance QR in Attendance.
+ */
+function ProfileQrCard() {
+  const { profile, loading } = useOwnProfile()
+
+  if (loading) {
+    return (
+      <SectionCard
+        icon={Sparkles}
+        title='Your profile QR code'
+        description='Loading…'
+      >
+        <div className='h-40 animate-pulse rounded-2xl bg-muted' />
+      </SectionCard>
+    )
+  }
+
+  if (!profile?.teacher_slug) {
+    return null
+  }
+
+  const url = `${window.location.origin}/t/${profile.teacher_slug}`
+
+  return (
+    <SectionCard
+      icon={Sparkles}
+      title='Your profile QR code'
+      description='Print it on flyers or share it in class — scanning it opens your public Abqi profile so students can book you.'
+    >
+      <QrCard
+        title='Public profile'
+        description='Opens your booking page, no sign-in required to view.'
+        url={url}
+        fileName={`abqi-${profile.teacher_slug}-profile-qr.png`}
+      />
+    </SectionCard>
   )
 }

@@ -251,7 +251,7 @@ router.post('/', requireStaff, async (req, res) => {
   await fs.promises.mkdir(config.filesDir, { recursive: true })
   await fs.promises.writeFile(path.join(config.filesDir, storedName), buffer)
 
-  const actor = req.user?.email ?? 'demo@abki.com'
+  const actor = req.user?.email ?? 'demo@abqi.com'
   const actorName = req.user?.name ?? actor
   const rawCategory =
     typeof b.category === 'string'
@@ -319,7 +319,7 @@ router.patch('/:id', requireStaff, async (req, res) => {
     [title, category, row.id],
   )
   await audit(
-    req.user?.email ?? 'demo@abki.com',
+    req.user?.email ?? 'demo@abqi.com',
     'document.update',
     `${row.id} (${title}, ${category})`,
   )
@@ -378,7 +378,7 @@ router.delete('/:id', requireStaff, async (req, res) => {
   if (filePath) {
     await fs.promises.unlink(filePath).catch(() => undefined)
   }
-  await audit(req.user?.email ?? 'demo@abki.com', 'document.delete', row.id)
+  await audit(req.user?.email ?? 'demo@abqi.com', 'document.delete', row.id)
   res.json({ ok: true })
 })
 

@@ -28,7 +28,6 @@ import {
 import { useNotificationsStore } from '@/stores/notifications-store'
 import { useThreadsStore } from '@/stores/threads-store'
 import { areas, teachers } from '@/lib/db'
-import { DEMO_ACCOUNTS } from '@/lib/demo-accounts'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -64,11 +63,9 @@ function useCurrentUser() {
   return useAuthStore((s) => s.auth.user)
 }
 
-/** Demo accounts carry the display name; fall back to the email local part. */
+/** Humanize the email local-part into a display name (e.g. hana.m -> Hana M). */
 function displayName(email: string | undefined) {
-  if (!email) return 'Hana M.'
-  const account = DEMO_ACCOUNTS.find((item) => item.email === email)
-  if (account) return account.name
+  if (!email) return 'there'
   const local = email.split('@')[0].replace(/[._-]+/g, ' ')
   return local.replace(/\b\w/g, (char) => char.toUpperCase())
 }
@@ -177,7 +174,7 @@ function LearnerView({
   const mine = useMemo(
     () =>
       needs.filter(
-        (need) => need.learnerEmail === (email ?? 'learner@abki.com')
+        (need) => need.learnerEmail === (email ?? 'learner@abqi.com')
       ),
     [needs, email]
   )
@@ -404,7 +401,7 @@ function LearnerView({
       <PostNeedDialog
         open={postOpen}
         onOpenChange={setPostOpen}
-        email={email ?? 'learner@abki.com'}
+        email={email ?? 'learner@abqi.com'}
         defaultSubject={
           subjectParam &&
           (needSubjects as readonly string[]).includes(subjectParam)
@@ -465,7 +462,7 @@ function TeacherView({
   const ensureThread = useThreadsStore((s) => s.ensureThread)
   const navigate = useNavigate()
   const teacher = useCurrentTeacher(email)
-  const teacherEmail = email ?? 'teacher@abki.com'
+  const teacherEmail = email ?? 'teacher@abqi.com'
 
   const [tab, setTab] = useState<'board' | 'mine' | 'reviews'>('board')
   const [query, setQuery] = useState('')

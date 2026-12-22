@@ -185,8 +185,8 @@ function BookingCard({
               <Clock3 className='size-4 text-warning' /> Pay within 24 hours
             </p>
             <div className='space-y-1 text-muted-foreground'>
-              <p>Telebirr: 0911 234 567 · name: Abki Platform</p>
-              <p>CBE Birr: 1000 1234 5678 · name: Abki Platform</p>
+              <p>Telebirr: 0911 234 567 · name: Abqi Platform</p>
+              <p>CBE Birr: 1000 1234 5678 · name: Abqi Platform</p>
               <p className='font-medium text-foreground'>
                 Amount: ETB {booking.priceEtb} · transaction numbers are used
                 once

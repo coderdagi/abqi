@@ -8,7 +8,7 @@ export interface SessionUser {
   name: string
 }
 
-const COOKIE_NAME = 'abki_session'
+const COOKIE_NAME = 'abqi_session'
 
 declare global {
   namespace Express {

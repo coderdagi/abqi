@@ -225,10 +225,10 @@ export function HelpCenterPage() {
             <div className='flex items-center gap-2'>
               <Mail className='size-4 shrink-0 text-muted-foreground' />
               <a
-                href='mailto:help@abki.et'
+                href='mailto:help@abqi.et'
                 className='font-medium text-teal underline-offset-4 hover:underline'
               >
-                help@abki.et
+                help@abqi.et
               </a>
             </div>
             <div className='flex items-start gap-2'>

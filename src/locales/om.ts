@@ -89,7 +89,7 @@ export const om: Record<string, string> = {
   'auth.welcome_back': 'Baga nagaan deebitan',
   'auth.signin_title': 'Itti fufuuf seeni',
   'auth.signin_sub': 'Barnootni, beellamni fi adeemsi kee si eeganii jiru.',
-  'auth.new_here': 'Abki irratti haaraa?',
+  'auth.new_here': 'Abqi irratti haaraa?',
   'auth.create_account': 'Herrega uumi',
   'auth.have_account': 'Herrega qabdaa?',
   'auth.signin': 'Seeni',
@@ -120,7 +120,7 @@ export const om: Record<string, string> = {
   'landing.nav_faq': 'Gaaffii fi deebii',
   'landing.signin': 'Seeni',
   'landing.find_teacher': 'Barsiisaa barbaadi',
-  'landing.teach': 'Abki irratti barsiisi',
+  'landing.teach': 'Abqi irratti barsiisi',
   'landing.hero_1': 'Waan kamiyyuu baradhu,',
   'landing.hero_2': 'nama amantu irraa.',
   'landing.hero_sub':
@@ -134,7 +134,7 @@ export const om: Record<string, string> = {
   'landing.post_request_suffix': 'barsiisotaan si bira dhufan.',
   'landing.ready': 'Eegaluuf qophii dha?',
   'landing.cta_sub':
-    'DaQiiqaa muraasa keessatti barnoota jalqabaa kee qabadhu — yookaan Abki irratti barsiisiitii maatii Addii Abaabaa keessatti argadhu. Sakatta’uun bilisa; kan kaffaltu barnoota qabsiifteef qofa.',
+    'DaQiiqaa muraasa keessatti barnoota jalqabaa kee qabadhu — yookaan Abqi irratti barsiisiitii maatii Addii Abaabaa keessatti argadhu. Sakatta’uun bilisa; kan kaffaltu barnoota qabsiifteef qofa.',
   'landing.footer_legal': 'Seeraa',
   'landing.footer_rights': 'Mirgi seeraan eegame.',
   'settings.display.title': 'Agarsiisa',
@@ -150,7 +150,7 @@ export const om: Record<string, string> = {
     'Afaan Oromoo, Amaariffa, Faransaayii, Ispaanishii fi Arabiffi fuula hunda irratti argamu.',
   'settings.preview': 'Agarsiisa',
   'settings.preview_body':
-    'Abki Itoophiyaa keessatti waltajjii barnootaa fi leenjii ti — online fi fuulduraan. Shaakalli xiqqaan yeroo hunda barnoota itti aanu salphisa.',
+    'Abqi Itoophiyaa keessatti waltajjii barnootaa fi leenjii ti — online fi fuulduraan. Shaakalli xiqqaan yeroo hunda barnoota itti aanu salphisa.',
   'settings.preview_secondary':
     'Barreeffama lammaffaa sadarkaa filatame irratti.',
   'settings.update': 'Agarsiisa haaromsi',
@@ -181,7 +181,7 @@ export const om: Record<string, string> = {
   'help.eyebrow': 'Giddugala gargaarsaa',
   'help.title': 'Akkamitti si gargaaruu dandeenya?',
   'help.sub':
-    'Deebii armaan gadii barbaadi yookaan garee Abkiif ergaa ergi — gabaasni nageenyaa guyyaa sana keessatti ilaalama.',
+    'Deebii armaan gadii barbaadi yookaan garee Abqiif ergaa ergi — gabaasni nageenyaa guyyaa sana keessatti ilaalama.',
   'help.peer_students_title': 'Barattoonni barattoota gargaaruu',
   'help.peer_students_desc':
     'Waa’ee mata duree ulfaataa barataa biraa gaafadhu, hiriyyaa qo’annoo barbaadi yookaan gorsa hojjete dubbisi.',
@@ -312,7 +312,7 @@ export const om: Record<string, string> = {
     'Haasawwi kun cufameera. Abbaan isaa dura banaa qaba.',
   'support.post_reply': 'Deebii maxxansi',
   'support.no_contact':
-    'Lakkoofsa bilbilaa fi teessoo hin galchin — Abki irratti hafi.',
+    'Lakkoofsa bilbilaa fi teessoo hin galchin — Abqi irratti hafi.',
   'support.accept': 'Deebii fudhadhu',
   'support.accept_toast': 'Fudhatame — haasawwi xumurame',
   'support.accepted_answer': 'Deebii fudhatame',
@@ -363,7 +363,7 @@ export const om: Record<string, string> = {
   'nav.edit_profile': 'Profaayilii gulaali',
   'nav.alerts': 'Akeekkachiisa',
   'nav.needs': 'Fedhii',
-  'auth.join': 'Abki makami',
+  'auth.join': 'Abqi makami',
   'auth.signup_desc': 'Herrega uumuuf imeelii fi jecha icciitii kee galchi.',
   'auth.already_account': 'Herrega qabdaa?',
   'auth.confirm_password': 'Jecha icciitii mirkaneessi',
@@ -424,7 +424,7 @@ export const om: Record<string, string> = {
   'quick.mentor.2': 'Adeemsa qormaataaf gorsa kennuu nan danda’a.',
   'quick.resource.1': 'Eeyyee maaloo — faayilii qooduu dandeessaa?',
   'quick.resource.2': 'Kanaa kan koo qaba, dabaluu nan danda’a.',
-  'landing.explore': 'Abki sakatta’i',
+  'landing.explore': 'Abqi sakatta’i',
   'landing.explore_sub':
     'Gara kutaa ce’i, yookaan tarree barsiisotaa irraa jalqabi.',
   'stage.grade6': 'Kutaa 6',
@@ -536,7 +536,7 @@ export const om: Record<string, string> = {
   'help.matches_many': '“{query}” waliin walsiman deebiiwwan {count}',
   'help.none_title': 'Barbaacha keetiif deebiin hin jiru',
   'help.none_sub': 'Jecha biraa yaali, yookaan garee jalatti ergaa ergi.',
-  'help.contact_title': 'Garee Abki qunnamaa',
+  'help.contact_title': 'Garee Abqi qunnamaa',
   'help.contact_desc':
     'Deebiin guyyaa hojii tokko keessatti dhufa, Dilbata hanga Kamisa.',
   'help.phone_title': 'Deeggarsa bilbilaa · Dilbata–Kamisa',
@@ -640,7 +640,7 @@ export const om: Record<string, string> = {
     "Haasawwi barataa, barsiisaa fi maatii gidduutti dhuunfaa ta'ee hafa.",
   'landing.safety.5_title': 'Beeksisni gonkumaa hin jiru',
   'landing.safety.5_copy':
-    "Abki beeksisa hin agarsiisu — maatiin nagaan sakatta'uutii qabsiisaa.",
+    "Abqi beeksisa hin agarsiisu — maatiin nagaan sakatta'uutii qabsiisaa.",
   'landing.voice.1_quote':
     "Halkan tokko Boolee keessatti barsiisaa herregaa argadhe. Nagaheen barii guyyaa itti aanu sakatta'ame; liinkiin kutaa mana barumsaa dura dhufe.",
   'landing.voice.1_role': 'Maatii barataa kutaa 8',
@@ -655,7 +655,7 @@ export const om: Record<string, string> = {
   'landing.footer.find_teachers': 'Barsiisota argadhu',
   'landing.footer.requests': 'Fedhii barnootaa',
   'landing.footer.signin': 'Seeni',
-  'landing.footer.teach': 'Abki irratti barsiisi',
+  'landing.footer.teach': 'Abqi irratti barsiisi',
   'landing.footer.help_center': 'Giddu-galeessa gargaarsaa',
   'landing.footer.report': 'Rakkoo gabaasi',
   'landing.terms': 'Haalawwan',
@@ -731,7 +731,7 @@ export const om: Record<string, string> = {
   'landing.cta_eyebrow': 'Torban kana jalqabi',
   'landing.trust_id_badge': "Eenyummaan mirkanaa'e",
   'landing.preview.friday': 'Jimaata',
-  'landing.faq1_q': 'Abki ilaaluuf bilisa dhaa?',
+  'landing.faq1_q': 'Abqi ilaaluuf bilisa dhaa?',
   'landing.faq1_a':
     "Eeyyee. Barbaaduu, barsiisota walbira qabuu fi gamaaggama dubbisuun bilisa. Kaffaltii barnoota ajajjattuuf qofa, gatiin kaardii barsiisaatti mul'atuun.",
   'landing.faq2_q': "Sakatta'aan kaffaltii akkamitti hojjeta?",
@@ -752,13 +752,13 @@ export const om: Record<string, string> = {
   'landing.faq7_q': "Maallaqa deebisuu nan argachuu danda'aa?",
   'landing.faq7_a':
     "Eeyyee — barnoonni osoo hin jalqabin yoo haqame, yookaan barsiisaan yoo hin dhufne, maallaqni karaa kaffaltii jalqabaatti deebi'ee fuula kaffaltii kee irratti hordofama.",
-  'install.title': 'Appii Abki fidaa',
+  'install.title': 'Appii Abqi fidaa',
   'install.subtitle':
     'Skiriinii guutuu, liinkiin barnootaa tuqii tokkotti, osoo browser hin barbaachisin banama.',
   'install.cta': 'Maxxansi',
   'install.how': 'Akkamitti maxxanfamuu',
   'install.later': 'Amma hin barbaadu',
-  'install.sheet_title': 'Abki fuula jalqabaa irratti dabali',
+  'install.sheet_title': 'Abqi fuula jalqabaa irratti dabali',
   'install.sheet_sub':
     'Sekondii muraasa qofa — suuqii appii hin barbaachisu, buufannaan hin jiru.',
   'install.ios_earlier_safari':
@@ -767,19 +767,19 @@ export const om: Record<string, string> = {
     'Giraaba meeshaa Safari irra jiru keessatti qabduu Share (sikweerii xiyya wajjin) tuqi.',
   'install.ios_add': 'Menu gadii buusiitii “Add to Home Screen” filadhu.',
   'install.ios_confirm':
-    "Add tuqi. Abki fuula jalqabaa keetirratti mul'atee skiriinii guutuun banama.",
+    "Add tuqi. Abqi fuula jalqabaa keetirratti mul'atee skiriinii guutuun banama.",
   'install.android_install':
     'Gadii “Maxxansi” tuqi, sana booda mirkaneessa browserii mirkaneessi.',
   'install.android_menu':
     'Yookaan Chrome keessatti menu ⋮ baniitii “Install app” filadhu.',
   'install.android_confirm':
-    'Mirkaneessi — Abki fuula jalqabaa keetirratti argama, suuqii hin barbaachisu.',
+    'Mirkaneessi — Abqi fuula jalqabaa keetirratti argama, suuqii hin barbaachisu.',
   'install.desktop_address':
     'Adeemsa teessoo qarqara mirgaa irra jiru qabduu maxxansaa tuqi.',
   'install.desktop_menu':
-    'Yookaan menu browserii baniitii “Install Abki” filadhu.',
+    'Yookaan menu browserii baniitii “Install Abqi” filadhu.',
   'install.inapp':
-    "Browseriin kun appii maxxansuu hin danda'u. abki.app Safari yookaan Chrome keessatti baniitii sana booda maxxansi.",
+    "Browseriin kun appii maxxansuu hin danda'u. abqi.app Safari yookaan Chrome keessatti baniitii sana booda maxxansi.",
   'install.note':
     'iPhone, iPad, Android, Windows, Mac fi Linux irratti hojjeta.',
   'install.menu_row': 'Appii maxxansi',
@@ -793,7 +793,7 @@ export const om: Record<string, string> = {
     'Ilaalcha deeggarsaa — haasawwi barataa, barsiisaa fi maatii gidduutti qofa tura. Ergaan erguun dhaabateera.',
   'messages.send_aria': 'Ergaa ergi',
   'messages.privacy_note':
-    'Siif, gama biraatiif fi gareen deeggarsaa Abkiif qofa. Gonkumaa uummataaf hin qoodamu.',
+    'Siif, gama biraatiif fi gareen deeggarsaa Abqiif qofa. Gonkumaa uummataaf hin qoodamu.',
   'messages.note_links':
     'Linkiiwwan daree haasawa keessatti qoodamu, gonkumaa uummataaf miti.',
   'messages.note_guardian':

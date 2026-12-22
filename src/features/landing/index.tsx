@@ -117,7 +117,7 @@ export function LandingPage() {
           <Link to='/' className='flex items-center gap-2.5'>
             <LogoMark className='size-9' />
             <span className='font-display text-lg font-semibold tracking-tight'>
-              Abki
+              Abqi
             </span>
           </Link>
           <div className='-mx-1 no-scrollbar hidden items-center gap-0.5 text-sm font-medium text-muted-foreground sm:flex'>
@@ -829,7 +829,7 @@ export function LandingPage() {
                   <span className='size-2.5 rounded-full bg-warning/60' />
                   <span className='size-2.5 rounded-full bg-success/60' />
                   <span className='mx-auto rounded-full border border-border/60 bg-card px-2.5 py-0.5 text-[0.6rem] text-muted-foreground sm:px-3 sm:text-[0.65rem]'>
-                    abki.app/dashboard
+                    abqi.app/dashboard
                   </span>
                 </div>
 
@@ -1219,7 +1219,7 @@ export function LandingPage() {
             <div className='flex items-center gap-2.5'>
               <LogoMark className='size-9' />
               <span className='font-display text-lg font-semibold tracking-tight'>
-                Abki
+                Abqi
               </span>
             </div>
             <p className='mt-3 max-w-sm text-sm leading-6 text-muted-foreground'>
@@ -1291,7 +1291,7 @@ export function LandingPage() {
         </div>
         <div className='border-t border-border/70'>
           <p className='mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6 lg:px-8'>
-            © 2026 Abki · Addis Ababa, Ethiopia · {t('landing.footer_rights')}
+            © 2026 Abqi · Addis Ababa, Ethiopia · {t('landing.footer_rights')}
           </p>
         </div>
       </footer>

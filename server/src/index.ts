@@ -79,7 +79,7 @@ async function main() {
   )
 
   app.listen(config.port, () => {
-    console.log(`[api] Abki server ready on http://localhost:${config.port}`)
+    console.log(`[api] Abqi server ready on http://localhost:${config.port}`)
     console.log(`[api] health: http://localhost:${config.port}/api/health`)
   })
 }

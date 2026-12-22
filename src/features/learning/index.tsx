@@ -237,7 +237,7 @@ export function LearningPreview() {
               </div>
               <p className='rounded-2xl bg-white/50 p-3 text-xs dark:bg-white/10'>
                 Screen sharing and whiteboard tools are provided by the meeting
-                service, not built into Abki.
+                service, not built into Abqi.
               </p>
             </div>
           </div>

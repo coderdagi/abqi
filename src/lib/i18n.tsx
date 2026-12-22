@@ -102,7 +102,7 @@ export function formatNumber(value: number, lang: Lang) {
   }
 }
 
-const STORAGE_KEY = 'abki_lang'
+const STORAGE_KEY = 'abqi_lang'
 
 export function isLang(value: unknown): value is Lang {
   return typeof value === 'string' && LANG_CODES.includes(value as Lang)

@@ -103,7 +103,7 @@ function TeacherProfile({
     setError(null)
     addRequest({
       learnerName: user?.email?.split('@')[0] ?? 'You',
-      learnerEmail: user?.email ?? 'learner@abki.com',
+      learnerEmail: user?.email ?? 'learner@abqi.com',
       teacherName: teacher.name,
       subject: `${subject} · ${teacher.grades}`,
       date,

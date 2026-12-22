@@ -16,7 +16,7 @@ const reports = [
     body: 'Teacher asked a child to move the lesson to a private chat.',
     reporter: 'Parent of Miki',
     age: 'Today',
-    assigned: 'Abki Admin',
+    assigned: 'Abqi Admin',
     tone: 'danger' as const,
   },
   {
@@ -24,7 +24,7 @@ const reports = [
     body: 'Class link did not open for a confirmed online lesson.',
     reporter: 'Yared S.',
     age: 'Yesterday',
-    assigned: 'Abki Admin',
+    assigned: 'Abqi Admin',
     tone: 'warning' as const,
   },
   {

@@ -96,17 +96,17 @@ describe('useThreadsStore', () => {
 
     const teacherThreads = threadsForUser(
       threads,
-      'teacher@abki.com',
+      'teacher@abqi.com',
       'teacher'
     )
     expect(
       teacherThreads.every(
-        (thread) => thread.teacherEmail === 'teacher@abki.com'
+        (thread) => thread.teacherEmail === 'teacher@abqi.com'
       )
     ).toBe(true)
     expect(unreadFor(threads, 'teacher')).toBeGreaterThan(0)
 
-    const adminThreads = threadsForUser(threads, 'admin@abki.com', 'admin')
+    const adminThreads = threadsForUser(threads, 'admin@abqi.com', 'admin')
     expect(adminThreads).toHaveLength(threads.length)
   })
 })

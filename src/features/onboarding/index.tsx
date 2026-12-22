@@ -130,7 +130,7 @@ export function OnboardingPage() {
   // Account
   const [name, setName] = useState('Dawit Tesfaye')
   const [phone, setPhone] = useState('+251 91 234 5678')
-  const [email, setEmail] = useState('teacher@abki.com')
+  const [email, setEmail] = useState('teacher@abqi.com')
 
   // Application
   const [bio, setBio] = useState('')
@@ -256,7 +256,7 @@ export function OnboardingPage() {
     <>
       <PageHero art='teaching'>
         <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
-          Teach on Abki · business rule R01
+          Teach on Abqi · business rule R01
         </p>
         <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
           Teacher onboarding
@@ -383,7 +383,7 @@ export function OnboardingPage() {
                     onChange={(e) => setEmail(e.target.value)}
                   />
                   <p className='text-xs text-muted-foreground'>
-                    Prefilled from your Abki account.
+                    Prefilled from your Abqi account.
                   </p>
                 </div>
               </div>
@@ -644,7 +644,7 @@ export function OnboardingPage() {
               <div className='space-y-3 text-sm'>
                 <p className='text-muted-foreground'>
                   {passed
-                    ? 'Your application is with the Abki review team. You will get a notification as soon as the review finishes — usually within 3 working days.'
+                    ? 'Your application is with the Abqi review team. You will get a notification as soon as the review finishes — usually within 3 working days.'
                     : 'Complete the exam to send your application to admin review.'}
                 </p>
                 <ul className='grid gap-2 sm:grid-cols-2'>

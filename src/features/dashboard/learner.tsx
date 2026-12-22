@@ -357,7 +357,7 @@ export function LearnerDashboard({ name }: { name: string }) {
             </CardHeader>
             <CardContent>
               <p className='text-sm leading-6 text-muted-foreground'>
-                Rate your completed lesson or report a problem so Abki can
+                Rate your completed lesson or report a problem so Abqi can
                 follow up within 48 hours.
               </p>
               <Button asChild variant='outline' size='sm' className='mt-4'>

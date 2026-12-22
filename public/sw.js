@@ -1,5 +1,5 @@
-/* Abki service worker — offline shell + stale-while-revalidate assets */
-const CACHE = 'abki-v2'
+/* Abqi service worker — offline shell + stale-while-revalidate assets */
+const CACHE = 'abqi-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg']
 
 self.addEventListener('install', (event) => {

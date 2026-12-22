@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { getCookie, setCookie } from '@/lib/cookies'
 
-const NOTIFICATIONS_COOKIE = 'abki_notifications'
+const NOTIFICATIONS_COOKIE = 'abqi_notifications'
 
 export type NotificationKind =
   'booking' | 'payment' | 'lesson' | 'payout' | 'need' | 'support' | 'system'

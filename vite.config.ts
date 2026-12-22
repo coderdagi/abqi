@@ -24,7 +24,7 @@ export default defineConfig({
   server: {
     // Allow the sandbox preview host(s) — e.g. 5173-<id>.e2b.app
     allowedHosts: true,
-    // Abki REST API (server/ — `pnpm server`), see server/.env.example
+    // Abqi REST API (server/ — `pnpm server`), see server/.env.example
     proxy: {
       '/api': 'http://localhost:4000',
     },

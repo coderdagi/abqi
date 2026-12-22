@@ -1,9 +1,9 @@
-# Abki requirements
+# Abqi requirements
 
 ## Current release
 
-- The application is branded as Abki.
-- The public root route presents the Abki landing experience with the tested-teacher, online/in-person, and progress value propositions from the supplied UI screens.
+- The application is branded as Abqi.
+- The public root route presents the Abqi landing experience with the tested-teacher, online/in-person, and progress value propositions from the supplied UI screens.
 - The dashboard and learning routes provide responsive learner UI previews using clearly labeled mock data for the Phase 1 student toolkit: schedule, materials, homework, lesson notes, progress, ratings/feedback, online class joining, and in-person lesson details.
 - Learner lesson screens surface the Phase 1 safety expectations: parent-managed child access, adult nearby, verified teacher identity for in-person lessons, and no recording without consent.
 - Phase 2 ideas such as homework uploads, reminders, device checks, saved offline worksheets, quizzes, and check-in codes remain out of the current launch UI unless separately implemented.
@@ -14,7 +14,7 @@
 
 ## Planned product sequence
 
-1. Remove remaining demo pages and complete Abki branding.
+1. Remove remaining demo pages and complete Abqi branding.
 2. Add Supabase authentication and role-specific areas.
 3. Add profiles, subjects, teacher applications, exams, and admin approval.
 4. Add teacher search, availability, and double-booking protection.

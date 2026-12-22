@@ -1,8 +1,8 @@
-# Abki
+# Abqi
 
 Tutoring and training platform for learners, families, and teachers in Ethiopia. Built with **React 19**, **Vite**, **TanStack Router**, **shadcn/ui**, **Tailwind CSS**, and **Zustand**.
 
-Abki is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring marketplace — learners book lessons, parents manage child accounts and payments, teachers manage availability and earnings, and admins/owners run operations. Supabase-backed auth and data are planned for phase 2.
+Abqi is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring marketplace — learners book lessons, parents manage child accounts and payments, teachers manage availability and earnings, and admins/owners run operations. Supabase-backed auth and data are planned for phase 2.
 
 ---
 
@@ -199,7 +199,7 @@ Two rooms, deliberately separate — students never share a board with adults.
 4. **Keep it safe** — no phone numbers or addresses on the board (share them in `/messages` once matched); ops read both rooms, can flag, hide, close or reopen a post or a single reply, and can filter the board down to _flagged_ or _hidden_ posts. Hidden content leaves the room but stays in the record, and ops still see who posted anonymously.
 
 **Files** — `src/features/support/{index,components,lib}.tsx`, state in
-`src/stores/support-store.ts` (cookie `abki_support_v1`, so the preview works
+`src/stores/support-store.ts` (cookie `abqi_support_v1`, so the preview works
 offline), route in `src/routes/_authenticated/support/index.tsx`.
 
 **API** — `GET /api/support?room=teachers`, `POST /api/support`,
@@ -241,7 +241,7 @@ Until Supabase is added (planned phase 2), all preview data lives in a single so
 
 ### Seed data included
 
-- 5 demo accounts: `learner@abki.com`, `teacher@abki.com`, `parent@abki.com`, `admin@abki.com`, `owner@abki.com` (passwords: `<role>123`)
+- 5 demo accounts: `learner@abqi.com`, `teacher@abqi.com`, `parent@abqi.com`, `admin@abqi.com`, `owner@abqi.com` (passwords: `<role>123`)
 - 2 children (Hana — Grade 8, Mimi — Grade 5)
 - 10 teachers across Addis Ababa areas (Bole, Kazanchis, Sarbet, Piassa, Megenagna, Gerji, Summit, Kality, etc.)
 - 7 bookings covering every status
@@ -364,11 +364,11 @@ pnpm run lint
 
 **Demo sign-in** (mock auth, no backend):
 
-- `learner@abki.com` / `learner123`
-- `teacher@abki.com` / `teacher123`
-- `parent@abki.com` / `parent123`
-- `admin@abki.com` / `admin123`
-- `owner@abki.com` / `owner123`
+- `learner@abqi.com` / `learner123`
+- `teacher@abqi.com` / `teacher123`
+- `parent@abqi.com` / `parent123`
+- `admin@abqi.com` / `admin123`
+- `owner@abqi.com` / `owner123`
 
 ---
 
@@ -376,7 +376,7 @@ pnpm run lint
 
 Per `requirements.md` (planned sequence):
 
-1. Complete Abki branding, remove demo pages
+1. Complete Abqi branding, remove demo pages
 2. Supabase authentication + role-specific areas
 3. Profiles, subjects, teacher applications, exams, admin approval
 4. Teacher search, availability, double-booking protection

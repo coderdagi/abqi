@@ -17,7 +17,7 @@ import {
 
 const PDF_BODIES: Record<string, string[]> = {
   'doc-001': [
-    'Abki - Mathematics Syllabus (Grades 6-12)',
+    'Abqi - Mathematics Syllabus (Grades 6-12)',
     'Term 1: Whole numbers, fractions, decimals and percentages.',
     'Term 2: Algebraic expressions, linear equations and inequalities.',
     'Term 3: Geometry, measurement, data handling and probability.',
@@ -25,7 +25,7 @@ const PDF_BODIES: Record<string, string[]> = {
     'Office hours: Saturday 16:00-17:00 online via the Live classes page.',
   ],
   'doc-002': [
-    'Abki - English Grammar Notes',
+    'Abqi - English Grammar Notes',
     '1. Present simple: habits and facts. Example: She studies every day.',
     '2. Present continuous: actions happening now. Example: They are reading.',
     '3. Past simple: completed actions. Example: We visited the library.',
@@ -33,7 +33,7 @@ const PDF_BODIES: Record<string, string[]> = {
     'Practice: write five sentences for each tense and bring them to class.',
   ],
   'doc-003': [
-    'Abki - Physics Lab Notes',
+    'Abqi - Physics Lab Notes',
     'Experiment 1: Measuring length, mass and time with standard units.',
     'Experiment 2: Simple circuits - series and parallel connections.',
     'Experiment 3: Force and motion - speed = distance / time.',
@@ -41,7 +41,7 @@ const PDF_BODIES: Record<string, string[]> = {
     'Safety: always switch off the power supply before changing a circuit.',
   ],
   'doc-004': [
-    'Abki - Guitar Chord Charts for Beginners',
+    'Abqi - Guitar Chord Charts for Beginners',
     'C major: x-3-2-0-1-0. Strum from the 5th string down.',
     'G major: 3-2-0-0-0-3. Keep the wrist relaxed.',
     'A minor: x-0-2-2-1-0. Fingers close to the frets.',
@@ -65,7 +65,7 @@ export async function ensureFeatureSamples(db: Db): Promise<void> {
     for (const doc of seedDocuments) {
       const fileName = `${doc.id}.pdf`
       const pdf = buildPdf(doc.title, PDF_BODIES[doc.id] ?? [
-        `${doc.title} - Abki class material.`,
+        `${doc.title} - Abqi class material.`,
         'Open this PDF in class or download it for offline study.',
       ])
       await fs.promises.writeFile(path.join(config.filesDir, fileName), pdf)

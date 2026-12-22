@@ -21,7 +21,7 @@ export type LessonRequest = {
   createdAt: string
 }
 
-const COOKIE_KEY = 'abki_requests'
+const COOKIE_KEY = 'abqi_requests'
 
 function hoursAgo(h: number) {
   return new Date(Date.now() - h * 60 * 60 * 1000).toISOString()
@@ -31,7 +31,7 @@ const seeds: LessonRequest[] = [
   {
     id: 'req-1',
     learnerName: 'Hana Mekonnen',
-    learnerEmail: 'learner@abki.com',
+    learnerEmail: 'learner@abqi.com',
     teacherName: 'Dawit Tesfaye',
     subject: 'Mathematics · Grade 8',
     date: nextWeekday(2),

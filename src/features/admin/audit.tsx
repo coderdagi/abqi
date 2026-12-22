@@ -11,8 +11,8 @@ import {
 import { AdminHeader, PageMain, StatusBadge } from './components'
 
 const actorNames: Record<string, string> = {
-  'admin@abki.com': 'Abki Admin',
-  'owner@abki.com': 'Owner',
+  'admin@abqi.com': 'Abqi Admin',
+  'owner@abqi.com': 'Owner',
 }
 
 function buildEntries(list: AuditEntry[]) {

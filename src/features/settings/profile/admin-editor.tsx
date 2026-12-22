@@ -179,7 +179,7 @@ export function AdminEditor({ me, email, onSaved }: EditorProps) {
                 <Input
                   value={form.name}
                   onChange={(e) => update('name', e.target.value)}
-                  placeholder='e.g. Abki Admin'
+                  placeholder='e.g. Abqi Admin'
                   autoComplete='name'
                 />
               </Field>
@@ -242,7 +242,7 @@ export function AdminEditor({ me, email, onSaved }: EditorProps) {
                   type='email'
                   value={form.escalationContact}
                   onChange={(e) => update('escalationContact', e.target.value)}
-                  placeholder='owner@abki.com'
+                  placeholder='owner@abqi.com'
                 />
               </Field>
             </div>

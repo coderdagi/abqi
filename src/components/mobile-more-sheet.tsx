@@ -58,7 +58,7 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
 
   const displayName = user?.email
     ? user.email.split('@')[0].replace(/[._-]/g, ' ')
-    : 'Abki user'
+    : 'Abqi user'
   const initials = displayName
     .split(' ')
     .map((p: string) => p[0])

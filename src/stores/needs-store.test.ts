@@ -82,7 +82,7 @@ describe('useNeedsStore', () => {
       needId: need.id,
       teacherId: 't10',
       teacherName: 'Hanna Wolde',
-      teacherEmail: 'teacher@abki.com',
+      teacherEmail: 'teacher@abqi.com',
       priceEtb: 400,
     })
 
@@ -112,7 +112,7 @@ describe('useNeedsStore', () => {
     const offer = store.getState().sendOffer({
       ...baseOffer,
       needId: need.id,
-      teacherEmail: 'teacher@abki.com',
+      teacherEmail: 'teacher@abqi.com',
     })
 
     store.getState().withdrawOffer(offer.id)

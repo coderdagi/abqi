@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/sheet'
 
 /**
- * Asks the visitor to put Abki on their device.
+ * Asks the visitor to put Abqi on their device.
  *
  * One component, three paths: the native install sheet where the browser
  * offers one (Android, desktop Chrome/Edge), written Share-sheet steps on iOS

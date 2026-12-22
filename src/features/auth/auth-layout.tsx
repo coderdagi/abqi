@@ -40,7 +40,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <Link to='/' className='flex items-center gap-3'>
             <LogoMark className='size-11' />
             <span className='font-display text-xl font-semibold tracking-tight'>
-              Abki
+              Abqi
             </span>
           </Link>
 
@@ -77,7 +77,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <Link to='/' className='mb-8 flex items-center gap-2.5 lg:hidden'>
             <LogoMark className='size-10' />
             <span className='font-display text-lg font-semibold tracking-tight'>
-              Abki
+              Abqi
             </span>
           </Link>
           {children}

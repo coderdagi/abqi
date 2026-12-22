@@ -89,7 +89,7 @@ export const en: Record<string, string> = {
   'auth.welcome_back': 'Welcome back',
   'auth.signin_title': 'Sign in to continue',
   'auth.signin_sub': 'Your lessons, bookings and progress are waiting.',
-  'auth.new_here': 'New to Abki?',
+  'auth.new_here': 'New to Abqi?',
   'auth.create_account': 'Create an account',
   'auth.have_account': 'Already have an account?',
   'auth.signin': 'Sign in',
@@ -120,7 +120,7 @@ export const en: Record<string, string> = {
   'landing.nav_faq': 'FAQ',
   'landing.signin': 'Sign in',
   'landing.find_teacher': 'Find a teacher',
-  'landing.teach': 'Teach on Abki',
+  'landing.teach': 'Teach on Abqi',
   'landing.hero_1': 'Learn anything, from',
   'landing.hero_2': 'anyone you trust.',
   'landing.hero_sub':
@@ -134,7 +134,7 @@ export const en: Record<string, string> = {
   'landing.post_request_suffix': 'and let teachers approach you.',
   'landing.ready': 'Ready to start?',
   'landing.cta_sub':
-    'Book your first lesson in minutes — or teach on Abki and reach families across Addis Ababa. Free to browse, pay only for the lesson you book.',
+    'Book your first lesson in minutes — or teach on Abqi and reach families across Addis Ababa. Free to browse, pay only for the lesson you book.',
   'landing.footer_legal': 'Legal',
   'landing.footer_rights': 'All rights reserved.',
   'settings.display.title': 'Display',
@@ -149,7 +149,7 @@ export const en: Record<string, string> = {
     'Amharic, Oromo, French, Spanish and Arabic are available everywhere in the app.',
   'settings.preview': 'Preview',
   'settings.preview_body':
-    'Abki is a tutoring and training platform in Ethiopia — online and in person. Small, steady practice makes the next lesson easier.',
+    'Abqi is a tutoring and training platform in Ethiopia — online and in person. Small, steady practice makes the next lesson easier.',
   'settings.preview_secondary': 'Secondary text at the selected comfort level.',
   'settings.update': 'Update display',
   'notif.title': 'Notifications',
@@ -179,7 +179,7 @@ export const en: Record<string, string> = {
   'help.eyebrow': 'Help center',
   'help.title': 'How can we help?',
   'help.sub':
-    'Search the answers below, or send the Abki team a message — safety reports are handled the same day.',
+    'Search the answers below, or send the Abqi team a message — safety reports are handled the same day.',
   'help.peer_students_title': 'Students helping students',
   'help.peer_students_desc':
     'Ask another learner about a tricky topic, find a study buddy or read the tip that made it click.',
@@ -307,7 +307,7 @@ export const en: Record<string, string> = {
   'support.thread_closed':
     'This thread is closed. The author has to reopen it first.',
   'support.post_reply': 'Post reply',
-  'support.no_contact': 'No phone numbers or addresses — keep it on Abki.',
+  'support.no_contact': 'No phone numbers or addresses — keep it on Abqi.',
   'support.accept': 'Accept answer',
   'support.accept_toast': 'Accepted — the thread is resolved',
   'support.accepted_answer': 'Accepted answer',
@@ -357,7 +357,7 @@ export const en: Record<string, string> = {
   'nav.edit_profile': 'Edit profile',
   'nav.alerts': 'Alerts',
   'nav.needs': 'Needs',
-  'auth.join': 'Join Abki',
+  'auth.join': 'Join Abqi',
   'auth.signup_desc': 'Enter your email and password to create an account.',
   'auth.already_account': 'Already have an account?',
   'auth.confirm_password': 'Confirm password',
@@ -416,7 +416,7 @@ export const en: Record<string, string> = {
   'quick.mentor.2': 'I can offer mentoring in return on exam pacing.',
   'quick.resource.1': 'Yes please — could you share the file?',
   'quick.resource.2': 'I have a version of this that I can add.',
-  'landing.explore': 'Explore Abki',
+  'landing.explore': 'Explore Abqi',
   'landing.explore_sub': 'Jump to a section, or start with the teacher list.',
   'stage.grade6': 'Grade 6',
   'stage.grade7': 'Grade 7',
@@ -527,7 +527,7 @@ export const en: Record<string, string> = {
   'help.matches_many': '{count} answers matching “{query}”',
   'help.none_title': 'No answers match your search',
   'help.none_sub': 'Try a different word, or send the team a message below.',
-  'help.contact_title': 'Contact the Abki team',
+  'help.contact_title': 'Contact the Abqi team',
   'help.contact_desc':
     'Replies come within one working day, Sunday to Thursday.',
   'help.phone_title': 'Phone support · Sun–Thu',
@@ -630,7 +630,7 @@ export const en: Record<string, string> = {
     'Conversations stay private between learner, teacher and parent.',
   'landing.safety.5_title': 'No ads, ever',
   'landing.safety.5_copy':
-    'Abki shows no ads — families browse and book in peace.',
+    'Abqi shows no ads — families browse and book in peace.',
   'landing.voice.1_quote':
     'I found a maths teacher in Bole in one evening. The receipt was checked the next morning and the class link arrived before school.',
   'landing.voice.1_role': 'Parent of a Grade 8 learner',
@@ -645,7 +645,7 @@ export const en: Record<string, string> = {
   'landing.footer.find_teachers': 'Find teachers',
   'landing.footer.requests': 'Learning requests',
   'landing.footer.signin': 'Sign in',
-  'landing.footer.teach': 'Teach on Abki',
+  'landing.footer.teach': 'Teach on Abqi',
   'landing.footer.help_center': 'Help center',
   'landing.footer.report': 'Report a problem',
   'landing.terms': 'Terms',
@@ -721,7 +721,7 @@ export const en: Record<string, string> = {
   'landing.cta_eyebrow': 'Start this week',
   'landing.trust_id_badge': 'ID verified',
   'landing.preview.friday': 'Fri',
-  'landing.faq1_q': 'Is Abki free to browse?',
+  'landing.faq1_q': 'Is Abqi free to browse?',
   'landing.faq1_a':
     'Yes. Searching, comparing teachers and reading reviews is free. You only pay for the lesson you book, at the price shown on the teacher card.',
   'landing.faq2_q': 'How does the payment check work?',
@@ -742,13 +742,13 @@ export const en: Record<string, string> = {
   'landing.faq7_q': 'Can I get a refund?',
   'landing.faq7_a':
     'Yes — if a lesson is cancelled before it starts, or a teacher does not join, the refund is processed to the original payment method and tracked in your payments page.',
-  'install.title': 'Get the Abki app',
+  'install.title': 'Get the Abqi app',
   'install.subtitle':
     'Full-screen, your lesson links one tap away, and it opens without the browser.',
   'install.cta': 'Install',
   'install.how': 'How to install',
   'install.later': 'Not now',
-  'install.sheet_title': 'Add Abki to your home screen',
+  'install.sheet_title': 'Add Abqi to your home screen',
   'install.sheet_sub': 'A few seconds — no app store, no download.',
   'install.ios_earlier_safari':
     'Open this page in Safari first — Chrome, Firefox and Edge on iPhone cannot add apps to the home screen.',
@@ -756,18 +756,18 @@ export const en: Record<string, string> = {
     'Tap the Share button in the Safari toolbar (the square with an arrow).',
   'install.ios_add': 'Scroll down the menu and choose “Add to Home Screen”.',
   'install.ios_confirm':
-    'Tap Add. Abki appears on your home screen and opens full-screen.',
+    'Tap Add. Abqi appears on your home screen and opens full-screen.',
   'install.android_install':
     'Tap Install below, then confirm the browser prompt.',
   'install.android_menu':
     'Or open the ⋮ menu in Chrome and choose “Install app”.',
   'install.android_confirm':
-    'Confirm and Abki lands on your home screen — no app store needed.',
+    'Confirm and Abqi lands on your home screen — no app store needed.',
   'install.desktop_address':
     'Click the install icon at the right end of the address bar.',
-  'install.desktop_menu': 'Or open the browser menu and choose “Install Abki”.',
+  'install.desktop_menu': 'Or open the browser menu and choose “Install Abqi”.',
   'install.inapp':
-    'This browser cannot install apps. Open abki.app in Safari or Chrome, then install from there.',
+    'This browser cannot install apps. Open abqi.app in Safari or Chrome, then install from there.',
   'install.note': 'Works on iPhone, iPad, Android, Windows, Mac and Linux.',
   'install.menu_row': 'Install the app',
   'messages.qr_move': 'Can we move this week’s lesson?',
@@ -780,7 +780,7 @@ export const en: Record<string, string> = {
     'Support view — conversations stay private between the learner, the teacher and the parent. Posting is disabled.',
   'messages.send_aria': 'Send message',
   'messages.privacy_note':
-    'Private to you, the other side and the Abki support team. Never shared publicly.',
+    'Private to you, the other side and the Abqi support team. Never shared publicly.',
   'messages.note_links':
     'Class links are shared inside the thread, never in a public feed.',
   'messages.note_guardian':

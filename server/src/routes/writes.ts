@@ -32,7 +32,7 @@ function newId(prefix: string): string {
 }
 
 function actorOf(req: Request): string {
-  return req.user?.email ?? 'demo@abki.com'
+  return req.user?.email ?? 'demo@abqi.com'
 }
 
 async function writeAudit(action: string, actor: string, target: string) {
