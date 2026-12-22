@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
-import { CheckCircle2, Clock, AlertTriangle, QrCode, Users, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  QrCode,
+  Users,
+  X,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
-import {
-  closeCheckinSession,
-  createCheckinSession,
-  listSessionCheckins,
-  type CheckinSession,
-} from '@/lib/supabase'
 import {
   getCourses,
   getStudentsForCourse,
@@ -21,6 +22,12 @@ import {
   type Child,
   type Course,
 } from '@/lib/db'
+import {
+  closeCheckinSession,
+  createCheckinSession,
+  listSessionCheckins,
+  type CheckinSession,
+} from '@/lib/supabase'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -203,6 +210,10 @@ function CheckinQrPanel({
   const [session, setSession] = useState<CheckinSession | null>(null)
   const [creating, setCreating] = useState(false)
   const [checkedInCount, setCheckedInCount] = useState(0)
+  // Tracks whether the dialog is still open across the async create call —
+  // state alone isn't enough since a stale closure would still see `open`
+  // as true even after the teacher dismissed the dialog mid-creation.
+  const openRef = useRef(false)
 
   useEffect(() => {
     if (!open || !session) return
@@ -221,6 +232,7 @@ function CheckinQrPanel({
 
   async function handleOpen() {
     setOpen(true)
+    openRef.current = true
     if (session) return
     setCreating(true)
     const created = await createCheckinSession(courseName, date)
@@ -230,10 +242,18 @@ function CheckinQrPanel({
       setOpen(false)
       return
     }
+    if (!openRef.current) {
+      // The teacher dismissed the dialog before this finished — there's no
+      // UI left to close it later, so close the session immediately instead
+      // of leaving an orphaned open check-in session nobody can reach.
+      void closeCheckinSession(created.id)
+      return
+    }
     setSession(created)
   }
 
   async function handleClose() {
+    openRef.current = false
     if (session) await closeCheckinSession(session.id)
     setOpen(false)
     setSession(null)
@@ -255,8 +275,8 @@ function CheckinQrPanel({
           <DialogHeader>
             <DialogTitle>Lesson check-in QR</DialogTitle>
             <DialogDescription>
-              Show this code to your class. Students scan it to mark
-              themselves present for {courseName} on {date}.
+              Show this code to your class. Students scan it to mark themselves
+              present for {courseName} on {date}.
             </DialogDescription>
           </DialogHeader>
 
@@ -329,8 +349,8 @@ function MarkTab({
         <CardHeader>
           <CardTitle>Mark attendance</CardTitle>
           <p className='text-sm text-muted-foreground'>
-            Select a course and date, then mark each student — or let them
-            self check in with a QR code.
+            Select a course and date, then mark each student — or let them self
+            check in with a QR code.
           </p>
         </CardHeader>
         <CardContent className='space-y-4 p-4 sm:p-5'>
