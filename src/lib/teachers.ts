@@ -132,11 +132,13 @@ export async function fetchTeachers(): Promise<{
   teachers: Teacher[]
   error: string | null
 }> {
-  let { data, error } = await supabase
+  let data: TeacherRow[] | null = null
+  let error: { message: string } | null = null
+  ;({ data, error } = await supabase
     .from('teachers')
     .select(TEACHER_COLUMNS_V4)
     .order('rating', { ascending: false })
-    .order('reviews', { ascending: false })
+    .order('reviews', { ascending: false }))
   if (error && /category|schema cache|column/i.test(error.message)) {
     ;({ data, error } = await supabase
       .from('teachers')
@@ -224,14 +226,16 @@ export async function saveOwnTeacherProfile(
   // Preferred shape once the Phase 4 migration adds `category`; until then
   // retry without it so profile saving keeps working (the chosen category
   // simply is not stored yet — it is not faked anywhere).
-  let { data, error } = await supabase
+  let data: TeacherRow | null = null
+  let error: { message: string } | null = null
+  ;({ data, error } = await supabase
     .from('teachers')
     .upsert(
       { ...baseRow, category: normalizeCategory(input.category) },
       { onConflict: 'user_id' }
     )
     .select(TEACHER_COLUMNS_V4)
-    .single()
+    .single())
   if (error && /category|schema cache|column/i.test(error.message)) {
     ;({ data, error } = await supabase
       .from('teachers')
@@ -245,7 +249,7 @@ export async function saveOwnTeacherProfile(
     console.error('[supabase] failed to save teacher profile:', error.message)
     return { teacher: null, error: error.message }
   }
-  return { teacher: fromRow(data as TeacherRow), error: null }
+  return { teacher: data ? fromRow(data) : null, error: null }
 }
 
 /** Removes the signed-in user's own directory row (un-lists them). */
