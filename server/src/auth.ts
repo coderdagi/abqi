@@ -29,8 +29,8 @@ export function setSessionCookie(res: Response, token: string): void {
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
-    // Set to true when serving over HTTPS (AletCloud public endpoint).
-    secure: false,
+    // Production must be served over HTTPS; the session cookie is Secure there.
+    secure: config.isProduction,
     path: '/',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   })

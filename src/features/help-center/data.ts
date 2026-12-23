@@ -97,7 +97,7 @@ export const faqSections: FaqSection[] = [
         id: 'report',
         question: 'How do I report something?',
         answer:
-          'Use the Report button on a profile, chat or lesson and pick what happened. Anything marked as a safety concern is handled the same day; other reports are answered within two working days. Reports are confidential — the person you report is never told who reported them.',
+          'Email help@abqi.et with what happened (the Report form below opens a pre-filled email). In-app safety reporting is not built yet, so please do not rely on a button inside Abqi. If a child is in immediate danger, contact local emergency services first, then email us.',
       },
     ],
   },
@@ -109,7 +109,7 @@ export const faqSections: FaqSection[] = [
         id: 'apply',
         question: 'How do I become a teacher on Abqi?',
         answer:
-          'Four steps: apply with your profile and subjects, pass the subject exam, complete a short interview with our team, then finish the ID and reference check. Once all four are done your profile goes live and you can accept bookings — most applications take about a week.',
+          'Create your profile with your subjects and availability. Profiles currently go live with a “Verification pending” badge while Abqi rolls out ID and subject checks — only profiles marked Verified have completed those checks.',
       },
       {
         id: 'exam',

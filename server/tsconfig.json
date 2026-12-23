@@ -15,5 +15,5 @@
       "@/*": ["../src/*"]
     }
   },
-  "include": ["src", "../src/lib/db.ts", "../src/lib/demo-accounts.ts", "../src/lib/permissions.ts"]
+  "include": ["src", "../src/lib/db.ts", "../src/lib/permissions.ts"]
 }

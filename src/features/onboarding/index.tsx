@@ -649,9 +649,9 @@ export function OnboardingPage() {
                 </p>
                 <ul className='grid gap-2 sm:grid-cols-2'>
                   {[
-                    ['ID verified', Boolean(idFile)],
-                    ['Credential verified', Boolean(credFile)],
-                    ['Exam passed', passed],
+                    ['ID uploaded (preview)', Boolean(idFile)],
+                    ['Credential uploaded (preview)', Boolean(credFile)],
+                    ['Exam passed (preview)', passed],
                     ['Profile published', passed && slots.length > 0],
                   ].map(([label, ok]) => (
                     <li

@@ -190,10 +190,9 @@ export function LandingPage() {
                 ))}
               </span>
               <span className='flex items-center gap-1 text-xs font-semibold'>
-                <Star className='size-3.5 fill-warning text-warning' />
-                4.9
+                <Sparkles className='size-3.5 text-brand' />
                 <span className='font-normal text-muted-foreground'>
-                  · {t('landing.rating_families')}
+                  {t('landing.rating_families')}
                 </span>
               </span>
             </div>

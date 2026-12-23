@@ -6,7 +6,6 @@ import {
   Clock3,
   MapPin,
   Star,
-  Upload,
   Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -16,10 +15,12 @@ import {
   type Booking as RealBooking,
   type BookingStatus as RealBookingStatus,
 } from '@/lib/bookings'
+import { paymentMethods, paymentsConfigured } from '@/lib/payment-config'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -86,7 +87,7 @@ const STATUS_BADGE: Record<Status, { label: string; className: string }> = {
   },
   accepted: { label: 'To pay', className: 'bg-tint-butter text-warning' },
   awaiting_verification: {
-    label: 'Checking receipt',
+    label: 'Awaiting verification',
     className: 'bg-tint-butter text-warning',
   },
   confirmed: { label: 'Confirmed', className: 'bg-tint-mint text-success' },
@@ -153,17 +154,35 @@ function BookingCard({
 }) {
   const badge = STATUS_BADGE[booking.status]
   const [disputeOpen, setDisputeOpen] = useState(false)
+  const [reference, setReference] = useState('')
 
   async function markPaid() {
+    const trimmed = reference.trim()
+    if (!paymentsConfigured) {
+      toast.error(
+        'Payments are not configured yet — contact the Abqi team before paying.'
+      )
+      return
+    }
+    if (trimmed.length < 4) {
+      toast.error(
+        'Enter the transaction reference from your payment confirmation first.'
+      )
+      return
+    }
     const { error } = await updateBookingStatus(
       booking.id,
-      'awaiting_verification'
+      'awaiting_verification',
+      undefined,
+      { reference: trimmed, existingNote: booking.note ?? '' }
     )
     if (error) {
       toast.error(error)
       return
     }
-    toast.success('Receipt submitted — verification target 12 hours')
+    toast.success(
+      'Payment reference saved — awaiting admin verification against the account statement.'
+    )
     onChanged()
   }
 
@@ -218,40 +237,74 @@ function BookingCard({
             <p className='flex items-center gap-1.5 font-medium'>
               <Clock3 className='size-4 text-warning' /> Pay within 24 hours
             </p>
-            <div className='space-y-1 text-muted-foreground'>
-              <p>Telebirr: 0911 234 567 · name: Abqi Platform</p>
-              <p>CBE Birr: 1000 1234 5678 · name: Abqi Platform</p>
-              <p className='font-medium text-foreground'>
-                Amount: ETB {booking.priceEtb} · transaction numbers are used
-                once
+            {paymentsConfigured ? (
+              <>
+                <div className='space-y-1 text-muted-foreground'>
+                  {paymentMethods.map((method) => (
+                    <p key={method.id}>
+                      {method.label}: {method.account}
+                      {method.accountName
+                        ? ` · name: ${method.accountName}`
+                        : ''}
+                    </p>
+                  ))}
+                  <p className='font-medium text-foreground'>
+                    Amount: ETB {booking.priceEtb}
+                  </p>
+                  <p>
+                    Before you confirm, check the account name shown by your
+                    payment app matches exactly. If it does not match, stop
+                    and contact the Abqi team — do not pay.
+                  </p>
+                </div>
+                <div className='space-y-1.5 pt-1'>
+                  <label
+                    htmlFor={`payment-reference-${booking.id}`}
+                    className='font-medium'
+                  >
+                    Transaction reference
+                  </label>
+                  <Input
+                    id={`payment-reference-${booking.id}`}
+                    value={reference}
+                    onChange={(event) => setReference(event.target.value)}
+                    placeholder='Reference from your Telebirr / CBE confirmation'
+                    autoComplete='off'
+                  />
+                  <p className='text-xs text-muted-foreground'>
+                    Receipt file upload is not built yet. Your reference is
+                    saved on the booking for an admin to match against the
+                    account statement — a screenshot alone is never proof.
+                  </p>
+                </div>
+                <div className='flex flex-wrap gap-2 pt-1'>
+                  <Button
+                    size='sm'
+                    onClick={markPaid}
+                    disabled={reference.trim().length < 4}
+                  >
+                    I have paid — save reference
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <p className='text-muted-foreground'>
+                Payments are not configured yet, so there is no account to pay
+                into. Please contact the Abqi team at help@abqi.et before
+                paying anyone for this booking.
               </p>
-            </div>
-            <div className='flex flex-wrap gap-2 pt-1'>
-              <Button
-                size='sm'
-                onClick={() =>
-                  toast.info(
-                    'Receipt file upload is not built yet — use "I have paid" to move this booking to review.'
-                  )
-                }
-              >
-                <Upload className='me-1 size-4' /> Upload receipt
-              </Button>
-              <Button size='sm' variant='outline' onClick={markPaid}>
-                I have paid
-              </Button>
-            </div>
+            )}
           </div>
         )}
 
         {booking.status === 'awaiting_verification' && (
           <div className='space-y-1 rounded-xl border p-3 text-sm text-muted-foreground'>
             <p className='font-medium text-foreground'>
-              Receipt checking — target 12 hours
+              Awaiting admin verification
             </p>
             <p>
-              An admin compares your receipt with the account statement. A
-              screenshot alone is never proof.
+              An admin compares your saved transaction reference with the
+              account statement. A screenshot alone is never proof.
             </p>
           </div>
         )}
@@ -291,9 +344,15 @@ function BookingCard({
           <Button
             size='sm'
             variant='ghost'
-            onClick={() =>
-              toast.info('Reporting is not built yet — contact support instead.')
-            }
+            onClick={() => {
+              window.location.href =
+                'mailto:help@abqi.et?subject=' +
+                encodeURIComponent('Abqi booking report') +
+                '&body=' +
+                encodeURIComponent(
+                  'Booking: ' + booking.id + '\nWhat happened: '
+                )
+            }}
           >
             <AlertTriangle className='me-1 size-4' /> Report
           </Button>

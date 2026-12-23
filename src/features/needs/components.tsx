@@ -964,7 +964,7 @@ export function PostNeedDialog({
       kind: 'need',
       createdAt: new Date().toISOString(),
     })
-    toast.success('Request posted — matching teachers can approach you now')
+    toast.success('Request posted — it is live on the board for teachers to approach')
     onPosted(need)
     onOpenChange(false)
   }
@@ -977,9 +977,9 @@ export function PostNeedDialog({
             What do you want to learn?
           </DialogTitle>
           <DialogDescription>
-            Post it once. Verified teachers who teach it approach you with a
-            price, a slot and a plan — you choose. Free, and you only pay for
-            lessons you book.
+            Post it once. Teachers who teach it can approach you with a
+            price, a slot and a plan — you choose. Check each profile's
+            verification status before booking. Free to post.
           </DialogDescription>
         </DialogHeader>
 

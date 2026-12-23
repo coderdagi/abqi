@@ -25,7 +25,6 @@ import {
   useNeedsStore,
   type LearningNeed,
 } from '@/stores/needs-store'
-import { useNotificationsStore } from '@/stores/notifications-store'
 import { useTeachersStore } from '@/stores/teachers-store'
 import { useThreadsStore } from '@/stores/threads-store'
 import { areas } from '@/lib/db'
@@ -116,68 +115,6 @@ function useCurrentTeacher(email?: string) {
   }, [email, teachers])
 }
 
-/** Offers carry the teacher's contact — the directory does not store emails. */
-function teacherEmail(teacherName: string) {
-  return `${teacherName.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`
-}
-
-/**
- * Preview magic: right after a learner posts a request, the teachers who teach
- * that subject send an approach — so the reverse marketplace can be felt end to
- * end without a second browser window. Server-side matching replaces this.
- */
-function simulateApproaches(
-  need: LearningNeed,
-  notify: (title: string, body: string) => void,
-  teachers: Teacher[]
-) {
-  if (teachers.length === 0) return
-  const matches = teachers.filter((teacher) =>
-    subjectMatches(need.subject, teacher.subjects)
-  )
-  const picks = (matches.length > 0 ? matches : teachers).slice(0, 2)
-
-  picks.forEach((teacher, index) => {
-    const email = teacherEmail(teacher.name)
-    window.setTimeout(
-      () => {
-        const state = useNeedsStore.getState()
-        const current = state.needs.find((item) => item.id === need.id)
-        if (!current || current.status !== 'open') return
-        const live = state.offers.filter(
-          (offer) => offer.needId === need.id && offer.status !== 'withdrawn'
-        )
-        if (live.some((offer) => offer.teacherEmail === email)) return
-
-        const price = Math.max(
-          200,
-          Math.round((need.budgetEtb + teacher.priceEtb) / 2 / 10) * 10
-        )
-        state.sendOffer({
-          needId: need.id,
-          teacherId: teacher.id,
-          teacherName: teacher.name,
-          teacherEmail: email,
-          rating: teacher.rating,
-          priceEtb: price,
-          availability:
-            teacher.freeTimes[0] ?? 'Flexible — send me two options',
-          message: `I teach ${teacher.subjects.slice(0, 2).join(' and ')} — for “${need.title}” I would start with a short diagnostic, then plan ${need.frequency.toLowerCase()} sessions around ${need.schedule.toLowerCase()}. Materials and a summary follow every lesson.`,
-          format: need.format === 'in-person' ? 'in-person' : 'online',
-        })
-        toast.success(`${teacher.name} approached you`, {
-          description: `ETB ${price} / lesson · ${teacher.freeTimes[0] ?? 'flexible schedule'}`,
-        })
-        notify(
-          `${teacher.name} approached your request`,
-          `“${need.title}” · ETB ${price} / lesson. Open the request to compare approaches.`
-        )
-      },
-      2200 + index * 1800
-    )
-  })
-}
-
 /* ------------------------------------------------------------------ */
 /* Learner / parent view                                              */
 /* ------------------------------------------------------------------ */
@@ -193,8 +130,6 @@ function LearnerView({
 }) {
   const needs = useNeedsStore((s) => s.needs)
   const offers = useNeedsStore((s) => s.offers)
-  const addNotification = useNotificationsStore((s) => s.addNotification)
-  const directoryTeachers = useTeachersStore((s) => s.teachers)
   const name = displayName(email)
 
   const [tab, setTab] = useState<'open' | 'matched' | 'closed'>('open')
@@ -235,7 +170,7 @@ function LearnerView({
         art='learning'
         eyebrow='Learning requests'
         title='Tell the board what you want to learn'
-        description='Post it once — “I want a vocal teacher”, “Grade 8 maths before the midterm”. Verified teachers who teach it approach you with a price, a slot and a plan. You compare and choose.'
+        description='Post it once — “I want a vocal teacher”, “Grade 8 maths before the midterm”. Teachers who teach it can approach you with a price, a slot and a plan. You compare and choose.'
         actions={
           <>
             <Button onClick={() => setPostOpen(true)} className='gap-1.5'>
@@ -444,18 +379,10 @@ function LearnerView({
         defaultName={name}
         subjects={[...needSubjects]}
         areas={areas}
-        onPosted={(need) => {
+        onPosted={() => {
           setTab('open')
-          simulateApproaches(
-            need,
-            (title, body) =>
-              addNotification({
-                title,
-                body,
-                kind: 'need',
-                createdAt: new Date().toISOString(),
-              }),
-            directoryTeachers
+          toast.info(
+            'Your request is on the board. No approaches yet — teachers who teach it can approach you from the board.'
           )
         }}
       />

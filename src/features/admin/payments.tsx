@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { fetchMyBookings, updateBookingStatus, type Booking } from '@/lib/bookings'
+import { paymentReferenceFromNote } from '@/lib/payment-config'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -65,7 +66,7 @@ export function AdminPayments() {
       action === 'reject' ? 'Receipt rejected — please resubmit' : undefined
     )
     if (decideError) {
-      toast.error(`Could not ${action} this receipt: ${decideError}`)
+      toast.error(`Could not ${action} this payment: ${decideError}`)
       return
     }
     toast.success(
@@ -78,7 +79,7 @@ export function AdminPayments() {
     <>
       <AdminHeader
         title='Payments'
-        subtitle='Receipts waiting for verification — target 12 hours.'
+        subtitle='Payments awaiting verification against the account statement.'
       />
       <PageMain>
         <div className='flex items-start gap-3 rounded-2xl border border-warning/30 bg-tint-butter/40 p-4 text-sm'>
@@ -114,6 +115,7 @@ export function AdminPayments() {
                   <TableHead>Child</TableHead>
                   <TableHead>Subject &amp; teacher</TableHead>
                   <TableHead>Amount</TableHead>
+                  <TableHead>Reference</TableHead>
                   <TableHead>Age</TableHead>
                   <TableHead className='text-end'>Decision</TableHead>
                 </TableRow>
@@ -122,10 +124,10 @@ export function AdminPayments() {
                 {queue.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={5}
+                      colSpan={6}
                       className='py-8 text-center text-muted-foreground'
                     >
-                      No receipts waiting for verification.
+                      No payments awaiting verification.
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -140,6 +142,10 @@ export function AdminPayments() {
                           {row.subject} · {row.teacherName}
                         </TableCell>
                         <TableCell>ETB {row.priceEtb}</TableCell>
+                        <TableCell className='font-mono text-xs'>
+                          {paymentReferenceFromNote(row.note) ??
+                            'No reference saved'}
+                        </TableCell>
                         <TableCell>
                           <StatusBadge
                             tone={age.hours >= 8 ? 'danger' : 'warning'}

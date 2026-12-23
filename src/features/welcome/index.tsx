@@ -22,7 +22,7 @@ const ROLE_COPY: Record<
       'Find the right tutor, book lessons, and keep track of every subject you are learning.',
     image: '/images/brand/welcome-learner.webp',
     successCopy:
-      'Browse verified teachers and book your first lesson whenever you are ready.',
+      'Browse teachers — check each profile’s verification status — and book your first lesson whenever you are ready.',
   },
   parent: {
     label: 'Parent',
@@ -30,7 +30,7 @@ const ROLE_COPY: Record<
       "Manage your children's accounts, approve bookings, and keep every class link in one place.",
     image: '/images/brand/welcome-parent.webp',
     successCopy:
-      'Browse verified teachers and book your first lesson for your family.',
+      'Browse teachers — check each profile’s verification status — and book your first lesson for your family.',
   },
   teacher: {
     label: 'Teacher',
@@ -38,7 +38,7 @@ const ROLE_COPY: Record<
       'Build your public profile, set your price and availability, and start getting booked.',
     image: '/images/brand/welcome-teacher.webp',
     successCopy:
-      'Your profile is live in the directory — refine any detail any time from Settings.',
+      'Your profile is live in the directory with verification pending until Abqi checks are complete — refine any detail any time from Settings.',
   },
 }
 

@@ -255,7 +255,7 @@ export function LearningPreview() {
                 <span>
                   <strong className='text-on-tint'>Dawit Bekele</strong> ·{' '}
                   <span className='font-medium text-success'>
-                    Verified teacher
+                    Check verification status on the teacher profile
                   </span>
                 </span>
               </div>

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { Router } from 'express'
 import { hash } from 'bcryptjs'
 import { getDb, type Row } from '../db'
@@ -32,7 +33,7 @@ router.get('/', async (_req, res) => {
   res.json(rows.map(toUser))
 })
 
-/** POST /api/users — invite a new user (password: demo123 for the preview). */
+/** POST /api/users — create an invited user with an unusable random password. */
 router.post('/', async (req, res) => {
   const b = req.body ?? {}
   const email = String(b.email ?? '').trim().toLowerCase()
@@ -44,9 +45,14 @@ router.post('/', async (req, res) => {
   const role = ['owner', 'admin', 'teacher', 'learner', 'parent'].includes(b.role)
     ? b.role
     : 'learner'
-  const status = ['active', 'inactive', 'invited', 'suspended'].includes(b.status)
-    ? b.status
-    : 'invited'
+  if ((role === 'owner' || role === 'admin') && req.user?.role !== 'owner') {
+    return res
+      .status(403)
+      .json({ error: 'Only an owner can create admin or owner accounts' })
+  }
+  // Invited accounts cannot sign in until a real invite/set-password flow
+  // exists; never create an active account with a shared known password.
+  const status = 'invited'
 
   const { rows } = await getDb().query(
     `INSERT INTO users (id, email, password_hash, name, role, status, phone)
@@ -56,7 +62,7 @@ router.post('/', async (req, res) => {
     [
       `u-${Date.now()}`,
       email,
-      await hash('demo123', 10),
+      await hash(randomBytes(32).toString('hex'), 10),
       `${firstName} ${lastName}`.trim(),
       role,
       status,
@@ -78,9 +84,15 @@ router.patch('/:id', async (req, res) => {
 
   const role = ['owner', 'admin', 'teacher', 'learner', 'parent'].includes(b.role)
     ? b.role
-    : user.role
-  const status = ['active', 'inactive', 'invited', 'suspended'].includes(b.status)
-    ? b.status
+    : 'learner'
+  if ((role === 'owner' || role === 'admin') && req.user?.role !== 'owner') {
+    return res
+      .status(403)
+      .json({ error: 'Only an owner can create admin or owner accounts' })
+  }
+  // Invited accounts cannot sign in until a real invite/set-password flow
+  // exists; never create an active account with a shared known password.
+  const status = 'invited'
     : user.status
   const name =
     typeof b.firstName === 'string' || typeof b.lastName === 'string'

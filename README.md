@@ -2,7 +2,14 @@
 
 Tutoring and training platform for learners, families, and teachers in Ethiopia. Built with **React 19**, **Vite**, **TanStack Router**, **shadcn/ui**, **Tailwind CSS**, and **Zustand**.
 
-Abqi is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring marketplace — learners book lessons, parents manage child accounts and payments, teachers manage availability and earnings, and admins/owners run operations. Supabase-backed auth and data are planned for phase 2.
+Abqi is a tutoring marketplace for Ethiopia, currently in **pilot**. Learners book lessons, parents manage child accounts and payments, teachers manage availability, and admins/owners run operations.
+
+> **What is real vs preview (read before deploying or demoing):**
+>
+> - **Real (Supabase):** auth, teacher directory, booking requests, children, reviews, live rooms, QR check-in. Teacher profiles show their verification status — only profiles with a **Verified** badge have completed Abqi checks; **Verification pending** means checks are not complete.
+> - **Preview / not built yet:** in-app safety reporting (use help@abqi.et), receipt file upload (transaction reference only), teacher verification workflow, and several dashboard/admin surfaces that still use sample data. Landing-page teacher cards and stories are labelled samples/illustrative.
+> - **Payments:** account details come from environment variables (see `.env.example`), never from source code. If they are unset, the UI says payments are not configured.
+> - **Express API (`server/`):** do not deploy it publicly until it has been hardened and reviewed end to end. Production mode (`NODE_ENV=production`) now fails closed without a strong `JWT_SECRET` and forces auth on, but ownership checks and other hardening are still in progress. The production SPA talks to Supabase directly.
 
 ---
 
@@ -25,7 +32,7 @@ Abqi is a phase-1 dashboard preview (static frontend) for the Ethiopian tutoring
 
 - **Role-aware dashboards**: Learner, Parent, Teacher, and Admin views with shared shell (`AuthenticatedLayout`)
 - **Parent workflow**: Manage child accounts (`/children`), view bookings (`/bookings`), payments (`/payments`), and progress (`/progress`)
-- **Teacher marketplace**: Browse verified teachers (`/teachers`) with filters for subject, area, and format (online / in-person in Addis Ababa)
+- **Teacher marketplace**: Browse teachers (`/teachers`) with filters for subject, area, and format (online / in-person in Addis Ababa); each profile shows its verification status
 - **Messages** (`/messages`): one private thread per match — learner (or parent) and teacher share price, first slot, class links and notes; admins get a read-only support view. Unread counts in the header, sidebar and mobile tab bar
 - **Peer support** (`/support`): two separate circles — **students helping students** (questions, study buddies, tips that worked) and **teachers supporting teachers** (cover requests, mentoring, resources). Answers can be marked helpful and accepted by the author; helpful points build a small reputation. Ops can read both rooms and flag, hide or close anything
 - **Review lifecycle**: learners rate a matched teacher after the lesson, the teacher replies publicly from `Reviews` on the needs page, and ops can flag or hide a review from the request board
@@ -189,7 +196,7 @@ Two rooms, deliberately separate — students never share a board with adults.
 | Room       | Who posts                  | Kinds                                     | Examples from the seed data                                                |
 | ---------- | -------------------------- | ----------------------------------------- | -------------------------------------------------------------------------- |
 | `students` | learners and their parents | `question`, `buddy`, `tip`                | “Sine vs cosine — when do I use which?”, grade-8 study buddy, English tip  |
-| `teachers` | verified teachers          | `question`, `cover`, `mentor`, `resource` | cover for a physics lesson in Bole, mentoring for a new teacher, worksheet |
+| `teachers` | teacher profiles          | `question`, `cover`, `mentor`, `resource` | cover for a physics lesson in Bole, mentoring for a new teacher, worksheet |
 
 **How it works**
 

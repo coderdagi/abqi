@@ -45,12 +45,24 @@ export function ReportForm() {
   })
 
   function onSubmit(data: ReportFormValues) {
-    toast.success(
+    // Interim path: there is no in-app reports queue yet, so the report is
+    // handed to the user's email app addressed to the monitored inbox.
+    // Nothing is received by Abqi until the user actually sends that email.
+    const subject =
       data.kind === 'safety'
-        ? 'Safety report received — handled the same day (preview)'
-        : 'Report sent to the Abqi team (preview)'
+        ? 'Abqi safety report'
+        : 'Abqi report: ' + reportKindLabels[data.kind]
+    const body =
+      data.message +
+      '\n\n---\nSent from the Abqi help center. Please include your booking number and the teacher name if relevant.'
+    window.location.href =
+      'mailto:help@abqi.et?subject=' +
+      encodeURIComponent(subject) +
+      '&body=' +
+      encodeURIComponent(body)
+    toast.info(
+      'Your email app should open — your report is only sent when you press send there. If a child is in immediate danger, contact local emergency services first.'
     )
-    form.reset()
   }
 
   return (
@@ -60,8 +72,10 @@ export function ReportForm() {
           <Flag className='size-4 shrink-0 text-teal' /> Report a problem
         </CardTitle>
         <CardDescription>
-          Tell us what went wrong. Safety concerns are handled the same day,
-          everything else within two working days.
+          Tell us what went wrong. In-app reporting is not built yet, so this
+          opens a pre-filled email to help@abqi.et — your report reaches us
+          only when you send that email. If a child is in immediate danger,
+          contact local emergency services first.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -116,7 +130,7 @@ export function ReportForm() {
               )}
             />
             <Button type='submit' className='w-full sm:w-auto'>
-              Send report
+              Email this report to help@abqi.et
             </Button>
           </form>
         </Form>
@@ -139,9 +153,15 @@ export function FeedbackForm() {
     defaultValues: { message: '' },
   })
 
-  function onSubmit(_data: FeedbackFormValues) {
-    toast.success('Feedback sent — thank you (preview)')
-    form.reset()
+  function onSubmit(data: FeedbackFormValues) {
+    window.location.href =
+      'mailto:help@abqi.et?subject=' +
+      encodeURIComponent('Abqi feedback') +
+      '&body=' +
+      encodeURIComponent(data.message)
+    toast.info(
+      'Your email app should open — your feedback is only sent when you press send there.'
+    )
   }
 
   return (
@@ -151,8 +171,8 @@ export function FeedbackForm() {
           <MessageSquare className='size-4 shrink-0 text-teal' /> Send feedback
         </CardTitle>
         <CardDescription>
-          Ideas, praise or a feature you wish Abqi had — it all goes straight to
-          the product team.
+          Ideas, praise or a feature you wish Abqi had. This opens a
+          pre-filled email to help@abqi.et.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -180,7 +200,7 @@ export function FeedbackForm() {
               )}
             />
             <Button type='submit' className='w-full sm:w-auto'>
-              Send feedback
+              Email this feedback
             </Button>
           </form>
         </Form>

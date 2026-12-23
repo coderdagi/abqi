@@ -61,7 +61,7 @@ const paymentQueue = [
 ]
 
 const approvals = [
-  ['Abel Tesfaye', 'Mathematics · exam passed · ID verified'],
+  ['Abel Tesfaye', 'Mathematics · sample approval row'],
   ['Ruth Kebede', 'English · exam scheduled · 18 Dec'],
 ]
 
@@ -297,8 +297,8 @@ export function AdminDashboard({ name }: { name: string }) {
 
           <NoteCard tint='mint' icon={ShieldCheck} title='Operations note'>
             Payment confirmation, teacher approval and ride payouts are reviewed
-            by the Abqi team. Report anything that looks wrong so it can be
-            handled the same day.
+            by the Abqi team. Report anything that looks wrong by emailing
+            help@abqi.et.
           </NoteCard>
         </div>
       </div>

@@ -123,11 +123,10 @@ export const am: Record<string, string> = {
   'landing.teach': 'በአብቂ አስተምር',
   'landing.hero_1': 'ማንኛውንም ነገር ተማር፣ ከ',
   'landing.hero_2': 'ሚያምኑት ሰው ጋር።',
-  'landing.hero_sub':
-    'የትምህርት ክፍሎችና ተግባራዊ ክህሎቶች — በአዲስ አበባ በመስመር ወይም በአካል፣ በተፈተኑ፣ በተመዘኑና በእውነተኛ ቤተሰቦች በተገመገሙ መምህራን ጋር።',
-  'landing.rating_families': 'በአዲስ አበባ 120+ ቤተሰቦች',
-  'landing.trust_id': 'መታወቂያና ፈተና የተረጋገጠ',
-  'landing.trust_receipt': 'ደረሰኞች በእጅ ይመረመራሉ',
+  'landing.hero_sub': 'የትምህርት ርዕሰ ጉዳዮችና ተግባራዊ ክህሎቶች — በመስመር ላይ ወይም በአዲስ አበባ በአካል። Abqi በሙከራ ደረጃ ላይ ነው፤ ከመያዝዎ በፊት የእያንዳንዱን አስተማሪ የማረጋገጫ ሁኔታ ይመልከቱ።',
+  'landing.rating_families': 'ሙከራው አሁን በአዲስ አበባ ተከፍቷል',
+  'landing.trust_id': 'የማረጋገጫ ሁኔታ በእያንዳንዱ መገለጫ ላይ',
+  'landing.trust_receipt': 'ክፍያዎች በአስተዳዳሪ ይገመገማሉ',
   'landing.trust_choice': 'በየትምህርቱ እርስዎ ይመርጣሉ',
   'landing.not_sure': 'ማንን መምረጥ እንዳለብዎ እርግጠኛ አይደሉም?',
   'landing.post_request': 'የሚፈልጉትን ይጻፉ',
@@ -176,8 +175,7 @@ export const am: Record<string, string> = {
   'messages.ops_readonly': 'የድጋፍ እይታ — ማንበብ ብቻ',
   'help.eyebrow': 'የእገዛ ማዕከል',
   'help.title': 'እንዴት እንርዳዎት?',
-  'help.sub':
-    'ከታች ያሉትን መልሶች ይፈልጉ ወይም ለአብቂ ቡድን መልእክት ይላኩ — የደህንነት ሪፖርቶች በዚያው ቀን ይመለሳሉ።',
+  'help.sub': 'ከዚህ በታች መልሶችን ይፈልጉ ወይም help@abqi.et ኢሜይል ይላኩ።',
   'help.peer_students_title': 'ተማሪዎች ተማሪዎችን መርዳት',
   'help.peer_students_desc':
     'ስለ አንድ አስቸጋሪ ርዕስ ሌላ ተማሪን ይጠይቁ፣ የጥናት ጓደኛ ያግኙ ወይም የሰራውን ምክር ያንብቡ።',
@@ -219,8 +217,7 @@ export const am: Record<string, string> = {
     'ስልክ ቁጥርዎን፣ አድራሻዎን፣ የትምህርት ቤትዎን ስም ወይም ፎቶዎን አትለጥፉ።',
   'support.rules.students.2': 'ከ18 ዓመት በታች ያሉ ተማሪዎች ከወላጅ ጋር በተያያዘ አካውንት ይረዱ።',
   'support.rules.students.3': 'የመገናኛ መረጃ በመልዕክቶች ውስጥ ብቻ ይቆያል፣ በሰሌዳው ላይ አይደለም።',
-  'support.rules.students.4':
-    'የተሳሳተ የሚመስል ነገር ሪፖርት ያድርጉ — ቡድናችን በዚያው ቀን ይመለከታል።',
+  'support.rules.students.4': 'የተሳሳተ የሚመስል ነገር help@abqi.et ኢሜይል በመላክ ሪፖርት ያድርጉ።',
   'support.rules.teachers.1': 'የሽፋን ጥያቄዎች ቀን፣ አካባቢና የትምህርት እቅድ ማካተት አለባቸው።',
   'support.rules.teachers.2': 'የተማሪን ክፍያ ከመድረኩ ውጭ አያድርጉ — የቀጠሮ ሂደቱን ይጠቀሙ።',
   'support.rules.teachers.3': 'ለአዲስ መምህራን በመጀመሪያዎቹ 90 ቀናት አማካሪነት ነጻ ነው።',
@@ -329,7 +326,7 @@ export const am: Record<string, string> = {
   'support.flagged_count': '{count} በዚህ ክፍል ምልክት ተደርጎባቸዋል',
   'support.new_post': 'አዲስ ልጥፍ',
   'support.post': 'ለጥፍ',
-  'support.need_teacher': 'የተረጋገጠ መምህር ይፈልጋሉ? የትምህርት ጥያቄ ይለጥፉ፤ መምህራን ይቀርቡልዎ።',
+  'support.need_teacher': 'አስተማሪ ይፈልጋሉ? የመማር ጥያቄ ይለጥፉ።',
   'support.need_learner': 'ተማሪ ይፈልጋሉ? የተማሪ ጥያቄዎችን ከፍተው ይቅረቡ።',
   'support.rules_title': 'ይህ ክፍል እንዴት ደህንነቱ ይጠበቃል',
   'support.open_thread': 'ውይይት ክፈት',
@@ -358,10 +355,9 @@ export const am: Record<string, string> = {
   'auth.layout_badge': 'በኢትዮጵያ የግል ትምህርት',
   'auth.layout_title_1': 'ተጫወት። ተወዳደር።',
   'auth.layout_title_2': 'አብረን እደግ።',
-  'auth.layout_sub':
-    'የተረጋገጡ መምህራን፣ የተመረመሩ ክፍያዎችና ከየትምህርቱ በኋላ የሚታይ እድገት — በአዲስ አበባ በመስመር ወይም በአካል።',
+  'auth.layout_sub': 'የማረጋገጫ ሁኔታ በእያንዳንዱ መገለጫ ላይ የሚታይ አስተማሪዎች፣ በአስተዳዳሪ የሚገመገሙ ክፍያዎች።',
   'auth.quote': 'ልጄ በመጨረሻ ሒሳብን ትወዳለች።',
-  'auth.quote_by': 'ሰላም · የሃና እናት',
+  'auth.quote_by': 'የናሙና ጥቅስ',
   'support.your_reply': 'የእርስዎ መልስ',
   'support.posted_toast': 'ተለጥፏል — ክበብዎ አሁን ያየዋል',
   'support.err_title': 'ግልጽ አርዕስት ይስጡ።',
@@ -494,17 +490,16 @@ export const am: Record<string, string> = {
   'help.contact_desc': 'መልሶች በአንድ የሥራ ቀን ውስጥ ይመጣሉ፣ ከእሁድ እስከ ሐሙስ።',
   'help.phone_title': 'የስልክ ድጋፍ · እሁድ–ሐሙስ',
   'help.phone_hours': 'ከ9:00 ጠዋት – 6:00 ማታ (የአዲስ አበባ ሰዓት)',
-  'help.safety_note': 'የደህንነት ሪፖርቶች ከሰዓቱ ውጪም ቢሆን በዚያው ቀን ይስተናገዳሉ።',
+  'help.safety_note': 'ለደህንነት ስጋት help@abqi.et ኢሜይል ይላኩ። ሕፃን በአፋጣኝ አደጋ ላይ ከሆነ መጀመሪያ የአካባቢ አደጋ አገልግሎትን ያግኙ።',
   'help.location': 'አዲስ አበባ · 6 የገጽታ ቋንቋዎች',
   'landing.sec_subjects_eyebrow': 'ትምህርቶችና ክህሎቶች',
   'landing.sec_subjects_title': 'ሃያ ትምህርቶች፣ አንድ አጭር ዝርዝር።',
   'landing.sec_subjects_desc':
     'ትምህርታዊ ትምህርቶች፣ ክህሎቶች፣ የትርፍ ጊዜ ፍላጎቶች፣ ተነሳሽነት፣ ሳይኮሎጂና የግል እድገት — ትምህርት ይምረጡ እና በዚህ ሳምንት ነጻ ያለውን ይመልከቱ።',
   'landing.sec_subjects_cta': 'ሁሉንም መምህራን ያስሱ',
-  'landing.sec_teachers_eyebrow': 'የተረጋገጡ መምህራን',
-  'landing.sec_teachers_title': 'እውነተኛ መምህራን፣ ከእውነተኛ ግምገማ ጋር።',
-  'landing.sec_teachers_desc':
-    'እያንዳንዱ ካርድ ትምህርቱን፣ አካባቢውን፣ ዓይነቱንና የአንድ ትምህርት ዋጋ ያሳያል — የተደበቀ ክፍያ የለም፣ የተቆለፈ የመገኛ መረጃም የለም።',
+  'landing.sec_teachers_eyebrow': 'የአስተማሪ መገለጫዎች · ናሙናዎች',
+  'landing.sec_teachers_title': 'የናሙና መገለጫዎች — እውነተኛው ዝርዝር ከገቡ በኋላ።',
+  'landing.sec_teachers_desc': 'እነዚህ ካርዶች ናሙናዎች ናቸው፣ እውነተኛ አስተማሪዎች፣ ደረጃዎች ወይም ዋጋዎች አይደሉም። እውነተኛውን ዝርዝር ለማየት ይግቡ።',
   'landing.sec_teachers_cta': 'ሁሉንም መምህራን ይመልከቱ',
   'landing.sec_how_eyebrow': 'እንዴት እንደሚሰራ',
   'landing.sec_how_title': 'ከመጀመሪያ ፍለጋ እስከ ተጠናከረ እድገት የተብራራ መንገድ።',
@@ -512,12 +507,10 @@ export const am: Record<string, string> = {
     'ሦስት እርምጃዎች፣ እያንዳንዱ መድረኩ ለእርስዎ የሚያስፈጽመው ደንብ አለው — ማንም እየጠበቀ ወይም እየገመተ አይቀርም።',
   'landing.sec_needs_eyebrow': 'የተማሪዎች ፍላጎት',
   'landing.sec_needs_title': 'ተስማሚውን መምህር አላገኙም? ይጠይቁ።',
-  'landing.sec_needs_desc':
-    'የሚማሩትን ይንገሩ — “የድምፅ መምህር”፣ “የ11ኛ ክፍል መካኒክስ”፣ “ለ10 ዓመት ልጅ ጊታር”። የተረጋገጡ መምህራን ዋጋ፣ የመጀመሪያ ሰዓትና እቅዳቸውን ይልካሉ። አቀራረባቸውን አወዳድረው ይምረጡ።',
+  'landing.sec_needs_desc': 'ምን መማር እንደሚፈልጉ ይንገሩ። የሚያስተምሩ አስተማሪዎች ዋጋና እቅድ ሊልኩ ይችላሉ። ከመያዝዎ በፊት የማረጋገጫ ሁኔታን ይመልከቱ።',
   'landing.sec_needs_cta': 'የሚማሩትን ይለጥፉ',
   'landing.sec_needs_cta2': 'በምትኩ መምህራንን ያስሱ',
-  'landing.sec_needs_note':
-    'መለጠፍ ነጻ ነው · አብዛኞቹ ተማሪዎች በ24 ሰዓት ውስጥ የመጀመሪያ ጥያቄ ያገኛሉ።',
+  'landing.sec_needs_note': 'መለጠፍ ነጻ ነው · ምላሾች ከአስተማሪዎች ይመጣሉ፣ የተመሰሉ አይደሉም።',
   'landing.sec_workspace_eyebrow': 'አንድ የሥራ ቦታ',
   'landing.sec_workspace_title': 'ከትምህርቱ በኋላ ያለው ሁሉ በአንድ ቦታ።',
   'landing.sec_workspace_desc':
@@ -526,11 +519,11 @@ export const am: Record<string, string> = {
   'landing.sec_roles_title': 'አራት ዳሽቦርዶች፣ አንድ መድረክ።',
   'landing.sec_roles_desc':
     'ተማሪዎች፣ ወላጆች፣ መምህራንና የኦፕሬሽን ቡድን የሚፈልጉትን ገጽ ያገኛሉ — የሌላውን ፈጽሞ አያዩም።',
-  'landing.sec_voices_eyebrow': 'ቤተሰቦችና አሰልጣኞች',
-  'landing.sec_voices_title': 'ከመጀመሪያው ወር በኋላ ሰዎች ምን ይላሉ።',
+  'landing.sec_voices_eyebrow': 'የናሙና ታሪኮች',
+  'landing.sec_voices_title': 'Abqi እንዴት ለመርዳት እንደተዘጋጀ።',
   'landing.sec_safety_eyebrow': 'ደህንነት በመጀመሪያ',
   'landing.sec_safety_title': 'ለሁሉም ዕድሜ ተማሪዎች — እና ከኋላቸው ላሉ ወላጆች የተሰራ።',
-  'landing.sec_safety_desc': 'መድረኩ ከየትምህርቱ በፊት፣ በወቅቱና በኋላ የሚያስፈጽማቸው አምስት ደንቦች።',
+  'landing.sec_safety_desc': 'ከእያንዳንዱ ትምህርት በፊት፣ ጊዜና በኋላ ሁሉም እንዲከተላቸው የምንጠይቃቸው አምስት ደንቦች።',
   'landing.sec_faq_eyebrow': 'ጥሩ ጥያቄዎች',
   'landing.sec_faq_title': 'ቤተሰቦች ከመጀመሪያው ትምህርት በፊት የሚጠይቋቸው።',
   'landing.sec_faq_cta': 'የእርዳታ ማዕከል',
@@ -540,15 +533,14 @@ export const am: Record<string, string> = {
   'landing.per_lesson_price': '{price} ብር / ትምህርት',
   'landing.reviews_count': '{count} ግምገማዎች',
   'landing.join_class': 'ይቀላቀሉ',
-  'landing.stat.rating': 'አማካይ የትምህርት ደረጃ',
-  'landing.stat.teachers': 'የተረጋገጡ መምህራን',
-  'landing.stat.receipt': 'የደረሰኝ ማረጋገጫ ጊዜ',
-  'landing.stat.reply': 'የመምህር መልስ ጊዜ',
-  'landing.proof.1_title': 'የተፈተኑ መምህራን',
-  'landing.proof.1_copy':
-    'እያንዳንዱ መምህር ከመጀመሪያ ቦታ ማስያዙ በፊት የመታወቂያ ምርመራና የትምህርት ፈተና ያልፋል።',
+  'landing.stat.rating': 'አሁን በአዲስ አበባ እየተመዘገቡ',
+  'landing.stat.teachers': 'አስተማሪዎች እየተቀላቀሉ',
+  'landing.stat.receipt': 'የክፍያ ምርመራ ግብ',
+  'landing.stat.reply': 'የአስተማሪ ምላሽ ግብ',
+  'landing.proof.1_title': 'ማረጋገጫ፣ በግልጽ ይታያል',
+  'landing.proof.1_copy': 'እያንዳንዱ መገለጫ የማረጋገጫ ሁኔታውን ያሳያል። የVerified ምልክት የሌላቸው አስተማሪዎች ምርመራውን ገና አላጠናቀቁም።',
   'landing.proof.2_title': 'ክፍያዎች በእጅ ይመረመራሉ',
-  'landing.proof.2_copy': 'ያስተላልፉ፣ ደረሰኙን ይጫኑ፤ አስተዳዳሪው ከሂሳብ መግለጫው ጋር ያወዳድረዋል።',
+  'landing.proof.2_copy': 'ያስተላልፉ፣ የማጣቀሻ ቁጥርዎን ያስቀምጡ፣ አስተዳዳሪው ከሂሳብ መግለጫው ጋር ያነጻጽራል።',
   'landing.proof.3_title': 'የሚታይ እድገት',
   'landing.proof.3_copy':
     'ከየትምህርቱ በኋላ ክትትል፣ ማስታወሻ፣ የቤት ስራና ደረጃዎች በመገለጫው ላይ ይታያሉ።',
@@ -556,8 +548,7 @@ export const am: Record<string, string> = {
   'landing.step.1_copy':
     'በትምህርት፣ በአካባቢ፣ በመስመር ወይም በአካልና በዋጋ እያጣሩ ትክክለኛው እስኪመጣ ይፈልጉ።',
   'landing.step.2_title': 'ያስይዙና ይክፈሉ',
-  'landing.step.2_copy':
-    'መምህሩ በ24 ሰዓት ውስጥ ይመልሳል። በ24 ሰዓት ውስጥ ይክፈሉ — ደረሰኙ በ12 ሰዓት ውስጥ ይመረመራል።',
+  'landing.step.2_copy': 'አስተማሪው ከተቀበለ በኋላ ብቻ ይክፈሉ፣ ከዚያ የማጣቀሻ ቁጥርዎን ያስቀምጡ።',
   'landing.step.3_title': 'በደህንነት ይማሩ',
   'landing.step.3_copy':
     'የክፍሉ አገናኝ ከማረጋገጫ በኋላ ይታያል። ከየትምህርቱ በኋላ ማስታወሻና የሉህ ስራ ይመጣል።',
@@ -570,11 +561,9 @@ export const am: Record<string, string> = {
   'landing.role.teachers_copy':
     'ጥያቄዎች፣ ሳምንታዊ መርሃ ግብር፣ ቁሳቁሶች፣ ገቢና ክፍያዎች በአንድ ዳሽቦርድ።',
   'landing.role.ops': 'ኦፕሬሽን',
-  'landing.role.ops_copy':
-    'የመምህራን ማረጋገጫ፣ የደረሰኝ ምርመራ፣ የጉዞ ጥያቄዎች፣ ሪፖርቶችና የክትትል መዝገብ።',
+  'landing.role.ops_copy': 'ለAbqi ቡድን የክፍያ፣ ሪፖርትና ሥራ ማያ ገጾች።',
   'landing.safety.1_title': 'የወላጅ ፈቃድ ለልጆች',
-  'landing.safety.1_copy':
-    'ወላጅ አካውንቱንና ከ18 ዓመት በታች ላሉ ተማሪዎች እያንዳንዱን ቦታ ማስያዝ ያጸድቃል።',
+  'landing.safety.1_copy': 'ወላጅ ወይም አሳዳጊ ለ18 ዓመት በታች ተማሪዎች ሂሳቡንና ቦታ ማስያዝን ማጽደቅ አለበት።',
   'landing.safety.2_title': 'አዋቂ በአቅራቢያ',
   'landing.safety.2_copy': 'ለልጆች በአካል በሚሰጡ ትምህርቶች አንድ አዋቂ በቤቱ ወይም በአቅራቢያ ይቆያል።',
   'landing.safety.3_title': 'ያለ ፈቃድ ቀረጻ የለም',
@@ -602,8 +591,7 @@ export const am: Record<string, string> = {
   'landing.footer.report': 'ችግር ያሳውቁ',
   'landing.terms': 'ውሎች',
   'landing.privacy': 'ግላዊነት',
-  'landing.brand_line':
-    'ትምህርትና ስልጠና በኢትዮጵያ — የተረጋገጡ መምህራን፣ የተመረመሩ ክፍያዎች፣ የሚታይ እድገት።',
+  'landing.brand_line': 'በኢትዮጵያ ትምህርትና ሥልጠና — የማረጋገጫ ሁኔታ በእያንዳንዱ መገለጫ፣ ክፍያዎች በአስተዳዳሪ ይገመገማሉ።',
   'landing.subjects_math': 'ሒሳብ',
   'landing.subjects_physics': 'ፊዚክስ',
   'landing.subjects_chemistry': 'ኬሚስትሪ',
@@ -640,7 +628,7 @@ export const am: Record<string, string> = {
   'landing.subjects_homework': 'የቤት ስራ እርዳታ',
   'landing.subjects_psychology': 'ሳይኮሎጂ',
   'landing.subjects_exam': 'የፈተና ዝግጅት',
-  'landing.trust_parents': 'ወላጆች ሁሉንም የክፍል አገናኞች ያገኛሉ',
+  'landing.trust_parents': 'ወላጆች በመረጃ ውስጥ ይቆያሉ',
   'landing.preview.title1': 'የድምፅ ትምህርቶች በመድረክ ላይ ለሚደናገር ጀማሪ',
   'landing.preview.title2': 'የ10ኛ ክፍል ትሪጎኖሜትሪ ከፈተና በፊት',
   'landing.preview.title3': 'ለ10 ዓመት ልጅ ጊታር — የመጀመሪያ ቾርዶች',
@@ -664,26 +652,23 @@ export const am: Record<string, string> = {
   'landing.preview.today': 'ዛሬ',
   'landing.subjects_vocal': 'ድምፅና ዘፈን',
   'landing.cta_eyebrow': 'በዚህ ሳምንት ይጀምሩ',
-  'landing.trust_id_badge': 'ማንነት ተረጋግጧል',
+  'landing.trust_id_badge': 'የናሙና መገለጫ',
   'landing.preview.friday': 'ዓርብ',
   'landing.faq1_q': 'አብቂ ለማሰስ ነፃ ነው?',
   'landing.faq1_a':
     'አዎ። መፈለግ፣ መምህራንን ማነጻጸርና ግምገማዎችን ማንበብ ነፃ ነው። የሚከፍሉት ለሚያስይዙት ትምህርት ብቻ ነው፣ በመምህሩ ካርድ ላይ በሚታየው ዋጋ።',
   'landing.faq2_q': 'የክፍያ ማረጋገጫው እንዴት ይሰራል?',
-  'landing.faq2_a':
-    'በቴሌብር ወይም በCBE ብር ይክፈሉ፣ የደረሰኙን ቁጥር ይስቀሉ፤ አስተዳዳሪው በ12 ሰዓት ውስጥ ከሂሳብ መግለጫው ጋር ያመሳክረዋል። ስክሪንሾት ብቻውን እንደ ማስረጃ በፍጹም አይቀበልም።',
+  'landing.faq2_a': 'በቦታ ማስያዝዎ ላይ ወደሚታየው ሂሳብ ይክፈሉ፣ ስሙን ያረጋግጡ፣ የማጣቀሻ ቁጥሩን ያስቀምጡ። አስተዳዳሪው ከመግለጫው ጋር ያነጻጽራል።',
   'landing.faq3_q': 'ትምህርቶቹ በመስመር፣ በአካል ወይስ ሁለቱም?',
   'landing.faq3_a':
     'ሁለቱም። እያንዳንዱ የመምህር ካርድ ቅርጹን ያሳያል። በመስመር ትምህርቶች በZoom ወይም Meet ከክፍል አገናኙ ይካሄዳሉ፤ በአካል ትምህርቶች የተስማሙበትን አካባቢ በአዲስ አበባ ያሳያሉ።',
   'landing.faq4_q': 'መምህሩን መምረጥ ካላወቅሁስ?',
-  'landing.faq4_a':
-    'በምትኩ የመማሪያ ጥያቄ ይለጥፉ፦ ማወቅ የሚፈልጉትን ይጻፉ — “የድምፅ መምህር”፣ “የ11ኛ ክፍል መካኒክስ”፣ “ለ10 ዓመት ልጄ ጊታር” — የሚያስተምሩት የተረጋገጡ መምህራን በዋጋ፣ በመጀመሪያ ጊዜና በእቅዳቸው ወደ እርስዎ ይመጣሉ። አቀራረቦቹን አመሳክረው አንዱን ይቀበሉ። ማለጥ ነፃ ነው፤ አብዛኞቹ ተማሪዎች በ24 ሰዓት ውስጥ የመጀመሪያ አቀራረብ ያገኛሉ።',
+  'landing.faq4_a': 'የመማር ጥያቄ ይለጥፉ፤ የሚያስተምሩ አስተማሪዎች ዋጋና እቅድ ሊልኩ ይችላሉ። ያወዳድሩ፣ የማረጋገጫ ሁኔታን ይመልከቱ፣ አንዱን ይቀበሉ። መለጠፍ ነጻ ነው።',
   'landing.faq5_q': 'መምህሩ እምቢ ቢልስ?',
   'landing.faq5_a':
     'ወዲያውኑ ይነገርዎታል፤ ከአጭር ዝርዝርዎ ሌላ መምህር መምረጥ ይችላሉ። ላልተቀበለው ጥያቄ ክፍያ አይወሰድም።',
   'landing.faq6_q': 'መምህራን እንዴት ይረጋገጣሉ?',
-  'landing.faq6_a':
-    'እያንዳንዱ አመልካች የመታወቂያ ምርመራና የትምህርት ዓይነት ፈተና በ70% ማለፊያ ውጤት ያልፋል። በካርዱ ላይ ያለው ባጅ ሁለቱም ምርመራዎች መጠናቀቃቸውን ያመለክታል።',
+  'landing.faq6_a': 'ማረጋገጫ እየተዘረጋ ነው። የVerified ምልክት ያላቸው ብቻ ምርመራውን አጠናቅቀዋል። ከመያዝዎ በፊት ሁልጊዜ ምልክቱን ይመልከቱ።',
   'landing.faq7_q': 'ተመላሽ ገንዘብ ማግኘት እችላለሁ?',
   'landing.faq7_a':
     'አዎ — ትምህርት ከመጀመሩ በፊት ከተሰረዘ ወይም መምህሩ ካልተገኘ፣ ተመላሹ ወደ ዋናው የክፍያ መንገድ ተመልሶ በክፍያ ገጽዎ ይከታተላል።',
