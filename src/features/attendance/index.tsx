@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { demoOnlyAction } from '@/lib/mutate'
 import {
   CheckCircle2,
   Clock,
@@ -120,8 +121,8 @@ export function AttendancePage() {
       }
       saved++
     }
-    toast.success(
-      `Attendance saved for ${saved} student${saved !== 1 ? 's' : ''} (preview)`
+    demoOnlyAction(
+      `Attendance saved for ${saved} student${saved !== 1 ? 's' : ''}`
     )
   }
 
@@ -191,7 +192,7 @@ export function AttendancePage() {
           <HistoryTab students={students} records={records} stats={stats} />
         )}
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          Demo sample data — not your real figures yet
         </p>
       </main>
     </>

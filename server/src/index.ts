@@ -3,6 +3,7 @@ import path from 'node:path'
 import cors from 'cors'
 import express from 'express'
 import { requireAuth } from './auth'
+import { isOriginAllowed } from './security'
 import { config } from './config'
 import { initDb } from './db'
 import { seedIfEmpty } from './seed'
@@ -26,17 +27,39 @@ async function main() {
   // 1. Connect (AletCloud Postgres via DATABASE_URL, else embedded PGlite)
   //    + ensure schema + seed demo data on first run.
   const db = await initDb()
-  await seedIfEmpty(db)
-  await ensureFeatureSamples(db)
+  // Demo seed/sample data must never land in a production-mode database.
+  if (!config.isProduction) {
+    await seedIfEmpty(db)
+    await ensureFeatureSamples(db)
+  }
 
   const app = express()
-  app.use(cors({ origin: true, credentials: true }))
-  // Document uploads arrive as base64 JSON (15 MB file ≈ 20 MB payload).
-  app.use(express.json({ limit: '22mb' }))
+  app.disable('x-powered-by')
+  // Credentialed CORS only for explicitly allowlisted origins
+  // (CORS_ORIGINS); arbitrary Origin reflection is removed.
+  app.use(
+    cors({
+      credentials: true,
+      origin(origin, callback) {
+        callback(null, isOriginAllowed(origin, config.corsOrigins))
+      },
+    }),
+  )
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN')
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+    next()
+  })
+  // Document uploads arrive as base64 JSON (15 MB file ≈ 20 MB payload);
+  // only that router gets the large body limit.
+  app.use('/api/documents', express.json({ limit: '22mb' }))
+  app.use(express.json({ limit: '1mb' }))
 
   // 2. API
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, db: db.engine, time: new Date().toISOString() })
+    // Do not disclose the DB engine/topology to unauthenticated callers.
+    res.json({ ok: true, time: new Date().toISOString() })
   })
   app.use('/api/auth', authRoutes)
   // Public: health (above), login, and the teacher directory. Everything

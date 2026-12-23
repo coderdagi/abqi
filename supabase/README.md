@@ -1,6 +1,6 @@
 # Supabase migrations — Abqi
 
-## Status: Phase 2 migrations are NOT applied to production
+## Status: Phase 2, 3 and 4 migrations are NOT applied to production
 
 The `20261222*` migrations (reviews, live rooms) were applied live when
 they were written. The `20261223120000`–`20261223120200` migrations
@@ -26,6 +26,23 @@ repeat on production during a quiet window:
 3. `20261223120200_live_rooms_reviews_hardening.sql` — broadcast creation
    restricted to teachers/staff, live-room freeze trigger, reviewer-name
    stamping.
+4. `20261223130000_self_booking_consent.sql` (Phase 3 / PR B) — nullable
+   `bookings.child_id` for adult self-booking, `booking_for` + consent
+   columns, profile consent/age columns populated at sign-up. Until
+   applied, the client uses the pre-Phase-3 insert shape and self-bookings
+   are rejected by the database (surfaced honestly in the UI).
+
+5. `20261223140000_availability_category_duration.sql` (Phase 4 / PR C) —
+   `teachers.category` (tutoring/training), `teacher_availability` +
+   exceptions (public read, owner write), booking start/end/duration,
+   server-side duration pricing, `bookings_no_overlap` exclusion
+   constraint (btree_gist) with guard-trigger overlap backstop. Until
+   applied, the client shows no slots (free-text request), category
+   defaults to tutoring, and price is the flat 60-minute rate.
+6. `20261223140100_notifications.sql` (Phase 4 / PR C) — `notifications`
+   table + RLS (read own, mark read; no client inserts) and triggers on
+   booking/payment-receipt/safety-report events. Until applied, the UI
+   shows an honest "notifications are not available yet" state.
 
 Each file is idempotent/guarded where feasible (`create table if not
 exists`, `add column if not exists`, `drop policy if exists` before

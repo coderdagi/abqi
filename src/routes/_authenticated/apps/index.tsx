@@ -1,5 +1,6 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+import { DemoRouteBanner } from '@/components/live-data-notice'
 import { Apps } from '@/features/apps'
 
 const appsSearchSchema = z.object({
@@ -13,5 +14,10 @@ const appsSearchSchema = z.object({
 
 export const Route = createFileRoute('/_authenticated/apps/')({
   validateSearch: appsSearchSchema,
-  component: Apps,
+  component: () => (
+    <>
+      <DemoRouteBanner />
+      <Apps />
+    </>
+  ),
 })

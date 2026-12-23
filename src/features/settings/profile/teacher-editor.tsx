@@ -24,7 +24,15 @@ import {
   fetchOwnTeacherRow,
   saveOwnTeacherProfile,
   type Teacher,
+  type TeacherCategory,
 } from '@/lib/teachers'
+import {
+  fetchTeacherAvailability,
+  saveOwnAvailability,
+  type AvailabilityWindow,
+} from '@/lib/availability'
+import { useI18n } from '@/lib/i18n'
+import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -123,10 +131,27 @@ function TeacherEditorForm({
     cvUrl: ownTeacher?.cvUrl ?? '',
     introVideoUrl: ownTeacher?.introVideoUrl ?? '',
     freeTimes: ownTeacher?.freeTimes ?? [],
+    category: (ownTeacher?.category ?? 'tutoring') as TeacherCategory,
     urls: asStringArray(profile.urls),
   }
 
+  const { t } = useI18n()
   const [form, setForm] = useState(initial)
+  const [windows, setWindows] = useState<AvailabilityWindow[]>([])
+  const [availabilityUnavailable, setAvailabilityUnavailable] =
+    useState(false)
+  useEffect(() => {
+    if (!ownTeacher) return
+    let cancelled = false
+    fetchTeacherAvailability(ownTeacher.id).then((result) => {
+      if (cancelled) return
+      setWindows(result.windows)
+      setAvailabilityUnavailable(result.status === 'unavailable')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [ownTeacher])
   const [tab, setTab] = useState('basics')
   const [error, setError] = useState('')
   const { saving, save } = useSaver(email, onSaved)
@@ -243,11 +268,26 @@ function TeacherEditorForm({
       certifications: form.certifications.trim(),
       cvUrl: form.cvUrl.trim(),
       introVideoUrl: form.introVideoUrl.trim(),
+      category: form.category,
     })
     if (directoryError) {
       setError(directoryError)
       toast.error(directoryError)
       return
+    }
+
+    // Structured weekly windows (Phase 4). If the migration is not applied
+    // yet, say so honestly instead of pretending slots were saved.
+    const validWindows = windows.filter(
+      (window) => window.endTime > window.startTime
+    )
+    const availabilityResult = await saveOwnAvailability(validWindows)
+    if (availabilityResult.unavailable) {
+      toast.info(
+        'Availability slots are not available yet — your profile was saved, but weekly windows will only take effect once the Phase 4 database update is applied.'
+      )
+    } else if (availabilityResult.error) {
+      toast.error(availabilityResult.error)
     }
 
     await save(
@@ -389,6 +429,36 @@ function TeacherEditorForm({
               title='Subjects & grade levels'
               description='Pick everything you can teach. Add custom subjects if yours is not listed.'
             >
+              <div className='space-y-1.5'>
+                <p className='text-sm font-medium'>
+                  {t('phase4.category_all')}
+                </p>
+                <div className='flex gap-2'>
+                  {(
+                    [
+                      ['tutoring', t('phase4.category_tutoring')],
+                      ['training', t('phase4.category_training')],
+                    ] as [TeacherCategory, string][]
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type='button'
+                      aria-pressed={form.category === value}
+                      onClick={() => update('category', value)}
+                      className={
+                        form.category === value
+                          ? 'min-h-11 flex-1 rounded-xl border border-primary bg-primary/10 px-3 py-2 text-sm text-primary'
+                          : 'min-h-11 flex-1 rounded-xl border border-border px-3 py-2 text-sm text-muted-foreground'
+                      }
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <p className='text-xs text-muted-foreground'>
+                  {t('phase4.trainee_note')}
+                </p>
+              </div>
               <div className='space-y-1.5'>
                 <p className='text-sm font-medium'>Subjects</p>
                 <ChipPicker
@@ -580,9 +650,106 @@ function TeacherEditorForm({
                 addLabel='Add time slot'
               />
               <p className='text-xs text-muted-foreground'>
-                Bookings are confirmed against these slots. Empty rows are
-                ignored when saving.
+                Free-text times are shown on your profile. Learners can
+                request these times; a lesson is only confirmed once you
+                accept it. Empty rows are ignored when saving.
               </p>
+              <div className='space-y-2 border-t pt-3'>
+                <p className='text-sm font-medium'>
+                  {t('phase4.pick_slot')} — weekly windows
+                </p>
+                {availabilityUnavailable && (
+                  <p className='text-xs text-muted-foreground' role='status'>
+                    Structured availability is not switched on yet. You can
+                    prepare windows here; they will take effect once the
+                    Phase 4 database update is applied.
+                  </p>
+                )}
+                {windows.map((window, index) => (
+                  <div
+                    key={index}
+                    className='flex flex-wrap items-center gap-2'
+                  >
+                    <select
+                      aria-label='Weekday'
+                      className='min-h-11 rounded-xl border border-border bg-background px-2 text-sm'
+                      value={window.weekday}
+                      onChange={(event) =>
+                        setWindows((current) =>
+                          current.map((item, i) =>
+                            i === index
+                              ? { ...item, weekday: Number(event.target.value) }
+                              : item
+                          )
+                        )
+                      }
+                    >
+                      {DAY_OPTIONS.map((day, dayIndex) => (
+                        <option key={day} value={(dayIndex + 1) % 7}>
+                          {day}
+                        </option>
+                      ))}
+                    </select>
+                    <Input
+                      type='time'
+                      aria-label={t('phase4.start')}
+                      className='w-32'
+                      value={window.startTime}
+                      onChange={(event) =>
+                        setWindows((current) =>
+                          current.map((item, i) =>
+                            i === index
+                              ? { ...item, startTime: event.target.value }
+                              : item
+                          )
+                        )
+                      }
+                    />
+                    <Input
+                      type='time'
+                      aria-label={t('phase4.end')}
+                      className='w-32'
+                      value={window.endTime}
+                      onChange={(event) =>
+                        setWindows((current) =>
+                          current.map((item, i) =>
+                            i === index
+                              ? { ...item, endTime: event.target.value }
+                              : item
+                          )
+                        )
+                      }
+                    />
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='min-h-11'
+                      onClick={() =>
+                        setWindows((current) =>
+                          current.filter((_, i) => i !== index)
+                        )
+                      }
+                    >
+                      {t('common.clear')}
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  className='min-h-11'
+                  onClick={() =>
+                    setWindows((current) => [
+                      ...current,
+                      { weekday: 6, startTime: '09:00', endTime: '12:00' },
+                    ])
+                  }
+                >
+                  Add weekly window
+                </Button>
+              </div>
             </SectionCard>
           </TabsContent>
         </Tabs>

@@ -49,6 +49,14 @@ describe('SignUpForm', () => {
   let confirmPasswordInput: Locator
   let submitButton: Locator
 
+
+  async function acceptConsent() {
+    await userEvent.click(screen.getByLabelText(/I am 18 or older/i))
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: /I accept the/i })
+    )
+  }
+
   beforeEach(async () => {
     vi.clearAllMocks()
     signUpMock.mockResolvedValue({
@@ -120,6 +128,7 @@ describe('SignUpForm', () => {
     await userEvent.fill(emailInput, 'new@abqi.com')
     await userEvent.fill(passwordInput, '1234567')
     await userEvent.fill(confirmPasswordInput, '1234567')
+    await acceptConsent()
 
     await userEvent.click(submitButton)
     await expect.element(submitButton).toBeDisabled()
@@ -133,13 +142,21 @@ describe('SignUpForm', () => {
     await userEvent.fill(emailInput, 'new@abqi.com')
     await userEvent.fill(passwordInput, '1234567')
     await userEvent.fill(confirmPasswordInput, '1234567')
+    await acceptConsent()
 
     await userEvent.click(submitButton)
 
     expect(signUpMock).toHaveBeenCalledWith({
       email: 'new@abqi.com',
       password: '1234567',
-      options: { data: { name: 'Hana Mekonnen', role: 'learner' } },
+      options: {
+        data: expect.objectContaining({
+          name: 'Hana Mekonnen',
+          role: 'learner',
+          age_declared_18_plus: true,
+          terms_version: expect.any(String),
+        }),
+      },
     })
 
     await vi.waitFor(() => expect(setUserMock).toHaveBeenCalledOnce())
@@ -176,6 +193,7 @@ describe('SignUpForm', () => {
     await userEvent.fill(emailInput, 'new@abqi.com')
     await userEvent.fill(passwordInput, '1234567')
     await userEvent.fill(confirmPasswordInput, '1234567')
+    await acceptConsent()
 
     await userEvent.click(submitButton)
 
@@ -187,5 +205,23 @@ describe('SignUpForm', () => {
       })
     )
     expect(setUserMock).not.toHaveBeenCalled()
+  })
+
+  it('blocks under-18 self-serve sign-up and routes to a parent/guardian', async () => {
+    await userEvent.fill(nameInput, 'Young Learner')
+    await userEvent.fill(emailInput, 'young@abqi.com')
+    await userEvent.fill(passwordInput, '1234567')
+    await userEvent.fill(confirmPasswordInput, '1234567')
+    await userEvent.click(screen.getByLabelText(/I am under 18/i))
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: /I accept the/i })
+    )
+
+    await userEvent.click(submitButton)
+
+    await expect
+      .element(screen.getByText(/accounts are for adults/i))
+      .toBeInTheDocument()
+    expect(signUpMock).not.toHaveBeenCalled()
   })
 })

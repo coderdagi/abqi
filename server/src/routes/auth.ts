@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { compare } from 'bcryptjs'
+import { compare, hash } from 'bcryptjs'
 import { getDb } from '../db'
 import {
   clearSessionCookie,
@@ -7,15 +7,31 @@ import {
   setSessionCookie,
   signSession,
 } from '../auth'
+import { createRateLimiter } from '../security'
 
 const router = Router()
 
-/** POST /api/auth/login — validates against the users table (bcrypt). */
+// Quarantine-grade login throttling: 10 attempts / 15 min per IP+email.
+const loginLimiter = createRateLimiter({ limit: 10, windowMs: 15 * 60 * 1000 })
+
+let dummyHashPromise: Promise<string> | null = null
+function dummyHash(): Promise<string> {
+  dummyHashPromise ??= hash('not-a-real-password', 10)
+  return dummyHashPromise
+}
+
+/** POST /api/auth/login — generic errors, suspended accounts rejected. */
 router.post('/login', async (req, res) => {
   const email = typeof req.body?.email === 'string' ? req.body.email.trim() : ''
   const password = typeof req.body?.password === 'string' ? req.body.password : ''
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required' })
+  }
+  const key = `${req.ip ?? 'unknown'}:${email.toLowerCase()}`
+  if (!loginLimiter.check(key)) {
+    return res
+      .status(429)
+      .json({ error: 'Too many sign-in attempts. Try again later.' })
   }
 
   const { rows } = await getDb().query(
@@ -23,10 +39,13 @@ router.post('/login', async (req, res) => {
     [email],
   )
   const user = rows[0]
-  if (!user) return res.status(401).json({ error: 'Unknown account' })
-
-  const valid = await compare(password, user.password_hash)
-  if (!valid) return res.status(401).json({ error: 'Incorrect password' })
+  // Always run a bcrypt compare (dummy hash for unknown accounts) and
+  // return one generic error so accounts cannot be enumerated.
+  const valid = await compare(password, user?.password_hash ?? (await dummyHash()))
+  if (!user || !valid || user.status !== 'active') {
+    return res.status(401).json({ error: 'Invalid email or password' })
+  }
+  loginLimiter.reset(key)
 
   const session = {
     email: user.email as string,

@@ -1,4 +1,5 @@
 ﻿import { useState } from 'react'
+import { demoOnlyAction } from '@/lib/mutate'
 import {
   BookOpen,
   Clock,
@@ -81,16 +82,16 @@ export function CoursesPage() {
       return toast.error('Course name and subject are required.')
     }
     if (editing) {
-      toast.success(`Course "${form.name}" updated (preview)`)
+      demoOnlyAction(`Course "${form.name}" updated`)
     } else {
-      toast.success(`Course "${form.name}" created (preview)`)
+      demoOnlyAction(`Course "${form.name}" created`)
     }
     setEditing(null)
   }
 
   function deleteCourse() {
     if (window.confirm('Delete this course? This cannot be undone.')) {
-      toast.success('Course deleted (preview)')
+      demoOnlyAction('Course deleted')
     }
   }
 
@@ -192,7 +193,7 @@ export function CoursesPage() {
         )}
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          Demo sample data — not your real figures yet
         </p>
       </main>
     </>

@@ -286,7 +286,7 @@ export const footerColumns = [
   {
     titleKey: 'landing.footer.product',
     links: [
-      { labelKey: 'landing.footer.find_teachers', to: '/teachers' as const },
+      { labelKey: 'landing.footer.find_teachers', to: '/discover' as const },
       { labelKey: 'landing.footer.requests', to: '/needs' as const },
       { labelKey: 'landing.footer.signin', to: '/sign-in' as const },
       { labelKey: 'landing.footer.teach', to: '/sign-up' as const },
@@ -302,7 +302,7 @@ export const footerColumns = [
 ] as const
 
 export const CTA_HREF = {
-  to: '/teachers' as const,
+  to: '/discover' as const,
   icon: ArrowRight,
 }
 

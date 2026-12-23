@@ -1,5 +1,6 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+import { DemoRouteBanner } from '@/components/live-data-notice'
 import { Tasks } from '@/features/tasks'
 import { priorities, statuses } from '@/features/tasks/data/data'
 
@@ -19,5 +20,10 @@ const taskSearchSchema = z.object({
 
 export const Route = createFileRoute('/_authenticated/tasks/')({
   validateSearch: taskSearchSchema,
-  component: Tasks,
+  component: () => (
+    <>
+      <DemoRouteBanner />
+      <Tasks />
+    </>
+  ),
 })

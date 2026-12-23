@@ -1,5 +1,6 @@
 import { auditLog as seedAudit, type AuditEntry } from '@/lib/db'
-import { useLive } from '@/lib/use-live'
+import { useLiveState } from '@/lib/use-live'
+import { LiveDataNotice } from '@/components/live-data-notice'
 import {
   Table,
   TableBody,
@@ -38,8 +39,9 @@ function buildEntries(list: AuditEntry[]) {
 }
 
 export function AdminAudit() {
-  // Live audit rows from the API, seed entries when offline.
-  const auditLog = useLive<AuditEntry[]>('/admin/audit', seedAudit)
+  // Live audit rows from the API, honest unavailable state when the API is not configured.
+  const { data: auditLog, status: liveStatus, retry: retryLive } =
+    useLiveState<AuditEntry[]>('/admin/audit', seedAudit)
   const entries = buildEntries(auditLog)
   return (
     <>
@@ -48,6 +50,7 @@ export function AdminAudit() {
         subtitle='Who did what and when — read only.'
       />
       <PageMain>
+        <LiveDataNotice status={liveStatus} retry={retryLive} />
         <div className='rounded-2xl border bg-card p-4 text-sm text-muted-foreground'>
           The audit log is append-only. Entries cannot be edited or deleted —
           including by owners.

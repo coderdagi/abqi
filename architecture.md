@@ -6,13 +6,35 @@ Abqi is a tutoring and training platform for learners, families, and teachers in
 
 ## Architecture
 
-- React 19 + Vite provide the browser application and static production bundle.
-- TanStack Router owns client-side route composition; the published site uses SPA fallback routing.
-- shadcn/ui, Tailwind CSS, Radix UI, and Lucide provide the accessible component system.
-- TanStack Query is available for server data when Supabase-backed product flows are added.
-- The current release is a browser-only static frontend. Supabase, roles, booking rules, payment verification, and mobile apps remain future implementation phases and are not represented as completed functionality.
-- The managed Webdev static build installs the pinned pnpm dependencies and publishes `dist/`.
-- The current UI surface includes a public landing page plus learner dashboard, learning course, and admin operations previews. These screens share the starter's accessible shell while using Abqi-specific content and mock state.
+**Production topology: Vercel + Supabase.** Canonical domain
+https://abqi.org.et (`www` 308-redirects to the apex; `abqi.vercel.app` is
+an alias).
+
+- React 19 + Vite SPA hosted on Vercel with SPA fallback routing. Public:
+  landing, `/discover` teacher discovery, `/t/$slug` teacher profiles,
+  `/terms`, `/privacy`. Authenticated app behind sign-in with per-route
+  role guards mirroring `src/lib/permissions.ts`.
+- Supabase is the production backend: Auth, Postgres + row-level security
+  (the security boundary), realtime, private storage buckets. Migrations
+  in `supabase/migrations/`; see `supabase/README.md` for what is/isn't
+  applied to production.
+- The Express app in `server/` is **quarantined: not production, do not
+  deploy** (Phase 4 decision; justification and remaining gaps in
+  `docs/runbook.md`). It is not deployed with the SPA. The SPA only calls
+  it when `VITE_API_BASE_URL` is explicitly set; otherwise dependent
+  screens show an honest unavailable state.
+- No silent fake fallback: production builds never render seed/sample rows
+  as real data and never claim a failed write succeeded. Sample data is
+  confined to explicit demo mode (`VITE_DEMO_MODE=true`, bannered, never
+  in production) and surfaces explicitly labeled demo/sample.
+- Manual payments: Telebirr/CBE details come from env config, learners
+  submit a transaction reference (+ receipt where available), admins match
+  against the account statement before confirming.
+- Observability: app-wide error boundary, unified `ApiError` handling,
+  optional Sentry via `VITE_SENTRY_DSN` (lightweight reporter, no-op when
+  unset).
+- shadcn/ui, Tailwind CSS, Radix UI, and Lucide provide the accessible
+  component system; six locales (en/am/om/fr/es/ar, Arabic RTL).
 
 ## Design movement
 
@@ -69,3 +91,24 @@ The wordmark is paired with a simple outlined A mark that suggests a learner's u
 ### Signature brand color
 
 Abqi Indigo `#3142a8`.
+
+
+## Data model + RLS boundary (Phase 4)
+
+Supabase Postgres with row-level security is the authorization boundary;
+the browser only ever holds the anon key. Core tables: `profiles`
+(role whitelist enforced by the sign-up trigger), `teachers` (public
+directory; `category` is `tutoring`|`training`; `verified`/`rating` are
+staff/trigger-controlled), `children`, `bookings` (guard trigger: parent
+ownership, child ownership or adult self-booking, server-side
+duration-scaled price, actor-scoped status transitions, overlap check;
+exclusion constraint `bookings_no_overlap` when `btree_gist` is
+available), `teacher_availability` + `teacher_availability_exceptions`
+(public read, owner write), `safety_reports`, `teacher_verifications`,
+`payment_receipts` (unique transaction reference), `user_blocks`,
+`notifications` (trigger-created only; clients read own + mark read),
+`reviews`/`review_replies`, `live_rooms`, check-in tables. Private storage
+buckets hold payment receipts and verification documents with signed-URL
+access for staff. Client code degrades honestly when a migration has not
+been applied yet — missing table/column means an explicit unavailable or
+email-fallback state, never simulated success.

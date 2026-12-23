@@ -1,16 +1,14 @@
-import { ApiError } from '@/lib/api'
+import { toast } from 'sonner'
+import { DEMO_MODE } from '@/lib/runtime-config'
 
 /**
- * Runs a write against the API with the same offline contract as `useLive`:
+ * Runs a write against the optional Express API.
  *
- * - API answers 4xx  → rethrow (real error, caller shows a toast)
- * - API unreachable  → run `onOffline` (the old "(preview)" toast) and
- *                      return null, so the UI keeps working without a backend
- *
- *   mutate(
- *     () => apiPatch(`/bookings/${id}/status`, { status: 'cancelled' }),
- *     () => toast.success('Request cancelled (preview)'),
- *   )
+ * A failed write is a failed write: network errors, 5xx, and an
+ * unconfigured API all rethrow so the caller shows a real error toast.
+ * The old behaviour — turning those into a "(preview)" success — only
+ * happens in explicit demo mode (`VITE_DEMO_MODE=true`, never production),
+ * where `onOffline` runs and the demo banner is visible.
  */
 export async function mutate<T>(
   run: () => Promise<T>,
@@ -19,11 +17,24 @@ export async function mutate<T>(
   try {
     return await run()
   } catch (err) {
-    if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
-      throw err
-    }
-    // Network failure or 5xx (backend not running) → preview behaviour.
+    if (!DEMO_MODE) throw err
     onOffline()
     return null
+  }
+}
+
+
+/**
+ * For actions that are not wired to a real backend yet: in demo mode they
+ * confirm as demo actions; in production they say so honestly instead of
+ * claiming success.
+ */
+export function demoOnlyAction(message: string) {
+  if (DEMO_MODE) {
+    toast.success(`${message} (demo)`)
+  } else {
+    toast.error(
+      'This action is not available yet — nothing was saved. Email help@abqi.et if you need help.'
+    )
   }
 }

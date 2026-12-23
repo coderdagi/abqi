@@ -97,7 +97,7 @@ export const faqSections: FaqSection[] = [
         id: 'report',
         question: 'How do I report something?',
         answer:
-          'Email help@abqi.et with what happened (the Report form below opens a pre-filled email). In-app safety reporting is not built yet, so please do not rely on a button inside Abqi. If a child is in immediate danger, contact local emergency services first, then email us.',
+          'Use the Report form below or email help@abqi.et with what happened. If in-app reporting is not switched on yet, the form opens a pre-filled email and your report reaches us only when you send it. If a child is in immediate danger, contact local emergency services first.',
       },
     ],
   },

@@ -1,15 +1,37 @@
 # Abqi
 
-Tutoring and training platform for learners, families, and teachers in Ethiopia. Built with **React 19**, **Vite**, **TanStack Router**, **shadcn/ui**, **Tailwind CSS**, and **Zustand**.
+Tutoring and skills-training platform for Ethiopia: **students learn with teachers, adult trainees learn with trainers**. Built with **React 19**, **Vite**, **TanStack Router**, **shadcn/ui**, **Tailwind CSS**, and **Zustand**.
 
-Abqi is a tutoring marketplace for Ethiopia, currently in **pilot**. Learners book lessons, parents manage child accounts and payments, teachers manage availability, and admins/owners run operations.
+Abqi is currently in **pilot**. Learners and trainees book lessons, parents manage child accounts and payments, teachers/trainers manage availability, and admins/owners run operations. Operator procedures live in [`docs/runbook.md`](docs/runbook.md).
 
 > **What is real vs preview (read before deploying or demoing):**
 >
 > - **Real (Supabase):** auth, teacher directory, booking requests, children, reviews, live rooms, QR check-in. Teacher profiles show their verification status — only profiles with a **Verified** badge have completed Abqi checks; **Verification pending** means checks are not complete.
 > - **Preview / not built yet:** in-app safety reporting (use help@abqi.et), receipt file upload (transaction reference only), teacher verification workflow, and several dashboard/admin surfaces that still use sample data. Landing-page teacher cards and stories are labelled samples/illustrative.
 > - **Payments:** account details come from environment variables (see `.env.example`), never from source code. If they are unset, the UI says payments are not configured.
-> - **Express API (`server/`):** do not deploy it publicly until it has been hardened and reviewed end to end. Production mode (`NODE_ENV=production`) now fails closed without a strong `JWT_SECRET` and forces auth on, but ownership checks and other hardening are still in progress. The production SPA talks to Supabase directly.
+> - **Express API (`server/`): quarantined — do not deploy.** Production is Vercel + Supabase. Production mode refuses to start without an explicit quarantine acknowledgement, a strong `JWT_SECRET`, and auth forced on; CORS is allowlist-only and the worst ownership/upload holes are fixed, but it is still not a production backend (see `docs/runbook.md`).
+
+## Production topology (one story)
+
+- **Canonical domain:** https://abqi.org.et (`www` redirects to the apex; `abqi.vercel.app` is a Vercel alias).
+- **Frontend:** this Vite/React SPA on **Vercel**. Public routes: `/` landing, `/discover` public teacher/trainer discovery with level/language/price/category/availability filters (no account needed to browse; booking/contact require sign-in), `/t/$slug` public profile, `/terms`, `/privacy`. Everything else is behind sign-in with per-route role guards.
+- **Backend:** **Supabase** — Auth, Postgres with row-level security, private storage buckets. Schema lives in `supabase/migrations/` (see `supabase/README.md` for apply status/order; Phase 2/3 migrations are not applied to production until an operator does so deliberately).
+- **Express `server/`:** **not production.** It is not deployed with the Vercel SPA and must not be exposed publicly until hardened/reviewed (quarantine/hardening decision tracked separately). Screens that still read from it only work when `VITE_API_BASE_URL` points at a deployment; otherwise they show an honest unavailable state — production builds never silently substitute sample/seed data. Sample data appears only in explicit demo mode (`VITE_DEMO_MODE=true`, never in production, always bannered) or on surfaces explicitly labeled demo/sample.
+- **Accounts:** 18+ self-serve sign-up with recorded Terms/Privacy acceptance; under-18s are booked by a parent/guardian. Adult learners and trainees book for themselves; parents book for a child with recorded parental consent. Sign-up roles are learner/parent/teacher — "trainer" is a directory category (`teachers.category`), not a separate auth role, and trainees use the adult self-booking path.
+- **Merge/deploy gates:** stacked PRs merge in order (P0 → Phase 2 → Phase 3 → Phase 4), migrations apply staging-first with a backup, payment env vars only after account ownership is verified, and CI workflow files must be added manually by an operator (see `docs/runbook.md`).
+- **Errors:** app-wide error boundary; optional Sentry reporting via `VITE_SENTRY_DSN` (no-op when unset).
+
+### Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | Yes | Supabase project (anon key is RLS-bound, safe in browser). Missing values show a boot banner. |
+| `VITE_PAYMENT_TELEBIRR_ACCOUNT` / `_NAME`, `VITE_PAYMENT_CBE_ACCOUNT` / `_NAME` | For payments | Manual payment details shown after booking acceptance. Unset = payments shown as not configured. |
+| `VITE_API_BASE_URL` | No | Optional Express API base. Unset in production = those screens unavailable (honest state). |
+| `VITE_DEMO_MODE` | No | `true` enables labeled demo/sample data. Never set in production. |
+| `VITE_SENTRY_DSN` | No | Client error reporting destination. |
+
+See `.env.example` for placeholders. Never commit real values.
 
 ---
 
@@ -45,7 +67,7 @@ Abqi is a tutoring marketplace for Ethiopia, currently in **pilot**. Learners bo
 - **Supporting pages**: Earnings, schedule, requests, materials, chats, tasks, help center, apps
 - **Light/dark themes**, RTL support, responsive layout, accessible shadcn/ui components
 - **Global search** command palette
-- **Mock database layer** (`src/lib/db.ts`) powering all preview data until Supabase is added
+- **Seed/demo data** (`src/lib/db.ts`) only behind explicit demo mode or explicit demo/sample labeling — never a silent production fallback
 
 ---
 

@@ -6,12 +6,7 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { am } from '@/locales/am'
-import { ar } from '@/locales/ar'
 import { en } from '@/locales/en'
-import { es } from '@/locales/es'
-import { fr } from '@/locales/fr'
-import { om } from '@/locales/om'
 
 /**
  * Interface languages.
@@ -33,13 +28,40 @@ export const LANGS = [
 export type Lang = (typeof LANGS)[number]['code']
 export type LangDirection = 'ltr' | 'rtl'
 
-export const DICTS: Record<Lang, Record<string, string>> = {
-  en,
-  am,
-  om,
-  fr,
-  es,
-  ar,
+/**
+ * Loaded dictionaries. English ships in the main bundle as the fallback;
+ * the other five (~200 KB of source) are lazy-loaded per locale via
+ * dynamic import (Phase 4 performance) and cached here. Until a locale
+ * finishes loading, `translate` falls back to English — never to a raw key
+ * for a string that exists in English.
+ */
+export const DICTS: Partial<Record<Lang, Record<string, string>>> = { en }
+
+const LOADERS: Record<Exclude<Lang, 'en'>, () => Promise<Record<string, string>>> = {
+  am: () => import('@/locales/am').then((module) => module.am),
+  om: () => import('@/locales/om').then((module) => module.om),
+  fr: () => import('@/locales/fr').then((module) => module.fr),
+  es: () => import('@/locales/es').then((module) => module.es),
+  ar: () => import('@/locales/ar').then((module) => module.ar),
+}
+
+const loading = new Map<Lang, Promise<Record<string, string>>>()
+
+/** Load (once) and cache a locale dictionary. Resolves to English on failure. */
+export function loadDict(lang: Lang): Promise<Record<string, string>> {
+  const cached = DICTS[lang]
+  if (cached) return Promise.resolve(cached)
+  const pending = loading.get(lang)
+  if (pending) return pending
+  const promise = LOADERS[lang as Exclude<Lang, 'en'>]()
+    .then((dict) => {
+      DICTS[lang] = dict
+      return dict
+    })
+    .catch(() => en)
+    .finally(() => loading.delete(lang))
+  loading.set(lang, promise)
+  return promise
 }
 
 export const LANG_CODES = LANGS.map((lang) => lang.code) as Lang[]
@@ -129,7 +151,7 @@ export function translate(
   key: string,
   vars?: Record<string, string | number>
 ) {
-  const value = DICTS[lang]?.[key] ?? DICTS.en[key] ?? key
+  const value = DICTS[lang]?.[key] ?? en[key] ?? key
   return interpolate(value, vars)
 }
 
@@ -196,6 +218,18 @@ const I18nContext = createContext<I18nValue>({
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>(detectLang)
+  const [, setDictVersion] = useState(0)
+
+  // Lazy-load the active locale dictionary; re-render once it arrives.
+  useEffect(() => {
+    let cancelled = false
+    loadDict(lang).then(() => {
+      if (!cancelled) setDictVersion((version) => version + 1)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [lang])
 
   // Keep <html lang dir> in sync on first paint and on every switch.
   useEffect(() => {

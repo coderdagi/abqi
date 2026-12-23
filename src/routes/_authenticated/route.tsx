@@ -2,6 +2,16 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth-store'
 import { syncAuthFromSupabaseSession } from '@/lib/auth-sync'
 import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
+import { canAccessRoute } from '@/lib/route-guards'
+import { DEMO_MODE } from '@/lib/runtime-config'
+
+/** Per-route role guard mirroring permissions.ts (Phase 3). */
+function enforceRouteGuard(pathname: string) {
+  const role = useAuthStore.getState().auth.user?.role[0]
+  if (!canAccessRoute(role, pathname, DEMO_MODE)) {
+    throw redirect({ to: '/403' })
+  }
+}
 
 /** Every onboarding-exempt route: the splash itself, and signing out. */
 function needsOnboardingRedirect(pathname: string): boolean {
@@ -20,6 +30,7 @@ export const Route = createFileRoute('/_authenticated')({
       ) {
         throw redirect({ to: '/welcome' })
       }
+      enforceRouteGuard(location.pathname)
       return
     }
 
@@ -41,6 +52,7 @@ export const Route = createFileRoute('/_authenticated')({
     ) {
       throw redirect({ to: '/welcome' })
     }
+    enforceRouteGuard(location.pathname)
   },
   component: AuthenticatedLayout,
 })
