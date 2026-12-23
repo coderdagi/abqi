@@ -1,7 +1,14 @@
 import { Router } from 'express'
 import type { Request } from 'express'
 import { getDb } from '../db'
-import { requireAuth, requireAdmin } from '../auth'
+import { requireAuth, requireAdmin, requireStaff } from '../auth'
+import { config } from '../config'
+import {
+  allowedBookingTransitions,
+  canAccessBooking,
+  canAccessChild,
+  isAdminActor,
+} from '../security'
 
 /**
  * Write endpoints for every action that used to be a frontend "(preview)"
@@ -32,7 +39,51 @@ function newId(prefix: string): string {
 }
 
 function actorOf(req: Request): string {
-  return req.user?.email ?? 'demo@abqi.com'
+  // No fabricated demo identity in audit rows: preview mode is labeled.
+  return req.user?.email ?? 'preview-mode (unauthenticated)'
+}
+
+/**
+ * Ownership gate for booking writes. When REQUIRE_AUTH is on (always in
+ * production mode) the actor must be the booking's parent, its teacher,
+ * or admin/owner, and the status transition must be allowed for them.
+ * Preview mode (auth off, local only) keeps the old demo behaviour.
+ */
+async function bookingAccess(req: Request, bookingId: string) {
+  const { rows } = await getDb().query(
+    `SELECT b.*, u.email AS parent_email, tu.email AS teacher_user_email
+       FROM bookings b
+       LEFT JOIN children c ON c.id = b.child_id
+       LEFT JOIN users u ON u.id = c.parent_id
+       LEFT JOIN teachers t ON t.id = b.teacher_id
+       LEFT JOIN users tu ON tu.id = t.user_id
+      WHERE b.id = $1`,
+    [bookingId],
+  )
+  const booking = rows[0]
+  if (!booking) return { booking: null, allowed: false, isParent: false, isTeacher: false }
+  if (!config.requireAuth) {
+    return { booking, allowed: true, isParent: true, isTeacher: true }
+  }
+  const actor = req.user
+  const isParent = Boolean(actor && booking.parent_email === actor.email)
+  const isTeacher = Boolean(
+    actor &&
+      (booking.teacher_user_email === actor.email ||
+        (actor.role === 'teacher' && booking.teacher === actor.name)),
+  )
+  const allowed =
+    isAdminActor(actor) ||
+    canAccessBooking(
+      actor,
+      {
+        parentEmail: booking.parent_email,
+        teacherUserEmail: booking.teacher_user_email,
+        teacherName: booking.teacher,
+      },
+      actor?.name,
+    )
+  return { booking, allowed, isParent, isTeacher }
 }
 
 async function writeAudit(action: string, actor: string, target: string) {
@@ -117,6 +168,23 @@ router.patch('/bookings/:id/status', requireAuth, async (req, res) => {
   const rejectReason =
     typeof req.body?.rejectReason === 'string' ? req.body.rejectReason : null
   const id = String(req.params.id)
+  const access = await bookingAccess(req, id)
+  if (!access.booking) return res.status(404).json({ error: 'Booking not found' })
+  if (!access.allowed) return res.status(403).json({ error: 'Not your booking' })
+  if (
+    config.requireAuth &&
+    status !== access.booking.status &&
+    !allowedBookingTransitions(
+      req.user,
+      access.isParent,
+      access.isTeacher,
+      access.booking.status,
+    ).includes(status)
+  ) {
+    return res.status(409).json({
+      error: `Status transition ${access.booking.status} -> ${status} is not allowed for this actor`,
+    })
+  }
   await getDb().query(
     'UPDATE bookings SET status = $1, reject_reason = COALESCE($2, reject_reason) WHERE id = $3',
     [status, rejectReason, id],
@@ -140,9 +208,12 @@ router.patch('/bookings/:id/status', requireAuth, async (req, res) => {
  */
 router.post('/bookings/:id/payment', requireAuth, async (req, res) => {
   const db = getDb()
-  const { rows } = await db.query('SELECT * FROM bookings WHERE id = $1', [req.params.id])
-  const booking = rows[0]
+  const access = await bookingAccess(req, String(req.params.id))
+  const booking = access.booking
   if (!booking) return res.status(404).json({ error: 'Booking not found' })
+  if (!access.allowed || (config.requireAuth && !access.isParent && !isAdminActor(req.user))) {
+    return res.status(403).json({ error: 'Only the booking parent can submit payment' })
+  }
   if (booking.status === 'awaiting_verification') {
     return res.status(409).json({ error: 'A receipt is already being checked' })
   }
@@ -180,6 +251,16 @@ router.post('/bookings/:id/payment', requireAuth, async (req, res) => {
  */
 router.patch('/lessons/:id', requireAuth, async (req, res) => {
   const b = req.body ?? {}
+  // Lessons have no ownership columns in the Express schema, so teaching
+  // fields (attendance/notes/homework) are staff-only; rating/dispute stay
+  // available to signed-in learners. Documented quarantine limitation.
+  if (
+    config.requireAuth &&
+    (b.attended !== undefined || b.notes !== undefined || b.homework !== undefined) &&
+    !['teacher', 'admin', 'owner'].includes(req.user?.role ?? '')
+  ) {
+    return res.status(403).json({ error: 'Teacher or admin role required' })
+  }
   const sets: string[] = []
   const values: unknown[] = []
   // Every clause takes its placeholder from one shared counter so a
@@ -270,7 +351,13 @@ router.patch('/payments/:id', requireAdmin, async (req, res) => {
     return res.json({ ok: true, action, paymentId: payment.id })
   }
 
-  // reject — drop the receipt and give the learner another chance to pay.
+  // Reject: never destroy a verified payment record. (The Express schema
+  // has no 'rejected' payment status, so an unverified receipt row is
+  // removed and the audit log keeps the trail; production Supabase keeps
+  // rejected payment_receipts rows.)
+  if (payment.status === 'Verified') {
+    return res.status(409).json({ error: 'A verified payment cannot be rejected' })
+  }
   await db.query('DELETE FROM payments WHERE id = $1', [payment.id])
   if (isBooking) {
     await db.query(
@@ -392,6 +479,16 @@ router.patch('/children/:id', requireAuth, async (req, res) => {
     values.push(b.consent)
   }
   if (!sets.length) return res.status(400).json({ error: 'No valid fields to update' })
+  if (config.requireAuth) {
+    const existing = await getDb().query('SELECT * FROM children WHERE id = $1', [
+      req.params.id,
+    ])
+    if (!existing.rows[0]) return res.status(404).json({ error: 'Child not found' })
+    const parentId = await resolveParentId(req)
+    if (!canAccessChild(req.user, { parentId: existing.rows[0].parent_id }, parentId)) {
+      return res.status(403).json({ error: 'Not your child profile' })
+    }
+  }
   const sql = sets.join(', ')
   const { rows } = await getDb().query(
     `UPDATE children SET ${sql} WHERE id = $${values.length + 1} RETURNING *`,
@@ -405,6 +502,16 @@ router.patch('/children/:id', requireAuth, async (req, res) => {
 /** DELETE /api/children/:id — remove a child (blocked while bookings exist). */
 router.delete('/children/:id', requireAuth, async (req, res) => {
   const db = getDb()
+  if (config.requireAuth) {
+    const existing = await db.query('SELECT * FROM children WHERE id = $1', [
+      req.params.id,
+    ])
+    if (!existing.rows[0]) return res.status(404).json({ error: 'Child not found' })
+    const parentId = await resolveParentId(req)
+    if (!canAccessChild(req.user, { parentId: existing.rows[0].parent_id }, parentId)) {
+      return res.status(403).json({ error: 'Not your child profile' })
+    }
+  }
   const referenced = await db.query('SELECT count(*) AS n FROM bookings WHERE child_id = $1', [
     req.params.id,
   ])
@@ -424,7 +531,7 @@ router.delete('/children/:id', requireAuth, async (req, res) => {
 /* ------------------------------------------------------------------ */
 
 /** PATCH /api/progress/:subject — upsert a mastery percentage. */
-router.patch('/progress/:subject', requireAuth, async (req, res) => {
+router.patch('/progress/:subject', requireStaff, async (req, res) => {
   const percent = Number(req.body?.percent)
   if (!Number.isInteger(percent) || percent < 0 || percent > 100) {
     return res.status(400).json({ error: 'percent must be an integer 0-100' })

@@ -20,7 +20,7 @@ import {
   type SupportKind,
   type SupportRoom,
 } from '@/stores/support-store'
-import { subjects } from '@/lib/db'
+import { subjects } from '@/lib/catalog'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'

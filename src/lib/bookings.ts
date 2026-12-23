@@ -64,6 +64,12 @@ export interface Booking {
 }
 
 export interface BookingInput {
+  /** Lesson length; price scales from the teacher's 60-minute price and
+   * is recomputed server-side once the Phase 4 migration is applied. */
+  durationMinutes?: number
+  /** "HH:MM" wall-clock (Africa/Addis_Ababa) when a real slot was picked. */
+  startTime?: string
+  endTime?: string
   /** Null when an adult learner/trainee books for themselves. */
   childId: string | null
   /** Learner display name: the child's name, or the adult's own name. */
@@ -179,6 +185,40 @@ export async function createBooking(
     price_etb: input.priceEtb,
     note,
   }
+  // Phase 4 shape: structured start/end + duration so the database can
+  // reject overlapping confirmed bookings and price by duration. Until
+  // migration 20261223140000 is applied these columns do not exist and we
+  // fall back to the Phase 3 shape below (booking_time text still carries
+  // the requested range; the request is never shown as slot-confirmed).
+  const phase4 =
+    input.startTime && input.endTime
+      ? {
+          ...base,
+          booking_for: bookingFor,
+          consent_version: TERMS_VERSION,
+          consent_accepted_at: new Date().toISOString(),
+          start_time: input.startTime,
+          end_time: input.endTime,
+          duration_minutes: input.durationMinutes ?? null,
+        }
+      : null
+  if (phase4) {
+    const attempt = await supabase
+      .from('bookings')
+      .insert(phase4)
+      .select(BOOKING_COLUMNS)
+      .single()
+    if (!attempt.error) {
+      return { booking: fromRow(attempt.data as BookingRow), error: null }
+    }
+    if (isBookingConflict(attempt.error.message)) {
+      return { booking: null, error: BOOKING_CONFLICT_MESSAGE }
+    }
+    if (!/start_time|end_time|duration_minutes|schema cache|column/i.test(attempt.error.message)) {
+      return { booking: null, error: attempt.error.message }
+    }
+    // Columns absent (migration not applied): fall through to Phase 3 shape.
+  }
   // Preferred shape once the Phase 3 migration is applied (booking_for +
   // recorded consent). Until then, fall back to the base shape — the
   // consent note line above still records the confirmation. A self-booking
@@ -206,8 +246,23 @@ export async function createBooking(
       .select(BOOKING_COLUMNS)
       .single())
   }
-  if (error) return { booking: null, error: error.message }
+  if (error) {
+    return {
+      booking: null,
+      error: isBookingConflict(error.message)
+        ? BOOKING_CONFLICT_MESSAGE
+        : error.message,
+    }
+  }
   return { booking: fromRow(data as BookingRow), error: null }
+}
+
+/** Honest conflict copy: the slot is taken; nothing was booked. */
+export const BOOKING_CONFLICT_MESSAGE =
+  'That time overlaps another confirmed lesson for this teacher. Pick a different time — nothing was booked.'
+
+export function isBookingConflict(message: string): boolean {
+  return /bookings_no_overlap|exclusion|overlap|double.?book/i.test(message)
 }
 
 export async function openBookingDispute(

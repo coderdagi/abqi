@@ -23,8 +23,9 @@ export const Route = createFileRoute('/discover')({
 function DiscoverPage() {
   const { t } = useI18n()
   usePageMeta(
-    'Find teachers in Ethiopia — Abqi',
-    'Browse Abqi teachers by subject, area and format. Check each profile’s verification badge before booking.'
+    'Find teachers & trainers in Ethiopia — Abqi',
+    'Browse Abqi teachers and skills trainers by subject, level, language, price and availability. Check each profile’s verification badge before booking.',
+    '/discover'
   )
   return (
     <div className='min-h-svh bg-background text-foreground'>

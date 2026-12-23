@@ -1,5 +1,16 @@
 # Abqi requirements
 
+> **Superseded (2026-12-23, Phase 4).** This document describes the
+> Phase 1 mock/preview release and is kept for history. Current product
+> reality: production topology is Vercel + Supabase (canonical
+> https://abqi.org.et); students book teachers and adult trainees book
+> trainers (directory category, adult self-booking); public discovery at
+> `/discover`; trust loop (verification, safety reports, payment receipts)
+> and availability/notifications are implemented behind migrations that
+> an operator must apply. See `README.md`, `architecture.md` and
+> `docs/runbook.md` for the current requirements and gates. The original
+> text follows unchanged.
+
 ## Current release
 
 - The application is branded as Abqi.

@@ -75,7 +75,8 @@ function Section({
 export function TermsPage() {
   usePageMeta(
     'Terms of Service — Abqi',
-    'Pilot terms for Abqi, the tutoring marketplace for learners, families and teachers in Ethiopia.'
+    'Pilot terms for Abqi, the tutoring and training marketplace for learners, families, teachers and trainers in Ethiopia.',
+    '/terms'
   )
   return (
     <LegalShell title='Terms of Service'>
@@ -172,7 +173,8 @@ export function TermsPage() {
 export function PrivacyPage() {
   usePageMeta(
     'Privacy Policy — Abqi',
-    'How Abqi collects, uses and protects learner, parent and teacher data during the pilot.'
+    'How Abqi collects, uses and protects learner, parent, teacher and trainee data during the pilot.',
+    '/privacy'
   )
   return (
     <LegalShell title='Privacy Policy'>
