@@ -183,8 +183,7 @@ export function LandingPage() {
                   <img
                     key={teacher.name}
                     src={teacher.photo}
-                    alt=''
-                    aria-hidden
+                    alt={`Portrait of ${teacher.name}`}
                     className='size-7 rounded-full border-2 border-card object-cover'
                   />
                 ))}

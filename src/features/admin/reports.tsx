@@ -8,6 +8,7 @@ import {
 } from '@/lib/trust'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useI18n } from '@/lib/i18n'
 import { AdminHeader, PageMain, StatusBadge } from './components'
 
 type InboxState =
@@ -35,6 +36,7 @@ const statusTone = {
  * at help@abqi.et and this page says so — it never shows sample reports.
  */
 export function AdminReports() {
+  const { t } = useI18n()
   const [state, setState] = useState<InboxState>({ kind: 'loading' })
   const [busyId, setBusyId] = useState<string | null>(null)
 
@@ -78,14 +80,15 @@ export function AdminReports() {
   return (
     <>
       <AdminHeader
-        title='Reports'
+        title={t('phase4.admin_safety_title')}
         subtitle='Safety first — triage and resolve every report.'
       />
       <PageMain>
         <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
-          <span className='font-medium'>Safety reports</span> are handled the
-          same day. Children need parent consent and an adult nearby during
-          lessons — there is no public chat and no ads.
+          <span className='font-medium'>Safety reports</span> must be triaged
+          promptly — do not promise families a response time the team cannot
+          staff. Children need parent consent and an adult nearby during
+          lessons.
         </div>
 
         {state.kind === 'loading' && (

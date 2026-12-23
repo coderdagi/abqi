@@ -1,3 +1,56 @@
+# Changelog
+
+## Abqi 0.4.0 — Phase 4 hardening + growth (2026-12-23, stacked PR, not yet deployed)
+
+- Availability-aware booking: weekly windows + exceptions, duration
+  pricing (30–120 min, server-side), double-booking protection
+  (exclusion constraint + guard trigger), slot picker with honest
+  free-text request fallback.
+- Richer search: category (tutoring/training), level, language, price
+  band, verified-only, has-availability; more sort options; public
+  /discover and signed-in directory share one filter implementation.
+- Real in-app notifications (DB triggers on booking/payment/safety
+  events); seeded notifications only in explicit demo mode; email/SMS/push
+  documented as env-gated hooks, never claimed sent.
+- Trainer/trainee support: `teachers.category`, trainer badge/filter,
+  trainee self-booking copy. Sign-up roles unchanged.
+- i18n extraction for booking/payment/safety/admin strings (6 locales,
+  parity-tested; am/om/ar need native review) and an accessibility pass
+  (labels, aria-live, aria-pressed, route-change focus, 44px targets,
+  alt-text audit).
+- SEO/perf: canonical/OG/Twitter to abqi.org.et, sitemap/robots,
+  Organization/WebSite JSON-LD, per-page meta, lazy locale dictionaries,
+  seed catalogue extracted from the demo DB, service-worker
+  stale-while-revalidate fix, security headers (CSP report-only).
+- Express `server/` quarantined (do-not-deploy) with cheap hardening:
+  quarantine acknowledgement, CORS allowlist, login rate limit/generic
+  errors, ownership scoping, upload sniffing, safe downloads.
+- Docs: README/architecture refreshed, requirements marked superseded,
+  operator runbook (`docs/runbook.md`), package renamed to `abqi`
+  (private, 0.4.0).
+
+## Abqi 0.3.0 — Phase 3 product + topology (2026-12-23, stacked PR)
+
+- One topology (Vercel + Supabase, canonical abqi.org.et), no silent seed
+  fallback, demo only via `VITE_DEMO_MODE`, public `/discover`, adult
+  self-booking + consent migration, sign-up consent/age gate,
+  `/terms` + `/privacy` pilot pages, route guards, error boundary +
+  optional Sentry reporter.
+
+## Abqi 0.2.0 — Phase 2 trust loop + data layer (2026-12-23, stacked PR)
+
+- Core schema/RLS, safety reports, teacher verification, payment
+  receipts, user blocks, live-room/review hardening migrations (not
+  applied to production by the PR), honest fallbacks, tests.
+
+## Abqi 0.1.1 — P0 trust/safety gate (2026-12-23, stacked PR)
+
+- Removed simulated approaches and fake verification/social-proof
+  claims, safety email fallback, env-configured payments with
+  transaction reference, Express fail-closed defaults.
+
+---
+
 ## v2.2.1 (2025-11-06)
 
 ### Fix

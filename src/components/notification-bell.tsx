@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   Bell,
@@ -6,6 +7,7 @@ import {
   CreditCard,
   Info,
   Megaphone,
+  ShieldAlert,
   Users,
   Wallet,
 } from 'lucide-react'
@@ -32,6 +34,7 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   need: Megaphone,
   support: Users,
   system: Info,
+  safety: ShieldAlert,
 }
 
 function NotificationRow({ item }: { item: Notification }) {
@@ -77,6 +80,12 @@ function NotificationRow({ item }: { item: Notification }) {
 }
 
 export function NotificationBell() {
+  const { t } = useI18n()
+  const load = useNotificationsStore((state) => state.load)
+  const status = useNotificationsStore((state) => state.status)
+  useEffect(() => {
+    void load()
+  }, [load])
   const notifications = useNotificationsStore((state) => state.notifications)
   const unreadCount = useNotificationsStore((state) => state.unreadCount)
   const markAllRead = useNotificationsStore((state) => state.markAllRead)
@@ -108,7 +117,7 @@ export function NotificationBell() {
         className='w-80 rounded-[1.25rem] p-2'
       >
         <div className='flex items-center justify-between px-2 py-1.5'>
-          <p className='text-sm font-semibold'>Notifications</p>
+          <p className='text-sm font-semibold'>{t('notify.title')}</p>
           <Button
             variant='ghost'
             size='sm'
@@ -116,14 +125,18 @@ export function NotificationBell() {
             disabled={unreadCount === 0}
             onClick={markAllRead}
           >
-            Mark all read
+            {t('notify.mark_all')}
           </Button>
         </div>
 
         <div className='max-h-80 overflow-y-auto'>
-          {notifications.length === 0 ? (
+          {status === 'unavailable' ? (
             <p className='px-2 py-8 text-center text-sm text-muted-foreground'>
-              You're all caught up
+              {t('phase4.notifications_unavailable')}
+            </p>
+          ) : notifications.length === 0 ? (
+            <p className='px-2 py-8 text-center text-sm text-muted-foreground'>
+              {t('notify.caught_up')}
             </p>
           ) : (
             <div className='space-y-1'>

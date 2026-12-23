@@ -67,7 +67,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Noto+Sans+Ethiopic:wght@100..900&family=Noto+Sans+Arabic:wght@100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Noto+Sans+Ethiopic:wght@400..700&family=Noto+Sans+Arabic:wght@400..700&family=Inter:wght@400..700&family=Manrope:wght@400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap"
       rel="stylesheet"
     />
 
@@ -81,6 +81,34 @@
       content="#08080b"
       media="(prefers-color-scheme: dark)"
     />
+
+    <!-- Structured data: honest organization/website facts only.
+         No ratings, review counts or FAQ claims that the product
+         does not yet substantiate. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://abqi.org.et/#organization",
+            "name": "Abqi",
+            "url": "https://abqi.org.et/",
+            "email": "help@abqi.et",
+            "description": "Tutoring and skills-training marketplace connecting students to teachers and trainers to trainees in Ethiopia.",
+            "areaServed": "ET"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://abqi.org.et/#website",
+            "name": "Abqi",
+            "url": "https://abqi.org.et/",
+            "publisher": { "@id": "https://abqi.org.et/#organization" },
+            "inLanguage": ["en", "am", "om", "ar", "fr", "es"]
+          }
+        ]
+      }
+    </script>
 
     <!-- PWA -->
     <link rel="manifest" href="/manifest.webmanifest" />

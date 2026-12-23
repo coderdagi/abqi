@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { areas, subjects } from '@/lib/db'
+import { areas, subjects } from '@/lib/catalog'
 import { patchMe, type Me } from '@/lib/me'
 
 export const SUBJECT_OPTIONS: string[] = [...subjects]

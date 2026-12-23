@@ -4,6 +4,9 @@ import { Router } from 'express'
 import { config } from '../config'
 import { getDb, type Row } from '../db'
 import { requireStaff } from '../auth'
+import { config as serverConfig } from '../config'
+import { isAdminActor, isInlineSafeKind, uploadMatchesKind } from '../security'
+import { randomUUID } from 'node:crypto'
 
 /**
  * Real document storage: uploads land in server/uploads/ and are streamed
@@ -244,8 +247,15 @@ router.post('/', requireStaff, async (req, res) => {
       ? b.mimeType.trim()
       : 'application/octet-stream'
   const fromMime = kindFor(mimeType, fileName)
+  // Never trust the declared MIME/extension: binary kinds must match
+  // magic bytes, text must not be HTML/script (stored-XSS guard).
+  if (!uploadMatchesKind(buffer, fromMime.kind)) {
+    return res
+      .status(415)
+      .json({ error: 'File content does not match its declared type' })
+  }
   const ext = fromMime.ext || 'bin'
-  const id = `doc-${Date.now().toString(36)}-${(seq++).toString(36)}`
+  const id = `doc-${randomUUID()}`
   const storedName = `${id}.${ext}`
 
   await fs.promises.mkdir(config.filesDir, { recursive: true })
@@ -275,11 +285,8 @@ router.post('/', requireStaff, async (req, res) => {
       id,
       title,
       fromMime.kind,
-      mimeType.startsWith('application/') ||
-      mimeType.startsWith('text/') ||
-      mimeType.startsWith('image/')
-        ? mimeType
-        : mimeForExt(ext),
+      // Store the canonical MIME for the sniffed kind, not client input.
+      mimeForExt(ext),
       buffer.length,
       storedName,
       `/api/documents/${id}/file`,
@@ -301,6 +308,13 @@ router.patch('/:id', requireStaff, async (req, res) => {
   )
   const row = existingRows[0]
   if (!row) return res.status(404).json({ error: 'Document not found' })
+  if (
+    serverConfig.requireAuth &&
+    !isAdminActor(req.user) &&
+    row.uploaded_by !== req.user?.email
+  ) {
+    return res.status(403).json({ error: 'Not your document' })
+  }
   const b = req.body ?? {}
   const title =
     typeof b.title === 'string' && b.title.trim()
@@ -344,10 +358,14 @@ router.get('/:id/file', async (req, res) => {
   const safeName = String(row.title)
     .replace(/[\\/:*?"<>|\r\n]+/g, '_')
     .slice(0, 80)
-  res.setHeader('Content-Type', row.mime_type || mimeForExt(ext))
+  // Canonical content type + nosniff + sandboxed CSP; only pdf/images may
+  // render inline, everything else downloads as an attachment.
+  res.setHeader('Content-Type', mimeForExt(ext))
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox")
   res.setHeader(
     'Content-Disposition',
-    `${download ? 'attachment' : 'inline'}; filename="${safeName}.${ext}"`,
+    `${download || !isInlineSafeKind(ext) ? 'attachment' : 'inline'}; filename="${safeName}.${ext}"`,
   )
   res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate')
 
@@ -372,6 +390,13 @@ router.delete('/:id', requireStaff, async (req, res) => {
   )
   const row = rows[0]
   if (!row) return res.status(404).json({ error: 'Document not found' })
+  if (
+    serverConfig.requireAuth &&
+    !isAdminActor(req.user) &&
+    row.uploaded_by !== req.user?.email
+  ) {
+    return res.status(403).json({ error: 'Not your document' })
+  }
 
   await getDb().query('DELETE FROM documents WHERE id = $1', [row.id])
   const filePath = filePathFor(row)

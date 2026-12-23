@@ -18,11 +18,11 @@ an alias).
   (the security boundary), realtime, private storage buckets. Migrations
   in `supabase/migrations/`; see `supabase/README.md` for what is/isn't
   applied to production.
-- The Express app in `server/` is **not production** and is not deployed
-  with the SPA. It must not be internet-exposed until hardened and
-  reviewed end to end (decision tracked separately). The SPA only calls it
-  when `VITE_API_BASE_URL` is explicitly set; otherwise dependent screens
-  show an honest unavailable state.
+- The Express app in `server/` is **quarantined: not production, do not
+  deploy** (Phase 4 decision; justification and remaining gaps in
+  `docs/runbook.md`). It is not deployed with the SPA. The SPA only calls
+  it when `VITE_API_BASE_URL` is explicitly set; otherwise dependent
+  screens show an honest unavailable state.
 - No silent fake fallback: production builds never render seed/sample rows
   as real data and never claim a failed write succeeded. Sample data is
   confined to explicit demo mode (`VITE_DEMO_MODE=true`, bannered, never
@@ -91,3 +91,24 @@ The wordmark is paired with a simple outlined A mark that suggests a learner's u
 ### Signature brand color
 
 Abqi Indigo `#3142a8`.
+
+
+## Data model + RLS boundary (Phase 4)
+
+Supabase Postgres with row-level security is the authorization boundary;
+the browser only ever holds the anon key. Core tables: `profiles`
+(role whitelist enforced by the sign-up trigger), `teachers` (public
+directory; `category` is `tutoring`|`training`; `verified`/`rating` are
+staff/trigger-controlled), `children`, `bookings` (guard trigger: parent
+ownership, child ownership or adult self-booking, server-side
+duration-scaled price, actor-scoped status transitions, overlap check;
+exclusion constraint `bookings_no_overlap` when `btree_gist` is
+available), `teacher_availability` + `teacher_availability_exceptions`
+(public read, owner write), `safety_reports`, `teacher_verifications`,
+`payment_receipts` (unique transaction reference), `user_blocks`,
+`notifications` (trigger-created only; clients read own + mark read),
+`reviews`/`review_replies`, `live_rooms`, check-in tables. Private storage
+buckets hold payment receipts and verification documents with signed-URL
+access for staff. Client code degrades honestly when a migration has not
+been applied yet — missing table/column means an explicit unavailable or
+email-fallback state, never simulated success.

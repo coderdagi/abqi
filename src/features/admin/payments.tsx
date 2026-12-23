@@ -20,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { useI18n } from '@/lib/i18n'
 import { AdminHeader, PageMain, StatusBadge } from './components'
 
 function ageLabel(createdAt: string): { label: string; hours: number } {
@@ -31,6 +32,7 @@ function ageLabel(createdAt: string): { label: string; hours: number } {
 }
 
 export function AdminPayments() {
+  const { t } = useI18n()
   const [receipts, setReceipts] = useState<PaymentReceipt[]>([])
   const [receiptsUnavailable, setReceiptsUnavailable] = useState(false)
   const [queue, setQueue] = useState<Booking[]>([])
@@ -158,7 +160,7 @@ export function AdminPayments() {
   return (
     <>
       <AdminHeader
-        title='Payments'
+        title={t('phase4.admin_payments_title')}
         subtitle='Payments awaiting verification against the account statement.'
       />
       <PageMain>
