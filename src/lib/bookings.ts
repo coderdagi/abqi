@@ -180,13 +180,29 @@ export async function openBookingDispute(
 export async function updateBookingStatus(
   id: string,
   status: BookingStatus,
-  rejectReason?: string
+  rejectReason?: string,
+  paymentReference?: { reference: string; existingNote: string }
 ): Promise<{ booking: Booking | null; error: string | null }> {
+  // Interim: there is no dedicated payment-reference column yet, so the
+  // transaction reference is appended to the booking note (replacing any
+  // earlier reference line) where the admin payment queue can read it.
+  const note =
+    paymentReference === undefined
+      ? undefined
+      : [
+          ...paymentReference.existingNote
+            .split('\n')
+            .filter((line) => !line.startsWith('Payment reference:')),
+          `Payment reference: ${paymentReference.reference.trim()}`,
+        ]
+          .filter(Boolean)
+          .join('\n')
   const { data, error } = await supabase
     .from('bookings')
     .update({
       status,
       ...(rejectReason !== undefined ? { reject_reason: rejectReason } : {}),
+      ...(note !== undefined ? { note } : {}),
     })
     .eq('id', id)
     .select('*')

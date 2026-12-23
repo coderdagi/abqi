@@ -85,6 +85,11 @@ export type FeaturedTeacher = {
   badge: string
 }
 
+/**
+ * Illustrative sample profiles only — not real listed teachers, ratings or
+ * prices. The landing section labels them as samples; replace with real
+ * directory data before removing that label.
+ */
 export const featuredTeachers: FeaturedTeacher[] = [
   {
     id: 't1',
@@ -124,9 +129,11 @@ export const featuredTeachers: FeaturedTeacher[] = [
   },
 ]
 
+// Pilot-stage honesty: no rating or family/teacher counts until they are
+// measured from real bookings. The time values are targets, not results.
 export const stats = [
-  ['4.9', 'landing.stat.rating'],
-  ['10+', 'landing.stat.teachers'],
+  ['Pilot', 'landing.stat.rating'],
+  ['New', 'landing.stat.teachers'],
   ['12h', 'landing.stat.receipt'],
   ['24h', 'landing.stat.reply'],
 ] as const
@@ -237,6 +244,10 @@ export const roles = [
   },
 ] as const
 
+/**
+ * Illustrative stories only — not real customer testimonials. The landing
+ * section labels them as illustrative until real, consented quotes exist.
+ */
 export const testimonials = [
   {
     quoteKey: 'landing.voice.1_quote',

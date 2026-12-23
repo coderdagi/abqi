@@ -155,11 +155,13 @@ function TeacherProfile({
       <DialogHeader>
         <DialogTitle className='flex items-center gap-2'>
           {teacher.name}
-          {teacher.verified && (
-            <ShieldCheck
-              className='size-4 text-teal'
-              aria-label='Verified teacher'
-            />
+          {teacher.verified ? (
+            <Badge variant='secondary' className='gap-1 text-teal'>
+              <ShieldCheck className='size-3.5' aria-hidden />
+              Verified
+            </Badge>
+          ) : (
+            <Badge variant='outline'>Verification pending</Badge>
           )}
         </DialogTitle>
         <DialogDescription>
@@ -540,8 +542,8 @@ export function TeachersPage() {
         <PageHeader
           art='learning'
           eyebrow='Find teachers'
-          title='Verified teachers near you'
-          description='Filter by subject, area and format — online or in person in Addis Ababa. Every teacher passes an ID check and a subject exam.'
+          title='Teachers near you'
+          description='Filter by subject, area and format — online or in person in Addis Ababa. Verification is being rolled out: only profiles with a Verified badge have completed Abqi checks, so check the badge before booking.'
           actions={
             <span className='rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft'>
               {results.length} of {teachers.length} teachers
@@ -663,11 +665,18 @@ export function TeachersPage() {
                   <div className='min-w-0 flex-1'>
                     <div className='flex flex-wrap items-center gap-1.5'>
                       <h2 className='truncate font-semibold'>{teacher.name}</h2>
-                      {teacher.verified && (
-                        <ShieldCheck
-                          className='size-4 shrink-0 text-teal'
-                          aria-label='Verified'
-                        />
+                      {teacher.verified ? (
+                        <Badge
+                          variant='secondary'
+                          className='shrink-0 gap-1 text-teal'
+                        >
+                          <ShieldCheck className='size-3.5' aria-hidden />
+                          Verified
+                        </Badge>
+                      ) : (
+                        <Badge variant='outline' className='shrink-0'>
+                          Verification pending
+                        </Badge>
                       )}
                     </div>
                     <p className='text-sm text-muted-foreground'>
@@ -734,7 +743,7 @@ export function TeachersPage() {
         )}
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          Teacher profiles are listed by teachers themselves — check each profile's verification status before booking.
         </p>
       </main>
 

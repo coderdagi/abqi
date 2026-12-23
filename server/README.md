@@ -2,6 +2,16 @@
 
 REST backend for the Abqi SPA — Express 5 + PostgreSQL 17 or MySQL 8.
 
+> **Deployment warning:** do not expose this server publicly until it has
+> been hardened and reviewed end to end (ownership/IDOR checks, rate
+> limiting, upload isolation and CORS are still in progress). If you run it
+> anywhere reachable, set `NODE_ENV=production`, a strong random
+> `JWT_SECRET` (32+ characters), and serve it over HTTPS — production mode
+> refuses to start without a strong secret, forces `REQUIRE_AUTH` on, and
+> marks session cookies Secure. `REQUIRE_AUTH=false` is local preview mode
+> only. The production SPA (Vercel) talks to Supabase directly and does not
+> need this server.
+
 ```
 browser SPA  ──►  Express API (server/)  ──►  PostgreSQL (AletCloud / PGlite) or MySQL 8 (Plesk)
 ```

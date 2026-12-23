@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import cors from 'cors'
 import express from 'express'
+import { requireAuth } from './auth'
 import { config } from './config'
 import { initDb } from './db'
 import { seedIfEmpty } from './seed'
@@ -38,10 +39,16 @@ async function main() {
     res.json({ ok: true, db: db.engine, time: new Date().toISOString() })
   })
   app.use('/api/auth', authRoutes)
+  // Public: health (above), login, and the teacher directory. Everything
+  // else is default-deny: requireAuth enforces a session whenever
+  // REQUIRE_AUTH is on, which is always the case in production (see
+  // config.ts). Bookings, children, payments, users and admin routers sit
+  // behind this gate, with stricter role guards inside them.
+  app.use('/api/teachers', teachersRoutes)
+  app.use('/api', requireAuth)
   app.use('/api/me', meRoutes)
   app.use('/api/documents', documentsRoutes)
   app.use('/api/live', liveRoutes)
-  app.use('/api/teachers', teachersRoutes)
   app.use('/api', resourcesRoutes) // /bookings /lessons /payments /children /progress
   app.use('/api/requests', requestsRoutes)
   app.use('/api/needs', needsRoutes)

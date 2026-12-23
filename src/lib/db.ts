@@ -338,7 +338,7 @@ export const bookings: Booking[] = [
     format: 'Online',
     priceEtb: 450,
     status: 'awaiting_verification',
-    note: 'Receipt submitted · checked within 12 hours',
+    note: 'Sample booking · payment reference awaiting admin verification',
   },
   {
     id: 'B-1024',

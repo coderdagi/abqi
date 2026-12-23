@@ -124,11 +124,10 @@ export const fr: Record<string, string> = {
   'landing.teach': 'Enseigner sur Abqi',
   'landing.hero_1': 'Apprenez tout, avec',
   'landing.hero_2': 'quelqu’un de confiance.',
-  'landing.hero_sub':
-    'Matières scolaires et compétences pratiques — en ligne ou en présentiel à Addis-Abeba, avec des professeurs testés, notés et évalués par de vraies familles.',
-  'landing.rating_families': '120+ familles à Addis',
-  'landing.trust_id': 'Identité et examen vérifiés',
-  'landing.trust_receipt': 'Reçus vérifiés manuellement',
+  'landing.hero_sub': 'Matières scolaires et compétences pratiques — en ligne ou en présentiel à Addis-Abeba. Abqi est en phase pilote : vérifiez le statut de vérification de chaque profil avant de réserver.',
+  'landing.rating_families': 'Pilote maintenant ouvert à Addis-Abeba',
+  'landing.trust_id': 'Statut de vérification sur chaque profil',
+  'landing.trust_receipt': 'Paiements examinés par un admin',
   'landing.trust_choice': 'Vous choisissez, à chaque cours',
   'landing.not_sure': 'Vous hésitez ?',
   'landing.post_request': 'Publiez ce que vous voulez apprendre',
@@ -179,8 +178,7 @@ export const fr: Record<string, string> = {
   'messages.ops_readonly': 'Vue support — lecture seule',
   'help.eyebrow': 'Centre d’aide',
   'help.title': 'Comment pouvons-nous aider ?',
-  'help.sub':
-    'Cherchez ci-dessous ou écrivez à l’équipe Abqi — les signalements de sécurité sont traités le jour même.',
+  'help.sub': 'Cherchez ci-dessous ou écrivez à help@abqi.et. Le signalement dans l’app n’existe pas encore.',
   'help.peer_students_title': 'Les élèves s’entraident',
   'help.peer_students_desc':
     'Posez une question à un autre élève, trouvez un binôme ou lisez l’astuce qui a tout changé.',
@@ -231,8 +229,7 @@ export const fr: Record<string, string> = {
     'Les élèves de moins de 18 ans sont accompagnés d’un parent rattaché au compte.',
   'support.rules.students.3':
     'Les coordonnées restent dans Messages, jamais sur le tableau.',
-  'support.rules.students.4':
-    'Signalez tout ce qui vous semble anormal — l’équipe lit chaque signalement le jour même.',
+  'support.rules.students.4': 'Signalez tout ce qui semble anormal à help@abqi.et.',
   'support.rules.teachers.1':
     'Les demandes de remplacement doivent indiquer la date, le quartier et le plan du cours.',
   'support.rules.teachers.2':
@@ -354,8 +351,7 @@ export const fr: Record<string, string> = {
   'support.flagged_count': '{count} signalées dans cette salle',
   'support.new_post': 'Nouvelle publication',
   'support.post': 'Publier',
-  'support.need_teacher':
-    'Besoin d’un professeur vérifié ? Publiez une demande de cours.',
+  'support.need_teacher': 'Besoin d’un enseignant ? Publiez une demande.',
   'support.need_learner': 'Besoin d’un élève ? Ouvrez le tableau des demandes.',
   'support.rules_title': 'Comment cette salle reste sûre',
   'support.open_thread': 'Ouvrir le fil',
@@ -386,10 +382,9 @@ export const fr: Record<string, string> = {
   'auth.layout_badge': 'Cours particuliers en Éthiopie',
   'auth.layout_title_1': 'Jouez. Progressez.',
   'auth.layout_title_2': 'Grandissez ensemble.',
-  'auth.layout_sub':
-    'Professeurs vérifiés, paiements contrôlés et progrès visibles après chaque cours — en ligne ou en présentiel à Addis-Abeba.',
+  'auth.layout_sub': 'Des enseignants avec statut de vérification sur chaque profil, des paiements examinés par un admin, en ligne ou à Addis-Abeba.',
   'auth.quote': 'Ma fille aime enfin les maths.',
-  'auth.quote_by': 'Selam · mère de Hana',
+  'auth.quote_by': 'Citation illustrative',
   'support.your_reply': 'Votre réponse',
   'support.posted_toast': 'Publié — votre cercle le voit maintenant',
   'support.err_title': 'Donnez un titre clair.',
@@ -542,18 +537,16 @@ export const fr: Record<string, string> = {
   'help.contact_desc': 'Réponse sous un jour ouvré, du dimanche au jeudi.',
   'help.phone_title': 'Assistance téléphonique · dim.–jeu.',
   'help.phone_hours': '9 h – 18 h (heure d’Addis-Abeba)',
-  'help.safety_note':
-    'Les signalements de sécurité sont traités le jour même, même hors horaires.',
+  'help.safety_note': 'Pour la sécurité, écrivez à help@abqi.et. Si un enfant est en danger immédiat, contactez d’abord les secours locaux.',
   'help.location': 'Addis-Abeba · 6 langues d’interface',
   'landing.sec_subjects_eyebrow': 'Matières et compétences',
   'landing.sec_subjects_title': 'Vingt matières, une seule sélection.',
   'landing.sec_subjects_desc':
     'Scolaire, compétences, loisirs, motivation, psychologie et développement personnel — choisissez une matière et voyez qui est libre cette semaine.',
   'landing.sec_subjects_cta': 'Voir tous les professeurs',
-  'landing.sec_teachers_eyebrow': 'Professeurs vérifiés',
-  'landing.sec_teachers_title': 'De vrais professeurs, de vrais avis.',
-  'landing.sec_teachers_desc':
-    'Chaque fiche montre la matière, le quartier, le format et le prix par cours — sans frais cachés ni coordonnées verrouillées.',
+  'landing.sec_teachers_eyebrow': 'Profils d’enseignants · exemples',
+  'landing.sec_teachers_title': 'Profils exemples — annuaire réel après connexion.',
+  'landing.sec_teachers_desc': 'Ces cartes sont des exemples, pas de vrais enseignants, notes ou prix. Connectez-vous pour voir l’annuaire réel et le statut de vérification.',
   'landing.sec_teachers_cta': 'Voir tous les professeurs',
   'landing.sec_how_eyebrow': 'Comment ça marche',
   'landing.sec_how_title':
@@ -562,12 +555,10 @@ export const fr: Record<string, string> = {
     'Trois étapes, chacune avec une règle appliquée par la plateforme — personne n’attend ni ne devine.',
   'landing.sec_needs_eyebrow': 'Demandes des élèves',
   'landing.sec_needs_title': 'Pas trouvé le bon professeur ? Demandez-en un.',
-  'landing.sec_needs_desc':
-    'Dites ce que vous voulez apprendre — « un professeur de chant », « mécanique de 11e », « guitare pour un enfant de 10 ans ». Les professeurs vérifiés vous envoient un prix, un premier créneau et leur plan. Vous comparez et choisissez.',
+  'landing.sec_needs_desc': 'Dites ce que vous voulez apprendre. Les enseignants peuvent vous envoyer un prix, un créneau et leur plan. Comparez, choisissez — et vérifiez le statut avant de réserver.',
   'landing.sec_needs_cta': 'Publiez ce que vous voulez apprendre',
   'landing.sec_needs_cta2': 'Parcourir les professeurs',
-  'landing.sec_needs_note':
-    'Publication gratuite · la plupart reçoivent une première réponse sous 24 h.',
+  'landing.sec_needs_note': 'Publication gratuite · les réponses viennent des enseignants, jamais simulées.',
   'landing.sec_workspace_eyebrow': 'Un espace unique',
   'landing.sec_workspace_title': 'Tout l’après-cours au même endroit.',
   'landing.sec_workspace_desc':
@@ -576,13 +567,12 @@ export const fr: Record<string, string> = {
   'landing.sec_roles_title': 'Quatre tableaux de bord, une plateforme.',
   'landing.sec_roles_desc':
     'Élèves, parents, professeurs et équipe d’exploitation ont les écrans qu’il faut — et ne voient jamais ceux des autres.',
-  'landing.sec_voices_eyebrow': 'Familles et tuteurs',
-  'landing.sec_voices_title': 'Ce qu’on en dit après le premier mois.',
+  'landing.sec_voices_eyebrow': 'Histoires illustratives',
+  'landing.sec_voices_title': 'Comment Abqi est conçu pour aider.',
   'landing.sec_safety_eyebrow': 'La sécurité d’abord',
   'landing.sec_safety_title':
     'Pensé pour les élèves de tout âge — et les parents derrière eux.',
-  'landing.sec_safety_desc':
-    'Cinq règles appliquées avant, pendant et après chaque cours.',
+  'landing.sec_safety_desc': 'Cinq règles que nous demandons à chacun de suivre avant, pendant et après chaque cours.',
   'landing.sec_faq_eyebrow': 'Bonnes questions',
   'landing.sec_faq_title':
     'Ce que les familles demandent avant le premier cours.',
@@ -593,16 +583,14 @@ export const fr: Record<string, string> = {
   'landing.per_lesson_price': '{price} ETB / cours',
   'landing.reviews_count': '{count} avis',
   'landing.join_class': 'Rejoindre',
-  'landing.stat.rating': 'Note moyenne des cours',
-  'landing.stat.teachers': 'Professeurs vérifiés',
-  'landing.stat.receipt': 'Délai de vérification du reçu',
-  'landing.stat.reply': 'Délai de réponse du professeur',
-  'landing.proof.1_title': 'Professeurs testés',
-  'landing.proof.1_copy':
-    'Chaque professeur passe un contrôle d’identité et un examen de matière avant sa première réservation.',
+  'landing.stat.rating': 'Inscriptions en cours à Addis',
+  'landing.stat.teachers': 'Enseignants qui rejoignent',
+  'landing.stat.receipt': 'Objectif de contrôle des paiements',
+  'landing.stat.reply': 'Objectif de réponse des enseignants',
+  'landing.proof.1_title': 'Vérification affichée honnêtement',
+  'landing.proof.1_copy': 'Chaque profil affiche son statut. Sans badge Vérifié, les contrôles d’identité et de matière ne sont pas terminés.',
   'landing.proof.2_title': 'Paiements vérifiés à la main',
-  'landing.proof.2_copy':
-    'Transférez, téléversez le reçu, et un administrateur le compare au relevé du compte.',
+  'landing.proof.2_copy': 'Transférez, enregistrez votre référence, et un admin la compare au relevé du compte.',
   'landing.proof.3_title': 'Des progrès visibles',
   'landing.proof.3_copy':
     'Présence, notes, devoirs et évaluations apparaissent sur le profil après chaque cours.',
@@ -610,8 +598,7 @@ export const fr: Record<string, string> = {
   'landing.step.1_copy':
     'Filtrez par matière, quartier, en ligne ou en présentiel et prix jusqu’à trouver la bonne personne.',
   'landing.step.2_title': 'Réserver et payer',
-  'landing.step.2_copy':
-    'Le professeur répond sous 24 h. Payez sous 24 h — le reçu est vérifié sous 12 h.',
+  'landing.step.2_copy': 'Payez seulement après l’acceptation de l’enseignant, puis enregistrez votre référence.',
   'landing.step.3_title': 'Apprendre en sécurité',
   'landing.step.3_copy':
     'Le lien du cours apparaît après confirmation. Notes et fiche suivent chaque cours.',
@@ -625,11 +612,9 @@ export const fr: Record<string, string> = {
   'landing.role.teachers_copy':
     'Demandes, planning hebdomadaire, supports, revenus et versements dans un tableau de bord.',
   'landing.role.ops': 'Exploitation',
-  'landing.role.ops_copy':
-    'Vérification des professeurs, contrôle des reçus, réclamations, signalements et piste d’audit.',
+  'landing.role.ops_copy': 'Écrans paiements, rapports et opérations pour l’équipe Abqi.',
   'landing.safety.1_title': 'Consentement parental pour les enfants',
-  'landing.safety.1_copy':
-    'Un parent approuve le compte et chaque réservation des élèves de moins de 18 ans.',
+  'landing.safety.1_copy': 'Un parent ou tuteur doit approuver le compte et les réservations des moins de 18 ans.',
   'landing.safety.2_title': 'Un adulte à proximité',
   'landing.safety.2_copy':
     'Pour les cours en présentiel avec des enfants, un adulte reste dans la maison ou à proximité.',
@@ -661,8 +646,7 @@ export const fr: Record<string, string> = {
   'landing.footer.report': 'Signaler un problème',
   'landing.terms': 'Conditions',
   'landing.privacy': 'Confidentialité',
-  'landing.brand_line':
-    'Cours et formations en Éthiopie — professeurs vérifiés, paiements contrôlés, progrès visibles.',
+  'landing.brand_line': 'Tutorat et formation en Éthiopie — statut de vérification sur chaque profil, paiements examinés par un admin.',
   'landing.subjects_math': 'Mathématiques',
   'landing.subjects_physics': 'Physique',
   'landing.subjects_chemistry': 'Chimie',
@@ -706,7 +690,7 @@ export const fr: Record<string, string> = {
   'landing.subjects_homework': 'Aide aux devoirs',
   'landing.subjects_psychology': 'Psychologie',
   'landing.subjects_exam': 'Prépa examen',
-  'landing.trust_parents': 'Les parents reçoivent chaque lien de cours',
+  'landing.trust_parents': 'Les parents restent informés',
   'landing.preview.title1':
     'Cours de chant pour un débutant qui bloque sur scène',
   'landing.preview.title2': 'Trigonométrie de 10e avant l’examen',
@@ -732,26 +716,23 @@ export const fr: Record<string, string> = {
   'landing.preview.today': 'Aujourd’hui',
   'landing.subjects_vocal': 'Chant et voix',
   'landing.cta_eyebrow': 'Commencez cette semaine',
-  'landing.trust_id_badge': 'Identité vérifiée',
+  'landing.trust_id_badge': 'Profil exemple',
   'landing.preview.friday': 'Ven.',
   'landing.faq1_q': 'La navigation sur Abqi est-elle gratuite ?',
   'landing.faq1_a':
     'Oui. Chercher, comparer les professeurs et lire les avis est gratuit. Vous ne payez que le cours réservé, au prix affiché sur la fiche du professeur.',
   'landing.faq2_q': 'Comment fonctionne la vérification du paiement ?',
-  'landing.faq2_a':
-    'Payez avec Telebirr ou CBE Birr, téléversez le numéro du reçu et un administrateur le compare au relevé de compte sous 12 heures. Une capture d’écran seule n’est jamais acceptée.',
+  'landing.faq2_a': 'Payez sur le compte indiqué sur votre réservation, vérifiez le nom, puis enregistrez la référence. Un admin la compare au relevé. Une capture seule ne suffit jamais.',
   'landing.faq3_q': 'Les cours sont-ils en ligne, en présentiel ou les deux ?',
   'landing.faq3_a':
     'Les deux. Chaque fiche indique le format. Les cours en ligne passent par Zoom ou Meet via le lien du cours ; les cours en présentiel indiquent la zone convenue à Addis-Abeba.',
   'landing.faq4_q': 'Et si je ne sais pas quel professeur choisir ?',
-  'landing.faq4_a':
-    'Publiez plutôt une demande : écrivez ce que vous voulez apprendre — « un professeur de chant », « mécanique de 11e », « guitare pour mon enfant de 10 ans » — et des professeurs vérifiés vous répondent avec un prix, un premier créneau et leur plan. Comparez et acceptez-en un. La publication est gratuite et la plupart des élèves reçoivent une première proposition sous 24 heures.',
+  'landing.faq4_a': 'Publiez une demande : les enseignants peuvent vous proposer un prix, un créneau et leur plan. Comparez, vérifiez le statut, acceptez-en un. Publication gratuite.',
   'landing.faq5_q': 'Que se passe-t-il si un professeur refuse ?',
   'landing.faq5_a':
     'Vous êtes prévenu immédiatement et pouvez choisir un autre professeur de votre liste. Aucun paiement n’est prélevé pour une demande jamais acceptée.',
   'landing.faq6_q': 'Comment les professeurs sont-ils vérifiés ?',
-  'landing.faq6_a':
-    'Chaque candidat passe un contrôle d’identité et un examen de matière avec 70 % de réussite. Le badge sur la fiche signifie que les deux contrôles sont faits.',
+  'landing.faq6_a': 'La vérification est en cours de déploiement. Seuls les profils avec le badge Vérifié ont terminé les contrôles. Vérifiez toujours le badge avant de réserver, surtout en présentiel avec des enfants.',
   'landing.faq7_q': 'Puis-je être remboursé ?',
   'landing.faq7_a':
     'Oui — si un cours est annulé avant de commencer, ou si un professeur ne vient pas, le remboursement est effectué sur le moyen de paiement d’origine et suivi dans votre page de paiements.',

@@ -123,11 +123,10 @@ export const om: Record<string, string> = {
   'landing.teach': 'Abqi irratti barsiisi',
   'landing.hero_1': 'Waan kamiyyuu baradhu,',
   'landing.hero_2': 'nama amantu irraa.',
-  'landing.hero_sub':
-    'Barnoota fi dandeettii hojii — Addii Abaabaa keessatti online yookaan fuulduraan, barsiisota qormaataman, sadarkaa qabanii fi maatii dhugaan madaalan waliin.',
-  'landing.rating_families': 'Maatii 120+ Addii Abaabaa keessatti',
-  'landing.trust_id': 'Eenyummeessaa fi qormaataan mirkanaa’e',
-  'landing.trust_receipt': 'Nagahee harkaan ilaalama',
+  'landing.hero_sub': 'Mata duree barnootaa fi dandeettiiwwan qabatamaa — interneetiin ykn qaamaan Finfinnee keessatti. Abqi sadarkaa yaalii irra jira; osoo hin qabatin dura haala mirkaneessa barsiisaa tokkoon tokkoo ilaali.',
+  'landing.rating_families': 'Yaaliin amma Finfinneetti banameera',
+  'landing.trust_id': 'Haalli mirkaneessaa piroofaayilii hunda irratti',
+  'landing.trust_receipt': 'Kaffaltiin bulchaan ilaallama',
   'landing.trust_choice': 'Barnoota hunda ati filatta',
   'landing.not_sure': 'Eenyu filachuu akka qabdu hin beektu?',
   'landing.post_request': 'Waan barachuu barbaaddu barreessi',
@@ -180,8 +179,7 @@ export const om: Record<string, string> = {
   'messages.ops_readonly': 'Ilaalcha deeggarsaa — dubbisuu qofa',
   'help.eyebrow': 'Giddugala gargaarsaa',
   'help.title': 'Akkamitti si gargaaruu dandeenya?',
-  'help.sub':
-    'Deebii armaan gadii barbaadi yookaan garee Abqiif ergaa ergi — gabaasni nageenyaa guyyaa sana keessatti ilaalama.',
+  'help.sub': 'Deebii armaan gadii barbaadi ykn help@abqi.et irratti imeelii ergi.',
   'help.peer_students_title': 'Barattoonni barattoota gargaaruu',
   'help.peer_students_desc':
     'Waa’ee mata duree ulfaataa barataa biraa gaafadhu, hiriyyaa qo’annoo barbaadi yookaan gorsa hojjete dubbisi.',
@@ -230,8 +228,7 @@ export const om: Record<string, string> = {
     'Barattoonni umrii 18 gadi maatii herrega irratti qabatanii gargaarsa argatu.',
   'support.rules.students.3':
     'Odeeffannoon quunnamtii Ergaawwan keessatti qofa hafa, gabatee irratti miti.',
-  'support.rules.students.4':
-    'Waan dogoggoraa fakkaatu gabaasi — gareen keenya guyyaa sana keessatti ilaala.',
+  'support.rules.students.4': 'Waan dogoggora fakkaatu help@abqi.et irratti imeelii erguun gabaasi.',
   'support.rules.teachers.1':
     'Gaaffiin uwwisaa guyyaa, naannoo fi karoora barnootaa qabaachuu qaba.',
   'support.rules.teachers.2':
@@ -353,8 +350,7 @@ export const om: Record<string, string> = {
   'support.flagged_count': '{count} kutaa kana keessatti mallattoofaman',
   'support.new_post': 'Maxxansa haaraa',
   'support.post': 'Maxxansi',
-  'support.need_teacher':
-    'Barsiisaa mirkanaa’e barbaaddaa? Gaaffii barnootaa maxxansi; barsiisotaan si bira dhufu.',
+  'support.need_teacher': 'Barsiisaa barbaaddaa? Gaaffii barumsaa maxxansi.',
   'support.need_learner':
     'Barataa barbaaddaa? Gabatee fedhii barattootaa baniitii dhiyaadhu.',
   'support.rules_title': 'Kutaan kun akkamitti nagaa ta’a',
@@ -385,10 +381,9 @@ export const om: Record<string, string> = {
   'auth.layout_badge': 'Barnoota dhuunfaa Itoophiyaa',
   'auth.layout_title_1': 'Taphadhu. Dorgomi.',
   'auth.layout_title_2': 'Waliin guddadhu.',
-  'auth.layout_sub':
-    'Barsiisota mirkanaa’an, kaffaltii sakatta’ame fi adeemsa barnoota hunda booda mul’atu — Addii Abaabaa keessatti online yookaan fuulduraan.',
+  'auth.layout_sub': 'Barsiisota haalli mirkaneessaa piroofaayilii hunda irratti agarsiifamu, kaffaltii bulchaan ilaallamu.',
   'auth.quote': 'Intalli koo dhumarratti herrega jaallatti.',
-  'auth.quote_by': 'Selaam · haadha Haanaa',
+  'auth.quote_by': 'Waraabbii fakkeenyaa',
   'support.your_reply': 'Deebii kee',
   'support.posted_toast': 'Maxxanfame — kutaan kee amma argata',
   'support.err_title': 'Mata duree ifa ta’e kenni.',
@@ -541,18 +536,16 @@ export const om: Record<string, string> = {
     'Deebiin guyyaa hojii tokko keessatti dhufa, Dilbata hanga Kamisa.',
   'help.phone_title': 'Deeggarsa bilbilaa · Dilbata–Kamisa',
   'help.phone_hours': '9:00 AM – 6:00 PM (yeroo Addii Abaabaa)',
-  'help.safety_note':
-    'Gabaasni nageenyaa sa’aatii kanaan ala ta’us guyyaa sana keessatti ilaalama.',
+  'help.safety_note': 'Yaaddoo nageenyaaf help@abqi.et irratti imeelii ergi. Yoo daa’imni balaa hatattamaa keessa jiraate, dura tajaajila hatattamaa naannoo qunnami.',
   'help.location': 'Addii Abaabaa · afaan 6',
   'landing.sec_subjects_eyebrow': 'Barnoota fi dandeettii',
   'landing.sec_subjects_title': 'Mata duree digdama, filannoo gabaabaa tokko.',
   'landing.sec_subjects_desc':
     "Barnoota, dandeettii, bashannana, kaka'umsa, saayikoolojii fi guddina dhuunfaa — mata duree filadhuutii eenyu torban kana bilisa akka jiru ilaali.",
   'landing.sec_subjects_cta': "Barsiisota hunda sakatta'i",
-  'landing.sec_teachers_eyebrow': "Barsiisota mirkanaa'an",
-  'landing.sec_teachers_title': 'Barsiisota dhugaa, gamaaggama dhugaatiin.',
-  'landing.sec_teachers_desc':
-    'Kaardiin hundi mata duree, naannoo, haala fi gatii barnootaa tokkoo agarsiisa — kaffaltiin dhokate hin jiru, odeeffannoon quunnamtii cufame hin jiru.',
+  'landing.sec_teachers_eyebrow': 'Piroofaayilii barsiisotaa · fakkeenya',
+  'landing.sec_teachers_title': 'Piroofaayilii fakkeenyaa — galmeen dhugaa erga seentan booda.',
+  'landing.sec_teachers_desc': 'Kaardiiwwan kun fakkeenya qofa, barsiisota dhugaa, sadarkaa ykn gatii miti. Galmee dhugaa arguuf seeni.',
   'landing.sec_teachers_cta': 'Barsiisota hunda ilaali',
   'landing.sec_how_eyebrow': 'Akkamitti hojjeta',
   'landing.sec_how_title':
@@ -561,12 +554,10 @@ export const om: Record<string, string> = {
     'Tarkaanfii sadii, tokkoon tokkoon isaanii seera dirreen siif raawwatu qaba — namni tokkos eeguu yookaan tilmaamuu hin hafu.',
   'landing.sec_needs_eyebrow': 'Fedhii barattootaa',
   'landing.sec_needs_title': 'Barsiisaa sirrii hin argadne? Gaafadhu.',
-  'landing.sec_needs_desc':
-    "Wanti barachuu barbaaddu himi — “barsiisaa sagalee”, “meekaaniksii kutaa 11”, “daa'imaa waggaa 10f giitaar”. Barsiisota mirkanaa'an gatii, yeroo jalqabaa fi karoora isaanii siif ergu. Karaa isaanii walbira qabii filadhu.",
+  'landing.sec_needs_desc': 'Maal barachuu akka barbaaddu himi. Barsiisonni barsiisan gatii fi karoora erguu danda’u. Osoo hin qabatin dura haala mirkaneessaa ilaali.',
   'landing.sec_needs_cta': 'Wanti barachuu barbaaddu maxxansi',
   'landing.sec_needs_cta2': "Barsiisota sakatta'i",
-  'landing.sec_needs_note':
-    "Maxxansuun bilisa · barattoonni hedduun sa'aatii 24 keessatti dhiyeessii jalqabaa argatu.",
+  'landing.sec_needs_note': 'Maxxansuun bilisa · deebiin barsiisota irraa dhufa, fakkeeffamaa miti.',
   'landing.sec_workspace_eyebrow': 'Bakka hojii tokko',
   'landing.sec_workspace_title':
     'Wanti barnoota booda jiru hundi bakka tokkotti.',
@@ -576,13 +567,12 @@ export const om: Record<string, string> = {
   'landing.sec_roles_title': 'Daashboordii afur, dirree tokko.',
   'landing.sec_roles_desc':
     'Barattoota, maatii, barsiisota fi gareen oopereeyshinii fuula barbaachisu argatu — kan nama biraa gonkumaa hin argatan.',
-  'landing.sec_voices_eyebrow': 'Maatii fi barsiisota',
-  'landing.sec_voices_title': "Ji'a jalqabaa booda namoonni maal jedhu.",
+  'landing.sec_voices_eyebrow': 'Seenaa fakkeenyaa',
+  'landing.sec_voices_title': 'Abqi akkamitti gargaaruuf akka qophaa’e.',
   'landing.sec_safety_eyebrow': 'Nageenyi dursa',
   'landing.sec_safety_title':
     'Barattoota umrii hundaaf — fi maatii isaanii duubaa ijaarame.',
-  'landing.sec_safety_desc':
-    'Seerota shan dirreen barnoota tokkoon tokkoon dura, yeroo fi booda raawwatu.',
+  'landing.sec_safety_desc': 'Seerota shan barumsa hunda dura, yeroo fi booda hundi akka hordofu gaafannu.',
   'landing.sec_faq_eyebrow': 'Gaaffii gaariin',
   'landing.sec_faq_title': 'Wanti maatiin barnoota jalqabaa dura gaafatu.',
   'landing.sec_faq_cta': 'Giddu-galeessa gargaarsaa',
@@ -592,16 +582,14 @@ export const om: Record<string, string> = {
   'landing.per_lesson_price': 'ETB {price} / barnoota',
   'landing.reviews_count': 'Gamaaggama {count}',
   'landing.join_class': 'Makami',
-  'landing.stat.rating': 'Sadarkaa barnootaa giddu-galeessa',
-  'landing.stat.teachers': "Barsiisota mirkanaa'an",
-  'landing.stat.receipt': 'Yeroo mirkaneessa nagahee',
-  'landing.stat.reply': 'Yeroo deebii barsiisaa',
-  'landing.proof.1_title': 'Barsiisota qorataman',
-  'landing.proof.1_copy':
-    'Barsiisaan hundi qabsiisa jalqabaa dura qorannoo eenyummaa fi qormaata mata duree darba.',
+  'landing.stat.rating': 'Amma Finfinneetti galmaa’aa jiru',
+  'landing.stat.teachers': 'Barsiisonni makamaa jiru',
+  'landing.stat.receipt': 'Galma ilaallii kaffaltii',
+  'landing.stat.reply': 'Galma deebii barsiisaa',
+  'landing.proof.1_title': 'Mirkaneessi ifatti agarsiifama',
+  'landing.proof.1_copy': 'Piroofaayiliin hundi haala mirkaneessaa isaa agarsiisa. Mallattoo Verified hin qabne qorannoo hin xumurre.',
   'landing.proof.2_title': "Kaffaltiin harkaan sakatta'ama",
-  'landing.proof.2_copy':
-    "Dabarsi, nagahee ol kaa'i; bulchaan ibsa herregaa waliin walbira qaba.",
+  'landing.proof.2_copy': 'Dabarsi, lakkoofsa wabii kee kuusi, bulchaan ibsa herregaa waliin wal bira qaba.',
   'landing.proof.3_title': "Guddina mul'atu",
   'landing.proof.3_copy':
     "Barnoota tokkoon tokkoon booda argamni, yaadannoon, hojiin manaa fi sadarkaan profaayilii irratti mul'atu.",
@@ -609,8 +597,7 @@ export const om: Record<string, string> = {
   'landing.step.1_copy':
     'Mata duree, naannoo, online yookaan fuulduraa fi gatiin calaluudhaan walsima sirrii argadhu.',
   'landing.step.2_title': 'Qabsiisiitii kaffali',
-  'landing.step.2_copy':
-    "Barsiisaan sa'aatii 24 keessatti deebisa. Sa'aatii 24 keessatti kaffali — nagaheen sa'aatii 12 keessatti sakatta'ama.",
+  'landing.step.2_copy': 'Barsiisaan erga fudhatee booda qofa kaffali, sana booda lakkoofsa wabii kuusi.',
   'landing.step.3_title': 'Nagaan baradhu',
   'landing.step.3_copy':
     "Liinkiin kutaa mirkaneessa booda mul'ata. Barnoota tokkoon tokkoon booda yaadannoo fi waraqaan hojii dhufa.",
@@ -624,11 +611,9 @@ export const om: Record<string, string> = {
   'landing.role.teachers_copy':
     "Fedhii, sagantaa torbanii, meeshaa, galii fi kaffaltii ba'iinsaa daashboordii tokkotti.",
   'landing.role.ops': 'Oopereeyshinii',
-  'landing.role.ops_copy':
-    "Mirkaneessa barsiisotaa, sakatta'a nagahee, gaaffii imalaa, gabaasa fi galmee hordoffii.",
+  'landing.role.ops_copy': 'Iskiriinii kaffaltii, gabaasaa fi hojii garee Abqiif.',
   'landing.safety.1_title': 'Hayyama maatii ijoolleef',
-  'landing.safety.1_copy':
-    'Maatiin herrega fi qabsiisa barattoota umrii 18 gadi mirkaneessa.',
+  'landing.safety.1_copy': 'Warri ykn guddisee barattoota waggaa 18 gadiif herrega fi qabannaa mirkaneessuu qaba.',
   'landing.safety.2_title': 'Namni guddaan naannoo',
   'landing.safety.2_copy':
     'Barnoota fuulduraa ijoolleef, namni guddaan mana keessa yookaan naannoo tura.',
@@ -660,8 +645,7 @@ export const om: Record<string, string> = {
   'landing.footer.report': 'Rakkoo gabaasi',
   'landing.terms': 'Haalawwan',
   'landing.privacy': 'Iccitii',
-  'landing.brand_line':
-    "Barnoota fi leenjii Itoophiyaa — barsiisota mirkanaa'an, kaffaltii sakatta'ame, guddina mul'atu.",
+  'landing.brand_line': 'Barnootaa fi leenjii Itoophiyaa keessatti — haalli mirkaneessaa piroofaayilii hunda irratti, kaffaltiin bulchaan ilaallama.',
   'landing.subjects_math': 'Herrega',
   'landing.subjects_physics': 'Fiiziksii',
   'landing.subjects_chemistry': 'Keemistirii',
@@ -705,7 +689,7 @@ export const om: Record<string, string> = {
   'landing.subjects_homework': 'Gargaarsa hojii manaa',
   'landing.subjects_psychology': 'Saayikoolojii',
   'landing.subjects_exam': 'Qophii qormaataa',
-  'landing.trust_parents': 'Maatiin liinkii kutaa hunda argatu',
+  'landing.trust_parents': 'Warri odeeffannoo keessa turu',
   'landing.preview.title1': 'Barnoota sagalee nama jalqaba irratti dhaabatuuf',
   'landing.preview.title2': 'Tirigoonoomeetirii kutaa 10 qormaata dura',
   'landing.preview.title3': "Giitaar daa'imaa waggaa 10f — chordii jalqabaa",
@@ -729,26 +713,23 @@ export const om: Record<string, string> = {
   'landing.preview.today': 'Har’a',
   'landing.subjects_vocal': 'Sagalee fi faaruu',
   'landing.cta_eyebrow': 'Torban kana jalqabi',
-  'landing.trust_id_badge': "Eenyummaan mirkanaa'e",
+  'landing.trust_id_badge': 'Piroofaayilii fakkeenyaa',
   'landing.preview.friday': 'Jimaata',
   'landing.faq1_q': 'Abqi ilaaluuf bilisa dhaa?',
   'landing.faq1_a':
     "Eeyyee. Barbaaduu, barsiisota walbira qabuu fi gamaaggama dubbisuun bilisa. Kaffaltii barnoota ajajjattuuf qofa, gatiin kaardii barsiisaatti mul'atuun.",
   'landing.faq2_q': "Sakatta'aan kaffaltii akkamitti hojjeta?",
-  'landing.faq2_a':
-    "Telebirr yookaan CBE Birritti kaffali, lakkoofsa nagahee ol kaa'i; bulchaan sa'aatii 12 keessatti ibsa herregaa waliin walbira qaba. Suuraa iskiriinii qofa ragaa ta'ee hin fudhatamu.",
+  'landing.faq2_a': 'Herrega qabannaa kee irratti agarsiifamutti kaffali, maqaa mirkaneessi, lakkoofsa wabii kuusi. Bulchaan ibsa waliin wal bira qaba.',
   'landing.faq3_q': 'Barnoonni online, fuulduraan, yookaan lamaanuu?',
   'landing.faq3_a':
     'Lamaanuu. Kaardiin barsiisaa hundi haala isaa agarsiisa. Barnoonni online Zoom yookaan Meet irraa liinkii kutaatiin oofa; barnoonni fuulduraa naannoo waliigalame Addii Abaabaa keessatti agarsiisa.',
   'landing.faq4_q': "Barsiisaa filachuu kan hin beekne yoo ta'e hoo?",
-  'landing.faq4_a':
-    "Fedhii barachuu maxxansi: wanti barachuu barbaaddu barreessi — “barsiisaa sagalee”, “meekaaniksii kutaa 11”, “daa'imaa waggaa 10f giitaar” — barsiisota mirkanaa'an dhiyeessii gatii, yeroo jalqabaa fi karoora waliin siif fidu. Dhiyeessii walbira qabii tokko fudhadhu. Maxxansuun bilisa; barattoonni hedduun sa'aatii 24 keessatti dhiyeessii jalqabaa argatu.",
+  'landing.faq4_a': 'Gaaffii barumsaa maxxansi; barsiisonni gatii fi karoora erguu danda’u. Wal bira qabi, haala mirkaneessaa ilaali, tokko fudhadhu. Maxxansuun bilisa.',
   'landing.faq5_q': "Barsiisaan yoo didde maal ta'a?",
   'landing.faq5_a':
     'Ariitii siif himama; barruu gabaabaa keessaa barsiisaa biraa filachuu dandeessa. Fedhii hin fudhatamneef kaffaltiin hin fudhatamu.',
   'landing.faq6_q': 'Barsiisota akkamitti mirkaneessitu?',
-  'landing.faq6_a':
-    'Iyyataan hundi qorannoo eenyummaa fi qormaata mata duree qabxii 70%n darba. Baajiin kaardii irra jiru qorannoowwan lamaanuu xumuraman agarsiisa.',
+  'landing.faq6_a': 'Mirkaneessi babal’achaa jira. Mallattoo Verified qaban qofa qorannoo xumuraniiru. Osoo hin qabatin dura yeroo hunda mallattoo ilaali.',
   'landing.faq7_q': "Maallaqa deebisuu nan argachuu danda'aa?",
   'landing.faq7_a':
     "Eeyyee — barnoonni osoo hin jalqabin yoo haqame, yookaan barsiisaan yoo hin dhufne, maallaqni karaa kaffaltii jalqabaatti deebi'ee fuula kaffaltii kee irratti hordofama.",

@@ -123,11 +123,10 @@ export const en: Record<string, string> = {
   'landing.teach': 'Teach on Abqi',
   'landing.hero_1': 'Learn anything, from',
   'landing.hero_2': 'anyone you trust.',
-  'landing.hero_sub':
-    'School subjects and practical skills — online or in person across Addis Ababa, with teachers who are tested, rated and reviewed by real families.',
-  'landing.rating_families': '120+ families in Addis',
-  'landing.trust_id': 'ID + exam verified',
-  'landing.trust_receipt': 'Receipts checked by hand',
+  'landing.hero_sub': 'School subjects and practical skills — online or in person across Addis Ababa. Abqi is in pilot: check each teacher profile’s verification status before booking.',
+  'landing.rating_families': 'Pilot now open in Addis Ababa',
+  'landing.trust_id': 'Verification status on every profile',
+  'landing.trust_receipt': 'Payments reviewed by an admin',
   'landing.trust_choice': 'You choose, every lesson',
   'landing.not_sure': 'Not sure who to pick?',
   'landing.post_request': 'Post what you want to learn',
@@ -178,8 +177,7 @@ export const en: Record<string, string> = {
   'messages.ops_readonly': 'Support view — read only',
   'help.eyebrow': 'Help center',
   'help.title': 'How can we help?',
-  'help.sub':
-    'Search the answers below, or send the Abqi team a message — safety reports are handled the same day.',
+  'help.sub': 'Search the answers below, or email the Abqi team at help@abqi.et. In-app safety reporting is not built yet.',
   'help.peer_students_title': 'Students helping students',
   'help.peer_students_desc':
     'Ask another learner about a tricky topic, find a study buddy or read the tip that made it click.',
@@ -228,8 +226,7 @@ export const en: Record<string, string> = {
     'Learners under 18 get help with a parent attached to the account.',
   'support.rules.students.3':
     'Contact details stay in Messages, never on the board.',
-  'support.rules.students.4':
-    'Report anything that feels wrong — ops read every report the same day.',
+  'support.rules.students.4': 'Report anything that feels wrong by emailing help@abqi.et.',
   'support.rules.teachers.1':
     'Cover requests must carry the date, the area and the lesson plan.',
   'support.rules.teachers.2':
@@ -347,8 +344,7 @@ export const en: Record<string, string> = {
   'support.flagged_count': '{count} flagged in this room',
   'support.new_post': 'New post',
   'support.post': 'Post',
-  'support.need_teacher':
-    'Need a verified teacher instead? Post a learning request and teachers approach you.',
+  'support.need_teacher': 'Need a teacher instead? Post a learning request and teachers can approach you.',
   'support.need_learner':
     'Need a learner? Open the student-needs board and approach a request.',
   'support.rules_title': 'How this room stays safe',
@@ -380,10 +376,9 @@ export const en: Record<string, string> = {
   'auth.layout_badge': 'Tutoring in Ethiopia',
   'auth.layout_title_1': 'Play. Compete.',
   'auth.layout_title_2': 'Grow together.',
-  'auth.layout_sub':
-    'Verified teachers, checked payments and progress you can see after every lesson — online or in person across Addis Ababa.',
+  'auth.layout_sub': 'Teachers with verification status shown on every profile, payments reviewed by an admin, and progress you can see — online or in person across Addis Ababa.',
   'auth.quote': 'My daughter finally enjoys maths.',
-  'auth.quote_by': 'Selam · parent of Hana',
+  'auth.quote_by': 'Illustrative quote',
   'support.your_reply': 'Your reply',
   'support.posted_toast': 'Posted — your circle can see it now',
   'support.err_title': 'Give it a clear title.',
@@ -532,18 +527,16 @@ export const en: Record<string, string> = {
     'Replies come within one working day, Sunday to Thursday.',
   'help.phone_title': 'Phone support · Sun–Thu',
   'help.phone_hours': '9:00 AM – 6:00 PM (Addis Ababa time)',
-  'help.safety_note':
-    'Safety reports are handled the same day, even outside these hours.',
+  'help.safety_note': 'For safety concerns, email help@abqi.et. If a child is in immediate danger, contact local emergency services first.',
   'help.location': 'Addis Ababa · 6 interface languages',
   'landing.sec_subjects_eyebrow': 'Subjects & skills',
   'landing.sec_subjects_title': 'Twenty subjects, one shortlist.',
   'landing.sec_subjects_desc':
     'Academics, skills, hobbies, motivation, psychology and personal development — pick a subject and see who is free this week.',
   'landing.sec_subjects_cta': 'Browse all teachers',
-  'landing.sec_teachers_eyebrow': 'Verified teachers',
-  'landing.sec_teachers_title': 'Real teachers, with real reviews.',
-  'landing.sec_teachers_desc':
-    'Every card shows the subject, the area, the format and the price per lesson — no hidden fees, no locked contact details.',
+  'landing.sec_teachers_eyebrow': 'Teacher profiles · samples',
+  'landing.sec_teachers_title': 'Sample profiles — real directory after sign-in.',
+  'landing.sec_teachers_desc': 'These cards are illustrative samples, not real listed teachers, ratings or prices. Sign in to see the real directory and each profile’s verification status.',
   'landing.sec_teachers_cta': 'See all teachers',
   'landing.sec_how_eyebrow': 'How it works',
   'landing.sec_how_title':
@@ -552,12 +545,10 @@ export const en: Record<string, string> = {
     'Three steps, each with a rule the platform enforces for you — so nobody is left waiting or guessing.',
   'landing.sec_needs_eyebrow': 'Student needs',
   'landing.sec_needs_title': 'Can’t find the right teacher? Ask for one.',
-  'landing.sec_needs_desc':
-    'Say what you want to learn — “a vocal teacher”, “grade 11 mechanics”, “guitar for a 10-year-old”. Verified teachers who teach it send you a price, a first slot and their plan. You compare the approaches and choose.',
+  'landing.sec_needs_desc': 'Say what you want to learn. Teachers who teach it can send you a price, a first slot and their plan. You compare the approaches and choose — and check verification status before booking.',
   'landing.sec_needs_cta': 'Post what you want to learn',
   'landing.sec_needs_cta2': 'Browse teachers instead',
-  'landing.sec_needs_note':
-    'Free to post · most learners get their first approach within 24 hours.',
+  'landing.sec_needs_note': 'Free to post · approaches come from teachers on the board, never simulated.',
   'landing.sec_workspace_eyebrow': 'One workspace',
   'landing.sec_workspace_title': 'Everything after the lesson, in one place.',
   'landing.sec_workspace_desc':
@@ -566,13 +557,12 @@ export const en: Record<string, string> = {
   'landing.sec_roles_title': 'Four dashboards, one platform.',
   'landing.sec_roles_desc':
     'Learners, parents, teachers and the operations team each get the screens they need — and never see anyone else’s.',
-  'landing.sec_voices_eyebrow': 'Families & tutors',
-  'landing.sec_voices_title': 'What people say after the first month.',
+  'landing.sec_voices_eyebrow': 'Illustrative stories',
+  'landing.sec_voices_title': 'How Abqi is designed to help.',
   'landing.sec_safety_eyebrow': 'Safety first',
   'landing.sec_safety_title':
     'Built for learners of every age — and the parents behind them.',
-  'landing.sec_safety_desc':
-    'Five rules the platform enforces before, during and after every lesson.',
+  'landing.sec_safety_desc': 'Five rules we ask everyone to follow before, during and after every lesson.',
   'landing.sec_faq_eyebrow': 'Good questions',
   'landing.sec_faq_title': 'The things families ask before the first lesson.',
   'landing.sec_faq_cta': 'Help center',
@@ -582,16 +572,14 @@ export const en: Record<string, string> = {
   'landing.per_lesson_price': 'ETB {price} / lesson',
   'landing.reviews_count': '{count} reviews',
   'landing.join_class': 'Join',
-  'landing.stat.rating': 'Average lesson rating',
-  'landing.stat.teachers': 'Verified teachers',
-  'landing.stat.receipt': 'Receipt check target',
-  'landing.stat.reply': 'Teacher reply window',
-  'landing.proof.1_title': 'Tested teachers',
-  'landing.proof.1_copy':
-    'Every teacher passes an ID check and a subject exam before their first booking.',
+  'landing.stat.rating': 'Now onboarding in Addis',
+  'landing.stat.teachers': 'Teachers joining',
+  'landing.stat.receipt': 'Payment check target',
+  'landing.stat.reply': 'Teacher reply target',
+  'landing.proof.1_title': 'Verification, shown honestly',
+  'landing.proof.1_copy': 'Each profile shows its verification status. Teachers without a Verified badge have not completed Abqi ID and subject checks yet.',
   'landing.proof.2_title': 'Payments checked by hand',
-  'landing.proof.2_copy':
-    'Transfer, upload the receipt, and an admin compares it with the account statement.',
+  'landing.proof.2_copy': 'Transfer, save your transaction reference, and an admin compares it with the account statement.',
   'landing.proof.3_title': 'Progress you can see',
   'landing.proof.3_copy':
     'Attendance, notes, homework and ratings land on the profile after each lesson.',
@@ -599,8 +587,7 @@ export const en: Record<string, string> = {
   'landing.step.1_copy':
     'Filter by subject, area, online or in person, and price until the right match appears.',
   'landing.step.2_title': 'Book & pay',
-  'landing.step.2_copy':
-    'The teacher answers within 24 hours. Pay within 24 hours — the receipt is checked within 12.',
+  'landing.step.2_copy': 'Pay only after the teacher accepts, then save your transaction reference for admin verification.',
   'landing.step.3_title': 'Learn safely',
   'landing.step.3_copy':
     'The class link appears after confirmation. Notes and a worksheet follow every lesson.',
@@ -614,11 +601,9 @@ export const en: Record<string, string> = {
   'landing.role.teachers_copy':
     'Requests, weekly schedule, materials, earnings and payouts in one dashboard.',
   'landing.role.ops': 'Operations',
-  'landing.role.ops_copy':
-    'Teacher verification, receipt checks, ride claims, reports and audit trail.',
+  'landing.role.ops_copy': 'Payments, reports and operations screens for the Abqi team.',
   'landing.safety.1_title': 'Parent consent for children',
-  'landing.safety.1_copy':
-    'A parent approves the account and every booking for under-18 learners.',
+  'landing.safety.1_copy': 'A parent or guardian should approve the account and bookings for under-18 learners.',
   'landing.safety.2_title': 'An adult nearby',
   'landing.safety.2_copy':
     'For in-person lessons with children, an adult stays in the house or nearby.',
@@ -650,8 +635,7 @@ export const en: Record<string, string> = {
   'landing.footer.report': 'Report a problem',
   'landing.terms': 'Terms',
   'landing.privacy': 'Privacy',
-  'landing.brand_line':
-    'Tutoring & training in Ethiopia — verified teachers, checked payments, progress you can see.',
+  'landing.brand_line': 'Tutoring & training in Ethiopia — verification status on every profile, payments reviewed by an admin.',
   'landing.subjects_math': 'Mathematics',
   'landing.subjects_physics': 'Physics',
   'landing.subjects_chemistry': 'Chemistry',
@@ -695,7 +679,7 @@ export const en: Record<string, string> = {
   'landing.subjects_homework': 'Homework help',
   'landing.subjects_psychology': 'Psychology',
   'landing.subjects_exam': 'Exam prep',
-  'landing.trust_parents': 'Parents get every class link',
+  'landing.trust_parents': 'Parents stay in the loop',
   'landing.preview.title1': 'Vocal lessons for a beginner who freezes on stage',
   'landing.preview.title2': 'Grade 10 trigonometry before the exam',
   'landing.preview.title3': 'Guitar for a 10-year-old — first chords',
@@ -719,26 +703,23 @@ export const en: Record<string, string> = {
   'landing.preview.today': 'Today',
   'landing.subjects_vocal': 'Vocal & singing',
   'landing.cta_eyebrow': 'Start this week',
-  'landing.trust_id_badge': 'ID verified',
+  'landing.trust_id_badge': 'Sample profile',
   'landing.preview.friday': 'Fri',
   'landing.faq1_q': 'Is Abqi free to browse?',
   'landing.faq1_a':
     'Yes. Searching, comparing teachers and reading reviews is free. You only pay for the lesson you book, at the price shown on the teacher card.',
   'landing.faq2_q': 'How does the payment check work?',
-  'landing.faq2_a':
-    'Pay with Telebirr or CBE Birr, upload the receipt number, and an admin compares it with the account statement within 12 hours. A screenshot alone is never accepted as proof.',
+  'landing.faq2_a': 'Pay with Telebirr or CBE Birr to the account shown on your booking, check the account name matches, then save the transaction reference. An admin compares it with the account statement. A screenshot alone is never accepted as proof.',
   'landing.faq3_q': 'Are lessons online, in person, or both?',
   'landing.faq3_a':
     'Both. Every teacher card shows their format. Online lessons run on Zoom or Meet from the class link; in-person lessons show the agreed area in Addis Ababa.',
   'landing.faq4_q': 'What if I don’t know which teacher to choose?',
-  'landing.faq4_a':
-    'Post a learning request instead: write what you want to learn — “a vocal teacher”, “grade 11 mechanics”, “guitar for my 10-year-old” — and verified teachers who teach it approach you with a price, a first slot and their plan. You compare the approaches and accept one. Posting is free and most learners get their first approach within 24 hours.',
+  'landing.faq4_a': 'Post a learning request instead: write what you want to learn and teachers who teach it can approach you with a price, a first slot and their plan. Compare approaches, check verification status, and accept one. Posting is free.',
   'landing.faq5_q': 'What happens if a teacher declines?',
   'landing.faq5_a':
     'You are notified straight away and can pick another teacher from your shortlist. No payment is taken for a request that was never accepted.',
   'landing.faq6_q': 'How are teachers verified?',
-  'landing.faq6_a':
-    'Each applicant passes an ID review and a subject exam with a 70% pass mark. The badge on the card means both checks are complete.',
+  'landing.faq6_a': 'Verification is being rolled out. Only profiles with a Verified badge have completed Abqi ID and subject checks; profiles marked Verification pending have not. Always check the badge before booking, especially for in-person lessons with children.',
   'landing.faq7_q': 'Can I get a refund?',
   'landing.faq7_a':
     'Yes — if a lesson is cancelled before it starts, or a teacher does not join, the refund is processed to the original payment method and tracked in your payments page.',

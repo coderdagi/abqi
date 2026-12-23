@@ -123,11 +123,10 @@ export const ar: Record<string, string> = {
   'landing.teach': 'درّس على أبكي',
   'landing.hero_1': 'تعلّم أي شيء من',
   'landing.hero_2': 'شخص تثق به.',
-  'landing.hero_sub':
-    'مواد دراسية ومهارات عملية — عبر الإنترنت أو حضوريًا في أديس أبابا، مع معلمين مختبرين ومقيّمين من عائلات حقيقية.',
-  'landing.rating_families': 'أكثر من 120 عائلة في أديس',
-  'landing.trust_id': 'الهوية والاختبار موثّقان',
-  'landing.trust_receipt': 'الإيصالات تُفحص يدويًا',
+  'landing.hero_sub': 'مواد دراسية ومهارات عملية — عبر الإنترنت أو حضوريًا في أديس أبابا. Abqi في مرحلة تجريبية: تحقق من حالة التحقق في كل ملف قبل الحجز.',
+  'landing.rating_families': 'المرحلة التجريبية مفتوحة الآن في أديس أبابا',
+  'landing.trust_id': 'حالة التحقق في كل ملف',
+  'landing.trust_receipt': 'تُراجع المدفوعات من قبل مسؤول',
   'landing.trust_choice': 'أنت تختار في كل درس',
   'landing.not_sure': 'لا تعرف من تختار؟',
   'landing.post_request': 'انشر ما تريد تعلّمه',
@@ -177,8 +176,7 @@ export const ar: Record<string, string> = {
   'messages.ops_readonly': 'عرض الدعم — للقراءة فقط',
   'help.eyebrow': 'مركز المساعدة',
   'help.title': 'كيف نساعدك؟',
-  'help.sub':
-    'ابحث في الإجابات أدناه أو راسل فريق أبكي — تقارير الأمان تُعالج في اليوم نفسه.',
+  'help.sub': 'ابحث أدناه أو راسل help@abqi.et. الإبلاغ داخل التطبيق غير متاح بعد.',
   'help.peer_students_title': 'الطلاب يساعدون الطلاب',
   'help.peer_students_desc':
     'اسأل طالبًا آخر عن موضوع صعب، أو ابحث عن رفيق دراسة، أو اقرأ النصيحة التي حلّت الأمر.',
@@ -223,8 +221,7 @@ export const ar: Record<string, string> = {
   'support.rules.students.2':
     'الطلاب دون 18 عامًا يتلقون المساعدة بحساب مرتبط بولي الأمر.',
   'support.rules.students.3': 'بيانات التواصل تبقى في الرسائل، لا على اللوحة.',
-  'support.rules.students.4':
-    'أبلغ عن أي شيء غير مريح — يقرأ الفريق كل بلاغ في اليوم نفسه.',
+  'support.rules.students.4': 'أبلغ عن أي شيء مريب عبر help@abqi.et.',
   'support.rules.teachers.1':
     'طلبات التغطية يجب أن تتضمن التاريخ والمنطقة وخطة الدرس.',
   'support.rules.teachers.2':
@@ -337,7 +334,7 @@ export const ar: Record<string, string> = {
   'support.flagged_count': '{count} مُعلَّمة في هذه الغرفة',
   'support.new_post': 'منشور جديد',
   'support.post': 'نشر',
-  'support.need_teacher': 'تحتاج معلمًا موثّقًا؟ انشر طلب تعلّم.',
+  'support.need_teacher': 'تحتاج معلمًا؟ انشر طلب تعلم.',
   'support.need_learner': 'تحتاج طالبًا؟ افتح لوحة طلبات الطلاب.',
   'support.rules_title': 'كيف تبقى هذه الغرفة آمنة',
   'support.open_thread': 'افتح الموضوع',
@@ -366,10 +363,9 @@ export const ar: Record<string, string> = {
   'auth.layout_badge': 'دروس خصوصية في إثيوبيا',
   'auth.layout_title_1': 'العب. تنافس.',
   'auth.layout_title_2': 'انموا معًا.',
-  'auth.layout_sub':
-    'معلمون موثّقون ومدفوعات مفحوصة وتقدّم تراه بعد كل درس — عبر الإنترنت أو حضوريًا في أديس أبابا.',
+  'auth.layout_sub': 'معلمون تظهر حالة تحققهم في كل ملف، ومدفوعات يراجعها مسؤول، عبر الإنترنت أو في أديس أبابا.',
   'auth.quote': 'ابنتي أخيرًا تحب الرياضيات.',
-  'auth.quote_by': 'سلام · والدة هانا',
+  'auth.quote_by': 'اقتباس توضيحي',
   'support.your_reply': 'ردّك',
   'support.posted_toast': 'نُشر — تراه حلقتك الآن',
   'support.err_title': 'أعطِ عنوانًا واضحًا.',
@@ -504,18 +500,16 @@ export const ar: Record<string, string> = {
   'help.contact_desc': 'تأتي الردود خلال يوم عمل واحد، من الأحد إلى الخميس.',
   'help.phone_title': 'دعم هاتفي · الأحد–الخميس',
   'help.phone_hours': '9:00 ص – 6:00 م (بتوقيت أديس أبابا)',
-  'help.safety_note':
-    'تُعالج بلاغات السلامة في اليوم نفسه حتى خارج هذه الساعات.',
+  'help.safety_note': 'لمخاوف السلامة، راسل help@abqi.et. إذا كان طفل في خطر فوري، اتصل بخدمات الطوارئ المحلية أولًا.',
   'help.location': 'أديس أبابا · 6 لغات للواجهة',
   'landing.sec_subjects_eyebrow': 'المواد والمهارات',
   'landing.sec_subjects_title': 'عشرون مادة في قائمة واحدة.',
   'landing.sec_subjects_desc':
     'مواد دراسية ومهارات وهوايات ودافعية وعلم نفس وتطوير شخصي — اختر مادة واعرف من هو متاح هذا الأسبوع.',
   'landing.sec_subjects_cta': 'تصفح كل المعلمين',
-  'landing.sec_teachers_eyebrow': 'معلمون موثّقون',
-  'landing.sec_teachers_title': 'معلمون حقيقيون وتقييمات حقيقية.',
-  'landing.sec_teachers_desc':
-    'كل بطاقة تعرض المادة والمنطقة والشكل وسعر الدرس — بلا رسوم خفية أو بيانات تواصل محجوبة.',
+  'landing.sec_teachers_eyebrow': 'ملفات المعلمين · أمثلة',
+  'landing.sec_teachers_title': 'ملفات نموذجية — الدليل الحقيقي بعد تسجيل الدخول.',
+  'landing.sec_teachers_desc': 'هذه البطاقات أمثلة توضيحية، وليست معلمين أو تقييمات أو أسعارًا حقيقية. سجّل الدخول لرؤية الدليل الحقيقي وحالة التحقق.',
   'landing.sec_teachers_cta': 'شاهد كل المعلمين',
   'landing.sec_how_eyebrow': 'كيف يعمل',
   'landing.sec_how_title': 'مسار أوضح من أول بحث إلى تقدّم ثابت.',
@@ -523,12 +517,10 @@ export const ar: Record<string, string> = {
     'ثلاث خطوات، لكل منها قاعدة تطبقها المنصة — فلا أحد ينتظر أو يخمّن.',
   'landing.sec_needs_eyebrow': 'طلبات الطلاب',
   'landing.sec_needs_title': 'لم تجد المعلم المناسب؟ اطلب واحدًا.',
-  'landing.sec_needs_desc':
-    'قل ما تريد تعلّمه — «معلم صوتيات»، «ميكانيكا الصف 11»، «غيتار لطفل عمره 10 سنوات». يرسل المعلمون الموثوقون السعر والموعد الأول وخطتهم. قارن واختر.',
+  'landing.sec_needs_desc': 'قل ما تريد تعلمه. يمكن للمعلمين إرسال سعر وموعد وخطة. قارن واختر — وتحقق من حالة التحقق قبل الحجز.',
   'landing.sec_needs_cta': 'انشر ما تريد تعلّمه',
   'landing.sec_needs_cta2': 'تصفح المعلمين بدلًا من ذلك',
-  'landing.sec_needs_note':
-    'النشر مجاني · معظم الطلاب يتلقون أول عرض خلال 24 ساعة.',
+  'landing.sec_needs_note': 'النشر مجاني · الردود تأتي من المعلمين، وليست محاكاة أبدًا.',
   'landing.sec_workspace_eyebrow': 'مساحة واحدة',
   'landing.sec_workspace_title': 'كل ما بعد الدرس في مكان واحد.',
   'landing.sec_workspace_desc':
@@ -537,12 +529,11 @@ export const ar: Record<string, string> = {
   'landing.sec_roles_title': 'أربع لوحات، منصة واحدة.',
   'landing.sec_roles_desc':
     'للطلاب وأولياء الأمور والمعلمين وفريق التشغيل شاشاتهم الخاصة — ولا يرون شاشات غيرهم أبدًا.',
-  'landing.sec_voices_eyebrow': 'الأسر والمعلمون',
-  'landing.sec_voices_title': 'ما يقوله الناس بعد الشهر الأول.',
+  'landing.sec_voices_eyebrow': 'قصص توضيحية',
+  'landing.sec_voices_title': 'كيف صُمم Abqi للمساعدة.',
   'landing.sec_safety_eyebrow': 'السلامة أولًا',
   'landing.sec_safety_title': 'مصمم لطلاب كل الأعمار — وأولياء أمورهم.',
-  'landing.sec_safety_desc':
-    'خمس قواعد تطبقها المنصة قبل كل درس وأثناءه وبعده.',
+  'landing.sec_safety_desc': 'خمس قواعد نطلب من الجميع اتباعها قبل كل درس وأثناءه وبعده.',
   'landing.sec_faq_eyebrow': 'أسئلة جيدة',
   'landing.sec_faq_title': 'ما تسأله الأسر قبل الدرس الأول.',
   'landing.sec_faq_cta': 'مركز المساعدة',
@@ -552,15 +543,14 @@ export const ar: Record<string, string> = {
   'landing.per_lesson_price': '{price} بر / درس',
   'landing.reviews_count': '{count} تقييم',
   'landing.join_class': 'انضم',
-  'landing.stat.rating': 'متوسط تقييم الدرس',
-  'landing.stat.teachers': 'معلمون موثّقون',
-  'landing.stat.receipt': 'هدف فحص الإيصال',
-  'landing.stat.reply': 'مهلة رد المعلم',
-  'landing.proof.1_title': 'معلمون مختبرون',
-  'landing.proof.1_copy':
-    'يجتاز كل معلم تدقيق الهوية وامتحان المادة قبل أول حجز.',
+  'landing.stat.rating': 'التسجيل جارٍ في أديس',
+  'landing.stat.teachers': 'معلمون ينضمون',
+  'landing.stat.receipt': 'هدف مراجعة الدفع',
+  'landing.stat.reply': 'هدف رد المعلم',
+  'landing.proof.1_title': 'التحقق يُعرض بصدق',
+  'landing.proof.1_copy': 'يعرض كل ملف حالة التحقق. من دون شارة موثّق، لم تكتمل فحوصات الهوية والمادة بعد.',
   'landing.proof.2_title': 'مدفوعات تُفحص يدويًا',
-  'landing.proof.2_copy': 'حوّل وارفع الإيصال، ويقارنه مشرف بكشف الحساب.',
+  'landing.proof.2_copy': 'حوّل، واحفظ مرجع المعاملة، وسيقارنه مسؤول بكشف الحساب.',
   'landing.proof.3_title': 'تقدّم تراه',
   'landing.proof.3_copy':
     'يظهر الحضور والملاحظات والواجبات والتقييمات على الملف بعد كل درس.',
@@ -568,8 +558,7 @@ export const ar: Record<string, string> = {
   'landing.step.1_copy':
     'صفِّ حسب المادة والمنطقة وعبر الإنترنت أو حضوريًا والسعر حتى تجد المناسب.',
   'landing.step.2_title': 'احجز وادفع',
-  'landing.step.2_copy':
-    'يجيب المعلم خلال 24 ساعة. ادفع خلال 24 ساعة — ويُفحص الإيصال خلال 12 ساعة.',
+  'landing.step.2_copy': 'ادفع فقط بعد قبول المعلم، ثم احفظ مرجع المعاملة للتحقق.',
   'landing.step.3_title': 'تعلّم بأمان',
   'landing.step.3_copy':
     'يظهر رابط الصف بعد التأكيد. وتصل الملاحظات وورقة عمل بعد كل درس.',
@@ -583,10 +572,9 @@ export const ar: Record<string, string> = {
   'landing.role.teachers_copy':
     'الطلبات والجدول الأسبوعي والمواد والأرباح والمدفوعات في لوحة واحدة.',
   'landing.role.ops': 'التشغيل',
-  'landing.role.ops_copy':
-    'التحقق من المعلمين وفحص الإيصالات ومطالبات التنقل والتقارير وسجل التدقيق.',
+  'landing.role.ops_copy': 'شاشات المدفوعات والتقارير والعمليات لفريق Abqi.',
   'landing.safety.1_title': 'موافقة ولي الأمر للأطفال',
-  'landing.safety.1_copy': 'يقرّ ولي الأمر الحساب وكل حجز للطلاب دون 18 عامًا.',
+  'landing.safety.1_copy': 'يجب أن يوافق ولي الأمر على الحساب والحجوزات لمن هم دون 18 عامًا.',
   'landing.safety.2_title': 'شخص بالغ قريب',
   'landing.safety.2_copy':
     'في الدروس الحضورية مع الأطفال، يبقى شخص بالغ في المنزل أو بالقرب.',
@@ -615,8 +603,7 @@ export const ar: Record<string, string> = {
   'landing.footer.report': 'أبلغ عن مشكلة',
   'landing.terms': 'الشروط',
   'landing.privacy': 'الخصوصية',
-  'landing.brand_line':
-    'دروس وتدريب في إثيوبيا — معلمون موثّقون ومدفوعات مفحوصة وتقدّم تراه.',
+  'landing.brand_line': 'دروس وتدريب في إثيوبيا — حالة التحقق في كل ملف، والمدفوعات يراجعها مسؤول.',
   'landing.subjects_math': 'الرياضيات',
   'landing.subjects_physics': 'الفيزياء',
   'landing.subjects_chemistry': 'الكيمياء',
@@ -656,7 +643,7 @@ export const ar: Record<string, string> = {
   'landing.subjects_homework': 'مساعدة الواجبات',
   'landing.subjects_psychology': 'علم النفس',
   'landing.subjects_exam': 'التحضير للامتحان',
-  'landing.trust_parents': 'يحصل أولياء الأمور على كل روابط الصف',
+  'landing.trust_parents': 'يبقى الآباء على اطلاع',
   'landing.preview.title1': 'دروس صوتيات لمبتدئ يرتبك على المسرح',
   'landing.preview.title2': 'حساب المثلثات للصف 10 قبل الامتحان',
   'landing.preview.title3': 'غيتار لطفل عمره 10 سنوات — الكوردات الأولى',
@@ -680,26 +667,23 @@ export const ar: Record<string, string> = {
   'landing.preview.today': 'اليوم',
   'landing.subjects_vocal': 'الصوت والغناء',
   'landing.cta_eyebrow': 'ابدأ هذا الأسبوع',
-  'landing.trust_id_badge': 'الهوية موثّقة',
+  'landing.trust_id_badge': 'ملف نموذجي',
   'landing.preview.friday': 'الجمعة',
   'landing.faq1_q': 'هل التصفح في أبكي مجاني؟',
   'landing.faq1_a':
     'نعم. البحث ومقارنة المعلمين وقراءة التقييمات مجاني. تدفع فقط مقابل الدرس الذي تحجزه بالسعر الظاهر على بطاقة المعلم.',
   'landing.faq2_q': 'كيف يعمل فحص الدفع؟',
-  'landing.faq2_a':
-    'ادفع عبر تيليبر أو CBE بير، وارفع رقم الإيصال، ويقارنه مشرف بكشف الحساب خلال 12 ساعة. لا تُقبل لقطة الشاشة وحدها كإثبات.',
+  'landing.faq2_a': 'ادفع إلى الحساب الظاهر في حجزك، وتحقق من الاسم، ثم احفظ مرجع المعاملة. يقارنه مسؤول بالكشف، ولقطة الشاشة وحدها ليست دليلًا.',
   'landing.faq3_q': 'هل الدروس عبر الإنترنت أم حضوريًا أم كلاهما؟',
   'landing.faq3_a':
     'كلاهما. كل بطاقة معلم تعرض شكله. الدروس عبر الإنترنت تُقام على Zoom أو Meet من رابط الصف، والدروس الحضورية تعرض المنطقة المتفق عليها في أديس أبابا.',
   'landing.faq4_q': 'ماذا لو لم أعرف أي معلم أختار؟',
-  'landing.faq4_a':
-    'انشر طلب تعلّم بدلًا من ذلك: اكتب ما تريد تعلّمه — «معلم صوتيات»، «ميكانيكا الصف 11»، «غيتار لطفلي البالغ 10 سنوات» — فيتقدّم إليك معلمون موثّقون بسعر وموعد أول وخطة. قارن العروض واقبل واحدًا. النشر مجاني ومعظم الطلاب يتلقون أول عرض خلال 24 ساعة.',
+  'landing.faq4_a': 'انشر طلب تعلم: يمكن للمعلمين اقتراح سعر وموعد وخطة. قارن، وتحقق من الحالة، واقبل واحدًا. النشر مجاني.',
   'landing.faq5_q': 'ماذا يحدث إذا رفض المعلم؟',
   'landing.faq5_a':
     'يُبلَّغ لك فورًا ويمكنك اختيار معلم آخر من قائمتك. لا يُحصَّل أي مبلغ لطلب لم يُقبل.',
   'landing.faq6_q': 'كيف يتم التحقق من المعلمين؟',
-  'landing.faq6_a':
-    'يجتاز كل متقدم مراجعة الهوية وامتحان المادة بنسبة نجاح 70%. الشارة على البطاقة تعني اكتمال الفحصين.',
+  'landing.faq6_a': 'يجري طرح التحقق تدريجيًا. فقط الملفات ذات شارة موثّق أكملت الفحوصات. تحقق دائمًا من الشارة قبل الحجز، خاصة للدروس الحضورية مع الأطفال.',
   'landing.faq7_q': 'هل يمكنني استرداد المبلغ؟',
   'landing.faq7_a':
     'نعم — إذا أُلغي الدرس قبل بدايته أو لم يحضر المعلم، يُعاد المبلغ إلى وسيلة الدفع الأصلية ويُتابَع في صفحة المدفوعات.',

@@ -123,11 +123,10 @@ export const es: Record<string, string> = {
   'landing.teach': 'Enseña en Abqi',
   'landing.hero_1': 'Aprende lo que sea, de',
   'landing.hero_2': 'alguien de confianza.',
-  'landing.hero_sub':
-    'Materias escolares y habilidades prácticas — en línea o presencial en Addis Abeba, con profesores evaluados y calificados por familias reales.',
-  'landing.rating_families': 'Más de 120 familias en Addis',
-  'landing.trust_id': 'Identidad y examen verificados',
-  'landing.trust_receipt': 'Recibos revisados a mano',
+  'landing.hero_sub': 'Materias escolares y habilidades prácticas, en línea o en persona en Adís Abeba. Abqi está en fase piloto: comprueba el estado de verificación de cada perfil antes de reservar.',
+  'landing.rating_families': 'Piloto ya abierto en Adís Abeba',
+  'landing.trust_id': 'Estado de verificación en cada perfil',
+  'landing.trust_receipt': 'Pagos revisados por un administrador',
   'landing.trust_choice': 'Tú eliges, en cada clase',
   'landing.not_sure': '¿No sabes a quién elegir?',
   'landing.post_request': 'Publica lo que quieres aprender',
@@ -178,8 +177,7 @@ export const es: Record<string, string> = {
   'messages.ops_readonly': 'Vista de soporte — solo lectura',
   'help.eyebrow': 'Centro de ayuda',
   'help.title': '¿Cómo podemos ayudarte?',
-  'help.sub':
-    'Busca las respuestas o escribe al equipo de Abqi — los reportes de seguridad se atienden el mismo día.',
+  'help.sub': 'Busca abajo o escribe a help@abqi.et. El reporte dentro de la app aún no existe.',
   'help.peer_students_title': 'Alumnos ayudando a alumnos',
   'help.peer_students_desc':
     'Pregunta a otro alumno, encuentra un compañero de estudio o lee el consejo que lo hizo más fácil.',
@@ -227,8 +225,7 @@ export const es: Record<string, string> = {
     'Los alumnos menores de 18 reciben ayuda con un padre vinculado a la cuenta.',
   'support.rules.students.3':
     'Los datos de contacto quedan en Mensajes, nunca en el tablero.',
-  'support.rules.students.4':
-    'Reporta cualquier cosa que te incomode — el equipo revisa cada reporte el mismo día.',
+  'support.rules.students.4': 'Reporta cualquier cosa extraña a help@abqi.et.',
   'support.rules.teachers.1':
     'Las solicitudes de cobertura deben incluir fecha, zona y plan de clase.',
   'support.rules.teachers.2':
@@ -350,8 +347,7 @@ export const es: Record<string, string> = {
   'support.flagged_count': '{count} marcadas en esta sala',
   'support.new_post': 'Nueva publicación',
   'support.post': 'Publicar',
-  'support.need_teacher':
-    '¿Necesitas un profesor verificado? Publica una solicitud de clases.',
+  'support.need_teacher': '¿Necesitas un docente? Publica una solicitud.',
   'support.need_learner':
     '¿Necesitas un alumno? Abre el tablero de solicitudes.',
   'support.rules_title': 'Cómo se mantiene segura esta sala',
@@ -382,10 +378,9 @@ export const es: Record<string, string> = {
   'auth.layout_badge': 'Clases particulares en Etiopía',
   'auth.layout_title_1': 'Juega. Compite.',
   'auth.layout_title_2': 'Crezcan juntos.',
-  'auth.layout_sub':
-    'Profesores verificados, pagos revisados y progreso visible tras cada clase — en línea o presencial en Addis Abeba.',
+  'auth.layout_sub': 'Docentes con estado de verificación en cada perfil y pagos revisados por un administrador, en línea o en Adís Abeba.',
   'auth.quote': 'Mi hija por fin disfruta las matemáticas.',
-  'auth.quote_by': 'Selam · madre de Hana',
+  'auth.quote_by': 'Cita ilustrativa',
   'support.your_reply': 'Tu respuesta',
   'support.posted_toast': 'Publicado: tu círculo ya lo ve',
   'support.err_title': 'Ponle un título claro.',
@@ -533,18 +528,16 @@ export const es: Record<string, string> = {
   'help.contact_desc': 'Respondemos en un día hábil, de domingo a jueves.',
   'help.phone_title': 'Soporte telefónico · dom.–jue.',
   'help.phone_hours': '9:00–18:00 (hora de Addis Abeba)',
-  'help.safety_note':
-    'Los reportes de seguridad se atienden el mismo día, incluso fuera de horario.',
+  'help.safety_note': 'Para temas de seguridad, escribe a help@abqi.et. Si un menor está en peligro inmediato, contacta primero con emergencias locales.',
   'help.location': 'Addis Abeba · 6 idiomas',
   'landing.sec_subjects_eyebrow': 'Materias y habilidades',
   'landing.sec_subjects_title': 'Veinte materias, una lista corta.',
   'landing.sec_subjects_desc':
     'Escolar, habilidades, aficiones, motivación, psicología y desarrollo personal: elige una materia y mira quién está libre esta semana.',
   'landing.sec_subjects_cta': 'Ver todos los profesores',
-  'landing.sec_teachers_eyebrow': 'Profesores verificados',
-  'landing.sec_teachers_title': 'Profesores reales, con reseñas reales.',
-  'landing.sec_teachers_desc':
-    'Cada ficha muestra la materia, la zona, el formato y el precio por clase: sin cargos ocultos ni datos bloqueados.',
+  'landing.sec_teachers_eyebrow': 'Perfiles de docentes · ejemplos',
+  'landing.sec_teachers_title': 'Perfiles de ejemplo: directorio real tras iniciar sesión.',
+  'landing.sec_teachers_desc': 'Estas tarjetas son ejemplos, no docentes, notas ni precios reales. Inicia sesión para ver el directorio real y el estado de verificación.',
   'landing.sec_teachers_cta': 'Ver todos los profesores',
   'landing.sec_how_eyebrow': 'Cómo funciona',
   'landing.sec_how_title':
@@ -553,12 +546,10 @@ export const es: Record<string, string> = {
     'Tres pasos, cada uno con una regla que la plataforma aplica: nadie espera ni adivina.',
   'landing.sec_needs_eyebrow': 'Necesidades de alumnos',
   'landing.sec_needs_title': '¿No encuentras al profesor adecuado? Pídelo.',
-  'landing.sec_needs_desc':
-    'Di qué quieres aprender: «profesor de canto», «mecánica de 11.º», «guitarra para un niño de 10 años». Los profesores verificados te envían precio, primer horario y su plan. Comparas y eliges.',
+  'landing.sec_needs_desc': 'Di qué quieres aprender. Los docentes pueden enviarte un precio, un horario y su plan. Compara, elige y comprueba la verificación antes de reservar.',
   'landing.sec_needs_cta': 'Publica qué quieres aprender',
   'landing.sec_needs_cta2': 'Mejor ver profesores',
-  'landing.sec_needs_note':
-    'Publicar es gratis · la mayoría recibe su primera propuesta en 24 h.',
+  'landing.sec_needs_note': 'Publicar es gratis: las respuestas vienen de docentes, nunca simuladas.',
   'landing.sec_workspace_eyebrow': 'Un solo espacio',
   'landing.sec_workspace_title':
     'Todo lo posterior a la clase en un solo lugar.',
@@ -568,13 +559,12 @@ export const es: Record<string, string> = {
   'landing.sec_roles_title': 'Cuatro paneles, una plataforma.',
   'landing.sec_roles_desc':
     'Alumnos, familias, profesores y el equipo de operaciones tienen sus pantallas, y nunca ven las de otros.',
-  'landing.sec_voices_eyebrow': 'Familias y tutores',
-  'landing.sec_voices_title': 'Lo que dicen tras el primer mes.',
+  'landing.sec_voices_eyebrow': 'Historias ilustrativas',
+  'landing.sec_voices_title': 'Cómo está diseñado Abqi para ayudar.',
   'landing.sec_safety_eyebrow': 'Primero la seguridad',
   'landing.sec_safety_title':
     'Hecho para alumnos de toda edad, y para sus familias.',
-  'landing.sec_safety_desc':
-    'Cinco reglas que la plataforma aplica antes, durante y después de cada clase.',
+  'landing.sec_safety_desc': 'Cinco reglas que pedimos seguir antes, durante y después de cada clase.',
   'landing.sec_faq_eyebrow': 'Buenas preguntas',
   'landing.sec_faq_title':
     'Lo que preguntan las familias antes de la primera clase.',
@@ -585,16 +575,14 @@ export const es: Record<string, string> = {
   'landing.per_lesson_price': 'ETB {price} / clase',
   'landing.reviews_count': '{count} reseñas',
   'landing.join_class': 'Unirse',
-  'landing.stat.rating': 'Calificación media',
-  'landing.stat.teachers': 'Profesores verificados',
-  'landing.stat.receipt': 'Plazo de revisión del recibo',
-  'landing.stat.reply': 'Plazo de respuesta',
-  'landing.proof.1_title': 'Profesores evaluados',
-  'landing.proof.1_copy':
-    'Cada profesor supera una verificación de identidad y un examen de materia antes de su primera reserva.',
+  'landing.stat.rating': 'Registro en curso en Adís',
+  'landing.stat.teachers': 'Docentes uniéndose',
+  'landing.stat.receipt': 'Objetivo de revisión de pagos',
+  'landing.stat.reply': 'Objetivo de respuesta docente',
+  'landing.proof.1_title': 'Verificación mostrada con honestidad',
+  'landing.proof.1_copy': 'Cada perfil muestra su estado. Sin insignia de verificado, los controles de identidad y materia aún no están completos.',
   'landing.proof.2_title': 'Pagos revisados a mano',
-  'landing.proof.2_copy':
-    'Transfiere, sube el recibo y un administrador lo compara con el estado de cuenta.',
+  'landing.proof.2_copy': 'Transfiere, guarda tu referencia y un administrador la compara con el extracto de la cuenta.',
   'landing.proof.3_title': 'Progreso visible',
   'landing.proof.3_copy':
     'Asistencia, notas, deberes y valoraciones aparecen en el perfil tras cada clase.',
@@ -602,8 +590,7 @@ export const es: Record<string, string> = {
   'landing.step.1_copy':
     'Filtra por materia, zona, en línea o presencial y precio hasta dar con el indicado.',
   'landing.step.2_title': 'Reserva y paga',
-  'landing.step.2_copy':
-    'El profesor responde en 24 h. Paga en 24 h y el recibo se revisa en 12 h.',
+  'landing.step.2_copy': 'Paga solo después de que el docente acepte y guarda tu referencia de transacción.',
   'landing.step.3_title': 'Aprende con seguridad',
   'landing.step.3_copy':
     'El enlace de clase aparece tras la confirmación. Notas y ficha llegan después de cada clase.',
@@ -617,11 +604,9 @@ export const es: Record<string, string> = {
   'landing.role.teachers_copy':
     'Solicitudes, agenda semanal, materiales, ingresos y liquidaciones en un panel.',
   'landing.role.ops': 'Operaciones',
-  'landing.role.ops_copy':
-    'Verificación de profesores, revisión de recibos, reclamos, reportes y auditoría.',
+  'landing.role.ops_copy': 'Pantallas de pagos, informes y operaciones para el equipo de Abqi.',
   'landing.safety.1_title': 'Consentimiento familiar para menores',
-  'landing.safety.1_copy':
-    'Un familiar aprueba la cuenta y cada reserva de menores de 18 años.',
+  'landing.safety.1_copy': 'Un padre o tutor debe aprobar la cuenta y las reservas de menores de 18 años.',
   'landing.safety.2_title': 'Un adulto cerca',
   'landing.safety.2_copy':
     'En clases presenciales con niños, un adulto permanece en casa o cerca.',
@@ -653,8 +638,7 @@ export const es: Record<string, string> = {
   'landing.footer.report': 'Reportar un problema',
   'landing.terms': 'Términos',
   'landing.privacy': 'Privacidad',
-  'landing.brand_line':
-    'Clases y formación en Etiopía: profesores verificados, pagos revisados y progreso visible.',
+  'landing.brand_line': 'Tutoría y formación en Etiopía: estado de verificación en cada perfil y pagos revisados por un administrador.',
   'landing.subjects_math': 'Matemáticas',
   'landing.subjects_physics': 'Física',
   'landing.subjects_chemistry': 'Química',
@@ -697,7 +681,7 @@ export const es: Record<string, string> = {
   'landing.subjects_homework': 'Ayuda con deberes',
   'landing.subjects_psychology': 'Psicología',
   'landing.subjects_exam': 'Preparación de examen',
-  'landing.trust_parents': 'Las familias reciben todos los enlaces',
+  'landing.trust_parents': 'Las familias se mantienen informadas',
   'landing.preview.title1':
     'Clases de canto para un principiante que se bloquea',
   'landing.preview.title2': 'Trigonometría de 10.º antes del examen',
@@ -723,26 +707,23 @@ export const es: Record<string, string> = {
   'landing.preview.today': 'Hoy',
   'landing.subjects_vocal': 'Canto y voz',
   'landing.cta_eyebrow': 'Empieza esta semana',
-  'landing.trust_id_badge': 'Identidad verificada',
+  'landing.trust_id_badge': 'Perfil de ejemplo',
   'landing.preview.friday': 'Vie.',
   'landing.faq1_q': '¿Navegar en Abqi es gratis?',
   'landing.faq1_a':
     'Sí. Buscar, comparar profesores y leer reseñas es gratis. Solo pagas la clase que reservas, al precio que muestra la tarjeta del profesor.',
   'landing.faq2_q': '¿Cómo funciona la verificación del pago?',
-  'landing.faq2_a':
-    'Paga con Telebirr o CBE Birr, sube el número del recibo y un administrador lo compara con el extracto en 12 horas. Una captura de pantalla nunca basta.',
+  'landing.faq2_a': 'Paga a la cuenta indicada en tu reserva, comprueba el nombre y guarda la referencia. Un administrador la compara con el extracto. Una captura sola nunca basta.',
   'landing.faq3_q': '¿Las clases son en línea, presenciales o ambas?',
   'landing.faq3_a':
     'Ambas. Cada tarjeta indica el formato. Las clases en línea se dan por Zoom o Meet desde el enlace; las presenciales indican la zona acordada en Adís Abeba.',
   'landing.faq4_q': '¿Y si no sé qué profesor elegir?',
-  'landing.faq4_a':
-    'Publica una solicitud: escribe lo que quieres aprender —«un profesor de canto», «mecánica de 11.º», «guitarra para mi hijo de 10 años»— y profesores verificados te escriben con precio, primer horario y su plan. Compara y acepta uno. Publicar es gratis y la mayoría recibe su primera propuesta en 24 horas.',
+  'landing.faq4_a': 'Publica una solicitud: los docentes pueden proponerte precio, horario y plan. Compara, comprueba la verificación y acepta uno. Publicar es gratis.',
   'landing.faq5_q': '¿Qué pasa si un profesor rechaza?',
   'landing.faq5_a':
     'Te avisamos al instante y puedes elegir otro profesor de tu lista. No se cobra nada por una solicitud que nunca se aceptó.',
   'landing.faq6_q': '¿Cómo se verifica a los profesores?',
-  'landing.faq6_a':
-    'Cada candidato pasa una revisión de identidad y un examen de la materia con un 70 % para aprobar. La insignia de la tarjeta indica que ambas revisiones están completas.',
+  'landing.faq6_a': 'La verificación se está desplegando. Solo los perfiles con insignia de verificado han completado los controles. Comprueba siempre la insignia antes de reservar, sobre todo en persona con menores.',
   'landing.faq7_q': '¿Puedo obtener un reembolso?',
   'landing.faq7_a':
     'Sí: si una clase se cancela antes de empezar o el profesor no aparece, el reembolso va al método de pago original y se sigue en tu página de pagos.',
