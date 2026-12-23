@@ -1,5 +1,5 @@
 import { Clock3, Coins, MapPin, Upload } from 'lucide-react'
-import { toast } from 'sonner'
+import { demoOnlyAction } from '@/lib/mutate'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -256,7 +256,7 @@ export function EarningsPage() {
               ))}
               <Button
                 variant='outline'
-                onClick={() => toast.success('Receipt uploaded (preview)')}
+                onClick={() => demoOnlyAction('Receipt uploaded')}
               >
                 <Upload className='me-2 size-4' /> Upload receipt
               </Button>
@@ -265,7 +265,7 @@ export function EarningsPage() {
         </div>
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          Demo sample data — not your real figures yet
         </p>
       </main>
     </>

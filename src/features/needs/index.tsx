@@ -27,7 +27,7 @@ import {
 } from '@/stores/needs-store'
 import { useTeachersStore } from '@/stores/teachers-store'
 import { useThreadsStore } from '@/stores/threads-store'
-import { areas } from '@/lib/db'
+import { areas } from '@/lib/catalog'
 import type { Teacher } from '@/lib/teachers'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -93,6 +93,7 @@ const FALLBACK_TEACHER: Teacher = {
   certifications: '',
   cvUrl: '',
   introVideoUrl: '',
+  category: 'tutoring',
 }
 
 /**

@@ -24,6 +24,20 @@ if (
 const jwtSecret =
   configuredJwtSecret || randomBytes(32).toString('hex')
 
+// QUARANTINE (Phase 4): this Express API is not the production backend
+// (production is Vercel + Supabase). Refuse to start in production mode
+// unless an operator explicitly acknowledges that in the environment.
+if (
+  isProduction &&
+  process.env.EXPRESS_QUARANTINE_ACK !==
+    'i-understand-express-is-not-production'
+) {
+  throw new Error(
+    'Refusing to start: server/ is quarantined and is not the production backend. ' +
+      'Set EXPRESS_QUARANTINE_ACK=i-understand-express-is-not-production only for a deliberate, reviewed deployment.'
+  )
+}
+
 if (isProduction && process.env.REQUIRE_AUTH === 'false') {
   throw new Error(
     'REQUIRE_AUTH=false is not allowed in production. Refusing to start with authentication disabled.'
@@ -67,6 +81,15 @@ export const config = {
    * usable without signing in. Never expose preview mode publicly.
    */
   requireAuth,
+
+  /**
+   * Credentialed CORS allowlist (comma-separated origins in CORS_ORIGINS).
+   * Empty = no cross-origin browser access. Never reflect arbitrary origins.
+   */
+  corsOrigins: (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
 
   /** Persisted directory for the embedded database. */
   dataDir: path.resolve(dir, '..', 'data'),

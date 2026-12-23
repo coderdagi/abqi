@@ -1,33 +1,67 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { apiGet } from '@/lib/api'
+import { DEMO_MODE } from '@/lib/runtime-config'
 
 /**
- * Mounts a live API read with a seed fallback.
+ * Live API read with honest states (Phase 3 — no silent fake fallback).
  *
- * - First render always shows `seed` (instant paint, tests unaffected).
- * - If the API answers, state swaps to the live rows.
- * - If the API is down / unreachable, the seed stays — the page keeps working
- *   exactly as it did in the mock-only preview.
- *
- *   const bookings = useLive('/bookings', seedBookings)
+ * - `ready`   live rows loaded.
+ * - `loading` first fetch in flight (data is empty, not seed).
+ * - `error`   API not configured / unreachable / 5xx: data stays empty and
+ *             the screen shows `LiveDataNotice` with retry.
+ * - `demo`    explicit demo mode (`VITE_DEMO_MODE=true`, never production):
+ *             seed rows are shown and labeled as demo data.
  */
-export function useLive<T>(path: string, seed: T): T {
-  const [data, setData] = useState<T>(seed)
+export type LiveStatus = 'loading' | 'ready' | 'error' | 'demo'
+
+export interface LiveState<T> {
+  data: T
+  status: LiveStatus
+  retry: () => void
+}
+
+function emptyLike<T>(seed: T): T {
+  return (Array.isArray(seed) ? [] : seed) as T
+}
+
+export function useLiveState<T>(path: string, seed: T): LiveState<T> {
+  const [data, setData] = useState<T>(() => (DEMO_MODE ? seed : emptyLike(seed)))
+  const [status, setStatus] = useState<LiveStatus>(DEMO_MODE ? 'demo' : 'loading')
+  const [tick, setTick] = useState(0)
+  const retry = useCallback(() => setTick((value) => value + 1), [])
 
   useEffect(() => {
     let cancelled = false
     apiGet<T>(path)
       .then((rows) => {
-        if (!cancelled) setData(rows)
+        if (cancelled) return
+        setData(rows)
+        setStatus('ready')
       })
       .catch(() => {
-        /* API offline — keep the seed */
+        if (cancelled) return
+        if (DEMO_MODE) {
+          setData(seed)
+          setStatus('demo')
+        } else {
+          setData(emptyLike(seed))
+          setStatus('error')
+        }
       })
     return () => {
       cancelled = true
     }
     // `seed` intentionally excluded: pages pass module-level seeds.
-  }, [path])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, tick])
 
-  return data
+  return { data, status, retry }
+}
+
+/**
+ * Back-compat wrapper returning only rows. Prefer `useLiveState` so the
+ * screen can show the honest unavailable/demo notice.
+ */
+export function useLive<T>(path: string, seed: T): T {
+  return useLiveState(path, seed).data
 }

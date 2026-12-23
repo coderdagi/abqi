@@ -1,5 +1,5 @@
 import { CalendarDays, Clock3 } from 'lucide-react'
-import { toast } from 'sonner'
+import { demoOnlyAction } from '@/lib/mutate'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -174,7 +174,7 @@ export function SchedulePage() {
               </div>
               <Button
                 variant='outline'
-                onClick={() => toast.success('Blocked date added (preview)')}
+                onClick={() => demoOnlyAction('Blocked date added')}
               >
                 Add blocked date
               </Button>
@@ -183,7 +183,7 @@ export function SchedulePage() {
         </div>
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          Demo sample data — not your real figures yet
         </p>
       </main>
     </>

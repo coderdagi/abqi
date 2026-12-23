@@ -1,7 +1,7 @@
 {
-  "name": "shadcn-admin",
-  "private": false,
-  "version": "2.2.1",
+  "name": "abqi",
+  "private": true,
+  "version": "0.4.0",
   "type": "module",
   "engines": {
     "node": "22.x"
@@ -101,5 +101,6 @@
     "vite": "^8.1.6",
     "vitest": "^4.1.4",
     "vitest-browser-react": "^2.2.0"
-  }
+  },
+  "description": "Abqi \u2014 tutoring and skills-training marketplace for Ethiopia (Vercel + Supabase)"
 }

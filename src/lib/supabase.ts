@@ -46,7 +46,9 @@ export async function fetchOwnProfile(): Promise<Profile | null> {
   if (!auth.user) return null
   const { data, error } = await supabase
     .from('profiles')
-    .select('*')
+    .select(
+      'id, email, name, role, phone, teacher_slug, created_at, updated_at, onboarding_completed'
+    )
     .eq('id', auth.user.id)
     .maybeSingle()
   if (error) {
@@ -58,25 +60,51 @@ export async function fetchOwnProfile(): Promise<Profile | null> {
 }
 
 /**
- * Fetch a teacher's public profile by their share slug. Anyone can read this
- * (RLS: "profiles: anyone can read teacher profiles") — it's what the
+ * Fetch a teacher's public profile by their share slug — what the
  * teacher's profile-share QR code resolves to, signed in or not.
+ *
+ * Only public identity fields are read (id/name/slug): email and phone
+ * are never exposed on the public page. Prefers the
+ * `public_teacher_profiles` view from the Phase 2 migration; until that
+ * migration is applied it falls back to explicit columns on `profiles`
+ * (still never `select('*')`).
  */
 export async function fetchTeacherBySlug(
   slug: string
 ): Promise<Profile | null> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
+  const view = await supabase
+    .from('public_teacher_profiles')
+    .select('id, name, teacher_slug, created_at')
     .eq('teacher_slug', slug)
-    .eq('role', 'teacher')
     .maybeSingle()
-  if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load teacher profile:', error.message)
-    return null
+  const row = view.error
+    ? (
+        await supabase
+          .from('profiles')
+          .select('id, name, role, teacher_slug, created_at')
+          .eq('teacher_slug', slug)
+          .eq('role', 'teacher')
+          .maybeSingle()
+      ).data
+    : view.data
+  if (!row) return null
+  const publicRow = row as {
+    id: string
+    name: string
+    teacher_slug: string | null
+    created_at: string
   }
-  return data as Profile | null
+  return {
+    id: publicRow.id,
+    email: '',
+    name: publicRow.name,
+    role: 'teacher',
+    phone: null,
+    teacher_slug: publicRow.teacher_slug,
+    created_at: publicRow.created_at,
+    updated_at: publicRow.created_at,
+    onboarding_completed: true,
+  }
 }
 
 export interface CheckinSession {

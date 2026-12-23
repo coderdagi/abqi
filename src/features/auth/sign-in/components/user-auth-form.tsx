@@ -5,7 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Loader2, Lock, Mail, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
-import { IconFacebook, IconGithub } from '@/assets/brand-icons'
 import { useAuthStore } from '@/stores/auth-store'
 import { useI18n } from '@/lib/i18n'
 import { fetchOwnProfile, supabase } from '@/lib/supabase'
@@ -193,30 +192,6 @@ export function UserAuthForm({
           ) : null}
         </Button>
 
-        <div className='my-1 flex items-center gap-3 text-[0.62rem] font-semibold tracking-[0.18em] text-muted-foreground uppercase'>
-          <span className='h-px flex-1 bg-border' />
-          {t('auth.or_continue')}
-          <span className='h-px flex-1 bg-border' />
-        </div>
-
-        <div className='grid grid-cols-2 gap-2'>
-          <Button
-            variant='outline'
-            type='button'
-            disabled={isLoading}
-            className='h-11 bg-card/70'
-          >
-            <IconGithub className='h-4 w-4' /> GitHub
-          </Button>
-          <Button
-            variant='outline'
-            type='button'
-            disabled={isLoading}
-            className='h-11 bg-card/70'
-          >
-            <IconFacebook className='h-4 w-4' /> Facebook
-          </Button>
-        </div>
       </form>
     </Form>
   )

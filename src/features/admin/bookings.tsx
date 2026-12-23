@@ -1,4 +1,4 @@
-import { toast } from 'sonner'
+import { demoOnlyAction } from '@/lib/mutate'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -141,10 +141,10 @@ export function AdminBookings() {
                         size='sm'
                         variant='outline'
                         onClick={() =>
-                          toast.success(
+                          demoOnlyAction(
                             row.status === 'disputed'
-                              ? `Dispute on ${row.id} opened (preview)`
-                              : `Booking ${row.id} opened (preview)`
+                              ? `Dispute on ${row.id} opened`
+                              : `Booking ${row.id} opened`
                           )
                         }
                       >

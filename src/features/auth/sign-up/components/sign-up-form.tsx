@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Loader2, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
-import { IconFacebook, IconGithub } from '@/assets/brand-icons'
 import { useAuthStore } from '@/stores/auth-store'
 import { useI18n } from '@/lib/i18n'
 import { fetchOwnProfile, supabase } from '@/lib/supabase'
@@ -28,6 +27,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { PasswordInput } from '@/components/password-input'
+import { Checkbox } from '@/components/ui/checkbox'
+import { consentMetadata } from '@/lib/consent'
 
 const SIGNUP_ROLES = [
   { value: 'learner', label: 'Learner' },
@@ -48,10 +49,26 @@ const formSchema = z
       .min(1, 'Please enter your password.')
       .min(7, 'Password must be at least 7 characters long.'),
     confirmPassword: z.string().min(1, 'Please confirm your password.'),
+    // Age gate + consent (Phase 3): self-serve accounts are 18+ only.
+    ageDeclaration: z.enum(['adult', 'minor', '']),
+    acceptedTerms: z.boolean(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match.",
     path: ['confirmPassword'],
+  })
+  .refine((data) => data.ageDeclaration !== '', {
+    message: 'Please confirm your age.',
+    path: ['ageDeclaration'],
+  })
+  .refine((data) => data.ageDeclaration !== 'minor', {
+    message:
+      'Abqi accounts are for adults (18+). Ask a parent or guardian to create an account and book for you.',
+    path: ['ageDeclaration'],
+  })
+  .refine((data) => data.acceptedTerms, {
+    message: 'Please accept the Terms and Privacy Policy.',
+    path: ['acceptedTerms'],
   })
 
 /** Real Supabase sign-up. A database trigger creates the profile row. */
@@ -60,7 +77,14 @@ async function createAccount(data: z.infer<typeof formSchema>) {
     email: data.email,
     password: data.password,
     options: {
-      data: { name: data.name, role: data.role },
+      data: {
+        name: data.name,
+        role: data.role,
+        ...consentMetadata({
+          ageDeclaration: data.ageDeclaration,
+          acceptedTerms: data.acceptedTerms,
+        }),
+      },
     },
   })
   if (error) throw new Error(error.message)
@@ -106,6 +130,8 @@ export function SignUpForm({
       role: 'learner',
       password: '',
       confirmPassword: '',
+      ageDeclaration: '',
+      acceptedTerms: false,
     },
   })
 
@@ -222,40 +248,77 @@ export function SignUpForm({
             </FormItem>
           )}
         />
+        <FormField
+          control={form.control}
+          name='ageDeclaration'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('phase3.age_gate_label')}</FormLabel>
+              <div className='grid gap-2'>
+                <label className='flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm'>
+                  <input
+                    type='radio'
+                    name='ageDeclaration'
+                    value='adult'
+                    checked={field.value === 'adult'}
+                    onChange={() => field.onChange('adult')}
+                  />
+                  {t('phase3.age_adult')}
+                </label>
+                <label className='flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm'>
+                  <input
+                    type='radio'
+                    name='ageDeclaration'
+                    value='minor'
+                    checked={field.value === 'minor'}
+                    onChange={() => field.onChange('minor')}
+                  />
+                  {t('phase3.age_minor')}
+                </label>
+              </div>
+              {field.value === 'minor' && (
+                <p role='alert' className='text-sm text-muted-foreground'>
+                  {t('phase3.age_minor_note')}
+                </p>
+              )}
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name='acceptedTerms'
+          render={({ field }) => (
+            <FormItem>
+              <label className='flex cursor-pointer items-start gap-2 text-sm'>
+                <Checkbox
+                  id='acceptedTerms'
+                  checked={field.value}
+                  onCheckedChange={(checked) =>
+                    field.onChange(checked === true)
+                  }
+                  aria-label={t('phase3.accept_terms')}
+                />
+                <span>
+                  {t('phase3.accept_terms')}{' '}
+                  <Link to='/terms' className='underline' target='_blank'>
+                    {t('landing.terms')}
+                  </Link>{' '}
+                  ·{' '}
+                  <Link to='/privacy' className='underline' target='_blank'>
+                    {t('landing.privacy')}
+                  </Link>
+                </span>
+              </label>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <Button className='mt-2' disabled={isLoading}>
           {isLoading ? <Loader2 className='animate-spin' /> : <UserPlus />}
           {t('auth.create_account_cta')}
         </Button>
 
-        <div className='relative my-2'>
-          <div className='absolute inset-0 flex items-center'>
-            <span className='w-full border-t' />
-          </div>
-          <div className='relative flex justify-center text-xs uppercase'>
-            <span className='bg-background px-2 text-muted-foreground'>
-              {t('auth.or_continue')}
-            </span>
-          </div>
-        </div>
-
-        <div className='grid grid-cols-2 gap-2'>
-          <Button
-            variant='outline'
-            className='w-full'
-            type='button'
-            disabled={isLoading}
-          >
-            <IconGithub className='h-4 w-4' /> GitHub
-          </Button>
-          <Button
-            variant='outline'
-            className='w-full'
-            type='button'
-            disabled={isLoading}
-          >
-            <IconFacebook className='h-4 w-4' /> Facebook
-          </Button>
-        </div>
       </form>
     </Form>
   )

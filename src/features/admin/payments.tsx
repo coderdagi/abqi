@@ -3,6 +3,13 @@ import { ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { fetchMyBookings, updateBookingStatus, type Booking } from '@/lib/bookings'
 import { paymentReferenceFromNote } from '@/lib/payment-config'
+import {
+  PAYMENT_RECEIPTS_BUCKET,
+  decidePaymentReceipt,
+  fetchPaymentReceipts,
+  signedTrustFileUrl,
+  type PaymentReceipt,
+} from '@/lib/trust'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -13,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { useI18n } from '@/lib/i18n'
 import { AdminHeader, PageMain, StatusBadge } from './components'
 
 function ageLabel(createdAt: string): { label: string; hours: number } {
@@ -24,14 +32,30 @@ function ageLabel(createdAt: string): { label: string; hours: number } {
 }
 
 export function AdminPayments() {
+  const { t } = useI18n()
+  const [receipts, setReceipts] = useState<PaymentReceipt[]>([])
+  const [receiptsUnavailable, setReceiptsUnavailable] = useState(false)
   const [queue, setQueue] = useState<Booking[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading'
   )
   const [error, setError] = useState<string | null>(null)
 
+  function loadReceipts() {
+    fetchPaymentReceipts('pending').then((result) => {
+      if (result.ok) {
+        setReceipts(result.data)
+        setReceiptsUnavailable(false)
+      } else {
+        setReceipts([])
+        setReceiptsUnavailable(result.unavailable)
+      }
+    })
+  }
+
   function load() {
     setStatus('loading')
+    loadReceipts()
     fetchMyBookings().then((result) => {
       setQueue(
         result.bookings.filter((b) => b.status === 'awaiting_verification')
@@ -45,6 +69,16 @@ export function AdminPayments() {
   // needs to kick off the fetch — it must not call setState synchronously.
   useEffect(() => {
     let cancelled = false
+    fetchPaymentReceipts('pending').then((result) => {
+      if (cancelled) return
+      if (result.ok) {
+        setReceipts(result.data)
+        setReceiptsUnavailable(false)
+      } else {
+        setReceipts([])
+        setReceiptsUnavailable(result.unavailable)
+      }
+    })
     fetchMyBookings().then((result) => {
       if (cancelled) return
       setQueue(
@@ -75,10 +109,58 @@ export function AdminPayments() {
     load()
   }
 
+  async function openReceipt(receipt: PaymentReceipt) {
+    if (!receipt.storagePath) {
+      toast.error('No receipt file was uploaded — match by reference only.')
+      return
+    }
+    const result = await signedTrustFileUrl(
+      PAYMENT_RECEIPTS_BUCKET,
+      receipt.storagePath
+    )
+    if (!result.ok) {
+      toast.error(result.error)
+      return
+    }
+    window.open(result.data, '_blank', 'noopener,noreferrer')
+  }
+
+  async function decideReceipt(
+    receipt: PaymentReceipt,
+    decision: 'approved' | 'rejected'
+  ) {
+    const result = await decidePaymentReceipt(
+      receipt.id,
+      decision,
+      decision === 'rejected'
+        ? 'Receipt rejected — please resubmit'
+        : undefined
+    )
+    if (!result.ok) {
+      toast.error(result.error)
+      return
+    }
+    // The DB trigger moves the booking; this covers a partially applied
+    // migration and is a no-op transition error if already moved.
+    await updateBookingStatus(
+      receipt.bookingId,
+      decision === 'approved' ? 'confirmed' : 'accepted',
+      decision === 'rejected'
+        ? 'Receipt rejected — please resubmit'
+        : undefined
+    )
+    toast.success(
+      decision === 'approved'
+        ? 'Receipt approved — booking confirmed.'
+        : 'Receipt rejected — booking sent back for payment.'
+    )
+    load()
+  }
+
   return (
     <>
       <AdminHeader
-        title='Payments'
+        title={t('phase4.admin_payments_title')}
         subtitle='Payments awaiting verification against the account statement.'
       />
       <PageMain>
@@ -103,6 +185,83 @@ export function AdminPayments() {
               Try again
             </Button>
           </div>
+        )}
+
+        {receiptsUnavailable ? (
+          <div className='rounded-2xl border border-warning/30 bg-tint-butter/40 p-4 text-sm'>
+            <p className='font-medium'>Receipt uploads not available yet</p>
+            <p className='mt-1 text-muted-foreground'>
+              The Phase 2 trust-loop migration has not been applied, so
+              payers can only save a transaction reference (queue below).
+              Apply the migration to receive receipt files with unique
+              references.
+            </p>
+          </div>
+        ) : (
+          receipts.length > 0 && (
+            <div className='space-y-2'>
+              <h2 className='text-sm font-semibold'>
+                Receipts awaiting matching
+              </h2>
+              <div className='overflow-x-auto rounded-2xl border bg-card'>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Booking</TableHead>
+                      <TableHead>Method</TableHead>
+                      <TableHead>Amount</TableHead>
+                      <TableHead>Reference</TableHead>
+                      <TableHead>Receipt</TableHead>
+                      <TableHead className='text-end'>Decision</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {receipts.map((receipt) => (
+                      <TableRow key={receipt.id}>
+                        <TableCell className='font-mono text-xs'>
+                          {receipt.bookingId.slice(0, 8)}…
+                        </TableCell>
+                        <TableCell className='capitalize'>
+                          {receipt.method}
+                        </TableCell>
+                        <TableCell>ETB {receipt.amountEtb}</TableCell>
+                        <TableCell className='font-mono text-xs'>
+                          {receipt.txnReference}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            size='sm'
+                            variant='outline'
+                            onClick={() => openReceipt(receipt)}
+                            disabled={!receipt.storagePath}
+                          >
+                            {receipt.storagePath ? 'View file' : 'No file'}
+                          </Button>
+                        </TableCell>
+                        <TableCell>
+                          <div className='flex justify-end gap-2'>
+                            <Button
+                              size='sm'
+                              onClick={() => decideReceipt(receipt, 'approved')}
+                            >
+                              Approve
+                            </Button>
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              onClick={() => decideReceipt(receipt, 'rejected')}
+                            >
+                              Reject
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )
         )}
 
         {status === 'loading' ? (

@@ -90,10 +90,29 @@ router.patch('/:id', async (req, res) => {
       .status(403)
       .json({ error: 'Only an owner can create admin or owner accounts' })
   }
-  // Invited accounts cannot sign in until a real invite/set-password flow
-  // exists; never create an active account with a shared known password.
-  const status = 'invited'
+  const status = ['active', 'inactive', 'invited', 'suspended'].includes(
+    b.status,
+  )
+    ? b.status
     : user.status
+  // Self/last-owner protection: nobody may demote, suspend or delete
+  // themselves out of ownership, and the last owner cannot be removed.
+  const isSelf = req.user?.email === user.email
+  if (isSelf && (role !== user.role || status !== 'active')) {
+    return res
+      .status(403)
+      .json({ error: 'You cannot change your own role or status' })
+  }
+  if (user.role === 'owner' && (role !== 'owner' || status !== 'active')) {
+    const { rows: owners } = await getDb().query(
+      "SELECT count(*) AS n FROM users WHERE role = 'owner' AND status = 'active'",
+    )
+    if (Number(owners[0]?.n ?? 0) <= 1) {
+      return res
+        .status(409)
+        .json({ error: 'The last active owner cannot be demoted or suspended' })
+    }
+  }
   const name =
     typeof b.firstName === 'string' || typeof b.lastName === 'string'
       ? `${b.firstName ?? String(user.name).split(' ')[0]} ${b.lastName ?? String(user.name).split(' ').slice(1).join(' ')}`.trim()
@@ -110,6 +129,24 @@ router.patch('/:id', async (req, res) => {
 
 /** DELETE /api/users/:id */
 router.delete('/:id', async (req, res) => {
+  const current = await getDb().query('SELECT * FROM users WHERE id = $1', [
+    req.params.id,
+  ])
+  const target = current.rows[0]
+  if (!target) return res.status(404).json({ error: 'User not found' })
+  if (req.user?.email === target.email) {
+    return res.status(403).json({ error: 'You cannot delete your own account' })
+  }
+  if (target.role === 'owner') {
+    const { rows: owners } = await getDb().query(
+      "SELECT count(*) AS n FROM users WHERE role = 'owner' AND status = 'active'",
+    )
+    if (Number(owners[0]?.n ?? 0) <= 1) {
+      return res
+        .status(409)
+        .json({ error: 'The last active owner cannot be deleted' })
+    }
+  }
   const { rowCount } = await getDb().query('DELETE FROM users WHERE id = $1', [
     req.params.id,
   ])

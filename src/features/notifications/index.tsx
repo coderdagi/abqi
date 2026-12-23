@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Bell,
   BookOpen,
@@ -6,6 +6,7 @@ import {
   CreditCard,
   Info,
   Megaphone,
+  ShieldAlert,
   Users,
   Wallet,
 } from 'lucide-react'
@@ -30,6 +31,7 @@ const KIND_KEY: Record<NotificationKind, string> = {
   need: 'notify.kind.need',
   support: 'notify.kind.support',
   system: 'notify.kind.system',
+  safety: 'phase4.kind_safety',
 }
 
 const KIND_ICON: Record<NotificationKind, typeof Bell> = {
@@ -40,6 +42,7 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   need: Megaphone,
   support: Users,
   system: Info,
+  safety: ShieldAlert,
 }
 
 function NotificationCard({
@@ -99,7 +102,7 @@ function NotificationCard({
         <Button
           size='sm'
           variant='outline'
-          className='w-full sm:w-auto'
+          className='min-h-11 w-full sm:w-auto'
           onClick={() => onMarkRead(item.id)}
         >
           {t('notify.mark_read')}
@@ -115,6 +118,11 @@ export function NotificationsPage() {
   const unreadCount = useNotificationsStore((state) => state.unreadCount)
   const markRead = useNotificationsStore((state) => state.markRead)
   const markAllRead = useNotificationsStore((state) => state.markAllRead)
+  const status = useNotificationsStore((state) => state.status)
+  const load = useNotificationsStore((state) => state.load)
+  useEffect(() => {
+    void load()
+  }, [load])
 
   const [tab, setTab] = useState<'all' | 'unread'>('all')
 
@@ -157,6 +165,29 @@ export function NotificationsPage() {
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        {(status === 'unavailable' || status === 'error') && (
+          <div
+            role='status'
+            aria-live='polite'
+            className='rounded-2xl border bg-card p-6 text-center'
+          >
+            <Bell className='mx-auto size-8 text-muted-foreground' />
+            <p className='mt-3 text-sm text-muted-foreground'>
+              {status === 'unavailable'
+                ? t('phase4.notifications_unavailable')
+                : t('phase4.notifications_error')}
+            </p>
+            {status === 'error' && (
+              <Button
+                className='mt-4 min-h-11'
+                variant='outline'
+                onClick={() => void load()}
+              >
+                {t('phase3.retry')}
+              </Button>
+            )}
+          </div>
+        )}
         <Tabs
           value={tab}
           onValueChange={(value) => setTab(value as 'all' | 'unread')}
@@ -221,9 +252,11 @@ export function NotificationsPage() {
           </TabsContent>
         </Tabs>
 
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          {t('common.sample_data')}
-        </p>
+        {status === 'demo' && (
+          <p className='pb-2 text-center text-xs text-muted-foreground'>
+            {t('phase4.demo_notifications')}
+          </p>
+        )}
       </main>
     </>
   )

@@ -1,0 +1,23 @@
+# Abqi — canonical origin https://abqi.org.et
+User-agent: *
+Allow: /
+Allow: /discover
+Allow: /terms
+Allow: /privacy
+# Authenticated app surface: no SEO value, keep crawlers out.
+Disallow: /dashboard
+Disallow: /bookings
+Disallow: /teachers
+Disallow: /children
+Disallow: /requests
+Disallow: /lessons
+Disallow: /live
+Disallow: /messages
+Disallow: /notifications
+Disallow: /settings
+Disallow: /admin
+Disallow: /users
+Disallow: /sign-in
+Disallow: /sign-up
+
+Sitemap: https://abqi.org.et/sitemap.xml

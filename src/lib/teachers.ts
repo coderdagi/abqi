@@ -7,6 +7,31 @@
  */
 import { supabase } from './supabase'
 
+/**
+ * Explicit directory columns — never `select('*')`, so a future private
+ * column on `teachers` cannot leak through the public directory. Mirrors
+ * the `public_teachers` view in the Phase 2 migration.
+ */
+const TEACHER_COLUMNS =
+  'id, user_id, name, subjects, grades, rating, reviews, price_etb, area, online, in_person, verified, bio, free_times, headline, languages, experience_years, qualifications, certifications, cv_url, intro_video_url'
+/** Phase 4 adds `category`; until migration 20261223140000 is applied the
+ * column does not exist, so reads retry without it (category defaults to
+ * 'tutoring') instead of breaking the whole directory. */
+const TEACHER_COLUMNS_V4 = `${TEACHER_COLUMNS}, category`
+
+/**
+ * Offering category (Phase 4): academic tutoring for students vs skills
+ * training for adult trainees — the repo's "students to teachers and
+ * trainers to trainees". This is a directory attribute, not an auth role:
+ * sign-up roles stay learner/parent/teacher and trainees use the adult
+ * self-booking path.
+ */
+export type TeacherCategory = 'tutoring' | 'training'
+
+export function normalizeCategory(value: unknown): TeacherCategory {
+  return value === 'training' ? 'training' : 'tutoring'
+}
+
 export interface Teacher {
   id: string
   name: string
@@ -28,6 +53,7 @@ export interface Teacher {
   certifications: string
   cvUrl: string
   introVideoUrl: string
+  category: TeacherCategory
 }
 
 /** Everything a teacher can set about themselves from their own editor. */
@@ -48,6 +74,7 @@ export interface TeacherProfileInput {
   certifications: string
   cvUrl: string
   introVideoUrl: string
+  category?: TeacherCategory
 }
 
 interface TeacherRow {
@@ -71,6 +98,7 @@ interface TeacherRow {
   certifications: string | null
   cv_url: string | null
   intro_video_url: string | null
+  category?: string | null
 }
 
 function fromRow(row: TeacherRow): Teacher {
@@ -95,6 +123,7 @@ function fromRow(row: TeacherRow): Teacher {
     certifications: row.certifications ?? '',
     cvUrl: row.cv_url ?? '',
     introVideoUrl: row.intro_video_url ?? '',
+    category: normalizeCategory(row.category),
   }
 }
 
@@ -103,11 +132,20 @@ export async function fetchTeachers(): Promise<{
   teachers: Teacher[]
   error: string | null
 }> {
-  const { data, error } = await supabase
+  let data: TeacherRow[] | null = null
+  let error: { message: string } | null = null
+  ;({ data, error } = await supabase
     .from('teachers')
-    .select('*')
+    .select(TEACHER_COLUMNS_V4)
     .order('rating', { ascending: false })
-    .order('reviews', { ascending: false })
+    .order('reviews', { ascending: false }))
+  if (error && /category|schema cache|column/i.test(error.message)) {
+    ;({ data, error } = await supabase
+      .from('teachers')
+      .select(TEACHER_COLUMNS)
+      .order('rating', { ascending: false })
+      .order('reviews', { ascending: false }))
+  }
 
   if (error) {
     // eslint-disable-next-line no-console
@@ -120,7 +158,7 @@ export async function fetchTeachers(): Promise<{
 export async function fetchTeacherRowById(id: string): Promise<Teacher | null> {
   const { data, error } = await supabase
     .from('teachers')
-    .select('*')
+    .select(TEACHER_COLUMNS)
     .eq('id', id)
     .maybeSingle()
   if (error || !data) {
@@ -139,7 +177,7 @@ export async function fetchOwnTeacherRow(): Promise<Teacher | null> {
   if (!auth.user) return null
   const { data, error } = await supabase
     .from('teachers')
-    .select('*')
+    .select(TEACHER_COLUMNS)
     .eq('user_id', auth.user.id)
     .maybeSingle()
   if (error || !data) {
@@ -165,40 +203,53 @@ export async function saveOwnTeacherProfile(
     return { teacher: null, error: 'You must be signed in to save a teacher profile.' }
   }
 
-  const { data, error } = await supabase
+  const baseRow = {
+    id: auth.user.id,
+    user_id: auth.user.id,
+    name: input.name,
+    subjects: input.subjects,
+    grades: input.grades,
+    price_etb: input.priceEtb,
+    area: input.area,
+    online: input.online,
+    in_person: input.inPerson,
+    bio: input.bio,
+    free_times: input.freeTimes,
+    headline: input.headline,
+    languages: input.languages,
+    experience_years: input.experienceYears,
+    qualifications: input.qualifications,
+    certifications: input.certifications,
+    cv_url: input.cvUrl,
+    intro_video_url: input.introVideoUrl,
+  }
+  // Preferred shape once the Phase 4 migration adds `category`; until then
+  // retry without it so profile saving keeps working (the chosen category
+  // simply is not stored yet — it is not faked anywhere).
+  let data: TeacherRow | null = null
+  let error: { message: string } | null = null
+  ;({ data, error } = await supabase
     .from('teachers')
     .upsert(
-      {
-        id: auth.user.id,
-        user_id: auth.user.id,
-        name: input.name,
-        subjects: input.subjects,
-        grades: input.grades,
-        price_etb: input.priceEtb,
-        area: input.area,
-        online: input.online,
-        in_person: input.inPerson,
-        bio: input.bio,
-        free_times: input.freeTimes,
-        headline: input.headline,
-        languages: input.languages,
-        experience_years: input.experienceYears,
-        qualifications: input.qualifications,
-        certifications: input.certifications,
-        cv_url: input.cvUrl,
-        intro_video_url: input.introVideoUrl,
-      },
+      { ...baseRow, category: normalizeCategory(input.category) },
       { onConflict: 'user_id' }
     )
-    .select('*')
-    .single()
+    .select(TEACHER_COLUMNS_V4)
+    .single())
+  if (error && /category|schema cache|column/i.test(error.message)) {
+    ;({ data, error } = await supabase
+      .from('teachers')
+      .upsert(baseRow, { onConflict: 'user_id' })
+      .select(TEACHER_COLUMNS)
+      .single())
+  }
 
   if (error) {
     // eslint-disable-next-line no-console
     console.error('[supabase] failed to save teacher profile:', error.message)
     return { teacher: null, error: error.message }
   }
-  return { teacher: fromRow(data as TeacherRow), error: null }
+  return { teacher: data ? fromRow(data) : null, error: null }
 }
 
 /** Removes the signed-in user's own directory row (un-lists them). */

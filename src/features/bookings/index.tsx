@@ -15,7 +15,13 @@ import {
   type Booking as RealBooking,
   type BookingStatus as RealBookingStatus,
 } from '@/lib/bookings'
+import { useI18n } from '@/lib/i18n'
 import { paymentMethods, paymentsConfigured } from '@/lib/payment-config'
+import {
+  submitPaymentReceipt,
+  submitSafetyReport,
+  type PaymentReceiptMethod,
+} from '@/lib/trust'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,6 +29,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHero } from '@/components/dashboard/page-hero'
 
@@ -32,6 +39,7 @@ type Booking = {
   id: string
   subject: string
   teacher: string
+  teacherId: string | null
   date: string
   time: string
   format: 'Online' | 'In person'
@@ -47,6 +55,7 @@ function fromReal(booking: RealBooking): Booking {
     id: booking.id,
     subject: booking.subject,
     teacher: booking.teacherName,
+    teacherId: booking.teacherId,
     date: new Date(`${booking.date}T00:00:00`).toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'short',
@@ -63,47 +72,60 @@ function fromReal(booking: RealBooking): Booking {
 
 type TabDef = {
   id: string
-  label: string
+  labelKey: string
   statuses: readonly Status[]
 }
 
 const TABS: TabDef[] = [
-  { id: 'waiting', label: 'Waiting', statuses: ['requested'] },
-  { id: 'to_pay', label: 'To pay', statuses: ['accepted'] },
-  { id: 'checking', label: 'Checking', statuses: ['awaiting_verification'] },
-  { id: 'confirmed', label: 'Confirmed', statuses: ['confirmed'] },
-  { id: 'past', label: 'Past', statuses: ['completed', 'refunded'] },
+  { id: 'waiting', labelKey: 'phase4.tab_waiting', statuses: ['requested'] },
+  { id: 'to_pay', labelKey: 'phase4.status_accepted', statuses: ['accepted'] },
+  {
+    id: 'checking',
+    labelKey: 'phase4.timeline_checking',
+    statuses: ['awaiting_verification'],
+  },
+  { id: 'confirmed', labelKey: 'phase4.status_confirmed', statuses: ['confirmed'] },
+  { id: 'past', labelKey: 'phase4.tab_past', statuses: ['completed', 'refunded'] },
   {
     id: 'cancelled',
-    label: 'Cancelled',
+    labelKey: 'phase4.status_cancelled',
     statuses: ['cancelled', 'declined'],
   },
 ]
 
-const STATUS_BADGE: Record<Status, { label: string; className: string }> = {
+const STATUS_BADGE: Record<Status, { labelKey: string; className: string }> = {
   requested: {
-    label: 'Waiting for answer',
+    labelKey: 'phase4.status_requested',
     className: 'bg-muted text-muted-foreground',
   },
-  accepted: { label: 'To pay', className: 'bg-tint-butter text-warning' },
-  awaiting_verification: {
-    label: 'Awaiting verification',
+  accepted: {
+    labelKey: 'phase4.status_accepted',
     className: 'bg-tint-butter text-warning',
   },
-  confirmed: { label: 'Confirmed', className: 'bg-tint-mint text-success' },
+  awaiting_verification: {
+    labelKey: 'phase4.status_checking',
+    className: 'bg-tint-butter text-warning',
+  },
+  confirmed: {
+    labelKey: 'phase4.status_confirmed',
+    className: 'bg-tint-mint text-success',
+  },
   completed: {
-    label: 'Completed',
+    labelKey: 'phase4.status_completed',
     className: 'bg-muted text-muted-foreground',
   },
   declined: {
-    label: 'Declined',
+    labelKey: 'phase4.status_declined',
     className: 'bg-destructive/10 text-destructive',
   },
   cancelled: {
-    label: 'Cancelled',
+    labelKey: 'phase4.status_cancelled',
     className: 'bg-muted text-muted-foreground',
   },
-  refunded: { label: 'Refunded', className: 'bg-tint-mint text-success' },
+  refunded: {
+    labelKey: 'phase4.status_refunded',
+    className: 'bg-tint-mint text-success',
+  },
 }
 
 const TIMELINE: Status[] = [
@@ -114,9 +136,15 @@ const TIMELINE: Status[] = [
 ]
 
 function Timeline({ status }: { status: Status }) {
+  const { t } = useI18n()
   const currentIndex = TIMELINE.indexOf(status)
   if (currentIndex === -1) return null
-  const labels = ['Requested', 'Accepted', 'Checking', 'Confirmed']
+  const labels = [
+    t('phase4.timeline_requested'),
+    t('phase4.timeline_accepted'),
+    t('phase4.timeline_checking'),
+    t('phase4.status_confirmed'),
+  ]
   return (
     <div className='flex flex-wrap items-center gap-x-2 gap-y-1 text-xs'>
       {labels.map((label, index) => (
@@ -152,22 +180,43 @@ function BookingCard({
   booking: Booking
   onChanged: () => void
 }) {
+  const { t } = useI18n()
   const badge = STATUS_BADGE[booking.status]
   const [disputeOpen, setDisputeOpen] = useState(false)
   const [reference, setReference] = useState('')
+  const [receiptFile, setReceiptFile] = useState<File | null>(null)
+  const [method, setMethod] = useState<PaymentReceiptMethod>(
+    paymentMethods[0]?.id ?? 'other'
+  )
+  const [paying, setPaying] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportText, setReportText] = useState('')
+  const [reportBusy, setReportBusy] = useState(false)
 
   async function markPaid() {
     const trimmed = reference.trim()
     if (!paymentsConfigured) {
-      toast.error(
-        'Payments are not configured yet — contact the Abqi team before paying.'
-      )
+      toast.error(t('phase4.payments_not_configured'))
       return
     }
     if (trimmed.length < 4) {
-      toast.error(
-        'Enter the transaction reference from your payment confirmation first.'
-      )
+      toast.error(t('phase4.enter_reference'))
+      return
+    }
+    setPaying(true)
+    // Real receipt path first: upload + payment_receipts row (unique
+    // transaction reference). If the trust backend is not applied yet,
+    // fall back to the reference-only path and say so honestly.
+    const receipt = await submitPaymentReceipt({
+      bookingId: booking.id,
+      method,
+      amountEtb: booking.priceEtb,
+      txnReference: trimmed,
+      file: receiptFile,
+    })
+    if (!receipt.ok && !receipt.unavailable) {
+      setPaying(false)
+      toast.error(receipt.error)
       return
     }
     const { error } = await updateBookingStatus(
@@ -176,14 +225,42 @@ function BookingCard({
       undefined,
       { reference: trimmed, existingNote: booking.note ?? '' }
     )
+    setPaying(false)
     if (error) {
       toast.error(error)
       return
     }
     toast.success(
-      'Payment reference saved — awaiting admin verification against the account statement.'
+      receipt.ok ? t('trust.receipt_saved') : t('trust.receipt_unavailable')
     )
     onChanged()
+  }
+
+  async function submitReport() {
+    setReportBusy(true)
+    const result = await submitSafetyReport({
+      kind: 'safety',
+      message: reportText,
+      reportedUserId: booking.teacherId,
+      bookingId: booking.id,
+    })
+    setReportBusy(false)
+    if (result.ok) {
+      toast.success(t('trust.report_sent'))
+      setReportOpen(false)
+      setReportText('')
+      return
+    }
+    if (result.unavailable) {
+      toast.info(t('trust.report_email_fallback'))
+      window.location.href =
+        'mailto:help@abqi.et?subject=' +
+        encodeURIComponent('Abqi booking report') +
+        '&body=' +
+        encodeURIComponent(`Booking: ${booking.id}\n\n${reportText}`)
+      return
+    }
+    toast.error(result.error)
   }
 
   async function cancelRequest() {
@@ -191,7 +268,7 @@ function BookingCard({
     if (error) {
       toast.error(error)
     } else {
-      toast.success('Request cancelled')
+      toast.success(t('phase4.request_cancelled'))
       onChanged()
     }
     setDisputeOpen(false)
@@ -203,12 +280,15 @@ function BookingCard({
         <div className='flex flex-wrap items-start justify-between gap-2'>
           <div>
             <p className='font-semibold'>
-              {booking.subject} with {booking.teacher}
+              {t('phase4.with_teacher', {
+                subject: booking.subject,
+                name: booking.teacher,
+              })}
             </p>
             <p className='text-sm text-muted-foreground'>{booking.id}</p>
           </div>
           <Badge className={cn('rounded-full', badge.className)}>
-            {badge.label}
+            {t(badge.labelKey)}
           </Badge>
         </div>
 
@@ -235,7 +315,8 @@ function BookingCard({
         {booking.status === 'accepted' && (
           <div className='space-y-2 rounded-xl border bg-tint-butter/40 p-3 text-sm'>
             <p className='flex items-center gap-1.5 font-medium'>
-              <Clock3 className='size-4 text-warning' /> Pay within 24 hours
+              <Clock3 className='size-4 text-warning' />{' '}
+              {t('phase4.pay_within')}
             </p>
             {paymentsConfigured ? (
               <>
@@ -244,54 +325,87 @@ function BookingCard({
                     <p key={method.id}>
                       {method.label}: {method.account}
                       {method.accountName
-                        ? ` · name: ${method.accountName}`
+                        ? ` · ${t('phase4.account_name_label', { name: method.accountName })}`
                         : ''}
                     </p>
                   ))}
                   <p className='font-medium text-foreground'>
-                    Amount: ETB {booking.priceEtb}
+                    {t('phase4.amount', { amount: booking.priceEtb })}
                   </p>
-                  <p>
-                    Before you confirm, check the account name shown by your
-                    payment app matches exactly. If it does not match, stop
-                    and contact the Abqi team — do not pay.
-                  </p>
+                  <p>{t('phase4.name_match')}</p>
                 </div>
                 <div className='space-y-1.5 pt-1'>
                   <label
                     htmlFor={`payment-reference-${booking.id}`}
                     className='font-medium'
                   >
-                    Transaction reference
+                    {t('phase4.txn_reference')}
                   </label>
                   <Input
                     id={`payment-reference-${booking.id}`}
                     value={reference}
                     onChange={(event) => setReference(event.target.value)}
-                    placeholder='Reference from your Telebirr / CBE confirmation'
+                    placeholder={t('phase4.txn_placeholder')}
                     autoComplete='off'
                   />
                   <p className='text-xs text-muted-foreground'>
-                    Receipt file upload is not built yet. Your reference is
-                    saved on the booking for an admin to match against the
-                    account statement — a screenshot alone is never proof.
+                    {t('trust.receipt_upload_note')}
                   </p>
+                  <div className='grid gap-2 sm:grid-cols-2'>
+                    <div className='space-y-1.5'>
+                      <label
+                        htmlFor={`payment-method-${booking.id}`}
+                        className='font-medium'
+                      >
+                        {t('phase4.paid_with')}
+                      </label>
+                      <select
+                        id={`payment-method-${booking.id}`}
+                        className='w-full rounded-xl border border-border bg-background px-3 py-2 text-sm'
+                        value={method}
+                        onChange={(event) =>
+                          setMethod(event.target.value as PaymentReceiptMethod)
+                        }
+                      >
+                        {paymentMethods.map((entry) => (
+                          <option key={entry.id} value={entry.id}>
+                            {entry.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className='space-y-1.5'>
+                      <label
+                        htmlFor={`receipt-file-${booking.id}`}
+                        className='font-medium'
+                      >
+                        {t('trust.receipt_file')}
+                      </label>
+                      <Input
+                        id={`receipt-file-${booking.id}`}
+                        type='file'
+                        accept='.pdf,image/jpeg,image/png,image/webp'
+                        onChange={(event) =>
+                          setReceiptFile(event.target.files?.[0] ?? null)
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
                 <div className='flex flex-wrap gap-2 pt-1'>
                   <Button
                     size='sm'
+                    className='min-h-11'
                     onClick={markPaid}
-                    disabled={reference.trim().length < 4}
+                    disabled={paying || reference.trim().length < 4}
                   >
-                    I have paid — save reference
+                    {paying ? t('phase4.saving') : t('phase4.i_have_paid')}
                   </Button>
                 </div>
               </>
             ) : (
               <p className='text-muted-foreground'>
-                Payments are not configured yet, so there is no account to pay
-                into. Please contact the Abqi team at help@abqi.et before
-                paying anyone for this booking.
+                {t('phase4.payments_unconfigured_body')}
               </p>
             )}
           </div>
@@ -300,22 +414,19 @@ function BookingCard({
         {booking.status === 'awaiting_verification' && (
           <div className='space-y-1 rounded-xl border p-3 text-sm text-muted-foreground'>
             <p className='font-medium text-foreground'>
-              Awaiting admin verification
+              {t('phase4.awaiting_admin')}
             </p>
-            <p>
-              An admin compares your saved transaction reference with the
-              account statement. A screenshot alone is never proof.
-            </p>
+            <p>{t('phase4.awaiting_admin_body')}</p>
           </div>
         )}
 
         {booking.status === 'confirmed' && (
           <div className='flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal/20 bg-teal/5 p-3 text-sm'>
             <span className='text-muted-foreground'>
-              Class link appears only after confirmation.
+              {t('phase4.class_link_note')}
             </span>
-            <Button size='sm' asChild>
-              <Link to='/lessons'>Join class</Link>
+            <Button size='sm' className='min-h-11' asChild>
+              <Link to='/lessons'>{t('phase4.join_class')}</Link>
             </Button>
           </div>
         )}
@@ -326,9 +437,9 @@ function BookingCard({
 
         <div className='flex flex-wrap gap-2 border-t pt-3'>
           {booking.status === 'completed' && (
-            <Button size='sm' asChild>
+            <Button size='sm' className='min-h-11' asChild>
               <Link to='/lessons'>
-                <Star className='me-1 size-4' /> Rate lesson
+                <Star className='me-1 size-4' /> {t('phase4.rate_lesson')}
               </Link>
             </Button>
           )}
@@ -336,35 +447,50 @@ function BookingCard({
             <Button
               size='sm'
               variant='outline'
+              className='min-h-11'
               onClick={() => setDisputeOpen(true)}
             >
-              Cancel request
+              {t('phase4.cancel_request')}
             </Button>
           )}
           <Button
             size='sm'
             variant='ghost'
-            onClick={() => {
-              window.location.href =
-                'mailto:help@abqi.et?subject=' +
-                encodeURIComponent('Abqi booking report') +
-                '&body=' +
-                encodeURIComponent(
-                  'Booking: ' + booking.id + '\nWhat happened: '
-                )
-            }}
+            className='min-h-11'
+            aria-expanded={reportOpen}
+            onClick={() => setReportOpen((open) => !open)}
           >
-            <AlertTriangle className='me-1 size-4' /> Report
+            <AlertTriangle className='me-1 size-4' /> {t('trust.report')}
           </Button>
         </div>
+
+        {reportOpen && (
+          <div className='space-y-2 rounded-xl border p-3'>
+            <Textarea
+              rows={3}
+              value={reportText}
+              onChange={(event) => setReportText(event.target.value)}
+              placeholder={t('trust.report_placeholder')}
+              aria-label={t('trust.report')}
+            />
+            <Button
+              size='sm'
+              className='min-h-11'
+              onClick={submitReport}
+              disabled={reportBusy || reportText.trim().length < 10}
+            >
+              {t('trust.report_submit')}
+            </Button>
+          </div>
+        )}
       </CardContent>
 
       <ConfirmDialog
         open={disputeOpen}
         onOpenChange={setDisputeOpen}
-        title='Cancel this request?'
-        desc='The teacher will be notified. You can request the lesson again later if the time is still free.'
-        confirmText='Cancel request'
+        title={t('phase4.cancel_request_title')}
+        desc={t('phase4.cancel_request_desc')}
+        confirmText={t('phase4.cancel_request')}
         destructive
         handleConfirm={cancelRequest}
       />
@@ -373,6 +499,7 @@ function BookingCard({
 }
 
 export function BookingsPage() {
+  const { t } = useI18n()
   const [tab, setTab] = useState<string>('waiting')
   const [apiBookings, setApiBookings] = useState<Booking[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
@@ -421,26 +548,30 @@ export function BookingsPage() {
     <>
       <PageHero art='learning'>
         <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
-          Bookings
+          {t('nav.bookings')}
         </p>
         <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
-          Your lesson bookings
+          {t('phase4.bookings_title')}
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
-          Follow each booking from request to confirmation, payment and
-          completion.
+          {t('phase4.bookings_sub')}
         </p>
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-5 p-4 sm:p-6 lg:p-8'>
         {status === 'error' && (
           <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
-            <p className='font-medium text-destructive'>
-              Could not load your bookings
+            <p className='font-medium text-destructive' role='alert'>
+              {t('phase4.bookings_load_failed')}
             </p>
             <p className='mt-1 text-muted-foreground'>{loadError}</p>
-            <Button className='mt-2' size='sm' variant='outline' onClick={load}>
-              Try again
+            <Button
+              className='mt-2 min-h-11'
+              size='sm'
+              variant='outline'
+              onClick={load}
+            >
+              {t('phase3.retry')}
             </Button>
           </div>
         )}
@@ -460,7 +591,7 @@ export function BookingsPage() {
                   value={def.id}
                   className='shrink-0 gap-1'
                 >
-                  {def.label}
+                  {t(def.labelKey)}
                   <span className='rounded-full bg-background/70 px-1.5 text-xs'>
                     {counts.get(def.id) ?? 0}
                   </span>
@@ -476,7 +607,7 @@ export function BookingsPage() {
                 <TabsContent key={def.id} value={def.id} className='mt-4'>
                   {list.length === 0 ? (
                     <div className='rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground'>
-                      No bookings in this tab yet.
+                      {t('phase4.no_bookings_tab')}
                     </div>
                   ) : (
                     <div className='space-y-4'>
