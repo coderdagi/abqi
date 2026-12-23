@@ -16,7 +16,9 @@ import { createBooking } from '@/lib/bookings'
 import { fetchMyChildren, type Child } from '@/lib/children'
 import { areas, subjects } from '@/lib/db'
 import { fetchTeacherReviews, type Review } from '@/lib/reviews'
+import { useI18n } from '@/lib/i18n'
 import type { Teacher } from '@/lib/teachers'
+import { blockUser, submitSafetyReport } from '@/lib/trust'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -43,6 +45,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Textarea } from '@/components/ui/textarea'
 import { PageHeader } from '@/components/dashboard/page-header'
 
@@ -98,6 +101,10 @@ function TeacherProfile({
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [children, setChildren] = useState<Child[]>([])
+  const { t } = useI18n()
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportText, setReportText] = useState('')
+  const [reportBusy, setReportBusy] = useState(false)
   const [childrenStatus, setChildrenStatus] = useState<
     'loading' | 'ready' | 'error'
   >('loading')
@@ -119,6 +126,47 @@ function TeacherProfile({
   }, [showForm])
 
   const today = new Date().toISOString().slice(0, 10)
+
+  async function submitReport() {
+    setReportBusy(true)
+    const result = await submitSafetyReport({
+      kind: 'safety',
+      message: reportText,
+      reportedUserId: teacher.id,
+    })
+    setReportBusy(false)
+    if (result.ok) {
+      toast.success(t('trust.report_sent'))
+      setReportOpen(false)
+      setReportText('')
+      return
+    }
+    if (result.unavailable) {
+      // Trust tables not applied yet: honest email fallback (PR #2 path).
+      toast.info(t('trust.report_email_fallback'))
+      window.location.href =
+        'mailto:help@abqi.et?subject=' +
+        encodeURIComponent('Abqi safety report') +
+        '&body=' +
+        encodeURIComponent(
+          `Teacher: ${teacher.name} (${teacher.id})\n\n${reportText}`
+        )
+      return
+    }
+    toast.error(result.error)
+  }
+
+  async function blockTeacher() {
+    const result = await blockUser(teacher.id)
+    if (result.ok) {
+      toast.success(t('trust.blocked'))
+      onOpenChange(false)
+    } else if (result.unavailable) {
+      toast.error(t('trust.block_failed'))
+    } else {
+      toast.error(result.error)
+    }
+  }
 
   async function submitRequest() {
     if (!childId) return setError('Add a child profile before requesting a lesson.')
@@ -158,10 +206,10 @@ function TeacherProfile({
           {teacher.verified ? (
             <Badge variant='secondary' className='gap-1 text-teal'>
               <ShieldCheck className='size-3.5' aria-hidden />
-              Verified
+              {t('common.verified')}
             </Badge>
           ) : (
-            <Badge variant='outline'>Verification pending</Badge>
+            <Badge variant='outline'>{t('trust.verification_pending')}</Badge>
           )}
         </DialogTitle>
         <DialogDescription>
@@ -377,6 +425,38 @@ function TeacherProfile({
                 Close
               </Button>
             </div>
+            <div className='space-y-2 border-t pt-3'>
+              <div className='flex flex-wrap gap-2'>
+                <Button
+                  size='sm'
+                  variant='ghost'
+                  onClick={() => setReportOpen((open) => !open)}
+                >
+                  {t('trust.report_teacher')}
+                </Button>
+                <Button size='sm' variant='ghost' onClick={blockTeacher}>
+                  {t('trust.block')}
+                </Button>
+              </div>
+              {reportOpen && (
+                <div className='space-y-2'>
+                  <Textarea
+                    rows={3}
+                    value={reportText}
+                    onChange={(e) => setReportText(e.target.value)}
+                    placeholder={t('trust.report_placeholder')}
+                    aria-label={t('trust.report_teacher')}
+                  />
+                  <Button
+                    size='sm'
+                    onClick={submitReport}
+                    disabled={reportBusy || reportText.trim().length < 10}
+                  >
+                    {t('trust.report_submit')}
+                  </Button>
+                </div>
+              )}
+            </div>
           </>
         )}
       </div>
@@ -385,6 +465,7 @@ function TeacherProfile({
 }
 
 export function TeachersPage() {
+  const { t } = useI18n()
   const route = getRouteApi('/_authenticated/teachers/')
   const navigate = route.useNavigate()
   // Landing subject cards link in as /teachers?subject=Physics.
@@ -398,6 +479,7 @@ export function TeachersPage() {
   )
   const [area, setArea] = useState('all')
   const [format, setFormat] = useState('all')
+  const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [sort, setSort] = useState<SortKey>('rating')
   // ?teacher=t1 (from the landing page) opens that profile straight away.
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -444,6 +526,7 @@ export function TeachersPage() {
       if (area !== 'all' && teacher.area !== area) return false
       if (format === 'online' && !teacher.online) return false
       if (format === 'in_person' && !teacher.inPerson) return false
+      if (verifiedOnly && !teacher.verified) return false
       return true
     })
 
@@ -452,20 +535,25 @@ export function TeachersPage() {
       if (sort === 'price_high') return b.priceEtb - a.priceEtb
       return b.rating - a.rating
     })
-  }, [teachers, query, subject, area, format, sort])
+  }, [teachers, query, subject, area, format, verifiedOnly, sort])
 
   const hasFilters =
-    query !== '' || subject !== 'all' || area !== 'all' || format !== 'all'
+    query !== '' ||
+    subject !== 'all' ||
+    area !== 'all' ||
+    format !== 'all' ||
+    verifiedOnly
 
-  const activeFilters = [subject, area, format].filter(
-    (v) => v !== 'all'
-  ).length
+  const activeFilters =
+    [subject, area, format].filter((v) => v !== 'all').length +
+    (verifiedOnly ? 1 : 0)
 
   function clearFilters() {
     setQuery('')
     setSubject('all')
     setArea('all')
     setFormat('all')
+    setVerifiedOnly(false)
     navigate({ search: {}, replace: true })
   }
 
@@ -533,6 +621,14 @@ export function TeachersPage() {
         <option value='price_low'>Sort: lowest price</option>
         <option value='price_high'>Sort: highest price</option>
       </select>
+      <label className='flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-normal'>
+        <Checkbox
+          checked={verifiedOnly}
+          onCheckedChange={(checked) => setVerifiedOnly(checked === true)}
+          aria-label={t('trust.verified_only')}
+        />
+        {t('trust.verified_only')}
+      </label>
     </>
   )
 
@@ -671,11 +767,11 @@ export function TeachersPage() {
                           className='shrink-0 gap-1 text-teal'
                         >
                           <ShieldCheck className='size-3.5' aria-hidden />
-                          Verified
+                          {t('common.verified')}
                         </Badge>
                       ) : (
                         <Badge variant='outline' className='shrink-0'>
-                          Verification pending
+                          {t('trust.verification_pending')}
                         </Badge>
                       )}
                     </div>

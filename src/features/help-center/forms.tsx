@@ -27,6 +27,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { useI18n } from '@/lib/i18n'
+import { submitSafetyReport } from '@/lib/trust'
 import { reportKindLabels, reportKinds } from './data'
 
 const reportFormSchema = z.object({
@@ -39,15 +41,31 @@ const reportFormSchema = z.object({
 type ReportFormValues = z.infer<typeof reportFormSchema>
 
 export function ReportForm() {
+  const { t } = useI18n()
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportFormSchema),
     defaultValues: { kind: 'problem', message: '' },
   })
 
-  function onSubmit(data: ReportFormValues) {
-    // Interim path: there is no in-app reports queue yet, so the report is
-    // handed to the user's email app addressed to the monitored inbox.
-    // Nothing is received by Abqi until the user actually sends that email.
+  async function onSubmit(data: ReportFormValues) {
+    // Real path first: insert into safety_reports for the admin inbox.
+    // Only a confirmed insert may claim the report was received.
+    const result = await submitSafetyReport({
+      kind: data.kind,
+      message: data.message,
+    })
+    if (result.ok) {
+      toast.success(t('trust.safety_sent'))
+      form.reset({ kind: data.kind, message: '' })
+      return
+    }
+    if (!result.unavailable) {
+      toast.error(result.error)
+      return
+    }
+    // Trust tables not applied yet: hand the report to the user's email
+    // app addressed to the monitored inbox. Nothing is received by Abqi
+    // until the user actually sends that email.
     const subject =
       data.kind === 'safety'
         ? 'Abqi safety report'
@@ -60,9 +78,7 @@ export function ReportForm() {
       encodeURIComponent(subject) +
       '&body=' +
       encodeURIComponent(body)
-    toast.info(
-      'Your email app should open — your report is only sent when you press send there. If a child is in immediate danger, contact local emergency services first.'
-    )
+    toast.info(t('trust.safety_email_note'))
   }
 
   return (
@@ -72,10 +88,9 @@ export function ReportForm() {
           <Flag className='size-4 shrink-0 text-teal' /> Report a problem
         </CardTitle>
         <CardDescription>
-          Tell us what went wrong. In-app reporting is not built yet, so this
-          opens a pre-filled email to help@abqi.et — your report reaches us
-          only when you send that email. If a child is in immediate danger,
-          contact local emergency services first.
+          Tell us what went wrong. Safety reports go to the Abqi safety
+          team for review. If a child is in immediate danger, contact
+          local emergency services first.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -129,8 +144,12 @@ export function ReportForm() {
                 </FormItem>
               )}
             />
-            <Button type='submit' className='w-full sm:w-auto'>
-              Email this report to help@abqi.et
+            <Button
+              type='submit'
+              className='w-full sm:w-auto'
+              disabled={form.formState.isSubmitting}
+            >
+              {t('trust.safety_submit')}
             </Button>
           </form>
         </Form>

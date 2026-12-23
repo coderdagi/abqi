@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, BadgeCheck, Mail, Phone } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Logo } from '@/assets/logo'
 import { fetchTeacherBySlug, type Profile } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
@@ -20,8 +20,9 @@ function initialsOf(name: string) {
 
 /**
  * Public, unauthenticated teacher profile page — what a scanned profile-share
- * QR code opens. Reads straight from Supabase (RLS: anyone can read a row
- * where role = 'teacher'), no sign-in required to view.
+ * QR code opens. Reads only public identity fields (name/slug) from
+ * Supabase; email/phone are never shown here. No sign-in required to view,
+ * and no verification badge is implied — check the directory badge.
  */
 export function PublicTeacherProfile({ slug }: { slug: string }) {
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -81,24 +82,17 @@ export function PublicTeacherProfile({ slug }: { slug: string }) {
             <span className='mx-auto grid size-24 place-items-center rounded-full bg-brand/15 text-2xl font-bold text-brand'>
               {initialsOf(profile.name)}
             </span>
-            <h1 className='mt-4 flex items-center justify-center gap-1.5 font-display text-2xl font-semibold tracking-tight'>
+            <h1 className='mt-4 font-display text-2xl font-semibold tracking-tight'>
               {profile.name}
-              <BadgeCheck className='size-5 text-brand' aria-hidden />
             </h1>
             <p className='mt-1 text-sm font-medium tracking-wide text-brand uppercase'>
               Teacher on Abqi
             </p>
 
-            <div className='mt-6 flex flex-col items-center gap-2 text-sm text-muted-foreground'>
-              <span className='inline-flex items-center gap-2'>
-                <Mail className='size-4' /> {profile.email}
-              </span>
-              {profile.phone && (
-                <span className='inline-flex items-center gap-2'>
-                  <Phone className='size-4' /> {profile.phone}
-                </span>
-              )}
-            </div>
+            <p className='mx-auto mt-6 max-w-sm text-sm text-muted-foreground'>
+              Sign in to see this teacher&apos;s subjects, rates and
+              verification status before booking.
+            </p>
 
             <div className='mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center'>
               <Button asChild variant='brand'>

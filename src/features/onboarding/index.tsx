@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,6 +13,13 @@ import {
   XCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useI18n } from '@/lib/i18n'
+import { fetchOwnProfile } from '@/lib/supabase'
+import {
+  fetchMyVerification,
+  submitTeacherVerification,
+  type VerificationStatus,
+} from '@/lib/trust'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -125,12 +132,33 @@ function formatRetryDate(days: number) {
 type Slot = { id: string; day: string; start: string; end: string }
 
 export function OnboardingPage() {
+  const { t } = useI18n()
   const [step, setStep] = useState(0)
+  const [submitting, setSubmitting] = useState(false)
+  const [verificationStatus, setVerificationStatus] =
+    useState<VerificationStatus | null>(null)
 
-  // Account
-  const [name, setName] = useState('Dawit Tesfaye')
-  const [phone, setPhone] = useState('+251 91 234 5678')
-  const [email, setEmail] = useState('teacher@abqi.com')
+  // Account — loaded from the signed-in profile, never prefilled samples.
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    fetchOwnProfile().then((profile) => {
+      if (cancelled || !profile) return
+      setName(profile.name)
+      setPhone(profile.phone ?? '')
+      setEmail(profile.email)
+    })
+    fetchMyVerification().then((result) => {
+      if (cancelled || !result.ok || !result.data) return
+      setVerificationStatus(result.data.status)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // Application
   const [bio, setBio] = useState('')
@@ -141,9 +169,10 @@ export function OnboardingPage() {
   const [formats, setFormats] = useState<string[]>(['online'])
   const [price, setPrice] = useState('600')
 
-  // Credentials
-  const [idFile, setIdFile] = useState<string | null>(null)
-  const [credFile, setCredFile] = useState<string | null>(null)
+  // Credentials — real File objects, uploaded on submit to the private
+  // verification-documents bucket (never before, never publicly).
+  const [idFile, setIdFile] = useState<File | null>(null)
+  const [credFile, setCredFile] = useState<File | null>(null)
 
   // Exam
   const [answers, setAnswers] = useState<number[]>(Array(EXAM.length).fill(-1))
@@ -188,11 +217,18 @@ export function OnboardingPage() {
     },
   ]
 
-  const status = !examSubmitted ? 'Draft' : passed ? 'Submitted' : 'Rejected'
+  const status =
+    verificationStatus === 'approved'
+      ? 'Verified'
+      : verificationStatus === 'pending'
+        ? 'Submitted'
+        : verificationStatus === 'rejected'
+          ? 'Rejected'
+          : 'Draft'
 
   function handleFile(
     e: React.ChangeEvent<HTMLInputElement>,
-    setter: (v: string | null) => void
+    setter: (v: File | null) => void
   ) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -200,8 +236,8 @@ export function OnboardingPage() {
       toast.error('File must be 5 MB or smaller')
       return
     }
-    setter(file.name)
-    toast.success(`${file.name} attached (preview)`)
+    setter(file)
+    toast.info(`${file.name} selected — uploaded privately when you submit`)
   }
 
   function toggleSubject(s: string) {
@@ -222,10 +258,10 @@ export function OnboardingPage() {
       return
     }
     setSlots((prev) => [...prev, { id: `${Date.now()}`, day, start, end }])
-    toast.success('Time slot added (preview)')
+    toast.success('Time slot added to your application')
   }
 
-  function submitApplication() {
+  async function submitApplication() {
     if (!idFile || !credFile) {
       toast.error('Attach your ID document and credential first')
       setStep(2)
@@ -246,10 +282,28 @@ export function OnboardingPage() {
       setStep(5)
       return
     }
-    toast.success(
-      'Application submitted — admin review within 3 days (preview)'
-    )
-    setStep(4)
+    setSubmitting(true)
+    const result = await submitTeacherVerification({
+      idFile,
+      credentialFile: credFile,
+      examScore: score,
+      subjects: pickedSubjects,
+      availability: slots.map((slot) => `${slot.day} ${slot.start}-${slot.end}`),
+    })
+    setSubmitting(false)
+    if (result.ok) {
+      setVerificationStatus(result.data.status)
+      toast.success(t('trust.verification_submitted'))
+      setStep(4)
+      return
+    }
+    if (result.unavailable) {
+      // Trust backend not applied yet: say so, never fake a submission,
+      // and do not ask for ID documents over email.
+      toast.error(t('trust.verification_unavailable'))
+      return
+    }
+    toast.error(result.error)
   }
 
   return (
@@ -277,7 +331,8 @@ export function OnboardingPage() {
                 className={cn(
                   'rounded-full px-3 py-1 text-xs font-semibold',
                   status === 'Draft' && 'bg-muted text-muted-foreground',
-                  status === 'Submitted' && 'bg-tint-mint text-success',
+                  (status === 'Submitted' || status === 'Verified') &&
+                    'bg-tint-mint text-success',
                   status === 'Rejected' && 'bg-tint-butter text-warning'
                 )}
               >
@@ -306,6 +361,11 @@ export function OnboardingPage() {
                 </li>
               ))}
             </ul>
+            {verificationStatus === 'pending' && (
+              <p className='mt-3 rounded-xl bg-tint-mint px-3 py-2 text-sm text-success'>
+                {t('trust.verification_pending_review')}
+              </p>
+            )}
             {!passed && examSubmitted && (
               <p className='mt-3 rounded-xl bg-tint-butter px-3 py-2 text-sm text-warning'>
                 Below the pass mark — retry available after 30 days (
@@ -518,7 +578,7 @@ export function OnboardingPage() {
                     )}
                     <span className='text-sm font-medium'>{f.label}</span>
                     <span className='text-xs text-muted-foreground'>
-                      {f.value ?? f.hint}
+                      {f.value ? f.value.name : f.hint}
                     </span>
                   </label>
                 ))}
@@ -588,10 +648,10 @@ export function OnboardingPage() {
                       disabled={answers.some((a) => a === -1)}
                       onClick={() => {
                         setExamSubmitted(true)
-                        toast.success(
+                        toast.info(
                           score >= 70
-                            ? `Exam passed with ${score}% (preview)`
-                            : `Exam scored ${score}% — below the pass mark (preview)`
+                            ? `Practice exam: ${score}% — at or above the pass mark. Your score is recorded with your application for admin review.`
+                            : `Practice exam: ${score}% — below the pass mark.`
                         )
                       }}
                     >
@@ -617,12 +677,12 @@ export function OnboardingPage() {
                       )}
                     >
                       {passed
-                        ? `Passed — ${score}% · sent to admin review`
+                        ? `Practice score ${score}% — recorded with your application`
                         : `Below the pass mark — ${score}%`}
                     </p>
                     <p className='mt-1 text-sm text-muted-foreground'>
                       {passed
-                        ? 'An admin verifies your ID and credentials within 3 days.'
+                        ? 'Submit your application and an admin will review your ID, credentials and this score before granting the Verified badge.'
                         : `Retry available after 30 days (${formatRetryDate(30)}). We’ll email the topics to review.`}
                     </p>
                     <Button
@@ -633,7 +693,7 @@ export function OnboardingPage() {
                         setAnswers(Array(EXAM.length).fill(-1))
                       }}
                     >
-                      {passed ? 'Retake (demo)' : 'Prepare & retry later'}
+                      {passed ? 'Retake practice exam' : 'Prepare & retry later'}
                     </Button>
                   </div>
                 )}
@@ -643,16 +703,21 @@ export function OnboardingPage() {
             {step === 4 && (
               <div className='space-y-3 text-sm'>
                 <p className='text-muted-foreground'>
-                  {passed
-                    ? 'Your application is with the Abqi review team. You will get a notification as soon as the review finishes — usually within 3 working days.'
-                    : 'Complete the exam to send your application to admin review.'}
+                  {verificationStatus === 'pending'
+                    ? t('trust.verification_pending_review')
+                    : verificationStatus === 'approved'
+                      ? 'Your documents were approved — your profile carries the Verified badge.'
+                      : 'Nothing is sent for review until you submit the application with your documents.'}
                 </p>
                 <ul className='grid gap-2 sm:grid-cols-2'>
                   {[
-                    ['ID uploaded (preview)', Boolean(idFile)],
-                    ['Credential uploaded (preview)', Boolean(credFile)],
-                    ['Exam passed (preview)', passed],
-                    ['Profile published', passed && slots.length > 0],
+                    ['ID document selected', Boolean(idFile)],
+                    ['Credential selected', Boolean(credFile)],
+                    ['Practice exam passed', passed],
+                    [
+                      'Application submitted',
+                      verificationStatus !== null,
+                    ],
                   ].map(([label, ok]) => (
                     <li
                       key={String(label)}
@@ -764,14 +829,16 @@ export function OnboardingPage() {
               Next <ArrowRight className='ms-2 size-4' />
             </Button>
           ) : (
-            <Button onClick={submitApplication}>
-              Submit application <BadgeCheck className='ms-2 size-4' />
+            <Button onClick={submitApplication} disabled={submitting}>
+              {submitting ? 'Submitting…' : t('trust.verification_submit')}{' '}
+              <BadgeCheck className='ms-2 size-4' />
             </Button>
           )}
         </div>
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          Documents are uploaded to private storage and read only by Abqi
+          reviewers. The Verified badge is granted only after admin review.
         </p>
       </main>
     </>

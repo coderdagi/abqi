@@ -98,16 +98,23 @@ export async function patchMe(
   _email?: string | null
 ): Promise<Me> {
   const userId = await requireUserId()
-  const { name, phone, prefs: prefsPatch, ...rest } = body as {
+  // Allowlist only: role/email/teacher_slug must never be client-writable
+  // (the DB freeze trigger + column grants enforce this too). Anything
+  // else in the body is ignored rather than spread into the update.
+  const { name, phone, prefs: prefsPatch, onboarding_completed } = body as {
     name?: string
     phone?: string
     prefs?: Record<string, unknown>
+    onboarding_completed?: boolean
     [key: string]: unknown
   }
 
-  const update: Record<string, unknown> = { ...rest }
+  const update: Record<string, unknown> = {}
   if (typeof name === 'string') update.name = name
   if (typeof phone === 'string') update.phone = phone
+  if (typeof onboarding_completed === 'boolean') {
+    update.onboarding_completed = onboarding_completed
+  }
 
   if (prefsPatch && typeof prefsPatch === 'object') {
     const { data: current, error: readError } = await supabase

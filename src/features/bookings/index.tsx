@@ -15,7 +15,13 @@ import {
   type Booking as RealBooking,
   type BookingStatus as RealBookingStatus,
 } from '@/lib/bookings'
+import { useI18n } from '@/lib/i18n'
 import { paymentMethods, paymentsConfigured } from '@/lib/payment-config'
+import {
+  submitPaymentReceipt,
+  submitSafetyReport,
+  type PaymentReceiptMethod,
+} from '@/lib/trust'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,6 +29,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHero } from '@/components/dashboard/page-hero'
 
@@ -32,6 +39,7 @@ type Booking = {
   id: string
   subject: string
   teacher: string
+  teacherId: string | null
   date: string
   time: string
   format: 'Online' | 'In person'
@@ -47,6 +55,7 @@ function fromReal(booking: RealBooking): Booking {
     id: booking.id,
     subject: booking.subject,
     teacher: booking.teacherName,
+    teacherId: booking.teacherId,
     date: new Date(`${booking.date}T00:00:00`).toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'short',
@@ -152,9 +161,18 @@ function BookingCard({
   booking: Booking
   onChanged: () => void
 }) {
+  const { t } = useI18n()
   const badge = STATUS_BADGE[booking.status]
   const [disputeOpen, setDisputeOpen] = useState(false)
   const [reference, setReference] = useState('')
+  const [receiptFile, setReceiptFile] = useState<File | null>(null)
+  const [method, setMethod] = useState<PaymentReceiptMethod>(
+    paymentMethods[0]?.id ?? 'other'
+  )
+  const [paying, setPaying] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportText, setReportText] = useState('')
+  const [reportBusy, setReportBusy] = useState(false)
 
   async function markPaid() {
     const trimmed = reference.trim()
@@ -170,20 +188,64 @@ function BookingCard({
       )
       return
     }
+    setPaying(true)
+    // Real receipt path first: upload + payment_receipts row (unique
+    // transaction reference). If the trust backend is not applied yet,
+    // fall back to the reference-only path and say so honestly.
+    const receipt = await submitPaymentReceipt({
+      bookingId: booking.id,
+      method,
+      amountEtb: booking.priceEtb,
+      txnReference: trimmed,
+      file: receiptFile,
+    })
+    if (!receipt.ok && !receipt.unavailable) {
+      setPaying(false)
+      toast.error(receipt.error)
+      return
+    }
     const { error } = await updateBookingStatus(
       booking.id,
       'awaiting_verification',
       undefined,
       { reference: trimmed, existingNote: booking.note ?? '' }
     )
+    setPaying(false)
     if (error) {
       toast.error(error)
       return
     }
     toast.success(
-      'Payment reference saved — awaiting admin verification against the account statement.'
+      receipt.ok ? t('trust.receipt_saved') : t('trust.receipt_unavailable')
     )
     onChanged()
+  }
+
+  async function submitReport() {
+    setReportBusy(true)
+    const result = await submitSafetyReport({
+      kind: 'safety',
+      message: reportText,
+      reportedUserId: booking.teacherId,
+      bookingId: booking.id,
+    })
+    setReportBusy(false)
+    if (result.ok) {
+      toast.success(t('trust.report_sent'))
+      setReportOpen(false)
+      setReportText('')
+      return
+    }
+    if (result.unavailable) {
+      toast.info(t('trust.report_email_fallback'))
+      window.location.href =
+        'mailto:help@abqi.et?subject=' +
+        encodeURIComponent('Abqi booking report') +
+        '&body=' +
+        encodeURIComponent(`Booking: ${booking.id}\n\n${reportText}`)
+      return
+    }
+    toast.error(result.error)
   }
 
   async function cancelRequest() {
@@ -272,18 +334,56 @@ function BookingCard({
                     autoComplete='off'
                   />
                   <p className='text-xs text-muted-foreground'>
-                    Receipt file upload is not built yet. Your reference is
-                    saved on the booking for an admin to match against the
-                    account statement — a screenshot alone is never proof.
+                    {t('trust.receipt_upload_note')}
                   </p>
+                  <div className='grid gap-2 sm:grid-cols-2'>
+                    <div className='space-y-1.5'>
+                      <label
+                        htmlFor={`payment-method-${booking.id}`}
+                        className='font-medium'
+                      >
+                        Paid with
+                      </label>
+                      <select
+                        id={`payment-method-${booking.id}`}
+                        className='w-full rounded-xl border border-border bg-background px-3 py-2 text-sm'
+                        value={method}
+                        onChange={(event) =>
+                          setMethod(event.target.value as PaymentReceiptMethod)
+                        }
+                      >
+                        {paymentMethods.map((entry) => (
+                          <option key={entry.id} value={entry.id}>
+                            {entry.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className='space-y-1.5'>
+                      <label
+                        htmlFor={`receipt-file-${booking.id}`}
+                        className='font-medium'
+                      >
+                        {t('trust.receipt_file')}
+                      </label>
+                      <Input
+                        id={`receipt-file-${booking.id}`}
+                        type='file'
+                        accept='.pdf,image/jpeg,image/png,image/webp'
+                        onChange={(event) =>
+                          setReceiptFile(event.target.files?.[0] ?? null)
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
                 <div className='flex flex-wrap gap-2 pt-1'>
                   <Button
                     size='sm'
                     onClick={markPaid}
-                    disabled={reference.trim().length < 4}
+                    disabled={paying || reference.trim().length < 4}
                   >
-                    I have paid — save reference
+                    {paying ? 'Saving…' : 'I have paid — submit receipt'}
                   </Button>
                 </div>
               </>
@@ -344,19 +444,30 @@ function BookingCard({
           <Button
             size='sm'
             variant='ghost'
-            onClick={() => {
-              window.location.href =
-                'mailto:help@abqi.et?subject=' +
-                encodeURIComponent('Abqi booking report') +
-                '&body=' +
-                encodeURIComponent(
-                  'Booking: ' + booking.id + '\nWhat happened: '
-                )
-            }}
+            onClick={() => setReportOpen((open) => !open)}
           >
-            <AlertTriangle className='me-1 size-4' /> Report
+            <AlertTriangle className='me-1 size-4' /> {t('trust.report')}
           </Button>
         </div>
+
+        {reportOpen && (
+          <div className='space-y-2 rounded-xl border p-3'>
+            <Textarea
+              rows={3}
+              value={reportText}
+              onChange={(event) => setReportText(event.target.value)}
+              placeholder={t('trust.report_placeholder')}
+              aria-label={t('trust.report')}
+            />
+            <Button
+              size='sm'
+              onClick={submitReport}
+              disabled={reportBusy || reportText.trim().length < 10}
+            >
+              {t('trust.report_submit')}
+            </Button>
+          </div>
+        )}
       </CardContent>
 
       <ConfirmDialog

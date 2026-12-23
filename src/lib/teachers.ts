@@ -7,6 +7,14 @@
  */
 import { supabase } from './supabase'
 
+/**
+ * Explicit directory columns — never `select('*')`, so a future private
+ * column on `teachers` cannot leak through the public directory. Mirrors
+ * the `public_teachers` view in the Phase 2 migration.
+ */
+const TEACHER_COLUMNS =
+  'id, user_id, name, subjects, grades, rating, reviews, price_etb, area, online, in_person, verified, bio, free_times, headline, languages, experience_years, qualifications, certifications, cv_url, intro_video_url'
+
 export interface Teacher {
   id: string
   name: string
@@ -105,7 +113,7 @@ export async function fetchTeachers(): Promise<{
 }> {
   const { data, error } = await supabase
     .from('teachers')
-    .select('*')
+    .select(TEACHER_COLUMNS)
     .order('rating', { ascending: false })
     .order('reviews', { ascending: false })
 
@@ -120,7 +128,7 @@ export async function fetchTeachers(): Promise<{
 export async function fetchTeacherRowById(id: string): Promise<Teacher | null> {
   const { data, error } = await supabase
     .from('teachers')
-    .select('*')
+    .select(TEACHER_COLUMNS)
     .eq('id', id)
     .maybeSingle()
   if (error || !data) {
@@ -139,7 +147,7 @@ export async function fetchOwnTeacherRow(): Promise<Teacher | null> {
   if (!auth.user) return null
   const { data, error } = await supabase
     .from('teachers')
-    .select('*')
+    .select(TEACHER_COLUMNS)
     .eq('user_id', auth.user.id)
     .maybeSingle()
   if (error || !data) {
@@ -190,7 +198,7 @@ export async function saveOwnTeacherProfile(
       },
       { onConflict: 'user_id' }
     )
-    .select('*')
+    .select(TEACHER_COLUMNS)
     .single()
 
   if (error) {

@@ -42,7 +42,7 @@ export function PageMain({ children }: { children: ReactNode }) {
     <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
       {children}
       <p className='pb-2 text-center text-xs text-muted-foreground'>
-        Sample data · Phase 1 preview
+        Admin queues show real records only — unavailable queues say so explicitly.
       </p>
     </main>
   )
