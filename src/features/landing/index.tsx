@@ -103,7 +103,7 @@ export function LandingPage() {
   }, [])
 
   return (
-    <main className='min-h-svh bg-background text-foreground'>
+    <main id='content' className='min-h-svh bg-background text-foreground'>
       {/* ── Navigation ───────────────────────────────────────────── */}
       <nav className='sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4'>
         <div
@@ -152,7 +152,7 @@ export function LandingPage() {
               <Link to='/sign-in'>{t('landing.signin')}</Link>
             </Button>
             <Button asChild size='sm' className='hidden px-4 sm:inline-flex'>
-              <Link to='/teachers'>
+              <Link to='/discover'>
                 {t('landing.find_teacher')} <ArrowRight className='size-3.5' />
               </Link>
             </Button>
@@ -224,7 +224,7 @@ export function LandingPage() {
 
             <div className='mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:gap-3'>
               <Button asChild size='lg' variant='brand'>
-                <Link to='/teachers'>
+                <Link to='/discover'>
                   {t('landing.find_teacher')} <ArrowRight className='size-4' />
                 </Link>
               </Button>
@@ -424,7 +424,7 @@ export function LandingPage() {
           description={t('landing.sec_subjects_desc')}
           actions={
             <Button asChild variant='outline'>
-              <Link to='/teachers'>
+              <Link to='/discover'>
                 {t('landing.sec_subjects_cta')}{' '}
                 <ArrowRight className='size-4' />
               </Link>
@@ -440,7 +440,7 @@ export function LandingPage() {
               className='w-[44%] shrink-0 snap-start sm:w-auto'
             >
               <Link
-                to='/teachers'
+                to='/discover'
                 search={{
                   subject: card.name.replace(
                     'Science & homework',
@@ -494,7 +494,7 @@ export function LandingPage() {
             description={t('landing.sec_teachers_desc')}
             actions={
               <Button asChild>
-                <Link to='/teachers'>
+                <Link to='/discover'>
                   {t('landing.sec_teachers_cta')}{' '}
                   <ArrowRight className='size-4' />
                 </Link>
@@ -566,7 +566,7 @@ export function LandingPage() {
                     </div>
 
                     <Button asChild variant='soft' className='mt-4 w-full'>
-                      <Link to='/teachers' search={{ teacher: teacher.id }}>
+                      <Link to='/discover' search={{ teacher: teacher.id }}>
                         {t('landing.view_profile')}
                       </Link>
                     </Button>
@@ -700,7 +700,7 @@ export function LandingPage() {
                     size='lg'
                     className='border border-primary-foreground/25 bg-transparent text-primary-foreground hover:bg-primary-foreground/10'
                   >
-                    <Link to='/teachers'>{t('landing.sec_needs_cta2')}</Link>
+                    <Link to='/discover'>{t('landing.sec_needs_cta2')}</Link>
                   </Button>
                 </div>
                 <p className='mt-3 text-xs text-primary-foreground/60'>
@@ -1110,7 +1110,7 @@ export function LandingPage() {
                 size='lg'
                 className='bg-background text-foreground hover:bg-background/90'
               >
-                <Link to='/teachers'>
+                <Link to='/discover'>
                   {t('landing.find_teacher')} <ArrowRight className='size-4' />
                 </Link>
               </Button>
@@ -1174,7 +1174,7 @@ export function LandingPage() {
               </Link>
             </Button>
             <Button asChild variant='brand' className='h-12'>
-              <Link to='/teachers' onClick={() => setMenuOpen(false)}>
+              <Link to='/discover' onClick={() => setMenuOpen(false)}>
                 {t('landing.find_teacher')} <ArrowRight className='size-4' />
               </Link>
             </Button>
@@ -1205,7 +1205,7 @@ export function LandingPage() {
             variant='brand'
             className='ms-auto px-4 text-[0.8rem]'
           >
-            <Link to='/teachers'>
+            <Link to='/discover'>
               {t('landing.find_teacher')} <ArrowRight className='size-3.5' />
             </Link>
           </Button>
@@ -1270,20 +1270,20 @@ export function LandingPage() {
             </h3>
             <ul className='mt-3 space-y-2 text-sm text-muted-foreground'>
               <li>
-                <a
-                  href='/terms'
+                <Link
+                  to='/terms'
                   className='inline-flex min-h-8 items-center transition-colors hover:text-foreground active:text-foreground'
                 >
                   {t('landing.terms')}
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href='/privacy'
+                <Link
+                  to='/privacy'
                   className='transition-colors hover:text-foreground'
                 >
                   {t('landing.privacy')}
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

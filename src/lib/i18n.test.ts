@@ -13,6 +13,18 @@ describe('locale dictionaries', () => {
     }
   })
 
+  it('phase-3 strings exist in every locale', () => {
+    const phase3Keys = Object.keys(DICTS.en).filter((key) =>
+      key.startsWith('phase3.')
+    )
+    expect(phase3Keys.length).toBeGreaterThan(15)
+    for (const lang of LANG_CODES) {
+      for (const key of phase3Keys) {
+        expect(translate(lang, key)).not.toBe(key)
+      }
+    }
+  })
+
   it('trust-loop strings exist in every locale', () => {
     const trustKeys = Object.keys(DICTS.en).filter((key) =>
       key.startsWith('trust.')

@@ -82,7 +82,7 @@ export function ParentDashboard({ name }: { name: string }) {
   const lessons = useMemo(
     () =>
       bookings.map((booking) => {
-        const childName = childById.get(booking.childId)?.name ?? '—'
+        const childName = childById.get(booking.childId ?? '')?.name ?? '—'
         const badge = STATUS_LABEL[booking.status]
         return [
           childName,
@@ -236,7 +236,7 @@ export function ParentDashboard({ name }: { name: string }) {
           {nextLesson ? (
             <LessonHero
               kicker='Next lesson · link sent to you'
-              title={`${nextLesson.subject} · ${childById.get(nextLesson.childId)?.name ?? ''}`}
+              title={`${nextLesson.subject} · ${childById.get(nextLesson.childId ?? '')?.name ?? ''}`}
               subtitle={`${nextLesson.childName} with ${nextLesson.teacherName} · ${nextLesson.date}, ${nextLesson.time}`}
               status='Confirmed'
               image='/images/brand/hero-learner.webp'

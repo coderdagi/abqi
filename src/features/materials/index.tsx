@@ -17,7 +17,8 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { documents as seedDocuments, type Document } from '@/lib/db'
-import { useLive } from '@/lib/use-live'
+import { useLiveState } from '@/lib/use-live'
+import { LiveDataNotice } from '@/components/live-data-notice'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -66,7 +67,8 @@ export function MaterialsPage() {
   const [tick, setTick] = useState(0)
   const [previewDoc, setPreviewDoc] = useState<Document | null>(null)
 
-  const docs = useLive<Document[]>(`/documents?r=${tick}`, seedDocuments)
+  const { data: docs, status: liveStatus, retry: retryLive } =
+    useLiveState<Document[]>(`/documents?r=${tick}`, seedDocuments)
 
   const facets = useMemo(() => {
     const counts = new Map<string, number>()
@@ -161,6 +163,7 @@ export function MaterialsPage() {
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        <LiveDataNotice status={liveStatus} retry={retryLive} />
         <div className='space-y-3 rounded-2xl border bg-card p-3 sm:p-4'>
           <div className='relative'>
             <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />

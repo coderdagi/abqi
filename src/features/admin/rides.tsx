@@ -3,7 +3,8 @@ import { toast } from 'sonner'
 import { apiPatch } from '@/lib/api'
 import { rides as seedRides, type Ride, type RideStatus } from '@/lib/db'
 import { mutate } from '@/lib/mutate'
-import { useLive } from '@/lib/use-live'
+import { useLiveState } from '@/lib/use-live'
+import { LiveDataNotice } from '@/components/live-data-notice'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -54,8 +55,9 @@ function buildClaims(list: Ride[]) {
 export function AdminRides() {
   // Bumped after every successful decision so useLive refetches the list.
   const [tick, setTick] = useState(0)
-  // Live claims from the API, seed rides when the backend is offline.
-  const rides = useLive<Ride[]>(`/admin/rides?r=${tick}`, seedRides)
+  // Live claims from the API, honest unavailable state when the API is not configured.
+  const { data: rides, status: liveStatus, retry: retryLive } =
+    useLiveState<Ride[]>(`/admin/rides?r=${tick}`, seedRides)
   const claims = buildClaims(rides)
   const pendingClaims = claims.filter((row) => row.pending)
   const aboveLimit = claims.filter((row) => row.tone === 'danger').length
@@ -64,7 +66,7 @@ export function AdminRides() {
     const label = action === 'approve' ? 'approved' : 'rejected'
     mutate(
       () => apiPatch(`/admin/rides/${id}`, { action }),
-      () => toast.success(`${booking} ride ${label} (preview)`)
+      () => toast.success(`${booking} ride ${label} (demo)`)
     )
       .then((result) => {
         if (result) {
@@ -82,6 +84,7 @@ export function AdminRides() {
         subtitle='Travel support for in-person lessons over 5 km.'
       />
       <PageMain>
+        <LiveDataNotice status={liveStatus} retry={retryLive} />
         <div className='grid gap-4 sm:grid-cols-3'>
           <StatCard
             label='Budget used'

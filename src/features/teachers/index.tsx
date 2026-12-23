@@ -12,6 +12,12 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTeachersStore } from '@/stores/teachers-store'
+import { useAuthStore } from '@/stores/auth-store'
+import {
+  allowedBookingAudiences,
+  validateBookingConsent,
+  type BookingAudience,
+} from '@/lib/consent'
 import { createBooking } from '@/lib/bookings'
 import { fetchMyChildren, type Child } from '@/lib/children'
 import { areas, subjects } from '@/lib/db'
@@ -59,7 +65,15 @@ function initials(name: string) {
     .join('')
 }
 
-function Stars({ value }: { value: number }) {
+function Stars({ value, reviews }: { value: number; reviews: number }) {
+  const { t } = useI18n()
+  if (reviews === 0) {
+    return (
+      <span className='rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground'>
+        {t('phase3.new_teacher')}
+      </span>
+    )
+  }
   return (
     <span className='flex items-center gap-1 text-sm font-medium'>
       <Star className='size-4 fill-warning text-warning' />
@@ -72,11 +86,25 @@ function TeacherProfile({
   teacher,
   onOpenChange,
   startRequest = false,
+  publicMode = false,
 }: {
   teacher: Teacher
   onOpenChange: (open: boolean) => void
   startRequest?: boolean
+  /** Public discovery: browsing is open, booking/contact require sign-in. */
+  publicMode?: boolean
 }) {
+  const authUser = useAuthStore((state) => state.auth.user)
+  const signedIn = Boolean(authUser)
+  const audiences = allowedBookingAudiences(authUser?.role[0])
+  const [audience, setAudience] = useState<BookingAudience>(
+    audiences.includes('child') && !audiences.includes('self')
+      ? 'child'
+      : audiences[0] === 'child'
+        ? 'child'
+        : 'self'
+  )
+  const [parentalConsent, setParentalConsent] = useState(false)
   const [reviews, setReviews] = useState<Review[]>([])
   const [reviewsStatus, setReviewsStatus] = useState<'loading' | 'ready'>(
     'loading'
@@ -112,7 +140,7 @@ function TeacherProfile({
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
-    if (!showForm) return
+    if (!showForm || audience !== 'child') return
     let cancelled = false
     fetchMyChildren().then((result) => {
       if (cancelled) return
@@ -123,7 +151,7 @@ function TeacherProfile({
     return () => {
       cancelled = true
     }
-  }, [showForm])
+  }, [showForm, audience])
 
   const today = new Date().toISOString().slice(0, 10)
 
@@ -169,17 +197,27 @@ function TeacherProfile({
   }
 
   async function submitRequest() {
-    if (!childId) return setError('Add a child profile before requesting a lesson.')
+    if (!signedIn) return setError(t('phase3.sign_in_to_book'))
+    if (audiences.length === 0)
+      return setError(t('phase3.booking_not_for_role'))
+    if (audience === 'child' && !childId)
+      return setError('Add a child profile before requesting a lesson.')
+    if (validateBookingConsent({ audience, parentalConsent })) {
+      return setError(t('phase3.parental_consent_required'))
+    }
     if (!date) return setError('Pick a date for the lesson.')
     if (endTime <= startTime)
       return setError('End time must be after start time.')
     setError(null)
-    const child = children.find((c) => c.id === childId)
-    if (!child) return setError('Pick which child this lesson is for.')
+    const child =
+      audience === 'child' ? children.find((c) => c.id === childId) : undefined
+    if (audience === 'child' && !child)
+      return setError('Pick which child this lesson is for.')
     setSubmitting(true)
     const { error: bookingError } = await createBooking({
-      childId: child.id,
-      childName: child.name,
+      childId: child?.id ?? null,
+      childName: child?.name ?? authUser?.name ?? 'Learner',
+      bookingFor: audience,
       teacherId: teacher.id,
       teacherName: teacher.name,
       subject: `${subject} · ${teacher.grades}`,
@@ -220,6 +258,36 @@ function TeacherProfile({
         {showForm ? (
           <>
             <p className='font-medium'>Request a lesson with {teacher.name}</p>
+            {audiences.length > 1 && (
+              <div className='space-y-1.5'>
+                <Label>{t('phase3.booking_for')}</Label>
+                <div className='flex gap-2'>
+                  {audiences.map((option) => (
+                    <button
+                      key={option}
+                      type='button'
+                      onClick={() => setAudience(option)}
+                      className={cn(
+                        'flex-1 rounded-xl border px-3 py-2 text-sm transition-colors',
+                        audience === option
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border text-muted-foreground'
+                      )}
+                    >
+                      {option === 'self'
+                        ? t('phase3.booking_for_self')
+                        : t('phase3.booking_for_child')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {audience === 'self' && (
+              <p className='rounded-xl border border-border bg-muted/40 p-3 text-muted-foreground'>
+                {t('phase3.self_booking_note')}
+              </p>
+            )}
+            {audience === 'child' && (
             <div className='space-y-1.5'>
               <Label>Child</Label>
               {childrenStatus === 'loading' && (
@@ -251,6 +319,7 @@ function TeacherProfile({
                 </Select>
               )}
             </div>
+            )}
             <div className='space-y-1.5'>
               <Label>Subject</Label>
               <Select value={subject} onValueChange={setSubject}>
@@ -328,12 +397,28 @@ function TeacherProfile({
               />
               <p className='text-xs text-muted-foreground'>{note.length}/300</p>
             </div>
-            {error && <p className='text-sm text-destructive'>{error}</p>}
+            {audience === 'child' && (
+              <label className='flex cursor-pointer items-start gap-2 rounded-xl border border-border p-3 text-sm'>
+                <Checkbox
+                  checked={parentalConsent}
+                  onCheckedChange={(checked) =>
+                    setParentalConsent(checked === true)
+                  }
+                  aria-label={t('phase3.parental_consent')}
+                />
+                <span>{t('phase3.parental_consent')}</span>
+              </label>
+            )}
+            {error && (
+              <p role='alert' className='text-sm text-destructive'>
+                {error}
+              </p>
+            )}
             <div className='flex flex-col gap-2 sm:flex-row'>
               <Button
                 className='flex-1'
                 onClick={submitRequest}
-                disabled={submitting || children.length === 0}
+                disabled={submitting || (audience === 'child' && children.length === 0)}
               >
                 {submitting ? 'Sending…' : 'Send request'}
               </Button>
@@ -349,7 +434,7 @@ function TeacherProfile({
         ) : (
           <>
             <div className='flex flex-wrap items-center gap-3'>
-              <Stars value={teacher.rating} />
+              <Stars value={teacher.rating} reviews={teacher.reviews} />
               <span className='text-muted-foreground'>
                 {reviews.length} review{reviews.length === 1 ? '' : 's'}
               </span>
@@ -414,9 +499,19 @@ function TeacherProfile({
               ))}
             </div>
             <div className='flex flex-col gap-2 sm:flex-row'>
-              <Button className='flex-1' onClick={() => setShowForm(true)}>
-                Request lesson
-              </Button>
+              {publicMode && !signedIn ? (
+                <Link
+                  to='/sign-in'
+                  search={{ redirect: '/discover' }}
+                  className={cn(buttonVariants(), 'flex-1')}
+                >
+                  {t('phase3.sign_in_to_book')}
+                </Link>
+              ) : (
+                <Button className='flex-1' onClick={() => setShowForm(true)}>
+                  Request lesson
+                </Button>
+              )}
               <Button
                 variant='outline'
                 className='flex-1'
@@ -425,6 +520,7 @@ function TeacherProfile({
                 Close
               </Button>
             </div>
+            {signedIn && (
             <div className='space-y-2 border-t pt-3'>
               <div className='flex flex-wrap gap-2'>
                 <Button
@@ -457,6 +553,7 @@ function TeacherProfile({
                 </div>
               )}
             </div>
+            )}
           </>
         )}
       </div>
@@ -465,11 +562,60 @@ function TeacherProfile({
 }
 
 export function TeachersPage() {
-  const { t } = useI18n()
   const route = getRouteApi('/_authenticated/teachers/')
   const navigate = route.useNavigate()
-  // Landing subject cards link in as /teachers?subject=Physics.
-  const { subject: subjectParam, teacher: teacherParam } = route.useSearch()
+  const { subject, teacher } = route.useSearch()
+  return (
+    <TeachersDirectory
+      subjectParam={subject}
+      teacherParam={teacher}
+      onSubjectChange={(next) =>
+        navigate({
+          search: (prev) => ({ ...prev, subject: next }),
+          replace: true,
+        })
+      }
+      onClearSearch={() => navigate({ search: {}, replace: true })}
+    />
+  )
+}
+
+/** Public read-only discovery at /discover — no account needed to browse. */
+export function PublicTeachersPage() {
+  const route = getRouteApi('/discover')
+  const navigate = route.useNavigate()
+  const { subject, teacher } = route.useSearch()
+  return (
+    <TeachersDirectory
+      publicMode
+      subjectParam={subject}
+      teacherParam={teacher}
+      onSubjectChange={(next) =>
+        navigate({
+          search: (prev) => ({ ...prev, subject: next }),
+          replace: true,
+        })
+      }
+      onClearSearch={() => navigate({ search: {}, replace: true })}
+    />
+  )
+}
+
+function TeachersDirectory({
+  publicMode = false,
+  subjectParam,
+  teacherParam,
+  onSubjectChange,
+  onClearSearch,
+}: {
+  publicMode?: boolean
+  subjectParam?: string
+  teacherParam?: string
+  onSubjectChange: (subject: string | undefined) => void
+  onClearSearch: () => void
+}) {
+  const { t } = useI18n()
+  const signedIn = useAuthStore((state) => Boolean(state.auth.user))
 
   const [query, setQuery] = useState('')
   const [subject, setSubject] = useState(() =>
@@ -554,7 +700,7 @@ export function TeachersPage() {
     setArea('all')
     setFormat('all')
     setVerifiedOnly(false)
-    navigate({ search: {}, replace: true })
+    onClearSearch()
   }
 
   const selectClass = cn(
@@ -571,13 +717,7 @@ export function TeachersPage() {
         onChange={(event) => {
           const next = event.target.value
           setSubject(next)
-          navigate({
-            search: (prev) => ({
-              ...prev,
-              subject: next === 'all' ? undefined : next,
-            }),
-            replace: true,
-          })
+          onSubjectChange(next === 'all' ? undefined : next)
         }}
         aria-label='Filter by subject'
       >
@@ -634,7 +774,7 @@ export function TeachersPage() {
 
   return (
     <>
-      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+      <main id='content' className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         <PageHeader
           art='learning'
           eyebrow='Find teachers'
@@ -646,6 +786,17 @@ export function TeachersPage() {
             </span>
           }
         />
+        {publicMode && !signedIn && (
+          <div className='flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/80 px-4 py-3 text-sm shadow-soft'>
+            <p>{t('phase3.public_browsing_note')}</p>
+            <Link
+              to='/sign-up'
+              className={cn(buttonVariants({ size: 'sm' }))}
+            >
+              {t('phase3.create_account')}
+            </Link>
+          </div>
+        )}
         {/* Search + filters */}
         <div className='space-y-3 rounded-[1.75rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur sm:p-4'>
           <div className='relative'>
@@ -687,7 +838,12 @@ export function TeachersPage() {
             )}
           </div>
           {hasFilters && (
-            <Button variant='ghost' size='sm' onClick={clearFilters}>
+            <Button
+              variant='ghost'
+              size='sm'
+              onClick={clearFilters}
+              className='hidden sm:inline-flex'
+            >
               <X className='me-1 size-4' /> Clear filters
             </Button>
           )}
@@ -779,7 +935,7 @@ export function TeachersPage() {
                       {teacher.grades}
                     </p>
                   </div>
-                  <Stars value={teacher.rating} />
+                  <Stars value={teacher.rating} reviews={teacher.reviews} />
                 </div>
 
                 <div className='flex flex-wrap gap-1.5'>
@@ -821,16 +977,29 @@ export function TeachersPage() {
                     >
                       View profile
                     </Button>
-                    <Button
-                      size='sm'
-                      className='flex-1 sm:flex-none'
-                      onClick={() => {
-                        setRequestOnOpen(true)
-                        setSelected(teacher)
-                      }}
-                    >
-                      Request lesson
-                    </Button>
+                    {publicMode && !signedIn ? (
+                      <Link
+                        to='/sign-in'
+                        search={{ redirect: '/discover' }}
+                        className={cn(
+                          buttonVariants({ size: 'sm' }),
+                          'flex-1 sm:flex-none'
+                        )}
+                      >
+                        {t('phase3.sign_in_to_book')}
+                      </Link>
+                    ) : (
+                      <Button
+                        size='sm'
+                        className='flex-1 sm:flex-none'
+                        onClick={() => {
+                          setRequestOnOpen(true)
+                          setSelected(teacher)
+                        }}
+                      >
+                        Request lesson
+                      </Button>
+                    )}
                   </div>
                 </div>
               </article>
@@ -855,6 +1024,7 @@ export function TeachersPage() {
         {selected && (
           <TeacherProfile
             teacher={selected}
+            publicMode={publicMode}
             startRequest={requestOnOpen}
             onOpenChange={(open) => {
               if (!open) {

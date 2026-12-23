@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import { Logo } from '@/assets/logo'
 import { fetchTeacherBySlug, type Profile } from '@/lib/supabase'
+import { usePageMeta } from '@/lib/seo'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -30,6 +31,11 @@ export function PublicTeacherProfile({ slug }: { slug: string }) {
     'loading'
   )
 
+  usePageMeta(
+    profile ? `${profile.name} — Teacher on Abqi` : 'Teacher on Abqi',
+    'View this teacher on Abqi and check their verification badge before booking.'
+  )
+
   useEffect(() => {
     let cancelled = false
     fetchTeacherBySlug(slug).then((p) => {
@@ -51,7 +57,7 @@ export function PublicTeacherProfile({ slug }: { slug: string }) {
         </span>
       </header>
 
-      <main className='mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-10'>
+      <main id='content' className='mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-10'>
         {state === 'loading' && (
           <div className='space-y-4'>
             <Skeleton className='mx-auto size-24 rounded-full' />
@@ -70,8 +76,8 @@ export function PublicTeacherProfile({ slug }: { slug: string }) {
               code again, or explore teachers on Abqi.
             </p>
             <Button asChild className='mt-6' variant='brand'>
-              <Link to='/sign-in'>
-                Browse Abqi <ArrowRight className='size-4' />
+              <Link to='/discover'>
+                Browse teachers <ArrowRight className='size-4' />
               </Link>
             </Button>
           </div>
@@ -90,8 +96,9 @@ export function PublicTeacherProfile({ slug }: { slug: string }) {
             </p>
 
             <p className='mx-auto mt-6 max-w-sm text-sm text-muted-foreground'>
-              Sign in to see this teacher&apos;s subjects, rates and
-              verification status before booking.
+              Browse teachers, subjects, rates and verification status
+              without an account — sign in only when you are ready to book.
+              Check the verification badge before booking.
             </p>
 
             <div className='mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center'>
@@ -102,7 +109,7 @@ export function PublicTeacherProfile({ slug }: { slug: string }) {
                 </Link>
               </Button>
               <Button asChild variant='outline'>
-                <Link to='/sign-in'>I already have an account</Link>
+                <Link to='/discover'>Browse all teachers</Link>
               </Button>
             </div>
           </div>

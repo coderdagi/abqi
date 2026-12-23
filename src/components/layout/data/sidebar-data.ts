@@ -163,12 +163,6 @@ export const sidebarData: SidebarData = {
           roles: ['admin', 'owner'],
         },
         {
-          title: 'Tasks',
-          url: '/tasks',
-          icon: ClipboardList,
-          roles: ['admin', 'owner'],
-        },
-        {
           title: 'Settings',
           icon: Settings,
           items: [

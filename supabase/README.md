@@ -1,6 +1,6 @@
 # Supabase migrations — Abqi
 
-## Status: Phase 2 migrations are NOT applied to production
+## Status: Phase 2 and Phase 3 migrations are NOT applied to production
 
 The `20261222*` migrations (reviews, live rooms) were applied live when
 they were written. The `20261223120000`–`20261223120200` migrations
@@ -26,6 +26,11 @@ repeat on production during a quiet window:
 3. `20261223120200_live_rooms_reviews_hardening.sql` — broadcast creation
    restricted to teachers/staff, live-room freeze trigger, reviewer-name
    stamping.
+4. `20261223130000_self_booking_consent.sql` (Phase 3 / PR B) — nullable
+   `bookings.child_id` for adult self-booking, `booking_for` + consent
+   columns, profile consent/age columns populated at sign-up. Until
+   applied, the client uses the pre-Phase-3 insert shape and self-bookings
+   are rejected by the database (surfaced honestly in the UI).
 
 Each file is idempotent/guarded where feasible (`create table if not
 exists`, `add column if not exists`, `drop policy if exists` before

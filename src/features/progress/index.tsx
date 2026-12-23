@@ -5,7 +5,8 @@ import {
   GraduationCap,
 } from 'lucide-react'
 import { progress, type ProgressSubject } from '@/lib/db'
-import { useLive } from '@/lib/use-live'
+import { useLiveState } from '@/lib/use-live'
+import { LiveDataNotice } from '@/components/live-data-notice'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
@@ -92,8 +93,9 @@ const recentLessons = [
 ]
 
 export function ProgressPage() {
-  // Live progress rows from the API, seed subjects when offline.
-  const liveProgress = useLive<ProgressSubject[]>('/progress', progress)
+  // Live progress rows from the API, honest unavailable state when the API is not configured.
+  const { data: liveProgress, status: liveStatus, retry: retryLive } =
+    useLiveState<ProgressSubject[]>('/progress', progress)
   const subjects = buildSubjects(liveProgress)
 
   return (
@@ -110,6 +112,7 @@ export function ProgressPage() {
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        <LiveDataNotice status={liveStatus} retry={retryLive} />
         <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
           {stats.map((stat) => (
             <Card key={stat.label}>
@@ -216,7 +219,7 @@ export function ProgressPage() {
         </Card>
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          Demo sample data — not your real figures yet
         </p>
       </main>
     </>

@@ -1,6 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { Activity, ShieldCheck, UserCheck, UsersRound } from 'lucide-react'
-import { useLive } from '@/lib/use-live'
+import { useLiveState } from '@/lib/use-live'
+import { LiveDataNotice } from '@/components/live-data-notice'
 import { Card, CardContent } from '@/components/ui/card'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { PageHero } from '@/components/dashboard/page-hero'
@@ -52,8 +53,9 @@ export function Users() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  // Live directory from the API, faker preview rows when offline.
-  const users = useLive<User[]>('/users', seedUsers)
+  // Live directory from the API, honest unavailable state when the API is not configured.
+  const { data: users, status: liveStatus, retry: retryLive } =
+    useLiveState<User[]>('/users', seedUsers)
   const stats = buildStats(users)
 
   return (
@@ -66,6 +68,7 @@ export function Users() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
+        <LiveDataNotice status={liveStatus} retry={retryLive} />
         <PageHero art='operations'>
           <div className='flex flex-wrap items-end justify-between gap-3'>
             <div className='min-w-0'>
@@ -109,7 +112,7 @@ export function Users() {
         <UsersTable data={users} search={search} navigate={navigate} />
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
+          Demo sample data — not your real figures yet
         </p>
       </Main>
 

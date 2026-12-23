@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { toast } from 'sonner'
+import { demoOnlyAction } from '@/lib/mutate'
 import { Button } from '@/components/ui/button'
 import { AdminHeader, PageMain, SectionCard, StatusBadge } from './components'
 
@@ -34,7 +34,7 @@ export function AdminSubjects() {
           <Button
             variant='outline'
             onClick={() =>
-              toast.success('New subject form opens here (preview)')
+              demoOnlyAction('New subject form opens here')
             }
           >
             <Plus className='me-1 size-4' /> Add subject

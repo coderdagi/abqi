@@ -7,8 +7,9 @@ import {
   type Payout,
   type PayoutStatus,
 } from '@/lib/db'
-import { mutate } from '@/lib/mutate'
-import { useLive } from '@/lib/use-live'
+import { demoOnlyAction, mutate } from '@/lib/mutate'
+import { useLiveState } from '@/lib/use-live'
+import { LiveDataNotice } from '@/components/live-data-notice'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -65,8 +66,9 @@ function buildHistory(list: Payout[]) {
 export function AdminPayouts() {
   // Bumped after every successful write so useLive refetches the history.
   const [tick, setTick] = useState(0)
-  // Live payout rows from the API, seed history when offline.
-  const payouts = useLive<Payout[]>(`/admin/payouts?r=${tick}`, seedPayouts)
+  // Live payout rows from the API, honest unavailable state when the API is not configured.
+  const { data: payouts, status: liveStatus, retry: retryLive } =
+    useLiveState<Payout[]>(`/admin/payouts?r=${tick}`, seedPayouts)
   const history = buildHistory(payouts)
 
   function createPayout(teacher: string, amountLabel: string) {
@@ -78,7 +80,7 @@ export function AdminPayouts() {
           amountEtb,
           period: 'Weekly run',
         }),
-      () => toast.success(`Payout created for ${teacher} (preview)`)
+      () => toast.success(`Payout created for ${teacher} (demo)`)
     )
       .then((result) => {
         if (result) {
@@ -93,7 +95,7 @@ export function AdminPayouts() {
     const next: PayoutStatus = status === 'pending' ? 'processing' : 'sent'
     mutate(
       () => apiPatch(`/admin/payouts/${id}`, { status: next }),
-      () => toast.success('Payout updated (preview)')
+      () => toast.success('Payout updated (demo)')
     )
       .then((result) => {
         if (result) {
@@ -111,13 +113,14 @@ export function AdminPayouts() {
         action={
           <Button
             variant='outline'
-            onClick={() => toast.success('Payout list exported (preview)')}
+            onClick={() => demoOnlyAction('Payout list exported')}
           >
             <Download className='me-1 size-4' /> Export list
           </Button>
         }
       />
       <PageMain>
+        <LiveDataNotice status={liveStatus} retry={retryLive} />
         <SectionCard
           title='Unpaid completed lessons'
           description='A lesson is paid once — payout_items reference the booking.'

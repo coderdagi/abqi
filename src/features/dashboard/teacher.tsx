@@ -377,7 +377,7 @@ export function TeacherDashboard({ name }: { name: string }) {
       </section>
 
       <p className='pb-2 text-center text-xs text-muted-foreground'>
-        Sample data · Phase 1 preview
+        Demo sample data — not your real figures yet
       </p>
     </main>
   )

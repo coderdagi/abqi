@@ -17,6 +17,7 @@ import {
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api'
+import { DEMO_MODE } from '@/lib/runtime-config'
 import { documents as seedDocuments, type Document } from '@/lib/db'
 import { isAdminRole } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
@@ -264,10 +265,14 @@ export function DocumentsPage() {
 
   const docs = useMemo(() => {
     if (liveDocs) return liveDocs
+    // Seed documents are demo data: only in explicit demo mode, never as a
+    // silent production fallback.
+    if (!DEMO_MODE) return []
     return filterClient(seedDocuments, debouncedQuery, category, kind, sort)
   }, [liveDocs, debouncedQuery, category, kind, sort])
 
   const computedFacets = useMemo<Facet[]>(() => {
+    if (!DEMO_MODE) return []
     const counts = new Map<string, number>()
     for (const doc of seedDocuments) {
       const cat = categoryOf(doc)
@@ -529,7 +534,10 @@ export function DocumentsPage() {
               Showing {docs.length} of {total} document
               {total !== 1 ? 's' : ''}
               {loading && <Loader2 className='size-3.5 animate-spin' />}
-              {offline && ' · sample data (API offline)'}
+              {offline &&
+                (DEMO_MODE
+                  ? ' · demo data (API offline)'
+                  : ' · documents service unavailable')}
             </span>
             {hasActiveFilters && (
               <Button
