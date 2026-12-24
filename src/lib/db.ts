@@ -1,14 +1,15 @@
 /**
  * Abqi sample domain-content layer (Phase 2 migration target).
  *
- * Accounts and auth are real now — Supabase Auth + `public.profiles` is the
- * only source of truth for who can sign in (see src/lib/supabase.ts). There
- * are no demo/mock accounts anywhere in the app.
+ * Accounts and auth are real now — the Abqi API (`server/`, Express +
+ * MySQL, see src/lib/api-auth.ts) is the only source of truth for who can
+ * sign in. There are no demo/mock accounts anywhere in the app.
  *
  * This file still holds the sample *domain* content (bookings, lessons,
  * teachers, messages…) that the authenticated pages render today. It is
- * being migrated feature-by-feature onto real Supabase tables; until a given
- * feature is migrated, it reads from here.
+ * being migrated feature-by-feature onto real API endpoints (some features
+ * still read legacy Supabase tables — see src/lib/supabase.ts); until a
+ * given feature is migrated, it reads from here.
  *
  * Design notes
  * ------------

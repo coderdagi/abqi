@@ -8,7 +8,62 @@ const dir = path.dirname(fileURLToPath(import.meta.url))
 const nodeEnv = (process.env.NODE_ENV ?? 'development').trim()
 const isProduction = nodeEnv === 'production'
 
-const configuredJwtSecret = (process.env.JWT_SECRET ?? '').trim()
+function env(name: string): string {
+  return (process.env[name] ?? '').trim()
+}
+
+/* --- MySQL (Plesk / Ethio Telecom) ---------------------------------------
+ * Primary database configuration. Values come only from the environment —
+ * never hardcode credentials. Production fails closed when any required
+ * variable is missing instead of silently falling back to an embedded or
+ * demo database. */
+const db = {
+  host: env('DB_HOST'),
+  port: Number(env('DB_PORT') || 3306),
+  user: env('DB_USER'),
+  password: process.env.DB_PASSWORD ?? '',
+  name: env('DB_NAME'),
+}
+const dbConfigured = Boolean(db.host || db.user || db.name || db.password)
+const missingDbVars = (
+  [
+    ['DB_HOST', db.host],
+    ['DB_USER', db.user],
+    ['DB_PASSWORD', db.password],
+    ['DB_NAME', db.name],
+  ] as const
+)
+  .filter(([, value]) => !value)
+  .map(([name]) => name)
+
+if (isProduction && missingDbVars.length > 0) {
+  throw new Error(
+    `Missing required database environment variable(s): ${missingDbVars.join(', ')}. ` +
+      'Refusing to start in production without the MySQL configuration.'
+  )
+}
+if (dbConfigured && missingDbVars.length > 0) {
+  throw new Error(
+    `Incomplete database configuration: ${missingDbVars.join(', ')} not set. ` +
+      'Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and DB_NAME together.'
+  )
+}
+if (!Number.isInteger(db.port) || db.port < 1 || db.port > 65535) {
+  throw new Error('DB_PORT must be a valid TCP port number.')
+}
+
+/* --- Email (Resend) -------------------------------------------------------
+ * Signup verification and password-reset codes are sent through the Resend
+ * API. Production fails closed without a key: an auth system that cannot
+ * send codes must not pretend accounts were verified. */
+const resendApiKey = env('RESEND_API_KEY')
+if (isProduction && !resendApiKey) {
+  throw new Error(
+    'RESEND_API_KEY is required in production. Refusing to start without email delivery for verification codes.'
+  )
+}
+
+const configuredJwtSecret = env('JWT_SECRET')
 if (
   isProduction &&
   (configuredJwtSecret.length < 32 ||
@@ -21,8 +76,7 @@ if (
 // Outside production, fall back to an ephemeral per-boot secret so local
 // sessions work without a forgeable known value; restarting the server
 // invalidates existing sessions. Set JWT_SECRET to keep sessions stable.
-const jwtSecret =
-  configuredJwtSecret || randomBytes(32).toString('hex')
+const jwtSecret = configuredJwtSecret || randomBytes(32).toString('hex')
 
 if (isProduction && process.env.REQUIRE_AUTH === 'false') {
   throw new Error(
@@ -38,27 +92,50 @@ export const config = {
   port: Number(process.env.PORT ?? 4000),
 
   /**
-   * PostgreSQL connection string. Empty = embedded PGlite (zero setup,
-   * data persisted under server/data/). Set this to your AletCloud
-   * connection string to use the managed database instead, or to the
-   * project's Supabase Postgres connection string to read/write the same
-   * `teachers` table the frontend reads via Supabase's JS client (see
-   * "Teacher directory and Supabase" in server/README.md).
+   * MySQL connection settings from DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/
+   * DB_NAME, or null when unset (local development only — production
+   * refuses to start without them, see above).
    */
-  databaseUrl: (process.env.DATABASE_URL ?? '').trim(),
+  db: dbConfigured ? db : null,
+
+  /**
+   * Legacy alternative to the DB_* variables: a mysql:// or postgres://
+   * connection string. Empty (and no DB_* set) = embedded PGlite for
+   * zero-setup local development. DB_* takes precedence when both are set.
+   */
+  databaseUrl: env('DATABASE_URL'),
 
   /** CA certificate for TLS verification (AletCloud downloads a .pem). */
-  sslRootCert: (process.env.PGSSLROOTCERT ?? '').trim(),
+  sslRootCert: env('PGSSLROOTCERT'),
 
   /** 'verify-full' | 'require' | 'disable' */
-  sslMode: (process.env.PG_SSL ?? '').trim() || 'verify-full',
+  sslMode: env('PG_SSL') || 'verify-full',
+
+  /** Resend API key for verification / password-reset email. */
+  resendApiKey,
+
+  /** Sender for auth email; the domain must be verified in Resend. */
+  emailFrom: env('EMAIL_FROM') || 'Abqi <admin@send.abqi.org.et>',
+
+  /**
+   * Allowed cross-origin browser origins (comma-separated). Empty means:
+   * reflect any origin in development (Vite proxy usually makes this moot),
+   * and no cross-origin access in production (serve the SPA same-origin or
+   * list its origin here).
+   */
+  corsOrigins: env('CORS_ORIGIN')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+
+  /** Set TRUST_PROXY=true only behind a trusted reverse proxy (Plesk). */
+  trustProxy: process.env.TRUST_PROXY === 'true',
 
   jwtSecret,
 
   nodeEnv,
 
   isProduction,
-
 
   /**
    * When true, /api routes require a valid session (admin for /api/admin).

@@ -44,7 +44,7 @@ router.get('/', async (req, res) => {
   const mysql = getDb().dialect === 'mysql'
 
   if (q) {
-    params.push(`%${q}%`)
+    params.push(`%${q.replace(/[\\%_]/g, '\\$&')}%`)
     const p = `$${params.length}`
     // Subject search: PostgreSQL uses a jsonb array scan, MySQL greps the
     // JSON text of the column (subjects is a JSON array in both schemas).
@@ -66,8 +66,10 @@ router.get('/', async (req, res) => {
   const orderBy =
     sort === 'price' ? 'price_etb ASC' : sort === 'reviews' ? 'reviews DESC' : 'rating DESC, reviews DESC'
 
+  const limit = Math.min(200, Math.max(1, Math.floor(Number(req.query.limit) || 100)))
+  const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0))
   const { rows } = await getDb().query(
-    `SELECT * FROM teachers${where.length ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY ${orderBy}`,
+    `SELECT * FROM teachers${where.length ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`,
     params,
   )
   res.json(rows.map(toTeacher))

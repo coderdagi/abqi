@@ -1,48 +1,63 @@
 import { useAuthStore } from '@/stores/auth-store'
-import { fetchOwnProfile, supabase } from '@/lib/supabase'
+import { fetchCurrentUser, toAuthUser, type ApiUser } from '@/lib/api-auth'
 
 /**
- * Mirrors the real Supabase session into `useAuthStore`, which is what the
- * rest of the app (and the `/_authenticated` route guard) actually reads.
+ * Mirrors the real API session into `useAuthStore`, which is what the rest
+ * of the app (and the `/_authenticated` route guard) actually reads.
  *
- * Supabase keeps its own session in localStorage with a long-lived refresh
- * token, while `useAuthStore` persists a shorter-lived cookie snapshot for
- * fast, synchronous reads. Those two can drift — e.g. the cookie expires
- * before the Supabase session does, or this is the very first paint of a
- * fresh tab and the store hasn't been hydrated yet. Call this before trusting
- * an "unauthenticated" read from the store so a still-valid Supabase session
- * isn't bounced to the sign-in page.
+ * The session itself is an httpOnly cookie set by the Abqi API — JavaScript
+ * cannot read it — while `useAuthStore` persists a display snapshot in a
+ * plain cookie for fast, synchronous reads. Those two can drift: the
+ * snapshot cookie can expire while the session is still valid, the session
+ * can expire (or be signed out in another tab) while a snapshot remains, or
+ * this is the first paint of a fresh tab. Call this before trusting an
+ * "unauthenticated" read from the store so a still-valid session isn't
+ * bounced to the sign-in page, and a dead one doesn't linger.
  *
- * Returns whether the user is authenticated once this resolves.
+ * Returns whether the user is authenticated once this resolves. When the
+ * server cannot be reached the snapshot is left untouched and the return
+ * value just reflects it — an outage must not sign everyone out locally.
  */
-export async function syncAuthFromSupabaseSession(): Promise<boolean> {
-  const { data } = await supabase.auth.getSession()
-  const session = data.session
-  const current = useAuthStore.getState().auth.user
+export async function syncAuthFromApiSession(): Promise<boolean> {
+  const { auth } = useAuthStore.getState()
+  const current = auth.user
 
-  if (!session) {
-    if (current) useAuthStore.getState().auth.reset()
+  let user: ApiUser | null
+  try {
+    user = await fetchCurrentUser()
+  } catch {
+    return Boolean(current)
+  }
+
+  if (!user) {
+    if (current) auth.reset()
     return false
   }
 
-  if (current && current.email === session.user.email) {
-    // Store already reflects this session; make sure the token is current.
-    useAuthStore.getState().auth.setAccessToken(session.access_token)
+  // The session cookie is httpOnly; there is no JS-readable token anymore.
+  // Clear any legacy token cookie left over from the previous auth system.
+  if (auth.accessToken) auth.resetAccessToken()
+
+  if (
+    current &&
+    current.email === user.email &&
+    current.name === user.name &&
+    current.role[0] === user.role
+  ) {
+    // Snapshot already reflects this session (keeps onboardingCompleted).
     return true
   }
 
-  const profile = await fetchOwnProfile()
-  const name = profile?.name || session.user.email?.split('@')[0] || 'there'
-  useAuthStore.getState().auth.setUser({
-    accountNo: session.user.id.slice(0, 8).toUpperCase(),
-    email: session.user.email ?? '',
-    name,
-    role: [profile?.role ?? 'learner'],
-    exp: (session.expires_at ?? Date.now() / 1000 + 3600) * 1000,
-    // Default true (don't force) when the profile row can't be read — only
-    // a confirmed `false` from the database should send someone to /welcome.
-    onboardingCompleted: profile?.onboarding_completed ?? true,
-  })
-  useAuthStore.getState().auth.setAccessToken(session.access_token)
+  auth.setUser(
+    toAuthUser(
+      user,
+      // `/api/auth/me` has no onboarding flag: keep the snapshot's value for
+      // the same account, otherwise default true (don't force /welcome on
+      // an existing user who is simply signing in on a new device).
+      current && current.email === user.email
+        ? (current.onboardingCompleted ?? true)
+        : true
+    )
+  )
   return true
 }

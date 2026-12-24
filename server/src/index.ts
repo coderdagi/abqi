@@ -9,6 +9,7 @@ import { seedIfEmpty } from './seed'
 import { ensureFeatureSamples } from './sample-data'
 import adminRoutes from './routes/admin'
 import authRoutes from './routes/auth'
+import bookingsRoutes from './routes/bookings'
 import documentsRoutes from './routes/documents'
 import liveRoutes from './routes/live'
 import meRoutes from './routes/me'
@@ -23,14 +24,29 @@ import usersRoutes from './routes/users'
 import writesRoutes from './routes/writes'
 
 async function main() {
-  // 1. Connect (AletCloud Postgres via DATABASE_URL, else embedded PGlite)
-  //    + ensure schema + seed demo data on first run.
+  // 1. Connect to MySQL (DB_* env) and ensure the schema. Demo seed data
+  //    is development-only: production must never invent users, teachers
+  //    or bookings.
   const db = await initDb()
-  await seedIfEmpty(db)
-  await ensureFeatureSamples(db)
+  if (!config.isProduction) {
+    await seedIfEmpty(db)
+    await ensureFeatureSamples(db)
+  }
 
   const app = express()
-  app.use(cors({ origin: true, credentials: true }))
+  if (config.trustProxy) app.set('trust proxy', 1)
+  app.use(
+    cors({
+      // Credentialed CORS only for explicitly allowed origins. In
+      // production with CORS_ORIGIN unset, browsers get no cross-origin
+      // access (serve the SPA same-origin); development reflects the
+      // origin so the Vite dev server works.
+      origin: config.corsOrigins.length
+        ? config.corsOrigins
+        : !config.isProduction,
+      credentials: true,
+    }),
+  )
   // Document uploads arrive as base64 JSON (15 MB file ≈ 20 MB payload).
   app.use(express.json({ limit: '22mb' }))
 
@@ -47,9 +63,10 @@ async function main() {
   app.use('/api/teachers', teachersRoutes)
   app.use('/api', requireAuth)
   app.use('/api/me', meRoutes)
+  app.use('/api', bookingsRoutes) // GET/POST /bookings, scoped to the session
   app.use('/api/documents', documentsRoutes)
   app.use('/api/live', liveRoutes)
-  app.use('/api', resourcesRoutes) // /bookings /lessons /payments /children /progress
+  app.use('/api', resourcesRoutes) // /lessons /payments /children /progress
   app.use('/api/requests', requestsRoutes)
   app.use('/api/needs', needsRoutes)
   app.use('/api/threads', threadsRoutes)

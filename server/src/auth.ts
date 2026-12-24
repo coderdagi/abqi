@@ -1,8 +1,11 @@
 import type { NextFunction, Request, Response } from 'express'
 import jwt from 'jsonwebtoken'
 import { config } from './config'
+import { roleAllowed } from './auth-codes'
 
 export interface SessionUser {
+  /** users.id — absent only in session tokens issued before ids were added. */
+  id?: string
   email: string
   role: string
   name: string
@@ -21,8 +24,8 @@ declare global {
 export function signSession(user: SessionUser): string {
   // Only sign our own claims: a decoded session passed back in also carries
   // `exp`/`iat`, which jsonwebtoken rejects when combined with expiresIn.
-  const { email, role, name } = user
-  return jwt.sign({ email, role, name }, config.jwtSecret, { expiresIn: '7d' })
+  const { id, email, role, name } = user
+  return jwt.sign({ id, email, role, name }, config.jwtSecret, { expiresIn: '7d' })
 }
 
 export function setSessionCookie(res: Response, token: string): void {
@@ -37,7 +40,12 @@ export function setSessionCookie(res: Response, token: string): void {
 }
 
 export function clearSessionCookie(res: Response): void {
-  res.clearCookie(COOKIE_NAME, { path: '/' })
+  res.clearCookie(COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: config.isProduction,
+    path: '/',
+  })
 }
 
 export function readSession(req: Request): SessionUser | null {
@@ -100,4 +108,24 @@ export function requireStaff(req: Request, res: Response, next: NextFunction) {
       .json({ error: 'Teacher, admin or owner role required' })
   }
   next()
+}
+
+/**
+ * Role guard factory. Unlike requireAuth/requireAdmin/requireStaff above,
+ * this always enforces a session — used by endpoints (e.g. creating a
+ * booking) that must never run anonymously, even in preview mode.
+ * Owner is always allowed (see roleAllowed).
+ */
+export function requireRoles(...roles: string[]) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const user = readSession(req)
+    if (!user) return res.status(401).json({ error: 'Sign in required' })
+    req.user = user
+    if (!roleAllowed(user.role, roles)) {
+      return res
+        .status(403)
+        .json({ error: `This action requires one of these roles: ${roles.join(', ')}` })
+    }
+    next()
+  }
 }

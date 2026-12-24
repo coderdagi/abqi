@@ -23,6 +23,15 @@ CREATE TABLE IF NOT EXISTS users (
   status        text NOT NULL DEFAULT 'active'
                 CHECK (status IN ('active', 'inactive', 'invited', 'suspended')),
   phone         text,
+  email_verified_at             timestamptz,
+  verification_code_hash        text,
+  verification_code_expires_at  timestamptz,
+  verification_attempts         integer NOT NULL DEFAULT 0,
+  verification_last_sent_at     timestamptz,
+  password_reset_code_hash      text,
+  password_reset_expires_at     timestamptz,
+  password_reset_attempts       integer NOT NULL DEFAULT 0,
+  password_reset_last_sent_at   timestamptz,
   created_at    timestamptz NOT NULL DEFAULT now(),
   updated_at    timestamptz NOT NULL DEFAULT now()
 );
@@ -42,7 +51,9 @@ CREATE TABLE IF NOT EXISTS teachers (
   verified       boolean NOT NULL DEFAULT false,
   bio            text,
   free_times     jsonb NOT NULL DEFAULT '[]',
-  recent_reviews jsonb NOT NULL DEFAULT '[]'
+  recent_reviews jsonb NOT NULL DEFAULT '[]',
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  updated_at     timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS children (
@@ -52,11 +63,14 @@ CREATE TABLE IF NOT EXISTS children (
   grade      text,
   birth_year integer,
   subjects   jsonb NOT NULL DEFAULT '[]',
-  consent    text
+  consent    text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS bookings (
   id            text PRIMARY KEY,
+  learner_id    text REFERENCES users (id) ON DELETE SET NULL,
   child_id      text REFERENCES children (id) ON DELETE SET NULL,
   teacher_id    text REFERENCES teachers (id) ON DELETE SET NULL,
   subject       text NOT NULL,
@@ -68,7 +82,9 @@ CREATE TABLE IF NOT EXISTS bookings (
   price_etb     integer NOT NULL DEFAULT 0,
   status        text NOT NULL,
   note          text,
-  reject_reason text
+  reject_reason text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS lessons (
@@ -103,6 +119,7 @@ CREATE TABLE IF NOT EXISTS progress (
 
 CREATE TABLE IF NOT EXISTS notifications (
   id         text PRIMARY KEY,
+  user_id    text REFERENCES users (id) ON DELETE SET NULL,
   email      text NOT NULL,
   title      text NOT NULL,
   body       text NOT NULL,
@@ -330,3 +347,72 @@ CREATE INDEX IF NOT EXISTS idx_reviews_teacher   ON need_reviews (teacher_name);
 CREATE INDEX IF NOT EXISTS idx_thread_messages_thread ON thread_messages (thread_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_support_room    ON support_posts (room, status);
 CREATE INDEX IF NOT EXISTS idx_support_replies ON support_replies (post_id);
+
+-- Profiles, reviews, safety reports and payment receipts (mirror of
+-- schema.mysql.sql). Columns added after the first release are also added
+-- to pre-existing tables by db.ts (ensureColumns).
+CREATE TABLE IF NOT EXISTS profiles (
+  user_id      text PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+  display_name text,
+  bio          text,
+  area         text,
+  avatar_url   text,
+  subjects     jsonb NOT NULL DEFAULT '[]',
+  grades       text,
+  languages    jsonb NOT NULL DEFAULT '[]',
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id          text PRIMARY KEY,
+  booking_id  text REFERENCES bookings (id) ON DELETE SET NULL,
+  teacher_id  text REFERENCES teachers (id) ON DELETE SET NULL,
+  author_id   text REFERENCES users (id) ON DELETE SET NULL,
+  rating      integer NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  body        text,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (booking_id, author_id)
+);
+
+CREATE TABLE IF NOT EXISTS safety_reports (
+  id                 text PRIMARY KEY,
+  reporter_id        text REFERENCES users (id) ON DELETE SET NULL,
+  reporter_email     text,
+  category           text NOT NULL,
+  description        text NOT NULL,
+  related_user_id    text REFERENCES users (id) ON DELETE SET NULL,
+  related_booking_id text REFERENCES bookings (id) ON DELETE SET NULL,
+  status             text NOT NULL DEFAULT 'open'
+                     CHECK (status IN ('open', 'reviewing', 'resolved', 'dismissed')),
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  updated_at         timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS payment_receipts (
+  id           text PRIMARY KEY,
+  booking_id   text REFERENCES bookings (id) ON DELETE SET NULL,
+  payer_id     text REFERENCES users (id) ON DELETE SET NULL,
+  method       text NOT NULL DEFAULT 'other'
+               CHECK (method IN ('telebirr', 'cbe', 'other')),
+  amount_etb   integer NOT NULL DEFAULT 0,
+  reference    text NOT NULL,
+  receipt_url  text,
+  status       text NOT NULL DEFAULT 'checking'
+               CHECK (status IN ('checking', 'verified', 'rejected')),
+  reviewed_by  text REFERENCES users (id) ON DELETE SET NULL,
+  reviewed_at  timestamptz,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_learner ON bookings (learner_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_teacher_id ON reviews (teacher_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_author ON reviews (author_id);
+CREATE INDEX IF NOT EXISTS idx_safety_status ON safety_reports (status);
+CREATE INDEX IF NOT EXISTS idx_safety_reporter ON safety_reports (reporter_id);
+CREATE INDEX IF NOT EXISTS idx_receipts_booking ON payment_receipts (booking_id);
+CREATE INDEX IF NOT EXISTS idx_receipts_status ON payment_receipts (status);
+CREATE INDEX IF NOT EXISTS idx_receipts_payer ON payment_receipts (payer_id);

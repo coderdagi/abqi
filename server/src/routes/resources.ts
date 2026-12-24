@@ -3,33 +3,10 @@ import { getDb } from '../db'
 
 /**
  * Read endpoints for the learner/parent pages. Shapes mirror src/lib/db.ts
- * exactly so the existing components render unchanged.
+ * exactly so the existing components render unchanged. Bookings live in
+ * routes/bookings.ts, scoped to the signed-in user.
  */
 const router = Router()
-
-/** GET /api/bookings — booking rows (child → teacher, lifecycle status). */
-router.get('/bookings', async (_req, res) => {
-  const { rows } = await getDb().query(
-    'SELECT * FROM bookings ORDER BY booking_date DESC',
-  )
-  res.json(
-    rows.map((b) => ({
-      id: b.id,
-      childId: b.child_id,
-      teacherId: b.teacher_id,
-      subject: b.subject,
-      teacher: b.teacher,
-      date: b.booking_date,
-      time: b.booking_time,
-      format: b.format,
-      area: b.area ?? undefined,
-      priceEtb: b.price_etb,
-      status: b.status,
-      note: b.note ?? undefined,
-      rejectReason: b.reject_reason ?? undefined,
-    })),
-  )
-})
 
 /** GET /api/lessons — upcoming (lesson_when) + past (lesson_date) rows. */
 router.get('/lessons', async (_req, res) => {

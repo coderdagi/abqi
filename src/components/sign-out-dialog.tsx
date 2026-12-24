@@ -1,7 +1,8 @@
 import { useNavigate, useLocation } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import { apiLogout } from '@/lib/api-auth'
 import { useI18n } from '@/lib/i18n'
-import { supabase } from '@/lib/supabase'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 
 interface SignOutDialogProps {
@@ -15,9 +16,16 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
   const location = useLocation()
   const { auth } = useAuthStore()
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    // The session cookie is httpOnly, so only the server can clear it.
+    // Await that first; if it fails, say so honestly instead of pretending
+    // the session is gone (the local snapshot is still cleared below).
+    try {
+      await apiLogout()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not sign out.')
+    }
     auth.reset()
-    void supabase.auth.signOut()
     // Preserve current location for redirect after sign-in
     const currentPath = location.href
     navigate({

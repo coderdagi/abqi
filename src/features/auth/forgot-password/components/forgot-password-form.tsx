@@ -5,8 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { apiForgot } from '@/lib/api-auth'
 import { useI18n } from '@/lib/i18n'
-import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,10 +25,9 @@ const formSchema = z.object({
   }),
 })
 
-/** Real Supabase password-reset email — sends a code to verify on /otp. */
+/** Real password-reset email via the Abqi API — sends a code for /otp. */
 async function sendResetEmail(email: string) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email)
-  if (error) throw new Error(error.message)
+  await apiForgot(email)
 }
 
 export function ForgotPasswordForm({

@@ -234,6 +234,7 @@ export async function seedIfEmpty(db: Db): Promise<boolean> {
       null,
       '2026-08-28T09:00:00.000Z',
       '2026-08-28T09:00:00.000Z',
+      '2026-08-28T09:00:00.000Z',
     ])
   }
   for (const user of extraUsers) {
@@ -247,12 +248,13 @@ export async function seedIfEmpty(db: Db): Promise<boolean> {
       user.phone,
       `${user.created}T09:00:00.000Z`,
       `${user.created}T09:00:00.000Z`,
+      `${user.created}T09:00:00.000Z`,
     ])
   }
   await insertRows(
     db,
     'users',
-    ['id', 'email', 'password_hash', 'name', 'role', 'status', 'phone', 'created_at', 'updated_at'],
+    ['id', 'email', 'password_hash', 'name', 'role', 'status', 'phone', 'created_at', 'updated_at', 'email_verified_at'],
     userRows,
   )
 
