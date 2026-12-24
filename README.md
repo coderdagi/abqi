@@ -6,7 +6,7 @@ Abqi is a tutoring marketplace for Ethiopia, currently in **pilot**. Learners bo
 
 > **What is real vs preview (read before deploying or demoing):**
 >
-> - **Real (Abqi API):** auth — sign-up, email verification code, sign-in, password reset and sign-out run against the Express + MySQL API in `server/` (httpOnly session cookie, codes emailed via Resend). There is no Supabase Auth anymore and no demo/mock login.
+> - **Real (Abqi API):** auth — sign-up, email verification code, sign-in, password reset and sign-out run against the Express + SQLite API in `server/` (httpOnly session cookie, codes emailed via Resend). There is no Supabase Auth anymore and no demo/mock login.
 > - **Real but legacy (Supabase data):** teacher directory, booking requests, children, reviews, live rooms, QR check-in still read/write Supabase tables until they are moved to `/api/*` endpoints — see [Legacy Supabase data features (TODO)](#legacy-supabase-data-features-todo). Teacher profiles show their verification status — only profiles with a **Verified** badge have completed Abqi checks; **Verification pending** means checks are not complete.
 > - **Preview / not built yet:** in-app safety reporting (use help@abqi.et), receipt file upload (transaction reference only), teacher verification workflow, and several dashboard/admin surfaces that still use sample data. Landing-page teacher cards and stories are labelled samples/illustrative.
 > - **Payments:** account details come from environment variables (see `.env.example`), never from source code. If they are unset, the UI says payments are not configured.
@@ -68,7 +68,7 @@ Abqi is a tutoring marketplace for Ethiopia, currently in **pilot**. Learners bo
 | **Type safety**   | TypeScript (strict)                   |
 | **Lint/Format**   | ESLint + Prettier                     |
 | **Tests**         | Vitest                                |
-| **Backend / auth** | Express API (`server/`) + MySQL 8; httpOnly session cookie, Resend email codes |
+| **Backend / auth** | Express API (`server/`) + SQLite file database; httpOnly session cookie, Resend email codes |
 
 ## Design System
 
@@ -361,7 +361,7 @@ pnpm install
 # Frontend env (see .env.example) — VITE_API_BASE_URL can stay empty locally
 cp .env.example .env.local
 
-# API server (separate terminal): MySQL + Resend + JWT env, see
+# API server (separate terminal): SQLite file + Resend + JWT env, see
 # "Deployment (Plesk)" for the variable list; Vite proxies /api to it.
 pnpm --dir server migrate   # create/migrate tables (idempotent, no seed)
 pnpm server
@@ -392,48 +392,40 @@ verifying on `/otp` you can sign in. Auth endpoints:
 
 ## Deployment (Plesk)
 
-Production runs on Plesk with **no Supabase**: the built SPA and the Express
-API share one origin (e.g. `https://abqi.org.et`), the API talks to MySQL 8,
-and verification/reset codes are emailed through Resend. Same-origin matters
-— the session is an httpOnly cookie, and keeping it first-party avoids CORS /
-`SameSite` workarounds. HTTPS is required.
+Production runs on Plesk with **no Supabase and no database server**: the
+Express API uses a single SQLite file (Node's built-in `node:sqlite`), and
+verification/reset codes are emailed through Resend. HTTPS is required.
 
-### 1. Create the database
+### 1. Database — nothing to create
 
-In **Plesk → Databases**, create a MySQL 8 database and a user with access to
-it. Note the database name, user, password and host (`localhost` on most
-Plesk installs).
+There is no database host, user or password. On first boot the API creates
+`abqi-data/abqi.db` **next to** the app root (outside the git deploy
+directory, so redeploys cannot overwrite it) and applies the schema
+automatically. Set `SQLITE_PATH` only to move the file. Back up by copying
+that file. Run only one app instance against it.
 
 ### 2. Configure the Node.js app (API)
 
-In **Plesk → Node.js** for the domain, set the application root to `server/`
-and the startup file to `bootstrap.cjs`, then set these environment
-variables in the Node.js app settings (server-only — never put them in the
-frontend `.env` or commit them):
+In **Plesk → Node.js** for `api.abqi.org.et`, application root `/api-abqi`,
+startup file `server/bootstrap.cjs`, Node 22, then set these environment
+variables (server-only — never put them in the frontend `.env` or commit
+them). Legacy `DB_*` variables are ignored and can be deleted:
 
 | Variable         | Value                                                        |
 | ---------------- | ------------------------------------------------------------ |
 | `NODE_ENV`       | `production`                                                 |
-| `DB_HOST`        | MySQL host from step 1 (usually `localhost`)                 |
-| `DB_PORT`        | `3306` unless Plesk says otherwise                           |
-| `DB_NAME`        | Database name from step 1                                    |
-| `DB_USER`        | Database user from step 1                                    |
-| `DB_PASSWORD`    | Database password from step 1                                |
 | `JWT_SECRET`     | Long random secret (32+ characters) signing session cookies  |
 | `RESEND_API_KEY` | Resend API key; the sending domain must be verified in Resend (SPF/DKIM DNS records) or codes will not arrive |
+| `CORS_ORIGIN`    | `https://abqi.org.et,https://www.abqi.org.et`                |
+| `TRUST_PROXY`    | `true`                                                       |
 | `PORT`           | Leave to Plesk if it injects one                             |
 
-### 3. Import / migrate the schema
+### 3. Redeploy and restart
 
-Run the setup once before first start (creates the tables in MySQL):
-
-```bash
-pnpm --dir server migrate   # create/migrate tables (idempotent, no seed)
-```
-
-If you have no shell access on the Plesk host, import
-`server/src/schema.mysql.sql` instead via **Plesk → Databases → phpMyAdmin →
-Import**. Re-run the setup/import after pulling schema changes.
+Merge to `abqi`, then in Plesk click **Redeploy** (or rely on the Git
+webhook) and **Restart** the app. First boot creates the database file and
+all tables — no migration step or phpMyAdmin import is needed
+(`pnpm --dir server migrate` exists for shell access and is idempotent).
 
 ### 4. Build and publish the frontend
 
@@ -466,7 +458,7 @@ RewriteRule . /index.html [L]
 
 ### 5. Verify
 
-1. `GET /api/health` answers and reports the MySQL engine.
+1. `GET /api/health` answers `{"ok":true,"db":"sqlite",...}`.
 2. Sign up on `/sign-up` — a 6-digit code arrives by email; verify on `/otp`.
 3. Sign in, reload the page (session persists via the httpOnly cookie), and
    confirm `GET /api/auth/me` returns your user.
@@ -506,7 +498,7 @@ When the last item is migrated, delete `src/lib/supabase.ts`, drop
 Per `requirements.md` (planned sequence):
 
 1. Complete Abqi branding, remove demo pages
-2. API authentication (Express + MySQL, done) + role-specific areas; migrate legacy Supabase data features to the API
+2. API authentication (Express + SQLite, done) + role-specific areas; migrate legacy Supabase data features to the API
 3. Profiles, subjects, teacher applications, exams, admin approval
 4. Teacher search, availability, double-booking protection
 5. Payment receipt upload + verification

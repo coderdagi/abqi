@@ -1,10 +1,8 @@
 /**
- * Standalone schema + seed run — useful to prepare a fresh AletCloud
- * database before starting the API:
- *
- *   DATABASE_URL=postgres://... pnpm db:setup
- *
- * Without DATABASE_URL it prepares the embedded PGlite database instead.
+ * Standalone schema + seed run — prepares the SQLite file database
+ * (SQLITE_PATH, default ../abqi-data/abqi.db next to the app root) and
+ * seeds demo data when empty. Development helper; production boots apply
+ * the schema automatically and never seed.
  */
 import { initDb } from './db'
 import { seedIfEmpty } from './seed'

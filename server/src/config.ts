@@ -12,45 +12,17 @@ function env(name: string): string {
   return (process.env[name] ?? '').trim()
 }
 
-/* --- MySQL (Plesk / Ethio Telecom) ---------------------------------------
- * Primary database configuration. Values come only from the environment —
- * never hardcode credentials. Production fails closed when any required
- * variable is missing instead of silently falling back to an embedded or
- * demo database. */
-const db = {
-  host: env('DB_HOST'),
-  port: Number(env('DB_PORT') || 3306),
-  user: env('DB_USER'),
-  password: process.env.DB_PASSWORD ?? '',
-  name: env('DB_NAME'),
-}
-const dbConfigured = Boolean(db.host || db.user || db.name || db.password)
-const missingDbVars = (
-  [
-    ['DB_HOST', db.host],
-    ['DB_USER', db.user],
-    ['DB_PASSWORD', db.password],
-    ['DB_NAME', db.name],
-  ] as const
-)
-  .filter(([, value]) => !value)
-  .map(([name]) => name)
-
-if (isProduction && missingDbVars.length > 0) {
-  throw new Error(
-    `Missing required database environment variable(s): ${missingDbVars.join(', ')}. ` +
-      'Refusing to start in production without the MySQL configuration.'
-  )
-}
-if (dbConfigured && missingDbVars.length > 0) {
-  throw new Error(
-    `Incomplete database configuration: ${missingDbVars.join(', ')} not set. ` +
-      'Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and DB_NAME together.'
-  )
-}
-if (!Number.isInteger(db.port) || db.port < 1 || db.port > 65535) {
-  throw new Error('DB_PORT must be a valid TCP port number.')
-}
+/* --- Database: SQLite file ------------------------------------------------
+ * No database server, host, user or password: the database is one file,
+ * opened with Node's built-in node:sqlite. SQLITE_PATH overrides the
+ * location; the default is ../abqi-data/abqi.db relative to the app root
+ * (server/..), i.e. NEXT TO the git deploy directory — on Plesk that is
+ * <domain>/abqi-data/abqi.db while the app deploys into <domain>/api-abqi,
+ * so redeploys can never overwrite the data. The directory is created on
+ * boot (see db.ts). Legacy DB_*/DATABASE_URL variables are ignored. */
+const sqlitePath = env('SQLITE_PATH')
+  ? path.resolve(env('SQLITE_PATH'))
+  : path.resolve(dir, '..', '..', '..', 'abqi-data', 'abqi.db')
 
 /* --- Email (Resend) -------------------------------------------------------
  * Signup verification and password-reset codes are sent through the Resend
@@ -92,24 +64,11 @@ export const config = {
   port: Number(process.env.PORT ?? 4000),
 
   /**
-   * MySQL connection settings from DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/
-   * DB_NAME, or null when unset (local development only — production
-   * refuses to start without them, see above).
+   * SQLite database file (env SQLITE_PATH). Default: ../abqi-data/abqi.db
+   * next to the app root, outside the git deploy directory.
    */
-  db: dbConfigured ? db : null,
+  sqlitePath,
 
-  /**
-   * Legacy alternative to the DB_* variables: a mysql:// or postgres://
-   * connection string. Empty (and no DB_* set) = embedded PGlite for
-   * zero-setup local development. DB_* takes precedence when both are set.
-   */
-  databaseUrl: env('DATABASE_URL'),
-
-  /** CA certificate for TLS verification (AletCloud downloads a .pem). */
-  sslRootCert: env('PGSSLROOTCERT'),
-
-  /** 'verify-full' | 'require' | 'disable' */
-  sslMode: env('PG_SSL') || 'verify-full',
 
   /** Resend API key for verification / password-reset email. */
   resendApiKey,
@@ -144,9 +103,6 @@ export const config = {
    * usable without signing in. Never expose preview mode publicly.
    */
   requireAuth,
-
-  /** Persisted directory for the embedded database. */
-  dataDir: path.resolve(dir, '..', 'data'),
 
   /** Uploaded files (PDFs, images) — served through /api/documents/:id/file. */
   filesDir: path.resolve(dir, '..', 'uploads'),

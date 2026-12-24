@@ -3,14 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Abqi REST API — Express + MySQL (Plesk) with Resend email verification",
+  "description": "Abqi REST API \u2014 Express + SQLite file database (Plesk) with Resend email verification",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "start": "tsx src/index.ts",
+    "dev": "node --experimental-sqlite ./node_modules/tsx/dist/cli.mjs watch src/index.ts",
+    "start": "node --experimental-sqlite ./node_modules/tsx/dist/cli.mjs src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test test/*.test.mjs",
-    "migrate": "tsx src/migrate.ts",
-    "db:setup": "tsx src/db-setup.ts"
+    "test": "node --experimental-sqlite --experimental-strip-types --test test/*.test.mjs",
+    "migrate": "node --experimental-sqlite ./node_modules/tsx/dist/cli.mjs src/migrate.ts",
+    "db:setup": "node --experimental-sqlite ./node_modules/tsx/dist/cli.mjs src/db-setup.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
