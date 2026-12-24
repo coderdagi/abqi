@@ -5,14 +5,12 @@ import type { Db } from './db'
 import { buildPdf } from './pdf'
 import {
   documents as seedDocuments,
-  liveSessions,
   getTeacher,
 } from '../../src/lib/db'
 
 /**
  * Idempotent top-up for databases seeded by an older version: creates the
- * sample documents (real PDFs on disk) and sample live classes when their
- * tables are empty. Runs on every boot and does nothing once populated.
+ * sample documents (real PDFs on disk) when their table is empty. Runs on every boot and does nothing once populated.
  */
 
 const PDF_BODIES: Record<string, string[]> = {
@@ -127,29 +125,4 @@ export async function ensureFeatureSamples(db: Db): Promise<void> {
     }
   }
 
-  // 2. Sample live classes.
-  const liveCount = await db.query('SELECT count(*) AS n FROM live_sessions')
-  if (Number(liveCount.rows[0]?.n ?? 0) === 0) {
-    for (const session of liveSessions) {
-      await db.query(
-        `INSERT INTO live_sessions
-           (id, title, subject, teacher_name, teacher_email, stream_url, starts_at, status, description, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-         ON CONFLICT DO NOTHING`,
-        [
-          session.id,
-          session.title,
-          session.subject ?? null,
-          session.teacherName,
-          session.teacherEmail ?? null,
-          session.streamUrl,
-          session.startsAt,
-          session.status,
-          session.description ?? null,
-          session.createdAt ?? new Date().toISOString(),
-        ],
-      )
-    }
-    console.log('[seed] created sample live classes')
-  }
 }
