@@ -6,9 +6,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { Loader2, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
-import { useAuthStore } from '@/stores/auth-store'
+import { apiSignup } from '@/lib/api-auth'
 import { useI18n } from '@/lib/i18n'
-import { fetchOwnProfile, supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -46,7 +45,7 @@ const formSchema = z
     password: z
       .string()
       .min(1, 'Please enter your password.')
-      .min(7, 'Password must be at least 7 characters long.'),
+      .min(8, 'Password must be at least 8 characters long.'),
     confirmPassword: z.string().min(1, 'Please confirm your password.'),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -54,39 +53,17 @@ const formSchema = z
     path: ['confirmPassword'],
   })
 
-/** Real Supabase sign-up. A database trigger creates the profile row. */
+/**
+ * Real sign-up against the Abqi API: creates the account and emails a
+ * 6-digit code. There is no session until the code is verified on /otp.
+ */
 async function createAccount(data: z.infer<typeof formSchema>) {
-  const { data: signUpData, error } = await supabase.auth.signUp({
+  await apiSignup({
+    name: data.name,
     email: data.email,
     password: data.password,
-    options: {
-      data: { name: data.name, role: data.role },
-    },
+    role: data.role,
   })
-  if (error) throw new Error(error.message)
-  if (!signUpData.user) {
-    throw new Error('Account created — check your email to confirm it.')
-  }
-
-  // Session is only present when email confirmation is not required.
-  if (!signUpData.session) {
-    return { needsConfirmation: true as const }
-  }
-
-  const profile = await fetchOwnProfile()
-  return {
-    needsConfirmation: false as const,
-    user: {
-      accountNo: signUpData.user.id.slice(0, 8).toUpperCase(),
-      email: signUpData.user.email ?? data.email,
-      name: profile?.name ?? data.name,
-      role: [profile?.role ?? data.role],
-      exp: Date.now() + 24 * 60 * 60 * 1000,
-      // A brand-new profile row always starts false — send them to /welcome.
-      onboardingCompleted: profile?.onboarding_completed ?? false,
-    },
-    token: signUpData.session.access_token,
-  }
 }
 
 export function SignUpForm({
@@ -96,7 +73,6 @@ export function SignUpForm({
   const { t } = useI18n()
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
-  const { auth } = useAuthStore()
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -114,23 +90,15 @@ export function SignUpForm({
 
     toast.promise(createAccount(data), {
       loading: 'Creating account...',
-      success: (result) => {
+      success: () => {
         setIsLoading(false)
 
-        if (result.needsConfirmation) {
-          navigate({
-            to: '/otp',
-            search: { email: data.email, purpose: 'signup' },
-            replace: true,
-          })
-          return `We sent a code to ${data.email}.`
-        }
-
-        auth.setUser(result.user)
-        auth.setAccessToken(result.token)
-        navigate({ to: '/dashboard', replace: true })
-
-        return `Account created for ${data.email}.`
+        navigate({
+          to: '/otp',
+          search: { email: data.email, purpose: 'signup' },
+          replace: true,
+        })
+        return `We sent a code to ${data.email}.`
       },
       error: (err: unknown) => {
         setIsLoading(false)

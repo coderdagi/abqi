@@ -287,11 +287,78 @@ function parseMysqlUrl(url: string) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Idempotent column upgrades                                          */
+/* ------------------------------------------------------------------ */
+
 /**
- * Initialise the database — engine picked by DATABASE_URL:
- *   mysql://…      → MySQL 8 (Plesk / Ethio Telecom hosting)
- *   postgres://…   → managed PostgreSQL (AletCloud)
- *   (empty)        → embedded PGlite, zero setup, data in server/data/
+ * Columns added after the first schema release. CREATE TABLE IF NOT EXISTS
+ * cannot add them to a table that already exists, so after applying the
+ * schema file we check INFORMATION_SCHEMA and ALTER TABLE only what is
+ * missing. Safe to run on every boot and from `pnpm migrate`. Added
+ * reference columns (learner_id, user_id) get an index but no foreign key
+ * on pre-existing tables — fresh installs get the FK from the schema file.
+ */
+const COLUMN_ADDITIONS: { table: string; column: string; mysql: string; pg: string }[] = [
+  { table: 'users', column: 'email_verified_at', mysql: 'DATETIME NULL', pg: 'timestamptz' },
+  { table: 'users', column: 'verification_code_hash', mysql: 'VARCHAR(255) NULL', pg: 'text' },
+  { table: 'users', column: 'verification_code_expires_at', mysql: 'DATETIME NULL', pg: 'timestamptz' },
+  { table: 'users', column: 'verification_attempts', mysql: 'INT NOT NULL DEFAULT 0', pg: 'integer NOT NULL DEFAULT 0' },
+  { table: 'users', column: 'verification_last_sent_at', mysql: 'DATETIME NULL', pg: 'timestamptz' },
+  { table: 'users', column: 'password_reset_code_hash', mysql: 'VARCHAR(255) NULL', pg: 'text' },
+  { table: 'users', column: 'password_reset_expires_at', mysql: 'DATETIME NULL', pg: 'timestamptz' },
+  { table: 'users', column: 'password_reset_attempts', mysql: 'INT NOT NULL DEFAULT 0', pg: 'integer NOT NULL DEFAULT 0' },
+  { table: 'users', column: 'password_reset_last_sent_at', mysql: 'DATETIME NULL', pg: 'timestamptz' },
+  { table: 'teachers', column: 'created_at', mysql: 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP', pg: 'timestamptz NOT NULL DEFAULT now()' },
+  { table: 'teachers', column: 'updated_at', mysql: 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP', pg: 'timestamptz NOT NULL DEFAULT now()' },
+  { table: 'children', column: 'created_at', mysql: 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP', pg: 'timestamptz NOT NULL DEFAULT now()' },
+  { table: 'children', column: 'updated_at', mysql: 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP', pg: 'timestamptz NOT NULL DEFAULT now()' },
+  { table: 'bookings', column: 'learner_id', mysql: 'VARCHAR(64) NULL', pg: 'text' },
+  { table: 'bookings', column: 'created_at', mysql: 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP', pg: 'timestamptz NOT NULL DEFAULT now()' },
+  { table: 'bookings', column: 'updated_at', mysql: 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP', pg: 'timestamptz NOT NULL DEFAULT now()' },
+  { table: 'notifications', column: 'user_id', mysql: 'VARCHAR(64) NULL', pg: 'text' },
+]
+
+const INDEX_ADDITIONS: { name: string; table: string; columns: string }[] = [
+  { name: 'idx_bookings_learner', table: 'bookings', columns: 'learner_id' },
+  { name: 'idx_notifications_user', table: 'notifications', columns: 'user_id' },
+]
+
+async function ensureColumns(database: Db): Promise<void> {
+  const schemaExpr = database.dialect === 'mysql' ? 'DATABASE()' : 'current_schema()'
+  const { rows } = await database.query(
+    `SELECT table_name AS table_name, column_name AS column_name
+       FROM information_schema.columns WHERE table_schema = ${schemaExpr}`,
+  )
+  const existing = new Set(rows.map((r) => `${r.table_name}.${r.column_name}`))
+  let added = 0
+  for (const { table, column, mysql, pg } of COLUMN_ADDITIONS) {
+    if (existing.has(`${table}.${column}`)) continue
+    const definition = database.dialect === 'mysql' ? mysql : pg
+    await database.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`)
+    added++
+  }
+  for (const { name, table, columns } of INDEX_ADDITIONS) {
+    const sql =
+      database.dialect === 'mysql'
+        ? `CREATE INDEX ${name} ON ${table} (${columns})`
+        : `CREATE INDEX IF NOT EXISTS ${name} ON ${table} (${columns})`
+    try {
+      await database.query(sql)
+    } catch (err) {
+      const code = (err as { code?: number | string }).code
+      if (code !== 1061 && code !== 'ER_DUP_KEYNAME' && code !== 'ER_DUP_INDEX') throw err
+    }
+  }
+  if (added > 0) console.log(`[db] added ${added} missing column(s)`)
+}
+
+/**
+ * Initialise the database — engine picked by configuration:
+ *   DB_HOST/DB_USER/DB_PASSWORD/DB_NAME → MySQL 8 (Plesk / Ethio Telecom)
+ *   DATABASE_URL=mysql://…              → MySQL 8 (legacy alternative)
+ *   DATABASE_URL=postgres://…           → managed PostgreSQL (AletCloud)
+ *   (nothing set, development only)     → embedded PGlite, data in server/data/
  *
  * Then run the matching schema (idempotent — CREATE TABLE IF NOT EXISTS).
  * Seeding is done separately by seed.ts so the API can boot fast.
@@ -299,9 +366,17 @@ function parseMysqlUrl(url: string) {
 export async function initDb(): Promise<Db> {
   if (db) return db
 
-  if (config.databaseUrl && config.databaseUrl.startsWith('mysql://')) {
+  if (config.db || config.databaseUrl.startsWith('mysql://')) {
     const pool = mysql.createPool({
-      ...parseMysqlUrl(config.databaseUrl),
+      ...(config.db
+        ? {
+            host: config.db.host,
+            port: config.db.port,
+            user: config.db.user,
+            password: config.db.password,
+            database: config.db.name,
+          }
+        : parseMysqlUrl(config.databaseUrl)),
       connectionLimit: 5, // shared hosting (Plesk Bronze) — stay modest
       waitForConnections: true,
       // DATETIME values are UTC on the wire (seeds send ISO-8601 Z strings)
@@ -337,8 +412,10 @@ export async function initDb(): Promise<Db> {
         return { rows: plan.returnsAt >= 0 ? returned : [], rowCount: lastCount }
       },
     }
-    const safe = config.databaseUrl.replace(/:\/\/[^@]*@/, '://***@')
-    console.log(`[db] connected to MySQL (${safe})`)
+    const where = config.db
+      ? `${config.db.host}:${config.db.port}/${config.db.name}`
+      : config.databaseUrl.replace(/:\/\/[^@]*@/, '://***@')
+    console.log(`[db] connected to MySQL (${where})`)
   } else if (config.databaseUrl) {
     const pool = new pg.Pool({
       connectionString: config.databaseUrl,
@@ -384,9 +461,16 @@ export async function initDb(): Promise<Db> {
       const duplicateIndex =
         code === 1061 || code === 'ER_DUP_KEYNAME' || code === 'ER_DUP_INDEX'
       if (db.dialect === 'mysql' && duplicateIndex) continue
+      // An index over a column ensureColumns() is about to add to a
+      // pre-existing table (ER_BAD_FIELD_ERROR) — the index is created
+      // right after the column below.
+      const missingColumn =
+        code === 1054 || code === 'ER_BAD_FIELD_ERROR' || code === '42703'
+      if (missingColumn && /^CREATE INDEX/i.test(statement)) continue
       throw err
     }
   }
+  await ensureColumns(db)
   console.log(`[db] schema ensured (${statements.length} statements, ${db.dialect})`)
   return db
 }

@@ -6,10 +6,11 @@ Abqi is a tutoring marketplace for Ethiopia, currently in **pilot**. Learners bo
 
 > **What is real vs preview (read before deploying or demoing):**
 >
-> - **Real (Supabase):** auth, teacher directory, booking requests, children, reviews, live rooms, QR check-in. Teacher profiles show their verification status — only profiles with a **Verified** badge have completed Abqi checks; **Verification pending** means checks are not complete.
+> - **Real (Abqi API):** auth — sign-up, email verification code, sign-in, password reset and sign-out run against the Express + MySQL API in `server/` (httpOnly session cookie, codes emailed via Resend). There is no Supabase Auth anymore and no demo/mock login.
+> - **Real but legacy (Supabase data):** teacher directory, booking requests, children, reviews, live rooms, QR check-in still read/write Supabase tables until they are moved to `/api/*` endpoints — see [Legacy Supabase data features (TODO)](#legacy-supabase-data-features-todo). Teacher profiles show their verification status — only profiles with a **Verified** badge have completed Abqi checks; **Verification pending** means checks are not complete.
 > - **Preview / not built yet:** in-app safety reporting (use help@abqi.et), receipt file upload (transaction reference only), teacher verification workflow, and several dashboard/admin surfaces that still use sample data. Landing-page teacher cards and stories are labelled samples/illustrative.
 > - **Payments:** account details come from environment variables (see `.env.example`), never from source code. If they are unset, the UI says payments are not configured.
-> - **Express API (`server/`):** do not deploy it publicly until it has been hardened and reviewed end to end. Production mode (`NODE_ENV=production`) now fails closed without a strong `JWT_SECRET` and forces auth on, but ownership checks and other hardening are still in progress. The production SPA talks to Supabase directly.
+> - **Express API (`server/`):** this is now the production backend for auth (see [Deployment (Plesk)](#deployment-plesk)). Production mode (`NODE_ENV=production`) fails closed without a strong `JWT_SECRET`. Serve it over HTTPS on the same origin as the SPA so the session cookie stays first-party.
 
 ---
 
@@ -23,6 +24,8 @@ Abqi is a tutoring marketplace for Ethiopia, currently in **pilot**. Learners bo
 - [Routes](#routes)
 - [Roles & Permissions](#roles--permissions)
 - [Run Locally](#run-locally)
+- [Deployment (Plesk)](#deployment-plesk)
+- [Legacy Supabase data features (TODO)](#legacy-supabase-data-features-todo)
 - [Product Roadmap](#product-roadmap)
 - [License](#license)
 
@@ -45,7 +48,7 @@ Abqi is a tutoring marketplace for Ethiopia, currently in **pilot**. Learners bo
 - **Supporting pages**: Earnings, schedule, requests, materials, chats, tasks, help center, apps
 - **Light/dark themes**, RTL support, responsive layout, accessible shadcn/ui components
 - **Global search** command palette
-- **Mock database layer** (`src/lib/db.ts`) powering all preview data until Supabase is added
+- **Mock database layer** (`src/lib/db.ts`) powering preview data for features not yet on the API
 
 ---
 
@@ -65,6 +68,7 @@ Abqi is a tutoring marketplace for Ethiopia, currently in **pilot**. Learners bo
 | **Type safety**   | TypeScript (strict)                   |
 | **Lint/Format**   | ESLint + Prettier                     |
 | **Tests**         | Vitest                                |
+| **Backend / auth** | Express API (`server/`) + MySQL 8; httpOnly session cookie, Resend email codes |
 
 ## Design System
 
@@ -111,7 +115,8 @@ src/
 ├── routeTree.gen.ts              # TanStack Router generated route tree
 ├── lib/
 │   ├── db.ts                     # Shared mock database layer + query helpers
-│   ├── demo-accounts.ts          # Demo sign-in accounts (5 roles)
+│   ├── api-auth.ts               # Auth client for the Abqi API (/api/auth/*)
+│   ├── auth-sync.ts              # Mirrors the API session into the auth store
 │   ├── permissions.ts            # Role permission matrix (spec §2)
 │   ├── cookies.ts                # Cookie helpers
 │   ├── current-user.ts           # Current role helpers
@@ -222,7 +227,7 @@ the sidebar shows the room that fits the signed-in role.
 
 ## Database Structures
 
-Until Supabase is added (planned phase 2), all preview data lives in a single source of truth:
+Preview data for features not yet on the API lives in a single source of truth:
 
 **`src/lib/db.ts`** — shared mock database layer with stable IDs so records cross-reference across features (a booking links a child to a teacher; a lesson links to a booking).
 
@@ -353,6 +358,14 @@ cd abqi
 # Install (pnpm 10+)
 pnpm install
 
+# Frontend env (see .env.example) — VITE_API_BASE_URL can stay empty locally
+cp .env.example .env.local
+
+# API server (separate terminal): MySQL + Resend + JWT env, see
+# "Deployment (Plesk)" for the variable list; Vite proxies /api to it.
+pnpm --dir server migrate   # create/migrate tables (idempotent, no seed)
+pnpm server
+
 # Dev server
 pnpm run dev
 
@@ -369,13 +382,122 @@ pnpm run test
 pnpm run lint
 ```
 
-**Demo sign-in** (mock auth, no backend):
+**Sign-in is real** — there are no demo accounts. Create an account on
+`/sign-up`; the API emails a 6-digit verification code (Resend), and after
+verifying on `/otp` you can sign in. Auth endpoints:
+`POST /api/auth/signup|verify|resend|login|logout|forgot|reset` and
+`GET /api/auth/me` (see `src/lib/api-auth.ts`).
 
-- `learner@abqi.com` / `learner123`
-- `teacher@abqi.com` / `teacher123`
-- `parent@abqi.com` / `parent123`
-- `admin@abqi.com` / `admin123`
-- `owner@abqi.com` / `owner123`
+---
+
+## Deployment (Plesk)
+
+Production runs on Plesk with **no Supabase**: the built SPA and the Express
+API share one origin (e.g. `https://abqi.org.et`), the API talks to MySQL 8,
+and verification/reset codes are emailed through Resend. Same-origin matters
+— the session is an httpOnly cookie, and keeping it first-party avoids CORS /
+`SameSite` workarounds. HTTPS is required.
+
+### 1. Create the database
+
+In **Plesk → Databases**, create a MySQL 8 database and a user with access to
+it. Note the database name, user, password and host (`localhost` on most
+Plesk installs).
+
+### 2. Configure the Node.js app (API)
+
+In **Plesk → Node.js** for the domain, set the application root to `server/`
+and the startup file to `bootstrap.cjs`, then set these environment
+variables in the Node.js app settings (server-only — never put them in the
+frontend `.env` or commit them):
+
+| Variable         | Value                                                        |
+| ---------------- | ------------------------------------------------------------ |
+| `NODE_ENV`       | `production`                                                 |
+| `DB_HOST`        | MySQL host from step 1 (usually `localhost`)                 |
+| `DB_PORT`        | `3306` unless Plesk says otherwise                           |
+| `DB_NAME`        | Database name from step 1                                    |
+| `DB_USER`        | Database user from step 1                                    |
+| `DB_PASSWORD`    | Database password from step 1                                |
+| `JWT_SECRET`     | Long random secret (32+ characters) signing session cookies  |
+| `RESEND_API_KEY` | Resend API key; the sending domain must be verified in Resend (SPF/DKIM DNS records) or codes will not arrive |
+| `PORT`           | Leave to Plesk if it injects one                             |
+
+### 3. Import / migrate the schema
+
+Run the setup once before first start (creates the tables in MySQL):
+
+```bash
+pnpm --dir server migrate   # create/migrate tables (idempotent, no seed)
+```
+
+If you have no shell access on the Plesk host, import
+`server/src/schema.mysql.sql` instead via **Plesk → Databases → phpMyAdmin →
+Import**. Re-run the setup/import after pulling schema changes.
+
+### 4. Build and publish the frontend
+
+`VITE_*` variables are baked in at build time (see `.env.example`):
+
+```bash
+# Same origin as the API -> leave empty. Only set VITE_API_BASE_URL if the
+# API is on a different origin, e.g. https://api.abqi.org.et (no /api suffix).
+VITE_API_BASE_URL=
+# Optional, legacy data features only (see TODO section below):
+# VITE_SUPABASE_URL= / VITE_SUPABASE_ANON_KEY=
+# Manual payment account details shown after a booking is accepted:
+# VITE_PAYMENT_TELEBIRR_ACCOUNT= / VITE_PAYMENT_TELEBIRR_NAME=
+# VITE_PAYMENT_CBE_ACCOUNT= / VITE_PAYMENT_CBE_NAME=
+pnpm install
+pnpm build
+```
+
+Publish `dist/` as the domain document root, route `/api/*` to the Node.js
+app, and add an SPA fallback for every other path (Apache example in the
+document root `.htaccess`):
+
+```apache
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]
+```
+
+### 5. Verify
+
+1. `GET /api/health` answers and reports the MySQL engine.
+2. Sign up on `/sign-up` — a 6-digit code arrives by email; verify on `/otp`.
+3. Sign in, reload the page (session persists via the httpOnly cookie), and
+   confirm `GET /api/auth/me` returns your user.
+4. Sign out and confirm `/api/auth/me` no longer returns a user.
+5. Forgot password sends a reset code and the new password signs in.
+
+---
+
+## Legacy Supabase data features (TODO)
+
+Auth is fully on the Abqi API. The features below still read/write Supabase
+through `src/lib/supabase.ts` and must move to `/api/*` endpoints; until
+then they need `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` at build time
+(without them they show no data — sign-in/sign-up are unaffected):
+
+- Teacher directory & public teacher profile (`src/lib/teachers.ts`,
+  `src/features/teachers/`, `src/features/public-profile/`,
+  `src/stores/teachers-store.ts`)
+- Bookings (`src/lib/bookings.ts`), children (`src/lib/children.ts`),
+  reviews (`src/lib/reviews.ts`)
+- Live rooms / WebRTC signalling (`src/lib/live-rooms.ts`, `src/features/live/`)
+- Attendance QR check-in (`src/features/attendance/`, helpers in
+  `src/lib/supabase.ts`)
+- Own profile & settings persistence (`src/lib/me.ts`,
+  `src/hooks/use-own-profile.ts`, `src/features/settings/profile/`)
+- The `supabase.auth.getUser()` calls inside those data helpers (they relied
+  on a Supabase session; new sign-ins no longer create one, so these must be
+  replaced by the API session when each feature moves)
+
+When the last item is migrated, delete `src/lib/supabase.ts`, drop
+`@supabase/supabase-js`, and remove the `VITE_SUPABASE_*` variables.
 
 ---
 
@@ -384,7 +506,7 @@ pnpm run lint
 Per `requirements.md` (planned sequence):
 
 1. Complete Abqi branding, remove demo pages
-2. Supabase authentication + role-specific areas
+2. API authentication (Express + MySQL, done) + role-specific areas; migrate legacy Supabase data features to the API
 3. Profiles, subjects, teacher applications, exams, admin approval
 4. Teacher search, availability, double-booking protection
 5. Payment receipt upload + verification

@@ -7,8 +7,8 @@ import { ArrowRight, Loader2, Lock, Mail, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
 import { useAuthStore } from '@/stores/auth-store'
+import { apiLogin, toAuthUser } from '@/lib/api-auth'
 import { useI18n } from '@/lib/i18n'
-import { fetchOwnProfile, supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -37,32 +37,14 @@ interface UserAuthFormProps extends React.HTMLAttributes<HTMLFormElement> {
   redirectTo?: string
 }
 
-/** Real Supabase sign-in — the only path. No demo/mock accounts exist. */
+/**
+ * Real sign-in against the Abqi API — the only path. No demo/mock accounts
+ * exist. The server sets an httpOnly session cookie; the response carries
+ * the user for the local display snapshot.
+ */
 async function attemptSignIn(email: string, password: string) {
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  })
-  if (error || !data.user) {
-    throw new Error(error?.message || 'Could not sign in.')
-  }
-
-  const profile = await fetchOwnProfile()
-  const name = profile?.name || data.user.email?.split('@')[0] || 'there'
-  const role = profile?.role || 'learner'
-
-  return {
-    user: {
-      accountNo: data.user.id.slice(0, 8).toUpperCase(),
-      email: data.user.email ?? email,
-      name,
-      role: [role],
-      exp: Date.now() + 24 * 60 * 60 * 1000,
-      onboardingCompleted: profile?.onboarding_completed ?? true,
-    },
-    token: data.session?.access_token ?? '',
-    message: `Welcome back, ${name}!`,
-  }
+  const user = await apiLogin(email, password)
+  return { user, message: `Welcome back, ${user.name}!` }
 }
 
 export function UserAuthForm({
@@ -91,8 +73,18 @@ export function UserAuthForm({
       success: (result) => {
         setIsLoading(false)
 
-        auth.setUser(result.user)
-        auth.setAccessToken(result.token)
+        auth.setUser(
+          toAuthUser(
+            result.user,
+            // Keep a pending /welcome for the same account; existing users
+            // signing in elsewhere are not forced through onboarding again.
+            auth.user && auth.user.email === result.user.email
+              ? (auth.user.onboardingCompleted ?? true)
+              : true
+          )
+        )
+        // No JS-readable token anymore — clear any legacy token cookie.
+        auth.resetAccessToken()
 
         const targetPath = redirectTo || '/dashboard'
         navigate({ to: targetPath, replace: true })

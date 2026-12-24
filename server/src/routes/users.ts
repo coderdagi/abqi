@@ -84,15 +84,14 @@ router.patch('/:id', async (req, res) => {
 
   const role = ['owner', 'admin', 'teacher', 'learner', 'parent'].includes(b.role)
     ? b.role
-    : 'learner'
+    : user.role
   if ((role === 'owner' || role === 'admin') && req.user?.role !== 'owner') {
     return res
       .status(403)
       .json({ error: 'Only an owner can create admin or owner accounts' })
   }
-  // Invited accounts cannot sign in until a real invite/set-password flow
-  // exists; never create an active account with a shared known password.
-  const status = 'invited'
+  const status = ['active', 'inactive', 'invited', 'suspended'].includes(b.status)
+    ? b.status
     : user.status
   const name =
     typeof b.firstName === 'string' || typeof b.lastName === 'string'

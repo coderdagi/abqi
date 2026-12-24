@@ -12,34 +12,17 @@ const FORM_MESSAGES = {
 } as const
 
 const navigate = vi.fn()
-const setUserMock = vi.fn()
-const setAccessTokenMock = vi.fn()
 
-const signUpMock = vi.hoisted(() => vi.fn())
-const fetchOwnProfileMock = vi.hoisted(() => vi.fn())
+const signupMock = vi.hoisted(() => vi.fn())
 
-vi.mock('@/lib/supabase', () => ({
-  supabase: {
-    auth: {
-      signUp: signUpMock,
-    },
-  },
-  fetchOwnProfile: fetchOwnProfileMock,
+vi.mock('@/lib/api-auth', () => ({
+  apiSignup: signupMock,
 }))
 
 vi.mock('@tanstack/react-router', async (orig) => {
   const actual = await orig<typeof import('@tanstack/react-router')>()
   return { ...actual, useNavigate: () => navigate }
 })
-
-vi.mock('@/stores/auth-store', () => ({
-  useAuthStore: () => ({
-    auth: {
-      setUser: setUserMock,
-      setAccessToken: setAccessTokenMock,
-    },
-  }),
-}))
 
 describe('SignUpForm', () => {
   let screen: RenderResult
@@ -51,20 +34,7 @@ describe('SignUpForm', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
-    signUpMock.mockResolvedValue({
-      data: {
-        user: {
-          id: '12345678-aaaa-bbbb-cccc-ddddddddddd',
-          email: 'new@abqi.com',
-        },
-        session: { access_token: 'real-access-token' },
-      },
-      error: null,
-    })
-    fetchOwnProfileMock.mockResolvedValue({
-      name: 'Hana Mekonnen',
-      role: 'learner',
-    })
+    signupMock.mockResolvedValue(undefined)
 
     screen = await render(<SignUpForm />)
     nameInput = screen.getByLabelText(/^Full name$/i)
@@ -98,7 +68,7 @@ describe('SignUpForm', () => {
       .element(screen.getByText(FORM_MESSAGES.confirmPasswordEmpty))
       .toBeInTheDocument()
 
-    expect(signUpMock).not.toHaveBeenCalled()
+    expect(signupMock).not.toHaveBeenCalled()
   })
 
   it('shows a mismatch error when passwords do not match', async () => {
@@ -112,10 +82,10 @@ describe('SignUpForm', () => {
       .element(screen.getByText(FORM_MESSAGES.passwordMismatch))
       .toBeInTheDocument()
 
-    expect(signUpMock).not.toHaveBeenCalled()
+    expect(signupMock).not.toHaveBeenCalled()
   })
 
-  it('disables submit while submitting and re-enables once Supabase responds', async () => {
+  it('disables submit while submitting and re-enables once the API responds', async () => {
     await userEvent.fill(nameInput, 'Hana Mekonnen')
     await userEvent.fill(emailInput, 'new@abqi.com')
     await userEvent.fill(passwordInput, '1234567')
@@ -125,10 +95,10 @@ describe('SignUpForm', () => {
     await expect.element(submitButton).toBeDisabled()
 
     await expect.element(submitButton).toBeEnabled()
-    expect(signUpMock).toHaveBeenCalledOnce()
+    expect(signupMock).toHaveBeenCalledOnce()
   })
 
-  it('signs the new account in and opens the dashboard', async () => {
+  it('creates the account via the API and sends the visitor to enter their email code', async () => {
     await userEvent.fill(nameInput, 'Hana Mekonnen')
     await userEvent.fill(emailInput, 'new@abqi.com')
     await userEvent.fill(passwordInput, '1234567')
@@ -136,49 +106,12 @@ describe('SignUpForm', () => {
 
     await userEvent.click(submitButton)
 
-    expect(signUpMock).toHaveBeenCalledWith({
+    expect(signupMock).toHaveBeenCalledWith({
+      name: 'Hana Mekonnen',
       email: 'new@abqi.com',
       password: '1234567',
-      options: { data: { name: 'Hana Mekonnen', role: 'learner' } },
+      role: 'learner',
     })
-
-    await vi.waitFor(() => expect(setUserMock).toHaveBeenCalledOnce())
-    expect(setUserMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        email: 'new@abqi.com',
-        name: 'Hana Mekonnen',
-        role: ['learner'],
-        exp: expect.any(Number),
-      })
-    )
-    expect(setAccessTokenMock).toHaveBeenCalledWith('real-access-token')
-    await vi.waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith({
-        to: '/dashboard',
-        replace: true,
-      })
-    )
-  })
-
-  it('sends the visitor to enter their email code when confirmation is required', async () => {
-    signUpMock.mockResolvedValue({
-      data: {
-        user: {
-          id: '12345678-aaaa-bbbb-cccc-ddddddddddd',
-          email: 'new@abqi.com',
-        },
-        session: null,
-      },
-      error: null,
-    })
-
-    await userEvent.fill(nameInput, 'Hana Mekonnen')
-    await userEvent.fill(emailInput, 'new@abqi.com')
-    await userEvent.fill(passwordInput, '1234567')
-    await userEvent.fill(confirmPasswordInput, '1234567')
-
-    await userEvent.click(submitButton)
-
     await vi.waitFor(() =>
       expect(navigate).toHaveBeenCalledWith({
         to: '/otp',
@@ -186,6 +119,19 @@ describe('SignUpForm', () => {
         replace: true,
       })
     )
-    expect(setUserMock).not.toHaveBeenCalled()
+  })
+
+  it('does not navigate when the API rejects the sign-up', async () => {
+    signupMock.mockRejectedValue(new Error('Email already registered.'))
+
+    await userEvent.fill(nameInput, 'Hana Mekonnen')
+    await userEvent.fill(emailInput, 'new@abqi.com')
+    await userEvent.fill(passwordInput, '1234567')
+    await userEvent.fill(confirmPasswordInput, '1234567')
+
+    await userEvent.click(submitButton)
+
+    await expect.element(submitButton).toBeEnabled()
+    expect(navigate).not.toHaveBeenCalled()
   })
 })

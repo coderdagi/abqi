@@ -1,6 +1,6 @@
 # Abqi API server
 
-REST backend for the Abqi SPA — Express 5 + PostgreSQL 17 or MySQL 8.
+REST backend for the Abqi SPA — Express 5 + MySQL 8 (Plesk / Ethio Telecom), with Resend for auth email. PostgreSQL/PGlite remain as local-development fallbacks.
 
 > **Deployment warning:** do not expose this server publicly until it has
 > been hardened and reviewed end to end (ownership/IDOR checks, rate
@@ -93,37 +93,62 @@ query), and option 2 was run end-to-end locally (`pnpm server:setup` +
 
 ## Using MySQL 8 (Plesk / Ethio Telecom)
 
-The engine is picked from `DATABASE_URL` — anything starting with `mysql://`
-uses MySQL, `postgres://` uses PostgreSQL, empty uses embedded PGlite. The
-dialect differences (`$n` → `?`, `RETURNING` → write + `SELECT`,
-`ON CONFLICT` → `INSERT IGNORE` / `ON DUPLICATE KEY UPDATE`, booleans → `1/0`)
-are translated in `server/src/db.ts`, so routes stay engine-agnostic.
-
-1. Create the database in **Plesk → Databases** (MySQL 8) and note
-   *database name*, *user*, *password*, *host* (`localhost` or `127.0.0.1`).
-2. Copy `server/.env.example` → `server/.env` and fill in:
+This is the production setup. Configuration comes only from the environment
+(`server/.env`, see `server/.env.example`) — never hardcode credentials.
+Production (`NODE_ENV=production`) fails closed: the server refuses to start
+without `DB_HOST`/`DB_USER`/`DB_PASSWORD`/`DB_NAME`, a strong `JWT_SECRET`
+(32+ characters) and `RESEND_API_KEY`, forces `REQUIRE_AUTH` on, marks
+session cookies Secure, and never seeds demo data.
 
 ```env
-DATABASE_URL=mysql://abqi_user:PASSWORD@127.0.0.1:3306/abqi
-JWT_SECRET=some-long-random-string
-REQUIRE_AUTH=true
+NODE_ENV=production
+DB_HOST=lin3.ethiotelecom.et
+DB_PORT=3306
+DB_USER=abqi_db
+DB_PASSWORD=<password from Plesk>
+DB_NAME=abqi_db
+JWT_SECRET=<32+ random characters>
+RESEND_API_KEY=<key from resend.com>
+EMAIL_FROM=Abqi <admin@send.abqi.org.et>
+CORS_ORIGIN=https://abqi.org.et,https://www.abqi.org.et
+TRUST_PROXY=true
 ```
 
-3. Start — `schema.mysql.sql` (25 statements) is applied automatically on
-   first boot, then the demo seed runs once:
+Apply or upgrade the schema (idempotent — safe to re-run; creates missing
+tables and adds missing columns/indexes to existing ones, never drops data):
 
 ```bash
-pnpm server:setup     # optional: schema + seed only
-pnpm server
+pnpm --dir server migrate
+pnpm --dir server start     # or Plesk startup file: server/bootstrap.cjs
 ```
 
-`GET /api/health` must report `"db":"mysql"`. Tables created: users,
-teachers, children, bookings, lessons, payments, progress, notifications,
-lesson_requests, rides, payouts, materials, documents, live_sessions,
-user_prefs, audit_log.
+`GET /api/health` must report `"db":"mysql"`. Tables include users (with
+email-verification and password-reset code fields), profiles, teachers,
+children, bookings, reviews, safety_reports, payment_receipts,
+notifications, lessons, payments, lesson_requests and the support/needs
+tables. The schema also applies automatically on boot; `migrate` exists so
+it can be run (and verified) before starting the API. A legacy
+`DATABASE_URL=mysql://…` is still accepted, but `DB_*` takes precedence.
 
-Uploaded files are stored under `server/uploads/` (git-ignored). Make sure that
-directory is writable by the Node app user on Plesk.
+Uploaded files are stored under `server/uploads/` (git-ignored). Make sure
+that directory is writable by the Node app user on Plesk.
+
+## Accounts and email codes
+
+Signup is self-service for `learner`, `parent` and `teacher` roles only —
+admin/owner can never be claimed through the API. Passwords are bcrypt
+hashed. Signup emails a 6-digit verification code through Resend (sender
+`admin@send.abqi.org.et`; the `send.abqi.org.et` domain must be verified in
+Resend). Codes are stored only as HMAC hashes, expire after 60 minutes,
+allow 5 wrong attempts, and can be resent after a 60-second cooldown.
+Login requires a verified email and sets the `abqi_session` JWT cookie
+(httpOnly, SameSite=Lax, Secure in production, 7 days). Password reset uses
+the same code mechanism. Auth endpoints are rate-limited per IP + email
+(in-memory; single-process assumption). When Resend is not configured or
+rejects the send, the API returns 503/502 instead of claiming a code was
+sent. Teacher accounts get an unverified directory row in `teachers` once
+their email is verified; admin verification is separate
+(`PATCH /api/admin/teachers/:id`).
 
 ## Documents, live classes & settings
 
@@ -157,9 +182,14 @@ directory is writable by the Node app user on Plesk.
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/health` | engine + timestamp |
-| POST | `/api/auth/login` | bcrypt check, sets `abqi_session` cookie (JWT, 7d) |
-| GET | `/api/auth/me` | current session or `null` |
+| POST | `/api/auth/signup` | `{name,email,password,role: learner\|parent\|teacher,phone?}` → emails 6-digit code via Resend |
+| POST | `/api/auth/verify-email` | `{email,code}` → verifies, sets session cookie |
+| POST | `/api/auth/resend-code` | `{email}` → fresh verification code (60s cooldown) |
+| POST | `/api/auth/login` | bcrypt check, verified email required, sets `abqi_session` cookie (JWT, 7d) |
+| GET | `/api/auth/me` | current session user from DB or `null` |
 | POST | `/api/auth/logout` | clears cookie |
+| POST | `/api/auth/forgot-password` | `{email}` → emails reset code (generic reply) |
+| POST | `/api/auth/reset-password` | `{email,code,newPassword}` → sets password + session |
 | GET/PATCH | `/api/me` | current user profile + saved preferences |
 | GET/PUT/PATCH | `/api/me/prefs` | per-user settings (notifications, appearance, display…) |
 | GET | `/api/documents?q=&category=&kind=&sort=` | search engine + facets + sort |
@@ -169,7 +199,9 @@ directory is writable by the Node app user on Plesk.
 | GET/POST/PATCH/DELETE | `/api/live` `/api/live/:id` | embedded live classes (schedule, go live, end) |
 | GET | `/api/teachers?q=&subject=&area=&format=&sort=` | SQL-side search |
 | GET | `/api/teachers/:id` | single teacher |
-| GET | `/api/bookings` `/api/lessons` `/api/payments` `/api/children` `/api/progress` | learner/parent reads |
+| GET | `/api/bookings` | bookings visible to the session user (own / addressed to teacher / all for admin) |
+| POST | `/api/bookings` | learner/parent creates booking `{teacherId,subject,date,time?,format,childId?,note?}`; price from teacher row |
+| GET | `/api/lessons` `/api/payments` `/api/children` `/api/progress` | learner/parent reads |
 | GET/POST | `/api/requests` | lesson requests (learner asks teacher) |
 | PATCH | `/api/requests/:id` | `{status: pending\|accepted\|declined}` |
 | GET | `/api/notifications?email=` + `/:id/read` + `/read-all` | bell + page |
@@ -198,5 +230,7 @@ writes above). Default `false` so the preview UI works without signing in.
 | Command | What it does |
 | --- | --- |
 | `pnpm server` / `pnpm server:dev` | start / watch-start the API |
-| `pnpm server:setup` | schema + seed only (for a fresh AletCloud DB) |
+| `pnpm server:setup` | schema + seed only (development databases) |
+| `pnpm --dir server migrate` | idempotent MySQL schema apply/upgrade, no seed |
+| `pnpm --dir server test` | unit tests (auth codes, role guard, rate limiter) — no DB needed |
 | `pnpm server:typecheck` | `tsc --noEmit` for `server/` |

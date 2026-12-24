@@ -1,10 +1,18 @@
 /**
- * Real Supabase client — the only source of truth for accounts and auth.
+ * LEGACY — data features only. Auth no longer uses Supabase: sign-up,
+ * sign-in, verification, password reset and sign-out go through the Abqi
+ * API (`src/lib/api-auth.ts`, Express + MySQL).
  *
- * There is no demo/mock login path anymore: every account is a real sign-up
- * against this project (see supabase/profiles, created by a database trigger
- * the moment someone signs up). The anon key below is safe to ship to the
- * browser — it only grants what the Row Level Security policies allow.
+ * TODO(legacy-supabase): the features still reading/writing through this
+ * client — teacher directory, bookings, children, reviews, live rooms,
+ * attendance check-in, public teacher profile, own-profile/settings
+ * (`src/lib/me.ts`, `src/hooks/use-own-profile.ts`) and the `supabase.auth
+ * .getUser()` calls inside those data helpers — must move to `/api/*`
+ * endpoints. Until then they need the legacy `VITE_SUPABASE_*` variables
+ * (see `.env.example`); without them this client is created against a
+ * placeholder host so importing it cannot crash the app, and those legacy
+ * features simply fail to load data. Nothing on the auth path imports
+ * this module anymore.
  */
 import { createClient } from '@supabase/supabase-js'
 
@@ -13,18 +21,25 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 if (!url || !anonKey) {
   // eslint-disable-next-line no-console
-  console.error(
-    '[supabase] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are missing — sign-in and sign-up will fail.'
+  console.warn(
+    '[supabase] legacy VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not set — legacy data features (directory, bookings, …) will not load. Auth is unaffected.'
   )
 }
 
-export const supabase = createClient(url ?? '', anonKey ?? '', {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-  },
-})
+export const supabase = createClient(
+  url || 'https://legacy-supabase-not-configured.invalid',
+  anonKey || 'legacy-not-configured',
+  {
+    // Kept as-is for the transition: a browser that still holds a legacy
+    // session keeps legacy data features working until it expires. New
+    // sign-ins never create one.
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  }
+)
 
 export type AppRole = 'learner' | 'parent' | 'teacher' | 'admin' | 'owner'
 

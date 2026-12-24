@@ -11,25 +11,21 @@ const FORM_MESSAGES = {
 
 const navigate = vi.fn()
 const setUserMock = vi.fn()
-const setAccessTokenMock = vi.fn()
+const resetAccessTokenMock = vi.fn()
 
-const signInWithPasswordMock = vi.hoisted(() => vi.fn())
-const fetchOwnProfileMock = vi.hoisted(() => vi.fn())
+const loginMock = vi.hoisted(() => vi.fn())
 
-vi.mock('@/lib/supabase', () => ({
-  supabase: {
-    auth: {
-      signInWithPassword: signInWithPasswordMock,
-    },
-  },
-  fetchOwnProfile: fetchOwnProfileMock,
-}))
+vi.mock('@/lib/api-auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api-auth')>()
+  return { ...actual, apiLogin: loginMock }
+})
 
 vi.mock('@/stores/auth-store', () => ({
   useAuthStore: () => ({
     auth: {
+      user: null,
       setUser: setUserMock,
-      setAccessToken: setAccessTokenMock,
+      resetAccessToken: resetAccessTokenMock,
     },
   }),
 }))
@@ -59,15 +55,10 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 describe('UserAuthForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    signInWithPasswordMock.mockResolvedValue({
-      data: {
-        user: { id: '12345678-aaaa-bbbb-cccc-ddddddddddd', email: 'a@b.com' },
-        session: { access_token: 'real-access-token' },
-      },
-      error: null,
-    })
-    fetchOwnProfileMock.mockResolvedValue({
+    loginMock.mockResolvedValue({
+      id: '12345678-aaaa-bbbb-cccc-ddddddddddd',
       name: 'Alex',
+      email: 'a@b.com',
       role: 'learner',
     })
   })
@@ -104,19 +95,16 @@ describe('UserAuthForm', () => {
         .element(screen.getByText(FORM_MESSAGES.passwordEmpty))
         .toBeInTheDocument()
 
-      expect(signInWithPasswordMock).not.toHaveBeenCalled()
+      expect(loginMock).not.toHaveBeenCalled()
     })
 
-    it('authenticates against Supabase and navigates to default route on success', async () => {
+    it('authenticates against the API and navigates to default route on success', async () => {
       await userEvent.fill(emailInput, 'a@b.com')
       await userEvent.fill(passwordInput, '1234567')
 
       await userEvent.click(signInButton)
 
-      expect(signInWithPasswordMock).toHaveBeenCalledWith({
-        email: 'a@b.com',
-        password: '1234567',
-      })
+      expect(loginMock).toHaveBeenCalledWith('a@b.com', '1234567')
 
       await vi.waitFor(() => expect(setUserMock).toHaveBeenCalledOnce())
       expect(setUserMock).toHaveBeenCalledWith(
@@ -128,8 +116,7 @@ describe('UserAuthForm', () => {
           exp: expect.any(Number),
         })
       )
-      expect(setAccessTokenMock).toHaveBeenCalledOnce()
-      expect(setAccessTokenMock).toHaveBeenCalledWith('real-access-token')
+      expect(resetAccessTokenMock).toHaveBeenCalledOnce()
 
       await vi.waitFor(() =>
         expect(navigate).toHaveBeenCalledWith({
@@ -139,11 +126,8 @@ describe('UserAuthForm', () => {
       )
     })
 
-    it('does not sign the user in or navigate when Supabase rejects the credentials', async () => {
-      signInWithPasswordMock.mockResolvedValue({
-        data: { user: null, session: null },
-        error: { message: 'Invalid login credentials' },
-      })
+    it('does not sign the user in or navigate when the API rejects the credentials', async () => {
+      loginMock.mockRejectedValue(new Error('Invalid login credentials'))
 
       await userEvent.fill(emailInput, 'a@b.com')
       await userEvent.fill(passwordInput, '1234567')
@@ -153,7 +137,7 @@ describe('UserAuthForm', () => {
       await expect.element(signInButton).toBeEnabled()
 
       expect(setUserMock).not.toHaveBeenCalled()
-      expect(setAccessTokenMock).not.toHaveBeenCalled()
+      expect(resetAccessTokenMock).not.toHaveBeenCalled()
       expect(navigate).not.toHaveBeenCalled()
     })
   })
@@ -169,7 +153,7 @@ describe('UserAuthForm', () => {
     await userEvent.click(getByRole('button', { name: /Sign in/i }))
 
     await vi.waitFor(() => expect(setUserMock).toHaveBeenCalledOnce())
-    expect(setAccessTokenMock).toHaveBeenCalledOnce()
+    expect(resetAccessTokenMock).toHaveBeenCalledOnce()
 
     await vi.waitFor(() =>
       expect(navigate).toHaveBeenCalledWith({

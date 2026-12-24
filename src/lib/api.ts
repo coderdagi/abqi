@@ -4,9 +4,13 @@
  * Every call is best-effort: pages keep their seed data from `@/lib/db`
  * (React Query `initialData`) when the API is unreachable, so the UI works
  * with or without the backend running.
+ *
+ * Auth calls live in `@/lib/api-auth` (they must surface errors honestly,
+ * never fall back to seed data). Both honour `VITE_API_BASE_URL`.
  */
+import { API_BASE_URL } from './api-auth'
 
-const BASE = '/api'
+const BASE = `${API_BASE_URL}/api`
 
 export class ApiError extends Error {
   status: number

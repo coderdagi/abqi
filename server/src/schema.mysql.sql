@@ -9,7 +9,10 @@
 --   text (ids/names) -> VARCHAR (indexed lookups)
 --
 -- No IF NOT EXISTS for indexes (MySQL syntax) — db.ts swallows duplicate
--- index error 1061 while ensuring the schema.
+-- index error 1061 while ensuring the schema. Columns added after the
+-- first release are also added to pre-existing tables by db.ts
+-- (ensureColumns), so re-running this file plus booting the server, or
+-- running the migrate script, upgrades an existing database in place.
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS users (
@@ -22,6 +25,15 @@ CREATE TABLE IF NOT EXISTS users (
   status        VARCHAR(16) NOT NULL DEFAULT 'active'
                 CHECK (status IN ('active', 'inactive', 'invited', 'suspended')),
   phone         VARCHAR(64),
+  email_verified_at             DATETIME,
+  verification_code_hash        VARCHAR(255),
+  verification_code_expires_at  DATETIME,
+  verification_attempts         INT NOT NULL DEFAULT 0,
+  verification_last_sent_at     DATETIME,
+  password_reset_code_hash      VARCHAR(255),
+  password_reset_expires_at     DATETIME,
+  password_reset_attempts       INT NOT NULL DEFAULT 0,
+  password_reset_last_sent_at   DATETIME,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -42,6 +54,8 @@ CREATE TABLE IF NOT EXISTS teachers (
   bio            TEXT,
   free_times     JSON,
   recent_reviews JSON,
+  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_teachers_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL,
   UNIQUE KEY uq_teachers_user (user_id)
 );
@@ -54,11 +68,14 @@ CREATE TABLE IF NOT EXISTS children (
   birth_year INT,
   subjects   JSON,
   consent    VARCHAR(255),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_children_parent FOREIGN KEY (parent_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS bookings (
   id            VARCHAR(64) PRIMARY KEY,
+  learner_id    VARCHAR(64),
   child_id      VARCHAR(64),
   teacher_id    VARCHAR(64),
   subject       VARCHAR(255) NOT NULL,
@@ -71,6 +88,9 @@ CREATE TABLE IF NOT EXISTS bookings (
   status        VARCHAR(32) NOT NULL,
   note          TEXT,
   reject_reason TEXT,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_bookings_learner FOREIGN KEY (learner_id) REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT fk_bookings_child FOREIGN KEY (child_id) REFERENCES children (id) ON DELETE SET NULL,
   CONSTRAINT fk_bookings_teacher FOREIGN KEY (teacher_id) REFERENCES teachers (id) ON DELETE SET NULL
 );
@@ -108,6 +128,7 @@ CREATE TABLE IF NOT EXISTS progress (
 
 CREATE TABLE IF NOT EXISTS notifications (
   id         VARCHAR(64) PRIMARY KEY,
+  user_id    VARCHAR(64),
   email      VARCHAR(255) NOT NULL,
   title      VARCHAR(255) NOT NULL,
   body       TEXT NOT NULL,
@@ -339,3 +360,86 @@ CREATE INDEX idx_reviews_teacher ON need_reviews (teacher_name);
 CREATE INDEX idx_thread_messages_thread ON thread_messages (thread_id, created_at);
 CREATE INDEX idx_support_room ON support_posts (room, status);
 CREATE INDEX idx_support_replies ON support_replies (post_id);
+
+-- ---------------------------------------------------------------------------
+-- Profiles, reviews, safety reports and payment receipts.
+-- profiles holds the public-facing profile for any account role. The
+-- teachers table above remains the searchable teacher directory row and is
+-- created for teacher accounts once their email is verified.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS profiles (
+  user_id      VARCHAR(64) PRIMARY KEY,
+  display_name VARCHAR(255),
+  bio          TEXT,
+  area         VARCHAR(255),
+  avatar_url   VARCHAR(512),
+  subjects     JSON,
+  grades       VARCHAR(255),
+  languages    JSON,
+  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_profiles_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id          VARCHAR(64) PRIMARY KEY,
+  booking_id  VARCHAR(64),
+  teacher_id  VARCHAR(64),
+  author_id   VARCHAR(64),
+  rating      INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  body        TEXT,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_reviews_booking FOREIGN KEY (booking_id) REFERENCES bookings (id) ON DELETE SET NULL,
+  CONSTRAINT fk_reviews_teacher FOREIGN KEY (teacher_id) REFERENCES teachers (id) ON DELETE SET NULL,
+  CONSTRAINT fk_reviews_author FOREIGN KEY (author_id) REFERENCES users (id) ON DELETE SET NULL,
+  UNIQUE KEY uq_reviews_booking_author (booking_id, author_id)
+);
+
+CREATE TABLE IF NOT EXISTS safety_reports (
+  id                VARCHAR(64) PRIMARY KEY,
+  reporter_id       VARCHAR(64),
+  reporter_email    VARCHAR(255),
+  category          VARCHAR(64) NOT NULL,
+  description       TEXT NOT NULL,
+  related_user_id   VARCHAR(64),
+  related_booking_id VARCHAR(64),
+  status            VARCHAR(16) NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open', 'reviewing', 'resolved', 'dismissed')),
+  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_safety_reporter FOREIGN KEY (reporter_id) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT fk_safety_related_user FOREIGN KEY (related_user_id) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT fk_safety_booking FOREIGN KEY (related_booking_id) REFERENCES bookings (id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS payment_receipts (
+  id           VARCHAR(64) PRIMARY KEY,
+  booking_id   VARCHAR(64),
+  payer_id     VARCHAR(64),
+  method       VARCHAR(32) NOT NULL DEFAULT 'other'
+               CHECK (method IN ('telebirr', 'cbe', 'other')),
+  amount_etb   INT NOT NULL DEFAULT 0,
+  reference    VARCHAR(255) NOT NULL,
+  receipt_url  VARCHAR(512),
+  status       VARCHAR(16) NOT NULL DEFAULT 'checking'
+               CHECK (status IN ('checking', 'verified', 'rejected')),
+  reviewed_by  VARCHAR(64),
+  reviewed_at  DATETIME,
+  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_receipts_booking FOREIGN KEY (booking_id) REFERENCES bookings (id) ON DELETE SET NULL,
+  CONSTRAINT fk_receipts_payer FOREIGN KEY (payer_id) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT fk_receipts_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_bookings_learner ON bookings (learner_id);
+CREATE INDEX idx_notifications_user ON notifications (user_id);
+CREATE INDEX idx_reviews_teacher_id ON reviews (teacher_id);
+CREATE INDEX idx_reviews_author ON reviews (author_id);
+CREATE INDEX idx_safety_status ON safety_reports (status);
+CREATE INDEX idx_safety_reporter ON safety_reports (reporter_id);
+CREATE INDEX idx_receipts_booking ON payment_receipts (booking_id);
+CREATE INDEX idx_receipts_status ON payment_receipts (status);
+CREATE INDEX idx_receipts_payer ON payment_receipts (payer_id);
