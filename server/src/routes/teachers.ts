@@ -41,23 +41,19 @@ router.get('/', async (req, res) => {
     where.push(clause.replace('?', `$${params.length}`))
   }
 
-  const mysql = getDb().dialect === 'mysql'
 
   if (q) {
     params.push(`%${q.replace(/[\\%_]/g, '\\$&')}%`)
     const p = `$${params.length}`
-    // Subject search: PostgreSQL uses a jsonb array scan, MySQL greps the
-    // JSON text of the column (subjects is a JSON array in both schemas).
-    const subjectSearch = mysql
-      ? `LOWER(CAST(subjects AS CHAR)) LIKE ${p}`
-      : `EXISTS (SELECT 1 FROM jsonb_array_elements_text(subjects) s WHERE s ILIKE ${p})`
+    // Subject search greps the JSON text of the column (subjects is a
+    // JSON array stored as text in SQLite).
+    const subjectSearch = `LOWER(CAST(subjects AS TEXT)) LIKE ${p}`
     where.push(
       `(lower(name) LIKE ${p} OR lower(bio) LIKE ${p} OR lower(grades) LIKE ${p} OR ${subjectSearch})`,
     )
   }
   if (subject) {
-    if (mysql) add('JSON_CONTAINS(subjects, ?)', JSON.stringify([subject]))
-    else add('subjects @> ?::jsonb', JSON.stringify([subject]))
+    add('EXISTS (SELECT 1 FROM json_each(subjects) WHERE value = ?)', subject)
   }
   if (area) add('area = ?', area)
   if (format === 'online') where.push('online = true')

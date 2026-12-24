@@ -36,7 +36,10 @@ if (!fs.existsSync(distIndex)) {
   )
 }
 
-const child = spawn(process.execPath, [tsx, entry], {
+// node:sqlite needs --experimental-sqlite on Node 22 (unflagged from 23.4;
+// the flag is still accepted there). Without it the server cannot open
+// its SQLite database file.
+const child = spawn(process.execPath, ['--experimental-sqlite', tsx, entry], {
   stdio: 'inherit',
   cwd: root,
   env: process.env,

@@ -24,7 +24,7 @@ import usersRoutes from './routes/users'
 import writesRoutes from './routes/writes'
 
 async function main() {
-  // 1. Connect to MySQL (DB_* env) and ensure the schema. Demo seed data
+  // 1. Open the SQLite file database and ensure the schema. Demo seed data
   //    is development-only: production must never invent users, teachers
   //    or bookings.
   const db = await initDb()

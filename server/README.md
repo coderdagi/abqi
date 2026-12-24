@@ -1,134 +1,82 @@
 # Abqi API server
 
-REST backend for the Abqi SPA — Express 5 + MySQL 8 (Plesk / Ethio Telecom), with Resend for auth email. PostgreSQL/PGlite remain as local-development fallbacks.
+REST backend for the Abqi SPA — Express 5 + SQLite file database (Node's
+built-in `node:sqlite`, no native module, no database server), with Resend
+for auth email.
 
 > **Deployment warning:** do not expose this server publicly until it has
 > been hardened and reviewed end to end (ownership/IDOR checks, rate
 > limiting, upload isolation and CORS are still in progress). If you run it
 > anywhere reachable, set `NODE_ENV=production`, a strong random
 > `JWT_SECRET` (32+ characters), and serve it over HTTPS — production mode
-> refuses to start without a strong secret, forces `REQUIRE_AUTH` on, and
-> marks session cookies Secure. `REQUIRE_AUTH=false` is local preview mode
-> only. The production SPA (Vercel) talks to Supabase directly and does not
-> need this server.
+> refuses to start without a strong secret and `RESEND_API_KEY`, forces
+> `REQUIRE_AUTH` on, and marks session cookies Secure. `REQUIRE_AUTH=false`
+> is local preview mode only.
 
 ```
-browser SPA  ──►  Express API (server/)  ──►  PostgreSQL (AletCloud / PGlite) or MySQL 8 (Plesk)
+browser SPA  ──►  Express API (server/)  ──►  SQLite file (abqi-data/abqi.db)
 ```
 
-The frontend never holds database credentials. It calls `/api/*` (Vite proxies
-`/api` → `http://localhost:4000` in dev) and falls back to the seed data in
-`src/lib/db.ts` when the API is offline, so the UI works either way.
+The frontend never holds database credentials — there are none. It calls
+`/api/*` (Vite proxies `/api` → `http://localhost:4000` in dev).
 
 ## Quick start
 
 ```bash
 pnpm install          # root install covers both the SPA and server/ (shared lockfile)
-pnpm server           # boot API on :4000 (embedded PGlite — zero setup)
+pnpm server           # boot API on :4000 (SQLite file created automatically)
 ```
 
-First boot runs `schema.sql` (idempotent) and seeds demo data from
-`src/lib/db.ts` + `src/lib/demo-accounts.ts` (bcrypt-hashed).
+First boot creates the database file and schema (idempotent) and, outside
+production, seeds demo data. `GET /api/health` reports `"db":"sqlite"`.
 
 ```bash
 pnpm dev              # frontend on :5173 (proxies /api → :4000)
 ```
 
-## Using your AletCloud PostgreSQL 17
+## Database: SQLite file
 
-1. Reveal the connection string / password in the AletCloud panel and download
-   the **Managed Database CA** certificate (`.pem`).
-2. Enable **Public internet access** for the instance (the internal host
-   `abqi-rw.db-1098.svc.cluster.local` only resolves inside the cluster), or
-   connect over VPN.
-3. Copy `server/.env.example` → `server/.env` and fill in:
+There is **no database server, host, user or password** to configure. The
+database is one file, opened with Node 22's built-in `node:sqlite` (the
+Plesk startup file `server/bootstrap.cjs` passes `--experimental-sqlite`,
+which Node 22 requires).
 
-```env
-DATABASE_URL=postgres://admin_abqi:PASSWORD@db.aletcloud.com:5432/abqi
-PGSSLROOTCERT=./ca.pem
-JWT_SECRET=some-long-random-string
-```
+- **Location:** env `SQLITE_PATH`, or by default `../abqi-data/abqi.db`
+  relative to the app root — i.e. *next to* the git deploy directory
+  (on Plesk: `<domain>/abqi-data/abqi.db` while the app deploys into
+  `<domain>/api-abqi`), so redeploys cannot overwrite the data. Parent
+  directories are created on boot.
+- **Schema:** applied automatically on every boot from
+  `server/src/schema.sqlite.sql` (idempotent — creates missing
+  tables/indexes/columns, never drops data). `pnpm --dir server migrate`
+  does the same without starting the API.
+- **Backup:** copy the `.db` file (plus `-wal`/`-shm` if present) while
+  the app is stopped, or on a schedule. That file *is* the database.
+- **One instance only:** run a single app process against the file.
+- Legacy `DB_*` / `DATABASE_URL` variables are ignored and can be deleted.
 
-4. Prepare the schema + seed once, then start:
+Tables include users (with email-verification and password-reset code
+fields), profiles, teachers, children, bookings, reviews, safety_reports,
+payment_receipts, notifications, lessons, payments, lesson_requests and
+the support/needs tables.
 
-```bash
-pnpm server:setup     # CREATE TABLE IF NOT EXISTS + seed (safe to re-run)
-pnpm server
-```
+## Deployment (Plesk) — exact steps
 
-`GET /api/health` reports which engine answered: `"db":"postgres"`,
-`"db":"mysql"` or `"db":"pglite"`.
-
-## Teacher directory and Supabase
-
-The React SPA reads the teacher directory straight from Supabase
-(`public.teachers`, via `src/lib/teachers.ts` + the Supabase JS client and
-its anon-key RLS policies) — it no longer has any hardcoded teacher data
-baked into the bundle. `GET /api/teachers` / `GET /api/teachers/:id` in this
-server (`server/src/routes/teachers.ts`) read from a plain `teachers` table
-over a normal Postgres connection, using the exact same column layout
-(`id, name, subjects, grades, rating, reviews, price_etb, area, online,
-in_person, verified, bio, free_times, recent_reviews`, plus `user_id`), so
-you have two ways to run this server against real data:
-
-1. **Shared live data** — point `DATABASE_URL` at the *same* Supabase
-   Postgres instance the frontend uses (Project Settings → Database →
-   Connection string in the Supabase dashboard, e.g.
-   `postgres://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres`
-   for the pooled connection, or `db.<project-ref>.supabase.co:5432` for a
-   direct one), with `PG_SSL=require`. `/api/teachers` then returns exactly
-   what the UI shows, because both read the one real table.
-2. **Standalone sample data** — leave `DATABASE_URL` unset (or point it at
-   AletCloud/MySQL/PGlite as below) and this server seeds its own decoupled
-   copy of the sample teacher rows from `server/src/teachers-seed.ts` on
-   first boot. Handy for developing the Express API without a Supabase
-   connection, but it is a separate dataset from what signed-in users see
-   in the SPA.
-
-This sandbox's outbound network does not reach Supabase's database host, so
-option 1 could not be exercised live here — the schema match above was
-verified directly against the Supabase project instead (`information_schema`
-query), and option 2 was run end-to-end locally (`pnpm server:setup` +
-`GET /api/teachers` returning the 11 seeded rows).
-
-## Using MySQL 8 (Plesk / Ethio Telecom)
-
-This is the production setup. Configuration comes only from the environment
-(`server/.env`, see `server/.env.example`) — never hardcode credentials.
-Production (`NODE_ENV=production`) fails closed: the server refuses to start
-without `DB_HOST`/`DB_USER`/`DB_PASSWORD`/`DB_NAME`, a strong `JWT_SECRET`
-(32+ characters) and `RESEND_API_KEY`, forces `REQUIRE_AUTH` on, marks
-session cookies Secure, and never seeds demo data.
-
-```env
-NODE_ENV=production
-DB_HOST=lin3.ethiotelecom.et
-DB_PORT=3306
-DB_USER=abqi_db
-DB_PASSWORD=<password from Plesk>
-DB_NAME=abqi_db
-JWT_SECRET=<32+ random characters>
-RESEND_API_KEY=<key from resend.com>
-EMAIL_FROM=Abqi <admin@send.abqi.org.et>
-CORS_ORIGIN=https://abqi.org.et,https://www.abqi.org.et
-TRUST_PROXY=true
-```
-
-Apply or upgrade the schema (idempotent — safe to re-run; creates missing
-tables and adds missing columns/indexes to existing ones, never drops data):
-
-```bash
-pnpm --dir server migrate
-pnpm --dir server start     # or Plesk startup file: server/bootstrap.cjs
-```
-
-`GET /api/health` must report `"db":"mysql"`. Tables include users (with
-email-verification and password-reset code fields), profiles, teachers,
-children, bookings, reviews, safety_reports, payment_receipts,
-notifications, lessons, payments, lesson_requests and the support/needs
-tables. The schema also applies automatically on boot; `migrate` exists so
-it can be run (and verified) before starting the API. A legacy
-`DATABASE_URL=mysql://…` is still accepted, but `DB_*` takes precedence.
+1. Merge the pull request into `abqi`.
+2. In Plesk → **api.abqi.org.et → Node.js**: keep application root
+   `/api-abqi`, startup file `server/bootstrap.cjs`, Node 22.
+3. Environment variables: keep `NODE_ENV=production`, `JWT_SECRET`,
+   `RESEND_API_KEY`, `CORS_ORIGIN`, `TRUST_PROXY=true`. **Delete**
+   `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (optional —
+   they are ignored now). Do **not** set `SQLITE_PATH` unless you want
+   the file somewhere else.
+4. Click **Redeploy** (or push to `abqi` if the Git webhook is active),
+   then **Restart** the app. First boot creates
+   `<domain>/abqi-data/abqi.db` and all tables.
+5. Open `https://api.abqi.org.et/api/health` — it must answer
+   `{"ok":true,"db":"sqlite",...}`.
+6. Test sign-up on the site: a 6-digit code arrives by email (Resend),
+   verify, sign out, sign back in.
 
 Uploaded files are stored under `server/uploads/` (git-ignored). Make sure
 that directory is writable by the Node app user on Plesk.
@@ -231,6 +179,6 @@ writes above). Default `false` so the preview UI works without signing in.
 | --- | --- |
 | `pnpm server` / `pnpm server:dev` | start / watch-start the API |
 | `pnpm server:setup` | schema + seed only (development databases) |
-| `pnpm --dir server migrate` | idempotent MySQL schema apply/upgrade, no seed |
-| `pnpm --dir server test` | unit tests (auth codes, role guard, rate limiter) — no DB needed |
+| `pnpm --dir server migrate` | idempotent SQLite schema apply/upgrade, no seed |
+| `pnpm --dir server test` | unit tests (auth codes, role guard, rate limiter, SQLite layer) — no install needed |
 | `pnpm server:typecheck` | `tsc --noEmit` for `server/` |
