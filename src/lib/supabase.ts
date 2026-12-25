@@ -1,18 +1,9 @@
 /**
- * LEGACY — data features only. Auth no longer uses Supabase: sign-up,
- * sign-in, verification, password reset and sign-out go through the Abqi
- * API (`src/lib/api-auth.ts`, Express + MySQL).
- *
- * TODO(legacy-supabase): the features still reading/writing through this
- * client — teacher directory, bookings, children, reviews, live rooms,
- * attendance check-in, public teacher profile, own-profile/settings
- * (`src/lib/me.ts`, `src/hooks/use-own-profile.ts`) and the `supabase.auth
- * .getUser()` calls inside those data helpers — must move to `/api/*`
- * endpoints. Until then they need the legacy `VITE_SUPABASE_*` variables
- * (see `.env.example`); without them this client is created against a
- * placeholder host so importing it cannot crash the app, and those legacy
- * features simply fail to load data. Nothing on the auth path imports
- * this module anymore.
+ * Supabase client — auth + data (project `abqi-production`).
+ * Frontend on Vercel, DNS at ethio telecom, auth email via Resend SMTP.
+ * Auth helpers live in `src/lib/api-auth.ts`; data helpers below and in
+ * teachers/bookings/children/reviews/live-rooms/me use this client with
+ * RLS enforced in Postgres.
  */
 import { createClient } from '@supabase/supabase-js'
 
@@ -22,13 +13,13 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 if (!url || !anonKey) {
   // eslint-disable-next-line no-console
   console.warn(
-    '[supabase] legacy VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not set — legacy data features (directory, bookings, …) will not load. Auth is unaffected.'
+    '[supabase] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not set — sign-in and data features will not work.'
   )
 }
 
 export const supabase = createClient(
-  url || 'https://legacy-supabase-not-configured.invalid',
-  anonKey || 'legacy-not-configured',
+  url || 'https://supabase-not-configured.invalid',
+  anonKey || 'not-configured',
   {
     // Kept as-is for the transition: a browser that still holds a legacy
     // session keeps legacy data features working until it expires. New

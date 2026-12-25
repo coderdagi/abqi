@@ -1,99 +1,92 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  ApiAuthError,
-  apiLogin,
-  apiLogout,
-  apiSignup,
-  fetchCurrentUser,
-} from './api-auth'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-function jsonResponse(status: number, body: unknown) {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    text: () => Promise.resolve(body === null ? '' : JSON.stringify(body)),
-  }
+const auth = {
+  signUp: vi.fn(),
+  verifyOtp: vi.fn(),
+  resend: vi.fn(),
+  signInWithPassword: vi.fn(),
+  signOut: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
+  updateUser: vi.fn(),
+  getUser: vi.fn(),
+}
+const profileQuery = {
+  select: vi.fn().mockReturnThis(),
+  eq: vi.fn().mockReturnThis(),
+  maybeSingle: vi.fn(),
 }
 
-const fetchMock = vi.fn()
+vi.mock('@/lib/supabase', () => ({
+  supabase: { auth, from: () => profileQuery },
+}))
 
-afterEach(() => {
-  vi.unstubAllGlobals()
+import { ApiAuthError, apiLogin, apiLogout, apiSignup, fetchCurrentUser } from './api-auth'
+
+const fakeUser = {
+  id: 'u-1',
+  email: 'a@b.com',
+  user_metadata: { name: 'Alex', role: 'teacher' },
+  identities: [{ id: 'i-1' }],
+}
+
+beforeEach(() => {
   vi.clearAllMocks()
+  profileQuery.select.mockReturnThis()
+  profileQuery.eq.mockReturnThis()
+  profileQuery.maybeSingle.mockResolvedValue({ data: null })
 })
 
-describe('api-auth', () => {
-  it('signs up against /api/auth/signup with cookies included', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(200, { ok: true }))
-    vi.stubGlobal('fetch', fetchMock)
-
-    await apiSignup({
-      name: 'Hana Mekonnen',
-      email: 'hana@abqi.com',
-      password: '1234567',
-      role: 'learner',
-    })
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/auth/signup',
+describe('api-auth (Supabase)', () => {
+  it('signs up via Supabase with name/role metadata', async () => {
+    auth.signUp.mockResolvedValue({ data: { user: fakeUser }, error: null })
+    await apiSignup({ name: 'Hana', email: 'hana@abqi.com', password: '12345678', role: 'learner' })
+    expect(auth.signUp).toHaveBeenCalledWith(
       expect.objectContaining({
-        method: 'POST',
-        credentials: 'include',
-        body: JSON.stringify({
-          name: 'Hana Mekonnen',
-          email: 'hana@abqi.com',
-          password: '1234567',
-          role: 'learner',
-        }),
+        email: 'hana@abqi.com',
+        options: expect.objectContaining({ data: { name: 'Hana', role: 'learner' } }),
       })
     )
   })
 
-  it('returns the user from a login response', async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse(200, {
-        user: { id: 7, name: 'Alex', email: 'a@b.com', role: 'teacher' },
-      })
-    )
-    vi.stubGlobal('fetch', fetchMock)
+  it('rejects an already-registered email honestly', async () => {
+    auth.signUp.mockResolvedValue({
+      data: { user: { ...fakeUser, identities: [] } },
+      error: null,
+    })
+    await expect(
+      apiSignup({ name: 'Hana', email: 'hana@abqi.com', password: '12345678', role: 'learner' })
+    ).rejects.toMatchObject({ status: 409 })
+  })
 
-    await expect(apiLogin('a@b.com', '1234567')).resolves.toEqual({
-      id: 7,
+  it('returns the user from a login', async () => {
+    auth.signInWithPassword.mockResolvedValue({ data: { user: fakeUser }, error: null })
+    await expect(apiLogin('a@b.com', '12345678')).resolves.toEqual({
+      id: 'u-1',
       name: 'Alex',
       email: 'a@b.com',
       role: 'teacher',
     })
   })
 
-  it('surfaces the server error message on a rejected login', async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse(401, { error: 'Invalid email or password.' })
-    )
-    vi.stubGlobal('fetch', fetchMock)
-
-    await expect(apiLogin('a@b.com', 'wrong-pass')).rejects.toMatchObject({
-      status: 401,
-      message: 'Invalid email or password.',
+  it('surfaces the Supabase error on a rejected login', async () => {
+    auth.signInWithPassword.mockResolvedValue({
+      data: { user: null },
+      error: { message: 'Invalid login credentials', status: 400 },
+    })
+    await expect(apiLogin('a@b.com', 'wrong')).rejects.toMatchObject({
+      status: 400,
+      message: 'Invalid login credentials',
     })
   })
 
-  it('treats a 401 from /me as signed out, not an error', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(401, { error: 'Unauthorized' }))
-    vi.stubGlobal('fetch', fetchMock)
-
+  it('treats no session as signed out', async () => {
+    auth.getUser.mockResolvedValue({ data: { user: null }, error: { message: 'no session' } })
     await expect(fetchCurrentUser()).resolves.toBeNull()
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/auth/me',
-      expect.objectContaining({ method: 'GET', credentials: 'include' })
-    )
   })
 
-  it('reports an unreachable server honestly instead of faking success', async () => {
-    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
-    vi.stubGlobal('fetch', fetchMock)
-
+  it('logout errors surface as ApiAuthError', async () => {
+    auth.signOut.mockResolvedValue({ error: { message: 'network', status: 0 } })
     const err = await apiLogout().catch((e: unknown) => e)
     expect(err).toBeInstanceOf(ApiAuthError)
-    expect(err).toMatchObject({ status: 0 })
   })
 })
