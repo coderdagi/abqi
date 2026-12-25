@@ -15,6 +15,9 @@
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 
+/** @deprecated Plesk API retired; kept so legacy api.ts compiles. */
+export const API_BASE_URL = ''
+
 export type SignupRole = 'learner' | 'parent' | 'teacher'
 
 export interface ApiUser {
