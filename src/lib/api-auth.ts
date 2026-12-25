@@ -1,20 +1,22 @@
 /**
- * Auth client for the Abqi API (`server/` — Express + MySQL on Plesk).
+ * Auth client — Supabase Auth (project `abqi-production`).
  *
- * This replaces Supabase Auth. The session lives in an httpOnly cookie the
- * server sets on login/verify; the browser never sees or stores a token, so
- * every request sends `credentials: 'include'` and the UI keeps only a
- * display snapshot of the user (see `src/lib/auth-sync.ts`).
+ * Deployment shape (2026-12-25): frontend on Vercel (abqi.org.et / www,
+ * DNS at ethio telecom), auth + database on Supabase, auth email sent by
+ * Supabase through Resend SMTP (sender admin@send.abqi.org.et, domain
+ * verified in ethio telecom DNS). The Plesk API (api.abqi.org.et) is no
+ * longer used by the frontend.
  *
- * Base URL: `VITE_API_BASE_URL` is the API *origin* (no trailing `/api`),
- * e.g. `https://abqi.org.et`. Leave it empty when the SPA and the API are
- * served from the same origin (the Plesk deployment, and local dev where
- * Vite proxies `/api` to the API server).
+ * The exported function names/signatures are unchanged from the previous
+ * API-backed client so the auth forms did not need to change:
+ * sign-up emails a 6-digit code, `/otp` verifies it, sign-in returns the
+ * user, password reset is code + new password.
  */
+import type { User } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
 
-export const API_BASE_URL = (
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
-).replace(/\/+$/, '')
+/** @deprecated Plesk API retired; kept so legacy api.ts compiles. */
+export const API_BASE_URL = ''
 
 export type SignupRole = 'learner' | 'parent' | 'teacher'
 
@@ -25,7 +27,7 @@ export interface ApiUser {
   role: string
 }
 
-/** An auth request that failed — `status` is 0 when the server was unreachable. */
+/** An auth request that failed — `status` is 0 when unreachable. */
 export class ApiAuthError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -35,88 +37,49 @@ export class ApiAuthError extends Error {
   }
 }
 
-async function request(path: string, body?: unknown): Promise<unknown> {
-  let res: Response
-  try {
-    res = await fetch(`${API_BASE_URL}/api/auth${path}`, {
-      method: body === undefined ? 'GET' : 'POST',
-      credentials: 'include',
-      headers:
-        body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-  } catch {
-    throw new ApiAuthError(
-      0,
-      'Could not reach the server. Check your connection and try again.'
-    )
-  }
-
-  const text = await res.text().catch(() => '')
-  let data: unknown = null
-  if (text) {
-    try {
-      data = JSON.parse(text)
-    } catch {
-      data = null
-    }
-  }
-
-  if (!res.ok) {
-    const serverMessage =
-      data && typeof data === 'object'
-        ? ((data as { error?: unknown }).error ??
-          (data as { message?: unknown }).message)
-        : undefined
-    throw new ApiAuthError(
-      res.status,
-      typeof serverMessage === 'string' && serverMessage
-        ? serverMessage
-        : `Request failed (${res.status}). Please try again.`
-    )
-  }
-
-  return data
+function fail(error: { message?: string; status?: number } | null): never {
+  const message = error?.message || 'Something went wrong. Please try again.'
+  // Supabase's wording for a wrong password is fine; make the common
+  // unconfirmed-email case actionable.
+  throw new ApiAuthError(
+    error?.status ?? 400,
+    /email not confirmed/i.test(message)
+      ? 'Please verify your email first — enter the code we sent you.'
+      : message
+  )
 }
 
-/**
- * Pull the user out of an auth response. `GET /api/auth/me` returns
- * `{ user: { id, name, email, role } }`; accept that shape (or a bare user
- * object) from login/verify/reset too, and treat anything else as "no user
- * in this response" rather than guessing.
- */
-function extractUser(data: unknown): ApiUser | null {
-  if (!data || typeof data !== 'object') return null
-  const candidate = 'user' in data ? (data as { user?: unknown }).user : data
-  if (!candidate || typeof candidate !== 'object') return null
-  const { id, name, email, role } = candidate as Record<string, unknown>
-  if (
-    (typeof id !== 'string' && typeof id !== 'number') ||
-    typeof email !== 'string' ||
-    !email
-  ) {
-    return null
+async function toApiUser(user: User): Promise<ApiUser> {
+  const email = user.email ?? ''
+  const meta = (user.user_metadata ?? {}) as Record<string, unknown>
+  let name = typeof meta.name === 'string' && meta.name ? meta.name : ''
+  let role = typeof meta.role === 'string' && meta.role ? meta.role : ''
+  // Profile row (created by the on_auth_user_created trigger) is the
+  // source of truth for name/role; metadata is the fallback.
+  const { data } = await supabase
+    .from('profiles')
+    .select('name, role')
+    .eq('id', user.id)
+    .maybeSingle()
+  if (data) {
+    if (typeof data.name === 'string' && data.name) name = data.name
+    if (typeof data.role === 'string' && data.role) role = data.role
   }
   return {
-    id,
+    id: user.id,
     email,
-    name: typeof name === 'string' && name ? name : email.split('@')[0],
-    role: typeof role === 'string' && role ? role : 'learner',
+    name: name || email.split('@')[0],
+    role: role || 'learner',
   }
 }
 
 /**
- * The signed-in user from the session cookie, or `null` when there is no
- * session (401, or a `{ user: null }` body). Network/server failures throw
- * `ApiAuthError` so callers can tell "signed out" apart from "unknown".
+ * The signed-in user from the Supabase session, or `null` when signed out.
  */
 export async function fetchCurrentUser(): Promise<ApiUser | null> {
-  try {
-    return extractUser(await request('/me'))
-  } catch (err) {
-    if (err instanceof ApiAuthError && err.status === 401) return null
-    throw err
-  }
+  const { data, error } = await supabase.auth.getUser()
+  if (error || !data.user) return null
+  return toApiUser(data.user)
 }
 
 /** Create the account and email a 6-digit verification code. No session yet. */
@@ -126,72 +89,94 @@ export async function apiSignup(input: {
   password: string
   role: SignupRole
 }): Promise<void> {
-  await request('/signup', input)
+  const { data, error } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: {
+      data: { name: input.name, role: input.role },
+      emailRedirectTo: `${window.location.origin}/sign-in`,
+    },
+  })
+  if (error) fail(error)
+  // Supabase returns an obfuscated user with no identities when the email
+  // is already registered (anti-enumeration). Treat it as "check your
+  // inbox / sign in" rather than pretending a fresh code was sent.
+  if (data.user && (data.user.identities?.length ?? 0) === 0) {
+    throw new ApiAuthError(
+      409,
+      'This email already has an account. Sign in, or use “Forgot password”.'
+    )
+  }
 }
 
-/**
- * Verify the signup code. Returns the user when the server also started a
- * session (cookie set); `null` when the email is verified but the user
- * still has to sign in.
- */
+/** Verify the signup code. Returns the user (session started by Supabase). */
 export async function apiVerify(
   email: string,
   code: string
 ): Promise<ApiUser | null> {
-  const user = extractUser(await request('/verify', { email, code }))
-  return user ?? fetchCurrentUser()
+  const { data, error } = await supabase.auth.verifyOtp({
+    email,
+    token: code,
+    type: 'signup',
+  })
+  if (error) fail(error)
+  return data.user ? toApiUser(data.user) : fetchCurrentUser()
 }
 
 /** Send a fresh signup verification code. */
 export async function apiResend(email: string): Promise<void> {
-  await request('/resend', { email })
+  const { error } = await supabase.auth.resend({ type: 'signup', email })
+  if (error) fail(error)
 }
 
-/** Sign in; the server sets the httpOnly session cookie. */
+/** Sign in with email + password. */
 export async function apiLogin(
   email: string,
   password: string
 ): Promise<ApiUser> {
-  const user =
-    extractUser(await request('/login', { email, password })) ??
-    (await fetchCurrentUser())
-  if (!user) {
-    throw new ApiAuthError(
-      401,
-      'Signed in, but the server did not return your account. Please try again.'
-    )
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  })
+  if (error) fail(error)
+  if (!data.user) {
+    throw new ApiAuthError(401, 'Invalid login credentials')
   }
-  return user
+  return toApiUser(data.user)
 }
 
-/** Sign out; the server clears the session cookie. */
+/** Sign out. */
 export async function apiLogout(): Promise<void> {
-  await request('/logout', {})
+  const { error } = await supabase.auth.signOut()
+  if (error) fail(error)
 }
 
-/** Email a 6-digit password-reset code. */
+/** Email a 6-digit password-reset code (recovery template carries it). */
 export async function apiForgot(email: string): Promise<void> {
-  await request('/forgot', { email })
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/otp?purpose=recovery`,
+  })
+  if (error) fail(error)
 }
 
-/**
- * Set a new password with the reset code. Returns the user when the server
- * also started a session; `null` when the user still has to sign in.
- */
+/** Set a new password with the reset code. */
 export async function apiReset(
   email: string,
   code: string,
   password: string
 ): Promise<ApiUser | null> {
-  const user = extractUser(await request('/reset', { email, code, password }))
-  return user ?? fetchCurrentUser()
+  const { data, error } = await supabase.auth.verifyOtp({
+    email,
+    token: code,
+    type: 'recovery',
+  })
+  if (error) fail(error)
+  const { error: updateError } = await supabase.auth.updateUser({ password })
+  if (updateError) fail(updateError)
+  return data.user ? toApiUser(data.user) : fetchCurrentUser()
 }
 
-/**
- * Map an API user onto the snapshot shape `useAuthStore` persists. `exp` is
- * only a display-snapshot horizon — the real session expiry is enforced by
- * the server-side cookie, which JavaScript cannot read.
- */
+/** Map an auth user onto the snapshot shape `useAuthStore` persists. */
 export function toAuthUser(user: ApiUser, onboardingCompleted = true) {
   return {
     accountNo: String(user.id).slice(0, 8).toUpperCase(),
