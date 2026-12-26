@@ -1,0 +1,9 @@
+# Minimal Supabase CLI config for Abqi (project abqi-production).
+# Only what the Telegram auth function needs is pinned here; dashboard
+# settings remain the source of truth for everything else.
+project_id = "abqi"
+
+[functions.telegram-auth]
+# The Telegram HMAC verified inside the function is the credential;
+# there is no Supabase JWT yet at sign-in time.
+verify_jwt = false

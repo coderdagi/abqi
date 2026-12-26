@@ -1,94 +1,24 @@
-import { useState } from 'react'
-import { z } from 'zod'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from '@tanstack/react-router'
-import { ArrowRight, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { apiForgot } from '@/lib/api-auth'
-import { useI18n } from '@/lib/i18n'
+import { Link } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
 
-const formSchema = z.object({
-  email: z.email({
-    error: (iss) => (iss.input === '' ? 'Please enter your email.' : undefined),
-  }),
-})
-
-/** Real password-reset email via the Abqi API — sends a code for /otp. */
-async function sendResetEmail(email: string) {
-  await apiForgot(email)
-}
-
+/**
+ * There is no password to reset anymore: Abqi sign-in is Telegram-only.
+ * This legacy route explains that instead of asking for an email.
+ */
 export function ForgotPasswordForm({
   className,
   ...props
-}: React.HTMLAttributes<HTMLFormElement>) {
-  const { t } = useI18n()
-  const navigate = useNavigate()
-  const [isLoading, setIsLoading] = useState(false)
-
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { email: '' },
-  })
-
-  function onSubmit(data: z.infer<typeof formSchema>) {
-    setIsLoading(true)
-
-    toast.promise(sendResetEmail(data.email), {
-      loading: 'Sending email...',
-      success: () => {
-        setIsLoading(false)
-        form.reset()
-        navigate({
-          to: '/otp',
-          search: { email: data.email, purpose: 'recovery' },
-        })
-        return `Code sent to ${data.email}`
-      },
-      error: (err: unknown) => {
-        setIsLoading(false)
-        return err instanceof Error ? err.message : 'Could not send the email.'
-      },
-    })
-  }
-
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('grid gap-2', className)}
-        {...props}
-      >
-        <FormField
-          control={form.control}
-          name='email'
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('common.email')}</FormLabel>
-              <FormControl>
-                <Input placeholder='name@example.com' {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button className='mt-2' disabled={isLoading}>
-          {t('auth.continue')}
-          {isLoading ? <Loader2 className='animate-spin' /> : <ArrowRight />}
-        </Button>
-      </form>
-    </Form>
+    <div className={cn('grid gap-4', className)} {...props}>
+      <p className='text-sm text-muted-foreground'>
+        Abqi no longer uses passwords or email codes. Sign in with the
+        Telegram account you registered with — there is nothing to reset.
+      </p>
+      <Button asChild className='h-12 w-full text-base'>
+        <Link to='/sign-in'>Sign in with Telegram</Link>
+      </Button>
+    </div>
   )
 }

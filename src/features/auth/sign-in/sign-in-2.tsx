@@ -26,7 +26,7 @@ export function SignIn2() {
                 Sign in
               </h1>
               <p className='mt-2 text-sm text-muted-foreground'>
-                Enter your email and password below to log into your account.
+                Sign in with your Telegram account — no password, no email code.
                 Don't have an account?{' '}
                 <Link
                   to='/sign-up'

@@ -25,12 +25,10 @@ export function Otp() {
             {t('auth.one_more_step')}
           </p>
           <CardTitle className='font-display text-[2rem] leading-none tracking-tight'>
-            {t('auth.two_factor')}
+            No code needed
           </CardTitle>
           <CardDescription>
-            {email
-              ? `We sent a code to ${email}. Enter it below to continue.`
-              : t('auth.otp_desc')}
+Sign-in is Telegram-only now.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -38,7 +36,7 @@ export function Otp() {
         </CardContent>
         <CardFooter>
           <p className='px-8 text-center text-sm text-muted-foreground'>
-            Wrong email or stuck?{' '}
+            Already have an account?{' '}
             <Link
               to='/sign-in'
               className='font-semibold text-brand underline-offset-4 hover:underline'
