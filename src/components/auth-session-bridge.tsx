@@ -1,19 +1,22 @@
 import { useEffect } from 'react'
 import { syncAuthFromApiSession } from '@/lib/auth-sync'
+import { supabase } from '@/lib/supabase'
 
 /**
- * Keeps the Zustand auth store in sync with the real API session.
- *
- * The session is an httpOnly cookie, so there is no auth-state event stream
- * to subscribe to: this bridge re-checks `GET /api/auth/me` on mount and
- * whenever the tab becomes visible again, which also picks up a sign-out
- * (or sign-in) that happened in another tab. The `/_authenticated` route
- * guard additionally runs the same sync itself before redirecting, so a
- * direct deep link lands correctly even before this effect has run.
+ * Keeps the Zustand auth store in sync with the real Supabase session
+ * (Telegram sign-in): syncs on mount, on Supabase auth-state changes
+ * (sign-in/out, token refresh), and when the tab becomes visible again.
+ * The `/_authenticated` route guard also runs the same sync itself.
  */
 export function AuthSessionBridge() {
   useEffect(() => {
     void syncAuthFromApiSession()
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
+      void syncAuthFromApiSession()
+    })
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
@@ -24,6 +27,7 @@ export function AuthSessionBridge() {
     window.addEventListener('focus', onVisible)
 
     return () => {
+      subscription.unsubscribe()
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', onVisible)
     }

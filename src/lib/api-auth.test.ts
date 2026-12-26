@@ -1,99 +1,124 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  ApiAuthError,
-  apiLogin,
-  apiLogout,
-  apiSignup,
-  fetchCurrentUser,
-} from './api-auth'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-function jsonResponse(status: number, body: unknown) {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    text: () => Promise.resolve(body === null ? '' : JSON.stringify(body)),
-  }
+const auth = {
+  verifyOtp: vi.fn(),
+  signOut: vi.fn(),
+  getUser: vi.fn(),
+}
+const functions = { invoke: vi.fn() }
+const profileQuery = {
+  select: vi.fn().mockReturnThis(),
+  eq: vi.fn().mockReturnThis(),
+  maybeSingle: vi.fn(),
 }
 
-const fetchMock = vi.fn()
+vi.mock('@/lib/supabase', () => ({
+  supabase: { auth, functions, from: () => profileQuery },
+}))
 
-afterEach(() => {
-  vi.unstubAllGlobals()
+import {
+  ApiAuthError,
+  apiForgot,
+  apiLogin,
+  apiLogout,
+  fetchCurrentUser,
+  telegramLogin,
+  type TelegramAuthPayload,
+} from './api-auth'
+
+const payload: TelegramAuthPayload = {
+  id: 424242,
+  first_name: 'Hana',
+  username: 'hana_m',
+  auth_date: 1760000000,
+  hash: 'a'.repeat(64),
+}
+
+const fakeUser = {
+  id: 'u-1',
+  email: 'tg424242@telegram.abqi.org.et',
+  user_metadata: { name: 'Hana', role: 'teacher' },
+}
+
+beforeEach(() => {
   vi.clearAllMocks()
+  profileQuery.select.mockReturnThis()
+  profileQuery.eq.mockReturnThis()
+  profileQuery.maybeSingle.mockResolvedValue({ data: null })
 })
 
-describe('api-auth', () => {
-  it('signs up against /api/auth/signup with cookies included', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(200, { ok: true }))
-    vi.stubGlobal('fetch', fetchMock)
-
-    await apiSignup({
-      name: 'Hana Mekonnen',
-      email: 'hana@abqi.com',
-      password: '1234567',
-      role: 'learner',
+describe('api-auth (Telegram-only)', () => {
+  it('exchanges the Telegram payload via the Edge Function + verifyOtp', async () => {
+    functions.invoke.mockResolvedValue({
+      data: { token_hash: 'one-time-hash', is_new_user: true },
+      error: null,
+    })
+    auth.verifyOtp.mockResolvedValue({
+      data: { user: fakeUser },
+      error: null,
     })
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/auth/signup',
-      expect.objectContaining({
-        method: 'POST',
-        credentials: 'include',
-        body: JSON.stringify({
-          name: 'Hana Mekonnen',
-          email: 'hana@abqi.com',
-          password: '1234567',
-          role: 'learner',
-        }),
-      })
-    )
-  })
+    const result = await telegramLogin(payload, 'teacher')
 
-  it('returns the user from a login response', async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse(200, {
-        user: { id: 7, name: 'Alex', email: 'a@b.com', role: 'teacher' },
-      })
-    )
-    vi.stubGlobal('fetch', fetchMock)
-
-    await expect(apiLogin('a@b.com', '1234567')).resolves.toEqual({
-      id: 7,
-      name: 'Alex',
-      email: 'a@b.com',
+    expect(functions.invoke).toHaveBeenCalledWith('telegram-auth', {
+      body: { ...payload, role: 'teacher' },
+    })
+    expect(auth.verifyOtp).toHaveBeenCalledWith({
+      token_hash: 'one-time-hash',
+      type: 'magiclink',
+    })
+    expect(result.isNewUser).toBe(true)
+    // Internal Telegram email is never exposed as a contact email.
+    expect(result.user).toEqual({
+      id: 'u-1',
+      name: 'Hana',
+      email: '',
       role: 'teacher',
     })
   })
 
-  it('surfaces the server error message on a rejected login', async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse(401, { error: 'Invalid email or password.' })
-    )
-    vi.stubGlobal('fetch', fetchMock)
-
-    await expect(apiLogin('a@b.com', 'wrong-pass')).rejects.toMatchObject({
-      status: 401,
-      message: 'Invalid email or password.',
+  it('surfaces the Edge Function error honestly', async () => {
+    functions.invoke.mockResolvedValue({
+      data: null,
+      error: {
+        context: {
+          status: 401,
+          clone: () => ({
+            json: () =>
+              Promise.resolve({
+                error: 'Telegram sign-in could not be verified.',
+              }),
+          }),
+        },
+      },
     })
+    await expect(telegramLogin(payload)).rejects.toMatchObject({
+      status: 401,
+      message: 'Telegram sign-in could not be verified.',
+    })
+    expect(auth.verifyOtp).not.toHaveBeenCalled()
   })
 
-  it('treats a 401 from /me as signed out, not an error', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(401, { error: 'Unauthorized' }))
-    vi.stubGlobal('fetch', fetchMock)
-
+  it('treats no session as signed out', async () => {
+    auth.getUser.mockResolvedValue({
+      data: { user: null },
+      error: { message: 'no session' },
+    })
     await expect(fetchCurrentUser()).resolves.toBeNull()
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/auth/me',
-      expect.objectContaining({ method: 'GET', credentials: 'include' })
-    )
   })
 
-  it('reports an unreachable server honestly instead of faking success', async () => {
-    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
-    vi.stubGlobal('fetch', fetchMock)
-
+  it('logout errors surface as ApiAuthError', async () => {
+    auth.signOut.mockResolvedValue({
+      error: { message: 'network', status: 0 },
+    })
     const err = await apiLogout().catch((e: unknown) => e)
     expect(err).toBeInstanceOf(ApiAuthError)
-    expect(err).toMatchObject({ status: 0 })
+  })
+
+  it('email paths are retired, not silently working', async () => {
+    await expect(apiLogin('a@b.com', 'password123')).rejects.toMatchObject({
+      status: 410,
+    })
+    await expect(apiForgot('a@b.com')).rejects.toMatchObject({ status: 410 })
   })
 })

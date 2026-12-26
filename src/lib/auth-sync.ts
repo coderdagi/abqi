@@ -2,11 +2,11 @@ import { useAuthStore } from '@/stores/auth-store'
 import { fetchCurrentUser, toAuthUser, type ApiUser } from '@/lib/api-auth'
 
 /**
- * Mirrors the real API session into `useAuthStore`, which is what the rest
+ * Mirrors the real Supabase session into `useAuthStore`, which is what the rest
  * of the app (and the `/_authenticated` route guard) actually reads.
  *
- * The session itself is an httpOnly cookie set by the Abqi API — JavaScript
- * cannot read it — while `useAuthStore` persists a display snapshot in a
+ * The session itself is held by Supabase Auth (Telegram sign-in) while
+ * `useAuthStore` persists a display snapshot in a
  * plain cookie for fast, synchronous reads. Those two can drift: the
  * snapshot cookie can expire while the session is still valid, the session
  * can expire (or be signed out in another tab) while a snapshot remains, or
@@ -34,13 +34,15 @@ export async function syncAuthFromApiSession(): Promise<boolean> {
     return false
   }
 
-  // The session cookie is httpOnly; there is no JS-readable token anymore.
   // Clear any legacy token cookie left over from the previous auth system.
   if (auth.accessToken) auth.resetAccessToken()
 
-  if (
+  // Telegram accounts have no contact email; identity is the account id.
+  const sameAccount =
     current &&
-    current.email === user.email &&
+    current.accountNo === String(user.id).slice(0, 8).toUpperCase()
+  if (
+    sameAccount &&
     current.name === user.name &&
     current.role[0] === user.role
   ) {
@@ -51,10 +53,10 @@ export async function syncAuthFromApiSession(): Promise<boolean> {
   auth.setUser(
     toAuthUser(
       user,
-      // `/api/auth/me` has no onboarding flag: keep the snapshot's value for
+      // The profile lookup has no onboarding flag here: keep the snapshot's
       // the same account, otherwise default true (don't force /welcome on
       // an existing user who is simply signing in on a new device).
-      current && current.email === user.email
+      sameAccount
         ? (current.onboardingCompleted ?? true)
         : true
     )

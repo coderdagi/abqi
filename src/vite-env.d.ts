@@ -1,14 +1,15 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /**
-   * Origin of the Abqi API (no trailing `/api`), e.g. `https://abqi.org.et`.
-   * Empty/unset = same origin as the SPA (Plesk deployment; local dev proxy).
-   */
-  readonly VITE_API_BASE_URL?: string
-  /** Legacy Supabase data features only — auth does not use these. */
+  /** Supabase project URL (abqi-production) — auth + database. */
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_ANON_KEY?: string
+  /**
+   * Public Telegram bot username without @ (e.g. AbqiLoginBot).
+   * Empty/unset = Telegram login shows a not-configured state.
+   * The bot token is a server secret and never belongs here.
+   */
+  readonly VITE_TELEGRAM_BOT_USERNAME?: string
 }
 
 interface ImportMeta {

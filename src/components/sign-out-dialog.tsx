@@ -17,9 +17,8 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
   const { auth } = useAuthStore()
 
   const handleSignOut = async () => {
-    // The session cookie is httpOnly, so only the server can clear it.
-    // Await that first; if it fails, say so honestly instead of pretending
-    // the session is gone (the local snapshot is still cleared below).
+    // Clear the Supabase session first; if it fails, say so honestly
+    // instead of pretending it is gone (snapshot is still cleared below).
     try {
       await apiLogout()
     } catch (err) {

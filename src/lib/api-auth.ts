@@ -1,31 +1,47 @@
 /**
- * Auth client for the Abqi API (`server/` — Express + MySQL on Plesk).
+ * Auth client — Telegram-only, on Supabase Auth (project `abqi-production`).
  *
- * This replaces Supabase Auth. The session lives in an httpOnly cookie the
- * server sets on login/verify; the browser never sees or stores a token, so
- * every request sends `credentials: 'include'` and the UI keeps only a
- * display snapshot of the user (see `src/lib/auth-sync.ts`).
+ * There is no email/password/code path anymore. The official Telegram Login
+ * Widget returns a signed payload; the `telegram-auth` Edge Function verifies
+ * it with the bot token (server secret), finds/creates the Supabase user and
+ * returns a one-time token_hash; `verifyOtp` turns that into a real Supabase
+ * session. No email is sent at any point.
  *
- * Base URL: `VITE_API_BASE_URL` is the API *origin* (no trailing `/api`),
- * e.g. `https://abqi.org.et`. Leave it empty when the SPA and the API are
- * served from the same origin (the Plesk deployment, and local dev where
- * Vite proxies `/api` to the API server).
+ * Frontend: Vercel (abqi.org.et / www, DNS at ethio telecom).
+ * Bot username (public): VITE_TELEGRAM_BOT_USERNAME.
  */
+import type { User } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
 
-export const API_BASE_URL = (
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
-).replace(/\/+$/, '')
+/** @deprecated Plesk API retired; kept so legacy api.ts compiles. */
+export const API_BASE_URL = ''
 
 export type SignupRole = 'learner' | 'parent' | 'teacher'
 
 export interface ApiUser {
   id: string | number
   name: string
+  /**
+   * Always '' for Telegram accounts: the internal
+   * tg<id>@telegram.abqi.org.et identifier is not a mailbox and must never
+   * be shown as a contact email.
+   */
   email: string
   role: string
 }
 
-/** An auth request that failed — `status` is 0 when the server was unreachable. */
+/** Signed payload from the official Telegram Login Widget callback. */
+export interface TelegramAuthPayload {
+  id: number
+  first_name: string
+  last_name?: string
+  username?: string
+  photo_url?: string
+  auth_date: number
+  hash: string
+}
+
+/** An auth request that failed — `status` is 0 when unreachable. */
 export class ApiAuthError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -35,163 +51,118 @@ export class ApiAuthError extends Error {
   }
 }
 
-async function request(path: string, body?: unknown): Promise<unknown> {
-  let res: Response
-  try {
-    res = await fetch(`${API_BASE_URL}/api/auth${path}`, {
-      method: body === undefined ? 'GET' : 'POST',
-      credentials: 'include',
-      headers:
-        body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-  } catch {
-    throw new ApiAuthError(
-      0,
-      'Could not reach the server. Check your connection and try again.'
-    )
-  }
+/** Public bot username (no @), or '' when Telegram login is not set up yet. */
+export function telegramBotUsername(): string {
+  const raw = (
+    (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined) ?? ''
+  )
+    .trim()
+    .replace(/^@/, '')
+  return /^[A-Za-z0-9_]{5,32}$/.test(raw) ? raw : ''
+}
 
-  const text = await res.text().catch(() => '')
-  let data: unknown = null
-  if (text) {
-    try {
-      data = JSON.parse(text)
-    } catch {
-      data = null
-    }
-  }
+export function isTelegramConfigured(): boolean {
+  return telegramBotUsername() !== ''
+}
 
-  if (!res.ok) {
-    const serverMessage =
-      data && typeof data === 'object'
-        ? ((data as { error?: unknown }).error ??
-          (data as { message?: unknown }).message)
-        : undefined
-    throw new ApiAuthError(
-      res.status,
-      typeof serverMessage === 'string' && serverMessage
-        ? serverMessage
-        : `Request failed (${res.status}). Please try again.`
-    )
-  }
+const INTERNAL_EMAIL = /^tg\d+@telegram\.abqi\.org\.et$/i
 
-  return data
+async function toApiUser(user: User): Promise<ApiUser> {
+  const meta = (user.user_metadata ?? {}) as Record<string, unknown>
+  let name = typeof meta.name === 'string' && meta.name ? meta.name : ''
+  let role = typeof meta.role === 'string' && meta.role ? meta.role : ''
+  // Profile row is the source of truth for name/role; metadata is fallback.
+  const { data } = await supabase
+    .from('profiles')
+    .select('name, role')
+    .eq('id', user.id)
+    .maybeSingle()
+  if (data) {
+    if (typeof data.name === 'string' && data.name) name = data.name
+    if (typeof data.role === 'string' && data.role) role = data.role
+  }
+  const email =
+    user.email && !INTERNAL_EMAIL.test(user.email) ? user.email : ''
+  return {
+    id: user.id,
+    email,
+    name: name || 'Telegram user',
+    role: role || 'learner',
+  }
+}
+
+/** Signed-in user from the Supabase session, or `null` when signed out. */
+export async function fetchCurrentUser(): Promise<ApiUser | null> {
+  const { data, error } = await supabase.auth.getUser()
+  if (error || !data.user) return null
+  return toApiUser(data.user)
+}
+
+interface TelegramAuthResponse {
+  token_hash?: string
+  is_new_user?: boolean
+  error?: string
 }
 
 /**
- * Pull the user out of an auth response. `GET /api/auth/me` returns
- * `{ user: { id, name, email, role } }`; accept that shape (or a bare user
- * object) from login/verify/reset too, and treat anything else as "no user
- * in this response" rather than guessing.
+ * Exchange a verified-by-Telegram widget payload for a Supabase session.
+ * `role` is honoured by the server only for brand-new profiles.
  */
-function extractUser(data: unknown): ApiUser | null {
-  if (!data || typeof data !== 'object') return null
-  const candidate = 'user' in data ? (data as { user?: unknown }).user : data
-  if (!candidate || typeof candidate !== 'object') return null
-  const { id, name, email, role } = candidate as Record<string, unknown>
-  if (
-    (typeof id !== 'string' && typeof id !== 'number') ||
-    typeof email !== 'string' ||
-    !email
-  ) {
-    return null
+export async function telegramLogin(
+  payload: TelegramAuthPayload,
+  role?: SignupRole
+): Promise<{ user: ApiUser; isNewUser: boolean }> {
+  const { data, error } = await supabase.functions.invoke<TelegramAuthResponse>(
+    'telegram-auth',
+    { body: { ...payload, ...(role ? { role } : {}) } }
+  )
+  if (error || !data?.token_hash) {
+    let message = data?.error || ''
+    // FunctionsHttpError carries the JSON body on error.context.
+    const context = (error as { context?: Response } | null)?.context
+    if (!message && context && typeof context.json === 'function') {
+      try {
+        const body = (await context.clone().json()) as { error?: string }
+        message = body.error || ''
+      } catch {
+        // fall through to generic message
+      }
+    }
+    throw new ApiAuthError(
+      context?.status ?? 401,
+      message || 'Telegram sign-in failed. Please try again.'
+    )
+  }
+
+  const { data: session, error: verifyError } =
+    await supabase.auth.verifyOtp({
+      token_hash: data.token_hash,
+      type: 'magiclink',
+    })
+  if (verifyError || !session.user) {
+    throw new ApiAuthError(
+      verifyError?.status ?? 401,
+      'Telegram sign-in failed. Please try again.'
+    )
   }
   return {
-    id,
-    email,
-    name: typeof name === 'string' && name ? name : email.split('@')[0],
-    role: typeof role === 'string' && role ? role : 'learner',
+    user: await toApiUser(session.user),
+    isNewUser: Boolean(data.is_new_user),
   }
 }
 
-/**
- * The signed-in user from the session cookie, or `null` when there is no
- * session (401, or a `{ user: null }` body). Network/server failures throw
- * `ApiAuthError` so callers can tell "signed out" apart from "unknown".
- */
-export async function fetchCurrentUser(): Promise<ApiUser | null> {
-  try {
-    return extractUser(await request('/me'))
-  } catch (err) {
-    if (err instanceof ApiAuthError && err.status === 401) return null
-    throw err
-  }
-}
-
-/** Create the account and email a 6-digit verification code. No session yet. */
-export async function apiSignup(input: {
-  name: string
-  email: string
-  password: string
-  role: SignupRole
-}): Promise<void> {
-  await request('/signup', input)
-}
-
-/**
- * Verify the signup code. Returns the user when the server also started a
- * session (cookie set); `null` when the email is verified but the user
- * still has to sign in.
- */
-export async function apiVerify(
-  email: string,
-  code: string
-): Promise<ApiUser | null> {
-  const user = extractUser(await request('/verify', { email, code }))
-  return user ?? fetchCurrentUser()
-}
-
-/** Send a fresh signup verification code. */
-export async function apiResend(email: string): Promise<void> {
-  await request('/resend', { email })
-}
-
-/** Sign in; the server sets the httpOnly session cookie. */
-export async function apiLogin(
-  email: string,
-  password: string
-): Promise<ApiUser> {
-  const user =
-    extractUser(await request('/login', { email, password })) ??
-    (await fetchCurrentUser())
-  if (!user) {
+/** Sign out (clears the Supabase session). */
+export async function apiLogout(): Promise<void> {
+  const { error } = await supabase.auth.signOut()
+  if (error) {
     throw new ApiAuthError(
-      401,
-      'Signed in, but the server did not return your account. Please try again.'
+      error.status ?? 400,
+      error.message || 'Could not sign out.'
     )
   }
-  return user
 }
 
-/** Sign out; the server clears the session cookie. */
-export async function apiLogout(): Promise<void> {
-  await request('/logout', {})
-}
-
-/** Email a 6-digit password-reset code. */
-export async function apiForgot(email: string): Promise<void> {
-  await request('/forgot', { email })
-}
-
-/**
- * Set a new password with the reset code. Returns the user when the server
- * also started a session; `null` when the user still has to sign in.
- */
-export async function apiReset(
-  email: string,
-  code: string,
-  password: string
-): Promise<ApiUser | null> {
-  const user = extractUser(await request('/reset', { email, code, password }))
-  return user ?? fetchCurrentUser()
-}
-
-/**
- * Map an API user onto the snapshot shape `useAuthStore` persists. `exp` is
- * only a display-snapshot horizon — the real session expiry is enforced by
- * the server-side cookie, which JavaScript cannot read.
- */
+/** Map an auth user onto the snapshot shape `useAuthStore` persists. */
 export function toAuthUser(user: ApiUser, onboardingCompleted = true) {
   return {
     accountNo: String(user.id).slice(0, 8).toUpperCase(),
@@ -201,4 +172,45 @@ export function toAuthUser(user: ApiUser, onboardingCompleted = true) {
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
     onboardingCompleted,
   }
+}
+
+// --- Retired email paths ---------------------------------------------------
+// Kept as explicit, honest stubs so any stale import fails loudly instead of
+// silently doing email auth. The UI no longer calls these.
+
+function emailAuthRetired(): never {
+  throw new ApiAuthError(
+    410,
+    'Email sign-in is no longer available. Please sign in with Telegram.'
+  )
+}
+
+/** @deprecated Email signup removed — Telegram only. */
+export async function apiSignup(..._args: unknown[]): Promise<void> {
+  emailAuthRetired()
+}
+
+/** @deprecated Email code verification removed — Telegram only. */
+export async function apiVerify(..._args: unknown[]): Promise<ApiUser | null> {
+  emailAuthRetired()
+}
+
+/** @deprecated Email code resend removed — Telegram only. */
+export async function apiResend(..._args: unknown[]): Promise<void> {
+  emailAuthRetired()
+}
+
+/** @deprecated Email/password login removed — Telegram only. */
+export async function apiLogin(..._args: unknown[]): Promise<ApiUser> {
+  emailAuthRetired()
+}
+
+/** @deprecated Password reset removed — Telegram only. */
+export async function apiForgot(..._args: unknown[]): Promise<void> {
+  emailAuthRetired()
+}
+
+/** @deprecated Password reset removed — Telegram only. */
+export async function apiReset(..._args: unknown[]): Promise<ApiUser | null> {
+  emailAuthRetired()
 }
