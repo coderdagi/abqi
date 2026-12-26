@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import {
   telegramBotUsername,
@@ -17,15 +17,30 @@ interface TelegramLoginButtonProps {
   onError?: (message: string) => void
 }
 
+type OidcResult = { id_token?: string; error?: string }
+
+interface TelegramLoginApi {
+  init: (
+    options: { client_id: number; scope?: string[] },
+    callback: (data: OidcResult) => void
+  ) => void
+  open: (callback?: (data: OidcResult) => void) => void
+}
+
 /**
- * Official Telegram Login Widget (https://core.telegram.org/widgets/login-legacy).
- * Loads https://telegram.org/js/telegram-widget.js?22 with
- * data-telegram-login=<bot username>; Telegram calls back with the signed
- * payload, which is exchanged for a Supabase session via the telegram-auth
- * Edge Function. The bot domain must be set in @BotFather (/setdomain).
+ * Official Telegram Login (OIDC, https://core.telegram.org/bots/telegram-login).
  *
- * When VITE_TELEGRAM_BOT_USERNAME is unset this renders an honest disabled
- * state instead of a button that cannot work.
+ * The telegram-login.js library does NOT render a button by itself: the
+ * official snippet pairs the script with a separate
+ * `<button class="tg-auth-button">` element, and the library only styles /
+ * binds that element. Appending the script alone leaves an empty container,
+ * so this component always renders its own visible button first, then loads
+ * the library and drives it through the documented JS API
+ * (Telegram.Login.init / .open).
+ *
+ * If the OIDC library fails to load (blocked script, network, or a missing
+ * Trusted Origin in @BotFather), we fall back to the legacy Login Widget
+ * (bot username + /setdomain) and show a clear error — never a silent blank.
  */
 export function TelegramLoginButton({
   role,
@@ -34,65 +49,107 @@ export function TelegramLoginButton({
 }: TelegramLoginButtonProps) {
   const botUsername = telegramBotUsername()
   const clientId = telegramClientId()
-  const containerRef = useRef<HTMLDivElement>(null)
+  const legacyRef = useRef<HTMLDivElement>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [oidcReady, setOidcReady] = useState(false)
+  const [useLegacy, setUseLegacy] = useState(!clientId)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const reactId = useId().replace(/[^A-Za-z0-9]/g, '')
   const callbackName = `__abqiTelegramAuth_${reactId}`
 
-  // Latest props for the widget callback without reloading the widget.
+  // Latest props for callbacks without reloading anything.
   const handlerRef = useRef({ role, onSuccess, onError })
   handlerRef.current = { role, onSuccess, onError }
 
-  // Preferred: official Telegram Login library (OIDC). Callback receives an
-  // id_token verified server-side against Telegram's public JWKS — no
-  // bot-token secret anywhere. Falls back to legacy widget below.
-  useEffect(() => {
-    if (!clientId || !containerRef.current) return
-    const container = containerRef.current
-    const script = document.createElement('script')
-    script.src = 'https://oauth.telegram.org/js/telegram-login.js?6'
-    script.async = true
-    script.setAttribute('data-client-id', clientId)
-    script.setAttribute('data-scope', 'profile')
-    const globals = window as unknown as Record<string, unknown>
-    globals[callbackName] = (data: { id_token?: string; error?: string }) => {
-      const { role: currentRole, onSuccess: ok, onError: fail } = handlerRef.current
-      if (!data?.id_token) {
-        fail?.(data?.error || 'Telegram sign-in failed. Please try again.')
-        return
-      }
-      setIsLoading(true)
-      telegramLogin({ id_token: data.id_token }, currentRole)
-        .then(ok)
-        .catch((err: unknown) => fail?.(
-          err instanceof Error ? err.message : 'Telegram sign-in failed. Please try again.'))
-        .finally(() => setIsLoading(false))
-    }
-    script.setAttribute('data-onauth', `${callbackName}(data)`)
-    container.appendChild(script)
-    return () => { delete globals[callbackName]; container.replaceChildren() }
-  }, [clientId, callbackName])
-
-  useEffect(() => {
-    if (clientId || !botUsername || !containerRef.current) return
-    const container = containerRef.current
-
-    const globals = window as unknown as Record<string, unknown>
-    globals[callbackName] = (payload: TelegramAuthPayload) => {
+  const finish = useCallback(
+    (payload: { id_token: string } | TelegramAuthPayload) => {
       const { role: currentRole, onSuccess: ok, onError: fail } =
         handlerRef.current
       setIsLoading(true)
       telegramLogin(payload, currentRole)
         .then(ok)
-        .catch((err: unknown) => {
+        .catch((err: unknown) =>
           fail?.(
             err instanceof Error
               ? err.message
               : 'Telegram sign-in failed. Please try again.'
           )
-        })
+        )
         .finally(() => setIsLoading(false))
+    },
+    []
+  )
+
+  const onOidcResult = useCallback(
+    (data: OidcResult) => {
+      if (!data?.id_token) {
+        handlerRef.current.onError?.(
+          data?.error || 'Telegram sign-in failed. Please try again.'
+        )
+        return
+      }
+      finish({ id_token: data.id_token })
+    },
+    [finish]
+  )
+
+  // Load the OIDC library once; the visible button below is already in the
+  // DOM, so the page is never blank while (or if) this loads.
+  useEffect(() => {
+    if (!clientId) return
+    let cancelled = false
+    const fail = () => {
+      if (cancelled) return
+      setLoadError(
+        'Telegram login could not load. Showing the backup button below — ' +
+          'if it also fails, the site origin may need adding in @BotFather ' +
+          '(Login Widget → Trusted Origins).'
+      )
+      setUseLegacy(true)
     }
+    const timer = window.setTimeout(() => {
+      const api = (window as { Telegram?: { Login?: TelegramLoginApi } })
+        .Telegram?.Login
+      if (!api) fail()
+    }, 8000)
+
+    const script = document.createElement('script')
+    script.src = 'https://oauth.telegram.org/js/telegram-login.js?6'
+    script.async = true
+    script.onload = () => {
+      if (cancelled) return
+      const api = (window as { Telegram?: { Login?: TelegramLoginApi } })
+        .Telegram?.Login
+      if (!api) {
+        fail()
+        return
+      }
+      try {
+        api.init(
+          { client_id: Number(clientId), scope: ['profile'] },
+          onOidcResult
+        )
+        window.clearTimeout(timer)
+        setOidcReady(true)
+      } catch {
+        fail()
+      }
+    }
+    script.onerror = fail
+    document.head.appendChild(script)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      script.remove()
+    }
+  }, [clientId, onOidcResult])
+
+  // Legacy widget fallback (also the primary path when no Client ID is set).
+  useEffect(() => {
+    if (!useLegacy || !botUsername || !legacyRef.current) return
+    const container = legacyRef.current
+    const globals = window as unknown as Record<string, unknown>
+    globals[callbackName] = (payload: TelegramAuthPayload) => finish(payload)
 
     const script = document.createElement('script')
     script.src = 'https://telegram.org/js/telegram-widget.js?22'
@@ -101,19 +158,23 @@ export function TelegramLoginButton({
     script.setAttribute('data-size', 'large')
     script.setAttribute('data-radius', '12')
     script.setAttribute('data-onauth', `${callbackName}(user)`)
+    script.onerror = () =>
+      setLoadError(
+        'Telegram login could not load. Check your connection and refresh.'
+      )
     container.appendChild(script)
 
     return () => {
       delete globals[callbackName]
       container.replaceChildren()
     }
-  }, [clientId, botUsername, callbackName])
+  }, [useLegacy, botUsername, callbackName, finish])
 
   if (!botUsername && !clientId) {
     return (
       <div className='grid gap-2'>
         <Button type='button' disabled className='h-12 w-full text-base'>
-          Sign in with Telegram
+          Log in with Telegram
         </Button>
         <p className='text-center text-sm text-muted-foreground'>
           Telegram login is not configured yet. Please check back soon.
@@ -122,9 +183,57 @@ export function TelegramLoginButton({
     )
   }
 
+  const openOidc = () => {
+    const api = (window as { Telegram?: { Login?: TelegramLoginApi } })
+      .Telegram?.Login
+    if (!api) {
+      setLoadError(
+        'Telegram login is still loading or was blocked. ' +
+          'Use the backup button below, or refresh the page.'
+      )
+      setUseLegacy(true)
+      return
+    }
+    try {
+      api.open(onOidcResult)
+    } catch {
+      handlerRef.current.onError?.(
+        'Telegram sign-in could not open. Please try again.'
+      )
+    }
+  }
+
   return (
     <div className='grid justify-items-center gap-2'>
-      <div ref={containerRef} aria-label='Sign in with Telegram' />
+      {clientId && !useLegacy ? (
+        <button
+          type='button'
+          className='tg-auth-button'
+          onClick={openOidc}
+          disabled={isLoading}
+          aria-label='Sign in with Telegram'
+          style={{
+            background: '#119af5',
+            color: '#fff',
+            height: 44,
+            padding: '0 28px',
+            borderRadius: 22,
+            fontWeight: 600,
+            fontSize: 16,
+            cursor: 'pointer',
+          }}
+        >
+          {oidcReady ? 'Log in with Telegram' : 'Loading Telegram…'}
+        </button>
+      ) : null}
+      {useLegacy ? (
+        <div ref={legacyRef} aria-label='Log in with Telegram' />
+      ) : null}
+      {loadError ? (
+        <p className='max-w-sm text-center text-sm text-destructive'>
+          {loadError}
+        </p>
+      ) : null}
       {isLoading ? (
         <p className='flex items-center gap-2 text-sm text-muted-foreground'>
           <Loader2 className='size-4 animate-spin' /> Signing you in…
