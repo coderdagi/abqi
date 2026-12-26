@@ -29,6 +29,7 @@
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { verifyTelegramAuth, type TelegramAuthPayload } from './verify.ts'
+import { verifyTelegramIdToken } from './verify-oidc.ts'
 
 const ALLOWED_ORIGINS = new Set([
   'https://abqi.org.et',
@@ -38,7 +39,7 @@ const ALLOWED_ORIGINS = new Set([
 ])
 
 const ROLES = new Set(['learner', 'parent', 'teacher'])
-const MAX_BODY_BYTES = 4096
+const MAX_BODY_BYTES = 8192
 
 // Best-effort per-isolate rate limit (Edge isolates are ephemeral; this
 // blunts bursts, it is not a distributed limiter). 10 attempts / minute / IP.
@@ -155,10 +156,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const botToken = Deno.env.get('TELEGRAM_BOT_TOKEN')
+  const clientId = Deno.env.get('TELEGRAM_CLIENT_ID')
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  if (!botToken || !supabaseUrl || !serviceRoleKey) {
-    // Honest not-configured state; never leak which secret is missing.
+  if (!supabaseUrl || !serviceRoleKey || (!botToken && !clientId)) {
     return json(origin, 503, {
       error: 'Telegram login is not configured yet.',
     })
@@ -177,20 +178,41 @@ Deno.serve(async (req: Request) => {
   if (!isRecord(body)) {
     return json(origin, 400, { error: 'Invalid request.' })
   }
-  const parsed = parsePayload(body)
-  if (!parsed) {
-    return json(origin, 400, { error: 'Invalid Telegram payload.' })
-  }
-  const { payload, role } = parsed
-
-  const verified = await verifyTelegramAuth(payload, botToken)
-  if (!verified.ok) {
-    return json(origin, 401, {
-      error:
-        verified.reason === 'stale'
+  // Preferred: official OIDC id_token, verified against Telegram's public
+  // JWKS — no bot-token secret. Legacy widget HMAC kept as fallback.
+  let payload: TelegramAuthPayload
+  let role: string
+  if (typeof body.id_token === 'string') {
+    if (!clientId) {
+      return json(origin, 503, { error: 'Telegram login is not configured yet.' })
+    }
+    role = typeof body.role === 'string' && ROLES.has(body.role) ? body.role : 'learner'
+    const verified = await verifyTelegramIdToken(body.id_token, clientId).catch(
+      () => ({ ok: false as const, reason: 'invalid' as const })
+    )
+    if (!verified.ok) {
+      return json(origin, 401, {
+        error: verified.reason === 'stale'
           ? 'Telegram sign-in expired. Please try again.'
           : 'Telegram sign-in could not be verified.',
-    })
+      })
+    }
+    payload = { ...verified.user, auth_date: Math.floor(Date.now() / 1000), hash: '' }
+  } else {
+    if (!botToken) {
+      return json(origin, 503, { error: 'Telegram login is not configured yet.' })
+    }
+    const parsed = parsePayload(body)
+    if (!parsed) return json(origin, 400, { error: 'Invalid Telegram payload.' })
+    payload = parsed.payload; role = parsed.role
+    const verified = await verifyTelegramAuth(payload, botToken)
+    if (!verified.ok) {
+      return json(origin, 401, {
+        error: verified.reason === 'stale'
+          ? 'Telegram sign-in expired. Please try again.'
+          : 'Telegram sign-in could not be verified.',
+      })
+    }
   }
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {

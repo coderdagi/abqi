@@ -10,6 +10,7 @@ interface ImportMetaEnv {
    * The bot token is a server secret and never belongs here.
    */
   readonly VITE_TELEGRAM_BOT_USERNAME?: string
+  readonly VITE_TELEGRAM_CLIENT_ID?: string
 }
 
 interface ImportMeta {
