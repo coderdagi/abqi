@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import {
   telegramBotUsername,
+  telegramClientId,
   telegramLogin,
   type ApiUser,
   type SignupRole,
@@ -32,6 +33,7 @@ export function TelegramLoginButton({
   onError,
 }: TelegramLoginButtonProps) {
   const botUsername = telegramBotUsername()
+  const clientId = telegramClientId()
   const containerRef = useRef<HTMLDivElement>(null)
   const [isLoading, setIsLoading] = useState(false)
   const reactId = useId().replace(/[^A-Za-z0-9]/g, '')
@@ -41,8 +43,38 @@ export function TelegramLoginButton({
   const handlerRef = useRef({ role, onSuccess, onError })
   handlerRef.current = { role, onSuccess, onError }
 
+  // Preferred: official Telegram Login library (OIDC). Callback receives an
+  // id_token verified server-side against Telegram's public JWKS — no
+  // bot-token secret anywhere. Falls back to legacy widget below.
   useEffect(() => {
-    if (!botUsername || !containerRef.current) return
+    if (!clientId || !containerRef.current) return
+    const container = containerRef.current
+    const script = document.createElement('script')
+    script.src = 'https://oauth.telegram.org/js/telegram-login.js?6'
+    script.async = true
+    script.setAttribute('data-client-id', clientId)
+    script.setAttribute('data-scope', 'profile')
+    const globals = window as unknown as Record<string, unknown>
+    globals[callbackName] = (data: { id_token?: string; error?: string }) => {
+      const { role: currentRole, onSuccess: ok, onError: fail } = handlerRef.current
+      if (!data?.id_token) {
+        fail?.(data?.error || 'Telegram sign-in failed. Please try again.')
+        return
+      }
+      setIsLoading(true)
+      telegramLogin({ id_token: data.id_token }, currentRole)
+        .then(ok)
+        .catch((err: unknown) => fail?.(
+          err instanceof Error ? err.message : 'Telegram sign-in failed. Please try again.'))
+        .finally(() => setIsLoading(false))
+    }
+    script.setAttribute('data-onauth', `${callbackName}(data)`)
+    container.appendChild(script)
+    return () => { delete globals[callbackName]; container.replaceChildren() }
+  }, [clientId, callbackName])
+
+  useEffect(() => {
+    if (clientId || !botUsername || !containerRef.current) return
     const container = containerRef.current
 
     const globals = window as unknown as Record<string, unknown>
@@ -75,9 +107,9 @@ export function TelegramLoginButton({
       delete globals[callbackName]
       container.replaceChildren()
     }
-  }, [botUsername, callbackName])
+  }, [clientId, botUsername, callbackName])
 
-  if (!botUsername) {
+  if (!botUsername && !clientId) {
     return (
       <div className='grid gap-2'>
         <Button type='button' disabled className='h-12 w-full text-base'>

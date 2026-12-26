@@ -62,7 +62,15 @@ export function telegramBotUsername(): string {
 }
 
 export function isTelegramConfigured(): boolean {
-  return telegramBotUsername() !== ''
+  return telegramBotUsername() !== '' || telegramClientId() !== ''
+}
+
+/** Public Telegram OIDC Client ID (BotFather > Web Login), or ''. */
+export function telegramClientId(): string {
+  const raw = (
+    (import.meta.env.VITE_TELEGRAM_CLIENT_ID as string | undefined) ?? ''
+  ).trim()
+  return /^\d{5,20}$/.test(raw) ? raw : ''
 }
 
 const INTERNAL_EMAIL = /^tg\d+@telegram\.abqi\.org\.et$/i
@@ -109,7 +117,7 @@ interface TelegramAuthResponse {
  * `role` is honoured by the server only for brand-new profiles.
  */
 export async function telegramLogin(
-  payload: TelegramAuthPayload,
+  payload: TelegramAuthPayload | { id_token: string },
   role?: SignupRole
 ): Promise<{ user: ApiUser; isNewUser: boolean }> {
   const { data, error } = await supabase.functions.invoke<TelegramAuthResponse>(
