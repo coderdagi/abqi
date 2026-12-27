@@ -71,7 +71,7 @@ export function ManualAccounts() {
 
   return (
     <SectionCard title='Create account manually'
-      description='Student, parent or teacher with username + temporary password. They must change it at first login.'>
+      description='Student, parent or teacher with username + temporary password. They must change it at first login. The owner is one fixed account — it cannot be created, changed, disabled or deleted here.'>
       <form onSubmit={create} className='grid gap-3 sm:grid-cols-2 lg:grid-cols-5'>
         <Input placeholder='Full name' value={name} onChange={(e) => setName(e.target.value)} required />
         <Input placeholder='Username (e.g. abebe.k)' value={username} onChange={(e) => setUsername(e.target.value)} required />
@@ -106,13 +106,17 @@ export function ManualAccounts() {
               <StatusBadge>{a.role}</StatusBadge>
               {a.is_disabled && <StatusBadge tone='danger'>disabled</StatusBadge>}
               {a.must_change_password && <StatusBadge tone='warning'>must change password</StatusBadge>}
-              <span className='ms-auto flex gap-2'>
-                <Button size='sm' variant='outline' disabled={busy} onClick={() => act('reset_password', a)}>Reset password</Button>
-                <Button size='sm' variant='outline' disabled={busy}
-                  onClick={() => act(a.is_disabled ? 'enable' : 'disable', a)}>
-                  {a.is_disabled ? 'Enable' : 'Disable'}
-                </Button>
-              </span>
+              {a.role === 'owner' ? (
+                <span className='ms-auto text-xs text-muted-foreground'>Owner — fixed, cannot be changed</span>
+              ) : (
+                <span className='ms-auto flex gap-2'>
+                  <Button size='sm' variant='outline' disabled={busy} onClick={() => act('reset_password', a)}>Reset password</Button>
+                  <Button size='sm' variant='outline' disabled={busy}
+                    onClick={() => act(a.is_disabled ? 'enable' : 'disable', a)}>
+                    {a.is_disabled ? 'Enable' : 'Disable'}
+                  </Button>
+                </span>
+              )}
             </div>
           ))}
         </div>

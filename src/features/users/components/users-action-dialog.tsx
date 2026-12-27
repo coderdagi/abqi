@@ -24,7 +24,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { SelectDropdown } from '@/components/select-dropdown'
-import { roles } from '../data/data'
+import { assignableRoles } from '../data/data'
 import { type User } from '../data/schema'
 
 const formSchema = z
@@ -105,6 +105,8 @@ export function UsersActionDialog({
   onOpenChange,
 }: UserActionDialogProps) {
   const isEdit = !!currentRow
+  // The owner is one fixed account: its role can never be edited.
+  const isOwnerRow = currentRow?.role === 'owner'
   const form = useForm<UserForm>({
     resolver: zodResolver(formSchema),
     defaultValues: isEdit
@@ -259,16 +261,22 @@ export function UsersActionDialog({
                 render={({ field }) => (
                   <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
                     <FormLabel className='col-span-2 text-end'>Role</FormLabel>
-                    <SelectDropdown
-                      defaultValue={field.value}
-                      onValueChange={field.onChange}
-                      placeholder='Select a role'
-                      className='col-span-4'
-                      items={roles.map(({ label, value }) => ({
-                        label,
-                        value,
-                      }))}
-                    />
+                    {isOwnerRow ? (
+                      <p className='col-span-4 text-sm text-muted-foreground'>
+                        Owner — one fixed account, role cannot be changed
+                      </p>
+                    ) : (
+                      <SelectDropdown
+                        defaultValue={field.value}
+                        onValueChange={field.onChange}
+                        placeholder='Select a role'
+                        className='col-span-4'
+                        items={assignableRoles.map(({ label, value }) => ({
+                          label,
+                          value,
+                        }))}
+                      />
+                    )}
                     <FormMessage className='col-span-4 col-start-3' />
                   </FormItem>
                 )}

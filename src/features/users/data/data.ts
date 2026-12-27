@@ -38,3 +38,10 @@ export const roles = [
     icon: Baby,
   },
 ] as const
+
+/**
+ * Roles that may be assigned in the UI. The owner is one fixed account:
+ * it can never be created, invited, promoted to, or edited away, so
+ * 'owner' is deliberately not assignable (DB trigger enforces this too).
+ */
+export const assignableRoles = roles.filter((r) => r.value !== 'owner')

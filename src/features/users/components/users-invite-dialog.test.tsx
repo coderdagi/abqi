@@ -93,7 +93,7 @@ describe('UsersInviteDialog', () => {
     const { getByRole } = await render(<Harness />)
 
     const EMAIL_VALUE = 'test@example.com'
-    const ROLE_VALUE = 'Owner'
+    const ROLE_VALUE = 'Admin'
     const DESC_VALUE = 'This is a test description'
 
     const emailInput = getByRole('textbox', { name: /Email/i })
@@ -128,7 +128,7 @@ describe('UsersInviteDialog', () => {
     )
 
     const EMAIL_VALUE = 'test@example.com'
-    const ROLE_VALUE = 'owner'
+    const ROLE_VALUE = 'admin'
     const DESC_VALUE = 'Welcome aboard!'
 
     const emailInput = getByRole('textbox', { name: /Email/i })
