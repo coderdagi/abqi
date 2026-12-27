@@ -3,6 +3,9 @@
  * accounts with username + temporary password (shown once to the admin).
  * Actions: create | reset_password | disable | enable.
  * verify_jwt=true; caller must also have profiles.role admin/owner.
+ * Single immutable owner: create never makes owner/admin; reset/disable/
+ * enable on the owner account are always refused (and audited), whoever
+ * asks. DB trigger protect_single_owner enforces the same at row level.
  * Passwords are generated here, returned once, never stored/logged plaintext.
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2'
@@ -62,6 +65,10 @@ Deno.serve(async (req) => {
     const phone = body.phone ? String(body.phone).trim().slice(0, 32) : null
     if (name.length < 2 || name.length > 100) return json(origin, 400, { error: 'Enter the full name' })
     if (!USERNAME_RE.test(username)) return json(origin, 400, { error: 'Username: 3-32 letters, numbers, . _ -' })
+    if (role === 'owner' || role === 'admin') {
+      await audit('blocked_create_privileged', null, username, { role })
+      return json(origin, 403, { error: 'Owner is one fixed account and cannot be created; admins are granted by the owner only' })
+    }
     if (!ROLES.has(role)) return json(origin, 400, { error: 'Role must be learner, parent or teacher' })
     const { data: existing } = await admin.from('profiles').select('id').ilike('username', username).maybeSingle()
     if (existing) return json(origin, 409, { error: 'That username is already taken' })
@@ -87,11 +94,13 @@ Deno.serve(async (req) => {
   if (['reset_password','disable','enable'].includes(action)) {
     const targetId = String(body.user_id ?? '')
     if (!/^[0-9a-f-]{36}$/i.test(targetId)) return json(origin, 400, { error: 'Invalid user' })
-    if (targetId === caller.id) return json(origin, 400, { error: 'You cannot do this to your own account' })
     const { data: target } = await admin.from('profiles').select('id,username,role').eq('id', targetId).maybeSingle()
     if (!target) return json(origin, 404, { error: 'User not found' })
-    if (target.role === 'owner' && callerProfile.role !== 'owner')
-      return json(origin, 403, { error: 'Only the owner can manage the owner account' })
+    if (target.role === 'owner') {
+      await audit('blocked_owner_' + action, targetId, target.username)
+      return json(origin, 403, { error: 'The owner account cannot be reset, disabled or changed' })
+    }
+    if (targetId === caller.id) return json(origin, 400, { error: 'You cannot do this to your own account' })
     if (action === 'reset_password') {
       const password = tempPassword()
       const { error } = await admin.auth.admin.updateUserById(targetId, { password })
