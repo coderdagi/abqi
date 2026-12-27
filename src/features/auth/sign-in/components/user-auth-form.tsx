@@ -66,7 +66,7 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
 
   if (pendingUser) {
     return (
-      <form onSubmit={onChangePassword} className={cn('grid gap-4', className)} {...props}>
+      <form onSubmit={onChangePassword} className={cn('grid gap-4', className)}>
         <p className='text-sm text-muted-foreground'>
           First login: choose your own password to continue.
         </p>
