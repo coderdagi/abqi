@@ -43,6 +43,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               <UserPen size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
+          {row.original.role !== 'owner' && (<>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {
@@ -51,11 +52,12 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             }}
             className='text-red-500!'
           >
-            Delete
+            Disable
             <DropdownMenuShortcut>
               <Trash2 size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
+          </>)}
         </DropdownMenuContent>
       </DropdownMenu>
     </>

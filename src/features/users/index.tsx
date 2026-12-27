@@ -1,6 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { Activity, ShieldCheck, UserCheck, UsersRound } from 'lucide-react'
-import { useLive } from '@/lib/use-live'
+import { useEffect, useState } from 'react'
+import { supabase } from '@/lib/supabase'
 import { Card, CardContent } from '@/components/ui/card'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { PageHero } from '@/components/dashboard/page-hero'
@@ -11,10 +12,9 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
-import { UsersProvider } from './components/users-provider'
+import { UsersProvider, useUsers } from './components/users-provider'
 import { UsersTable } from './components/users-table'
 import type { User } from './data/schema'
-import { users as seedUsers } from './data/users'
 
 const route = getRouteApi('/_authenticated/users/')
 
@@ -48,16 +48,69 @@ function buildStats(list: User[]) {
   ]
 }
 
+interface ProfileRow {
+  id: string
+  name: string | null
+  username: string | null
+  telegram_username: string | null
+  email: string | null
+  phone: string | null
+  role: User['role']
+  is_disabled: boolean | null
+  created_at: string
+  updated_at: string | null
+}
+
+function toUser(r: ProfileRow): User {
+  const parts = (r.name ?? '').trim().split(/\s+/)
+  return {
+    id: r.id,
+    firstName: parts[0] ?? '',
+    lastName: parts.slice(1).join(' '),
+    username: r.username ?? r.telegram_username ?? '—',
+    email: r.email?.endsWith('@accounts.abqi.org.et') || r.email?.endsWith('@telegram.abqi.org.et') ? '—' : (r.email ?? '—'),
+    phoneNumber: r.phone ?? '—',
+    status: r.is_disabled ? 'suspended' : 'active',
+    role: r.role,
+    createdAt: new Date(r.created_at),
+    updatedAt: new Date(r.updated_at ?? r.created_at),
+  }
+}
+
 export function Users() {
+  return (
+    <UsersProvider>
+      <UsersInner />
+    </UsersProvider>
+  )
+}
+
+function UsersInner() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
+  const { refreshKey } = useUsers()
+  const [users, setUsers] = useState<User[]>([])
+  const [loadError, setLoadError] = useState('')
 
-  // Live directory from the API, faker preview rows when offline.
-  const users = useLive<User[]>('/users', seedUsers)
+  useEffect(() => {
+    let cancelled = false
+    supabase
+      .from('profiles')
+      .select('id,name,username,telegram_username,email,phone,role,is_disabled,created_at,updated_at')
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (cancelled) return
+        if (error) { setLoadError('Could not load users.'); return }
+        setLoadError('')
+        setUsers(((data as ProfileRow[]) ?? []).map(toUser))
+      })
+    return () => { cancelled = true }
+  }, [refreshKey])
+
   const stats = buildStats(users)
 
   return (
-    <UsersProvider>
+    <>
       <Header fixed>
         <Search className='me-auto' />
         <ThemeSwitch />
@@ -108,12 +161,13 @@ export function Users() {
 
         <UsersTable data={users} search={search} navigate={navigate} />
 
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Sample data · Phase 1 preview
-        </p>
+        {loadError && <p className='text-center text-sm text-destructive'>{loadError}</p>}
+        {!loadError && users.length === 0 && (
+          <p className='pb-2 text-center text-xs text-muted-foreground'>No users yet.</p>
+        )}
       </Main>
 
       <UsersDialogs />
-    </UsersProvider>
+    </>
   )
 }

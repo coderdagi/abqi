@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { toast } from 'sonner'
+import { supabase } from '@/lib/supabase'
+import { useUsers } from './users-provider'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -21,12 +23,24 @@ export function UsersDeleteDialog({
   currentRow,
 }: UserDeleteDialogProps) {
   const [value, setValue] = useState('')
+  const { bumpRefresh } = useUsers()
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (value.trim() !== currentRow.username) return
-
+    if (currentRow.role === 'owner') {
+      toast.error('The owner account cannot be disabled or deleted')
+      return
+    }
+    const { data, error } = await supabase.functions.invoke('admin-create-user', {
+      body: { action: 'disable', user_id: currentRow.id },
+    })
+    if (error || (data as { error?: string })?.error) {
+      toast.error('Could not disable this user')
+      return
+    }
+    toast.success('User disabled')
+    bumpRefresh()
     onOpenChange(false)
-    showSubmittedData(currentRow, 'The following user has been deleted:')
   }
 
   return (
@@ -41,7 +55,7 @@ export function UsersDeleteDialog({
             className='me-1 inline-block stroke-destructive'
             size={18}
           />{' '}
-          Delete User
+          Disable User
         </span>
       }
       desc={
@@ -54,14 +68,14 @@ export function UsersDeleteDialog({
           className='space-y-4'
         >
           <p className='mb-2'>
-            Are you sure you want to delete{' '}
+            Are you sure you want to disable{' '}
             <span className='font-bold'>{currentRow.username}</span>?
             <br />
-            This action will permanently remove the user with the role of{' '}
+            This will block sign-in for the user with the role of{' '}
             <span className='font-bold'>
               {currentRow.role.toUpperCase()}
             </span>{' '}
-            from the system. This cannot be undone.
+            An admin can re-enable them later.
           </p>
 
           <Label className='my-2'>
@@ -69,7 +83,7 @@ export function UsersDeleteDialog({
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder='Enter username to confirm deletion.'
+              placeholder='Enter username to confirm.'
               autoFocus
             />
           </Label>
@@ -77,12 +91,12 @@ export function UsersDeleteDialog({
           <Alert variant='destructive'>
             <AlertTitle>Warning!</AlertTitle>
             <AlertDescription>
-              Please be careful, this operation can not be rolled back.
+              The owner account can never be disabled.
             </AlertDescription>
           </Alert>
         </form>
       }
-      confirmText='Delete'
+      confirmText='Disable'
       destructive
     />
   )
