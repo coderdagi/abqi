@@ -3,7 +3,10 @@
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { supabase } from '@/lib/supabase'
+import { useUsers } from './users-provider'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -22,7 +25,6 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { PasswordInput } from '@/components/password-input'
 import { SelectDropdown } from '@/components/select-dropdown'
 import { assignableRoles } from '../data/data'
 import { type User } from '../data/schema'
@@ -30,67 +32,13 @@ import { type User } from '../data/schema'
 const formSchema = z
   .object({
     firstName: z.string().min(1, 'First Name is required.'),
-    lastName: z.string().min(1, 'Last Name is required.'),
-    username: z.string().min(1, 'Username is required.'),
-    phoneNumber: z.string().min(1, 'Phone number is required.'),
-    email: z.email({
-      error: (iss) => (iss.input === '' ? 'Email is required.' : undefined),
-    }),
-    password: z.string().transform((pwd) => pwd.trim()),
+    lastName: z.string(),
+    username: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}$/, 'Username: 3-32 letters, numbers, . _ -'),
+    phoneNumber: z.string(),
+    email: z.string(),
     role: z.string().min(1, 'Role is required.'),
-    confirmPassword: z.string().transform((pwd) => pwd.trim()),
     isEdit: z.boolean(),
   })
-  .refine(
-    (data) => {
-      if (data.isEdit && !data.password) return true
-      return data.password.length > 0
-    },
-    {
-      message: 'Password is required.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password }) => {
-      if (isEdit && !password) return true
-      return password.length >= 8
-    },
-    {
-      message: 'Password must be at least 8 characters long.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password }) => {
-      if (isEdit && !password) return true
-      return /[a-z]/.test(password)
-    },
-    {
-      message: 'Password must contain at least one lowercase letter.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password }) => {
-      if (isEdit && !password) return true
-      return /\d/.test(password)
-    },
-    {
-      message: 'Password must contain at least one number.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password, confirmPassword }) => {
-      if (isEdit && !password) return true
-      return password === confirmPassword
-    },
-    {
-      message: "Passwords don't match.",
-      path: ['confirmPassword'],
-    }
-  )
 type UserForm = z.infer<typeof formSchema>
 
 type UserActionDialogProps = {
@@ -112,9 +60,7 @@ export function UsersActionDialog({
     defaultValues: isEdit
       ? {
           ...currentRow,
-          password: '',
-          confirmPassword: '',
-          isEdit,
+                      isEdit,
         }
       : {
           firstName: '',
@@ -123,19 +69,60 @@ export function UsersActionDialog({
           email: '',
           role: '',
           phoneNumber: '',
-          password: '',
-          confirmPassword: '',
-          isEdit,
+                      isEdit,
         },
   })
 
-  const onSubmit = (values: UserForm) => {
-    form.reset()
-    showSubmittedData(values)
-    onOpenChange(false)
+  const { bumpRefresh } = useUsers()
+  const [busy, setBusy] = useState(false)
+  const [creds, setCreds] = useState<{ username: string; temporary_password: string } | null>(null)
+
+  const onSubmit = async (values: UserForm) => {
+    setBusy(true)
+    try {
+      if (isEdit && currentRow) {
+        const patch: Record<string, unknown> = {
+          name: `${values.firstName} ${values.lastName}`.trim(),
+          phone: values.phoneNumber || null,
+        }
+        if (!isOwnerRow) patch.role = values.role
+        const { error } = await supabase.from('profiles').update(patch).eq('id', currentRow.id)
+        if (error) throw new Error(error.message)
+        toast.success('User updated')
+        bumpRefresh()
+        onOpenChange(false)
+      } else {
+        if (!['learner', 'parent', 'teacher'].includes(values.role)) {
+          toast.error('Role must be Student, Parent or Teacher. Admins are granted by the owner only.')
+          return
+        }
+        const { data, error } = await supabase.functions.invoke('admin-create-user', {
+          body: {
+            action: 'create',
+            name: `${values.firstName} ${values.lastName}`.trim(),
+            username: values.username.trim().toLowerCase(),
+            role: values.role,
+            phone: values.phoneNumber || undefined,
+          },
+        })
+        if (error) {
+          let msg = ''
+          const ctx = (error as { context?: Response }).context
+          if (ctx) { try { msg = ((await ctx.clone().json()) as { error?: string }).error ?? '' } catch { /* ignore */ } }
+          throw new Error(msg || 'Could not create account')
+        }
+        const r = data as { username: string; temporary_password: string }
+        setCreds({ username: r.username, temporary_password: r.temporary_password })
+        toast.success('Account created — password shown once below')
+        bumpRefresh()
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed')
+    } finally {
+      setBusy(false)
+    }
   }
 
-  const isPasswordTouched = !!form.formState.dirtyFields.password
 
   return (
     <Dialog
@@ -149,8 +136,7 @@ export function UsersActionDialog({
         <DialogHeader className='text-start'>
           <DialogTitle>{isEdit ? 'Edit User' : 'Add New User'}</DialogTitle>
           <DialogDescription>
-            {isEdit ? 'Update the user here. ' : 'Create new user here. '}
-            Click save when you&apos;re done.
+            {isEdit ? 'Update the user here.' : 'Creates a real account. A temporary password is generated and shown once — give it to the user.'}
           </DialogDescription>
         </DialogHeader>
         <div className='h-105 w-[calc(100%+0.75rem)] overflow-y-auto py-1 pe-3'>
@@ -210,24 +196,8 @@ export function UsersActionDialog({
                     </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder='john_doe'
-                        className='col-span-4'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='email'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='john.doe@gmail.com'
+                        placeholder='abebe.k'
+                        disabled={isEdit}
                         className='col-span-4'
                         {...field}
                       />
@@ -271,7 +241,7 @@ export function UsersActionDialog({
                         onValueChange={field.onChange}
                         placeholder='Select a role'
                         className='col-span-4'
-                        items={assignableRoles.map(({ label, value }) => ({
+                        items={(isEdit ? assignableRoles : assignableRoles.filter((r) => ['learner','parent','teacher'].includes(r.value))).map(({ label, value }) => ({
                           label,
                           value,
                         }))}
@@ -281,52 +251,28 @@ export function UsersActionDialog({
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name='password'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>
-                      Password
-                    </FormLabel>
-                    <FormControl>
-                      <PasswordInput
-                        placeholder='e.g., S3cur3P@ssw0rd'
-                        className='col-span-4'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='confirmPassword'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>
-                      Confirm Password
-                    </FormLabel>
-                    <FormControl>
-                      <PasswordInput
-                        disabled={!isPasswordTouched}
-                        placeholder='e.g., S3cur3P@ssw0rd'
-                        className='col-span-4'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
             </form>
           </Form>
         </div>
+        {creds && (
+          <div className='rounded-2xl border border-warning/40 bg-warning/5 p-4 text-sm'>
+            <p className='font-medium'>Give these credentials — password shown once:</p>
+            <p className='mt-2'>Username: <code className='font-semibold'>{creds.username}</code></p>
+            <p>Temporary password: <code className='font-semibold'>{creds.temporary_password}</code></p>
+            <Button size='sm' variant='outline' className='mt-3' onClick={() => {
+              navigator.clipboard.writeText(`Abqi login\nUsername: ${creds.username}\nTemporary password: ${creds.temporary_password}\nSite: https://abqi.org.et/sign-in`)
+              toast.success('Copied')
+            }}>Copy credentials</Button>
+          </div>
+        )}
         <DialogFooter>
-          <Button type='submit' form='user-form'>
-            Save changes
-          </Button>
+          {creds ? (
+            <Button onClick={() => { setCreds(null); form.reset(); onOpenChange(false) }}>Done</Button>
+          ) : (
+            <Button type='submit' form='user-form' disabled={busy}>
+              {busy ? 'Saving…' : isEdit ? 'Save changes' : 'Create account'}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
