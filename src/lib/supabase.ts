@@ -47,6 +47,9 @@ export interface Profile {
   telegram_id?: number | null
   telegram_username?: string | null
   avatar_url?: string | null
+  username?: string | null
+  must_change_password?: boolean
+  is_disabled?: boolean
 }
 
 /** Fetch the signed-in user's profile row (created automatically on sign-up). */
