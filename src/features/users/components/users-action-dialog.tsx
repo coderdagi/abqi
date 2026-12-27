@@ -32,10 +32,10 @@ import { type User } from '../data/schema'
 const formSchema = z
   .object({
     firstName: z.string().min(1, 'First Name is required.'),
-    lastName: z.string().optional().default(''),
+    lastName: z.string(),
     username: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}$/, 'Username: 3-32 letters, numbers, . _ -'),
-    phoneNumber: z.string().optional().default(''),
-    email: z.string().optional().default(''),
+    phoneNumber: z.string(),
+    email: z.string(),
     role: z.string().min(1, 'Role is required.'),
     isEdit: z.boolean(),
   })
