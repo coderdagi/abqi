@@ -28,6 +28,8 @@ export interface ApiUser {
    */
   email: string
   role: string
+  username?: string
+  mustChangePassword?: boolean
 }
 
 /** Signed payload from the official Telegram Login Widget callback. */
@@ -73,7 +75,7 @@ export function telegramClientId(): string {
   return /^\d{5,20}$/.test(raw) ? raw : ''
 }
 
-const INTERNAL_EMAIL = /^tg\d+@telegram\.abqi\.org\.et$/i
+const INTERNAL_EMAIL = /^(tg\d+@telegram|[^@]+@accounts)\.abqi\.org\.et$/i
 
 async function toApiUser(user: User): Promise<ApiUser> {
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>
@@ -82,20 +84,26 @@ async function toApiUser(user: User): Promise<ApiUser> {
   // Profile row is the source of truth for name/role; metadata is fallback.
   const { data } = await supabase
     .from('profiles')
-    .select('name, role')
+    .select('name, role, username, must_change_password')
     .eq('id', user.id)
     .maybeSingle()
+  let username: string | undefined
+  let mustChangePassword = false
   if (data) {
     if (typeof data.name === 'string' && data.name) name = data.name
     if (typeof data.role === 'string' && data.role) role = data.role
+    if (typeof data.username === 'string' && data.username) username = data.username
+    mustChangePassword = data.must_change_password === true
   }
   const email =
     user.email && !INTERNAL_EMAIL.test(user.email) ? user.email : ''
   return {
     id: user.id,
     email,
-    name: name || 'Telegram user',
+    name: name || 'Abqi user',
     role: role || 'learner',
+    username,
+    mustChangePassword,
   }
 }
 
@@ -180,6 +188,26 @@ export function toAuthUser(user: ApiUser, onboardingCompleted = true) {
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
     onboardingCompleted,
   }
+}
+
+/** Username + password login for admin-created accounts. No code/2-step. */
+export async function usernameLogin(username: string, password: string): Promise<ApiUser> {
+  const u = username.trim().toLowerCase()
+  if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(u)) throw new ApiAuthError(400, 'Enter a valid username')
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: `${u}@accounts.abqi.org.et`, password,
+  })
+  if (error || !data.user) throw new ApiAuthError(401, 'Wrong username or password')
+  const user = await toApiUser(data.user)
+  return user
+}
+
+/** Set a new password (first-login forced change) and clear the flag. */
+export async function changeOwnPassword(newPassword: string): Promise<void> {
+  if (newPassword.length < 8) throw new ApiAuthError(400, 'Password must be at least 8 characters')
+  const { data, error } = await supabase.auth.updateUser({ password: newPassword })
+  if (error || !data.user) throw new ApiAuthError(400, error?.message || 'Could not change password')
+  await supabase.from('profiles').update({ must_change_password: false }).eq('id', data.user.id)
 }
 
 // --- Retired email paths ---------------------------------------------------

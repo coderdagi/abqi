@@ -7,3 +7,6 @@ project_id = "abqi"
 # The Telegram HMAC verified inside the function is the credential;
 # there is no Supabase JWT yet at sign-in time.
 verify_jwt = false
+
+[functions.admin-create-user]
+verify_jwt = true

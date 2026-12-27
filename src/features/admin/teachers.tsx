@@ -1,5 +1,9 @@
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { supabase } from '@/lib/supabase'
+import { fetchTeachers, type Teacher } from '@/lib/teachers'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -10,131 +14,166 @@ import {
 } from '@/components/ui/table'
 import { AdminHeader, PageMain, StatusBadge } from './components'
 
-type TeacherRow = {
-  name: string
-  subjects: string
-  exam: string
-  documents: string
-  status: 'submitted' | 'approved' | 'rejected' | 'suspended'
-}
-
-const rows: TeacherRow[] = [
-  {
-    name: 'Abel Tesfaye',
-    subjects: 'Mathematics, Physics',
-    exam: '84% · passed',
-    documents: 'ID + credential',
-    status: 'submitted',
-  },
-  {
-    name: 'Ruth Kebede',
-    subjects: 'English',
-    exam: 'Exam 18 Dec',
-    documents: 'ID uploaded',
-    status: 'submitted',
-  },
-  {
-    name: 'Dawit Bekele',
-    subjects: 'Mathematics, Physics',
-    exam: '91% · passed',
-    documents: 'Verified',
-    status: 'approved',
-  },
-  {
-    name: 'Kebede Solomon',
-    subjects: 'Music',
-    exam: '62% · below pass mark',
-    documents: 'ID uploaded',
-    status: 'rejected',
-  },
-  {
-    name: 'Meron Alemu',
-    subjects: 'Biology',
-    exam: '78% · passed',
-    documents: 'Verified',
-    status: 'suspended',
-  },
-]
-
-const statusTone = {
-  submitted: 'warning',
-  approved: 'success',
-  rejected: 'danger',
-  suspended: 'muted',
-} as const
-
 export function AdminTeachers() {
+  const [teachers, setTeachers] = useState<Teacher[]>([])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
+  )
+  const [error, setError] = useState<string | null>(null)
+  const [updatingId, setUpdatingId] = useState<string | null>(null)
+
+  function load() {
+    setStatus('loading')
+    fetchTeachers().then((result) => {
+      setTeachers(result.teachers)
+      setError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+  }
+
+  // Initial load: state already starts as 'loading', so the effect only
+  // kicks off the fetch — it must not call setState synchronously.
+  useEffect(() => {
+    let cancelled = false
+    fetchTeachers().then((result) => {
+      if (cancelled) return
+      setTeachers(result.teachers)
+      setError(result.error)
+      setStatus(result.error ? 'error' : 'ready')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  async function toggleVerified(teacher: Teacher) {
+    const next = !teacher.verified
+    setUpdatingId(teacher.id)
+    const { error: updateError } = await supabase
+      .from('teachers')
+      .update({ verified: next })
+      .eq('id', teacher.id)
+      .select('id, verified')
+      .single()
+    setUpdatingId(null)
+    if (updateError) {
+      toast.error(
+        `Could not ${next ? 'verify' : 'unverify'} ${teacher.name}: ${updateError.message}`
+      )
+      return
+    }
+    setTeachers((current) =>
+      current.map((row) =>
+        row.id === teacher.id ? { ...row, verified: next } : row
+      )
+    )
+    toast.success(`${teacher.name} ${next ? 'verified' : 'unverified'}`)
+  }
+
   return (
     <>
       <AdminHeader
         title='Teachers'
-        subtitle='Queue by status — review documents, exam result and subjects.'
+        subtitle='Real rows from the public teacher directory.'
       />
       <PageMain>
         <div className='rounded-2xl border bg-card p-4 text-sm text-muted-foreground'>
-          Approval checks: ID and credentials, subject exam (pass mark 70%,
-          retry after 30 days) and subject list. Rejections must include a
-          reason.
+          A teacher appears here after they list themselves in the directory.
+          Verifying is a staff decision — check ID and credentials first.
+          There is no applications or exam queue table yet.
         </div>
 
-        <div className='overflow-x-auto rounded-2xl border bg-card'>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Teacher</TableHead>
-                <TableHead>Subjects</TableHead>
-                <TableHead>Exam</TableHead>
-                <TableHead>Documents</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className='text-end'>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.name}>
-                  <TableCell className='font-medium'>{row.name}</TableCell>
-                  <TableCell className='text-muted-foreground'>
-                    {row.subjects}
-                  </TableCell>
-                  <TableCell className='text-muted-foreground'>
-                    {row.exam}
-                  </TableCell>
-                  <TableCell className='text-muted-foreground'>
-                    {row.documents}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge tone={statusTone[row.status]}>
-                      {row.status}
-                    </StatusBadge>
-                  </TableCell>
-                  <TableCell>
-                    <div className='flex justify-end gap-2'>
-                      <Button
-                        size='sm'
-                        onClick={() =>
-                          toast.success(`${row.name} approved (preview)`)
-                        }
-                        disabled={row.status !== 'submitted'}
-                      >
-                        Approve
-                      </Button>
-                      <Button
-                        size='sm'
-                        variant='outline'
-                        onClick={() =>
-                          toast.success(`${row.name} rejected (preview)`)
-                        }
-                        disabled={row.status !== 'submitted'}
-                      >
-                        Reject
-                      </Button>
-                    </div>
-                  </TableCell>
+        {status === 'error' && (
+          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
+            <p className='font-medium text-destructive'>
+              Could not load teachers
+            </p>
+            <p className='mt-1 text-muted-foreground'>{error}</p>
+            <Button className='mt-2' size='sm' variant='outline' onClick={load}>
+              Try again
+            </Button>
+          </div>
+        )}
+
+        {status === 'loading' ? (
+          <Skeleton className='h-48 w-full rounded-2xl' />
+        ) : (
+          <div className='overflow-x-auto rounded-2xl border bg-card'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Teacher</TableHead>
+                  <TableHead>Subjects</TableHead>
+                  <TableHead>Area</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Rating</TableHead>
+                  <TableHead>Verified</TableHead>
+                  <TableHead className='text-end'>Action</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {teachers.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={7}
+                      className='py-8 text-center text-muted-foreground'
+                    >
+                      No teachers yet. When a teacher lists themselves in the
+                      directory, they will appear here.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  teachers.map((teacher) => (
+                    <TableRow key={teacher.id}>
+                      <TableCell className='font-medium'>
+                        {teacher.name}
+                      </TableCell>
+                      <TableCell className='text-muted-foreground'>
+                        {teacher.subjects.length > 0
+                          ? teacher.subjects.join(', ')
+                          : '—'}
+                      </TableCell>
+                      <TableCell className='text-muted-foreground'>
+                        {teacher.area || '—'}
+                      </TableCell>
+                      <TableCell>
+                        {teacher.priceEtb > 0
+                          ? `ETB ${teacher.priceEtb.toLocaleString('en-US')}`
+                          : '—'}
+                      </TableCell>
+                      <TableCell className='text-muted-foreground'>
+                        {teacher.reviews > 0
+                          ? `${teacher.rating.toFixed(1)} (${teacher.reviews} ${
+                              teacher.reviews === 1 ? 'review' : 'reviews'
+                            })`
+                          : 'No reviews yet'}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          tone={teacher.verified ? 'success' : 'muted'}
+                        >
+                          {teacher.verified ? 'verified' : 'not verified'}
+                        </StatusBadge>
+                      </TableCell>
+                      <TableCell>
+                        <div className='flex justify-end'>
+                          <Button
+                            size='sm'
+                            variant={teacher.verified ? 'outline' : 'default'}
+                            disabled={updatingId === teacher.id}
+                            onClick={() => toggleVerified(teacher)}
+                          >
+                            {teacher.verified ? 'Unverify' : 'Verify'}
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
       </PageMain>
     </>
   )
