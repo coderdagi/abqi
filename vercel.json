@@ -1,1 +1,83 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"pnpm build","framework":"vite","headers":[{"headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}],"source":"/assets/(.*)"},{"headers":[{"key":"Cache-Control","value":"public, max-age=86400"},{"key":"Content-Type","value":"text/plain; charset=utf-8"}],"source":"/robots.txt"},{"headers":[{"key":"Cache-Control","value":"public, max-age=86400"},{"key":"Content-Type","value":"application/xml; charset=utf-8"}],"source":"/sitemap.xml"},{"headers":[{"key":"Cache-Control","value":"public, max-age=604800, stale-while-revalidate=86400"}],"source":"/images/(.*)"}],"installCommand":"pnpm install --frozen-lockfile","outputDirectory":"dist","redirects":[{"destination":"https://abqi.org.et/:path*","has":[{"type":"host","value":"www.abqi.org.et"}],"permanent":true,"source":"/:path*"}],"rewrites":[{"destination":"/index.html","source":"/(.*)"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "pnpm build",
+  "framework": "vite",
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ],
+      "source": "/assets/(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        },
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ],
+      "source": "/robots.txt"
+    },
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        }
+      ],
+      "source": "/sitemap.xml"
+    },
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ],
+      "source": "/images/(.*)"
+    }
+  ],
+  "installCommand": "pnpm install --frozen-lockfile",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "destination": "https://abqi.org.et/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.abqi.org.et"
+        }
+      ],
+      "permanent": true,
+      "source": "/"
+    },
+    {
+      "destination": "https://abqi.org.et/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.abqi.org.et"
+        }
+      ],
+      "permanent": true,
+      "source": "/:path*"
+    }
+  ],
+  "rewrites": [
+    {
+      "destination": "/index.html",
+      "source": "/(.*)"
+    }
+  ]
+}
