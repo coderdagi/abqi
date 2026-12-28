@@ -110,8 +110,8 @@ export const fr: Record<string, string> = {
   'auth.terms': 'Conditions d’utilisation',
   'auth.privacy': 'Politique de confidentialité',
   'auth.and': 'et',
-  'auth.demo_title': 'Comptes de démonstration',
-  'auth.demo_hint': 'Touchez pour remplir',
+  'auth.demo_title': 'Accounts',
+  'auth.demo_hint': '',
   'landing.tagline': 'Cours et formations en Éthiopie',
   'landing.nav_subjects': 'Matières',
   'landing.nav_teachers': 'Professeurs',
@@ -156,7 +156,7 @@ export const fr: Record<string, string> = {
   'notif.mark_all_read': 'Tout marquer comme lu',
   'notif.view_all': 'Tout voir',
   'notif.caught_up': 'Tout est à jour',
-  'notif.sample_data': 'Données d’exemple · Aperçu phase 1',
+  'notif.sample_data': 'Notifications are not connected yet',
   'needs.title': 'Demandes des élèves',
   'needs.sub':
     'Publiez ce que vous voulez apprendre : les professeurs vous proposent un prix, un créneau et un plan.',
@@ -367,7 +367,7 @@ export const fr: Record<string, string> = {
   'auth.create_account_cta': 'Créer un compte',
   'auth.remember': 'Se souvenir de moi',
   'auth.or_continue': 'Ou continuer avec',
-  'auth.demo_tap': 'touchez pour remplir',
+  'auth.demo_tap': '',
   'auth.password_help': 'Aide mot de passe',
   'auth.forgot_sub2':
     'Saisissez votre e-mail enregistré et nous vous enverrons un lien de réinitialisation.',
@@ -494,8 +494,8 @@ export const fr: Record<string, string> = {
   'notify.kind.need': 'Demande',
   'notify.kind.support': 'Entraide',
   'notify.kind.system': 'Système',
-  'auth.demo': 'Comptes de démo',
-  'common.sample_data': 'Données de démonstration · aperçu',
+  'auth.demo': 'Accounts',
+  'common.sample_data': 'Not connected yet',
   'signout.title': 'Se déconnecter',
   'signout.desc':
     'Voulez-vous vraiment vous déconnecter ? Il faudra vous reconnecter pour accéder à votre compte.',
@@ -544,7 +544,7 @@ export const fr: Record<string, string> = {
   'landing.sec_subjects_desc':
     'Scolaire, compétences, loisirs, motivation, psychologie et développement personnel — choisissez une matière et voyez qui est libre cette semaine.',
   'landing.sec_subjects_cta': 'Voir tous les professeurs',
-  'landing.sec_teachers_eyebrow': 'Profils d’enseignants · exemples',
+  'landing.sec_teachers_eyebrow': 'Teachers',
   'landing.sec_teachers_title': 'Profils exemples — annuaire réel après connexion.',
   'landing.sec_teachers_desc': 'Ces cartes sont des exemples, pas de vrais enseignants, notes ou prix. Connectez-vous pour voir l’annuaire réel et le statut de vérification.',
   'landing.sec_teachers_cta': 'Voir tous les professeurs',

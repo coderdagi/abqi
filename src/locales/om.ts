@@ -109,8 +109,8 @@ export const om: Record<string, string> = {
   'auth.terms': 'Haala tajaajilaa',
   'auth.privacy': 'Imaammata dhuunfaa',
   'auth.and': 'fi',
-  'auth.demo_title': 'Herrega agarsiisaa',
-  'auth.demo_hint': 'Guutuuf tokko tuqi',
+  'auth.demo_title': 'Accounts',
+  'auth.demo_hint': '',
   'landing.tagline': 'Barnootaa fi leenjii Itoophiyaa keessatti',
   'landing.nav_subjects': 'Barnoota',
   'landing.nav_teachers': 'Barsiisota',
@@ -157,7 +157,7 @@ export const om: Record<string, string> = {
   'notif.mark_all_read': 'Hunda akka dubbatame godhi',
   'notif.view_all': 'Hunda ilaali',
   'notif.caught_up': 'Hunda dubbatteetta',
-  'notif.sample_data': 'Ragaa fakkeenyaa · Agarsiisa marsaa 1',
+  'notif.sample_data': 'Notifications are not connected yet',
   'needs.title': 'Fedhii barattootaa',
   'needs.sub':
     'Waan barachuu barbaaddu barreessi; barsiisotaan gatii, yeroo jalqabaa fi karooraan si bira dhufu.',
@@ -366,7 +366,7 @@ export const om: Record<string, string> = {
   'auth.create_account_cta': 'Herrega uumi',
   'auth.remember': 'Na yaadadhu',
   'auth.or_continue': 'Yookaan kanaan itti fufi',
-  'auth.demo_tap': 'guutuuf tuqi',
+  'auth.demo_tap': '',
   'auth.password_help': 'Gargaarsa jecha icciitii',
   'auth.forgot_sub2':
     'Imeelii galmaa’e galchi; liinkii jecha icciitii jijjiiruuf siif ergina.',
@@ -492,8 +492,8 @@ export const om: Record<string, string> = {
   'notify.kind.need': 'Fedhii',
   'notify.kind.support': 'Deeggarsa',
   'notify.kind.system': 'Sirna',
-  'auth.demo': 'Herrega agarsiisaa',
-  'common.sample_data': 'Ragaa fakkeenyaa · dur-ilaalcha',
+  'auth.demo': 'Accounts',
+  'common.sample_data': 'Not connected yet',
   'signout.title': 'Ba’i',
   'signout.desc':
     'Dhugumaan ba’uu barbaaddaa? Herrega kee argachuuf irra deebi’ii seenuu qabda.',
@@ -543,7 +543,7 @@ export const om: Record<string, string> = {
   'landing.sec_subjects_desc':
     "Barnoota, dandeettii, bashannana, kaka'umsa, saayikoolojii fi guddina dhuunfaa — mata duree filadhuutii eenyu torban kana bilisa akka jiru ilaali.",
   'landing.sec_subjects_cta': "Barsiisota hunda sakatta'i",
-  'landing.sec_teachers_eyebrow': 'Piroofaayilii barsiisotaa · fakkeenya',
+  'landing.sec_teachers_eyebrow': 'Teachers',
   'landing.sec_teachers_title': 'Piroofaayilii fakkeenyaa — galmeen dhugaa erga seentan booda.',
   'landing.sec_teachers_desc': 'Kaardiiwwan kun fakkeenya qofa, barsiisota dhugaa, sadarkaa ykn gatii miti. Galmee dhugaa arguuf seeni.',
   'landing.sec_teachers_cta': 'Barsiisota hunda ilaali',

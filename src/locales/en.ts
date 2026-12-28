@@ -109,8 +109,8 @@ export const en: Record<string, string> = {
   'auth.terms': 'Terms of Service',
   'auth.privacy': 'Privacy Policy',
   'auth.and': 'and',
-  'auth.demo_title': 'Demo accounts',
-  'auth.demo_hint': 'Tap one to fill the form',
+  'auth.demo_title': 'Accounts',
+  'auth.demo_hint': '',
   'landing.tagline': 'Tutoring & training in Ethiopia',
   'landing.nav_subjects': 'Subjects',
   'landing.nav_teachers': 'Teachers',
@@ -155,7 +155,7 @@ export const en: Record<string, string> = {
   'notif.mark_all_read': 'Mark all read',
   'notif.view_all': 'View all',
   'notif.caught_up': 'You are all caught up',
-  'notif.sample_data': 'Sample data · Phase 1 preview',
+  'notif.sample_data': 'Notifications are not connected yet',
   'needs.title': 'Student needs',
   'needs.sub':
     'Post what you want to learn and let teachers approach you with a price, a first slot and a plan.',
@@ -360,7 +360,7 @@ export const en: Record<string, string> = {
   'auth.create_account_cta': 'Create account',
   'auth.remember': 'Remember me',
   'auth.or_continue': 'Or continue with',
-  'auth.demo_tap': 'tap to fill',
+  'auth.demo_tap': '',
   'auth.password_help': 'Password help',
   'auth.forgot_sub2':
     'Enter your registered email and we will send you a link to reset your password.',
@@ -483,8 +483,8 @@ export const en: Record<string, string> = {
   'notify.kind.need': 'Request',
   'notify.kind.support': 'Support',
   'notify.kind.system': 'System',
-  'auth.demo': 'Demo accounts',
-  'common.sample_data': 'Sample data · preview',
+  'auth.demo': 'Accounts',
+  'common.sample_data': 'Not connected yet',
   'signout.title': 'Sign out',
   'signout.desc':
     'Are you sure you want to sign out? You will need to sign in again to access your account.',
@@ -534,7 +534,7 @@ export const en: Record<string, string> = {
   'landing.sec_subjects_desc':
     'Academics, skills, hobbies, motivation, psychology and personal development — pick a subject and see who is free this week.',
   'landing.sec_subjects_cta': 'Browse all teachers',
-  'landing.sec_teachers_eyebrow': 'Teacher profiles · samples',
+  'landing.sec_teachers_eyebrow': 'Teachers',
   'landing.sec_teachers_title': 'Sample profiles — real directory after sign-in.',
   'landing.sec_teachers_desc': 'These cards are illustrative samples, not real listed teachers, ratings or prices. Sign in to see the real directory and each profile’s verification status.',
   'landing.sec_teachers_cta': 'See all teachers',
