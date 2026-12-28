@@ -772,4 +772,12 @@ export const es: Record<string, string> = {
     'Los enlaces de clase se comparten dentro de la conversación, nunca en un muro público.',
   'messages.note_guardian':
     'Un tutor añadido a la cuenta ve la misma conversación.',
+  'easy.need_help_call': '¿Necesitas ayuda? Llama al',
+  'easy.no_bookings': 'Aún no hay reservas aquí.',
+  'easy.no_bookings_next':
+    'Busca un profesor y envía tu primera solicitud. Pagas solo después de que el profesor acepte.',
+  'easy.no_payments': 'Aún no hay pagos.',
+  'easy.no_payments_next':
+    'Los pagos aparecen aquí después de que un profesor acepte tu solicitud. Para pagar, abre la reserva.',
+  'easy.go_bookings': 'Ir a mis reservas',
 }

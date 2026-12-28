@@ -1,0 +1,135 @@
+# Abqi easy-use plan
+
+Goal: any student, parent, teacher, or trainee can use Abqi on a phone,
+in plain words, without help — and can always see the next step.
+Live site: abqi.org.et. Help phone: **0995270894** (tap to call wherever
+it is shown). Help email: help@abqi.et.
+
+Rules that do not change: sign-in is Telegram or the username/password an
+admin gave you (no email code, no 2-step); payment is approved manually
+by admin/owner only (never auto-approved); there is one fixed owner
+account; no demo or sample data anywhere — real data or an honest
+"not connected / nothing here yet" message.
+
+## Principles
+
+1. **One main action per screen.** The biggest button is the next step:
+   "Find a teacher", "Send request", "I paid — send reference".
+   Secondary actions are smaller and quieter.
+2. **Plain words first.** Say "To pay", "Admin is checking your payment",
+   "Confirmed" — not "awaiting verification", "transaction", "submit".
+   Where a technical word is unavoidable (payment reference), explain it
+   in one short line: "the code in your Telebirr / CBE confirmation".
+3. **Amharic and English, simple labels.** Use the existing i18n system
+   (`src/lib/i18n.tsx`, `src/locales/*.ts`). Every new label is added to
+   all six dictionaries (en, am, om, fr, es, ar) in the same change, so
+   no screen is half-English. Short labels only — if it does not fit a
+   phone button, shorten the words, not the font.
+4. **Mobile first, large tap targets.** Design for a small phone first.
+   Every tappable thing is at least 44px tall (`min-h-11`), main buttons
+   full-width on phones. Bottom navigation keeps a text label under
+   every icon — icons alone are never the only clue.
+5. **Never a dead end.** Every empty state says what is empty and gives
+   the next action as a button (e.g. "No bookings here yet" →
+   "Find a teacher"). Every error says what to do next ("Try again",
+   or call 0995270894).
+6. **Help is always visible.** The phone number 0995270894 appears as a
+   tap-to-call link on the landing footer, sign-in, bookings, and
+   payments — the screens where people get stuck — not hidden behind a
+   toast or a menu.
+7. **Fewer steps, shown as steps.** Booking is 5 plain steps, always
+   shown the same way: 1 Request → 2 Teacher accepts → 3 Pay →
+   4 Admin checks payment → 5 Confirmed. Payment is 3 steps:
+   1 Pay the account shown, 2 Paste the reference, 3 Wait for admin
+   checking. A user should never wonder "did it work? what now?".
+8. **Accessibility basics.** Real `<label>` on every input (not only a
+   placeholder), `aria-current` on the active nav item, visible focus
+   rings, text at least 11px in navigation and 14px for body copy,
+   colour is never the only signal (status always has words).
+
+## What already helps (keep it)
+
+- Telegram one-tap sign-in; username/password for admin-created accounts.
+- Mobile bottom bar with labels, translated through `nav-keys`.
+- Six interface languages with a key-parity test.
+- Booking tabs in plain status groups (Waiting / To pay / Checking /
+  Confirmed / Past / Cancelled) with a progress timeline on each card.
+- Honest empty/not-connected states instead of demo data.
+
+## Quick wins done in this change
+
+- `plan.md` (this file) at the repo root.
+- Bookings: 5-step plain summary in the header; empty tab now says
+  "No bookings here yet", explains the next step, and offers
+  "Find a teacher" plus tap-to-call help; payment box rewritten as
+  numbered steps 1–3 with a large full-width-on-phone button
+  "I paid — send reference for checking"; status words simplified
+  ("Admin checking payment"); payments-not-configured message now
+  shows the help phone.
+- Payments: status words simplified ("To pay", "Admin checking",
+  "Paid & confirmed"); empty history gives next actions
+  ("Go to my bookings", "Find a teacher"); help is a visible
+  tap-to-call / email row instead of a toast-only button.
+- Sign-in: real labels above username/password (and new-password),
+  larger inputs and button, divider says "or use the username the
+  admin gave you", visible "Need help? Call 0995270894" link.
+  Auth behaviour is unchanged.
+- Mobile bottom bar: larger tap targets (`min-h-12`), label text
+  10px → 11px, visible focus ring, `aria-label` on the More button.
+- Landing footer: visible tap-to-call help phone; footer links get
+  44px tap height.
+- New i18n keys (`easy.*`) added to all six locales for the help,
+  empty-state, and next-action labels above, so Amharic (and the other
+  languages) show the same guidance, not English leftovers.
+
+## Phased roadmap
+
+### Phase 1 — words and next actions everywhere (next)
+
+- Audit every screen for dead ends: each empty, loading, and error
+  state gets one next-action button. Start with dashboard, messages,
+  needs/requests, children, lessons, notifications.
+- Replace remaining hard-coded English strings on user screens with
+  i18n keys (en + am first, then om/fr/es/ar in the same change).
+- One shared `EmptyState` component (title, one-line explanation,
+  primary button, optional help link) so every screen behaves the same.
+- One shared `HelpContact` component for the phone/email row.
+
+### Phase 2 — shorter booking and payment
+
+- Teacher card: one clear "Request this teacher" button; subject, time,
+  format, and price on one short form with sensible defaults pre-filled.
+- Remember the last subject/area/format so repeat booking is 2 taps.
+- Payment: copy-account-number button, amount shown big, reference
+  field with an example format, and a clear "Admin is checking — we
+  will tell you here" state with expected waiting time once known.
+- Notify the user (in-app, then Telegram if available) at each status
+  change so they do not have to keep checking.
+
+### Phase 3 — first-time guidance
+
+- After first sign-in, a 3-card welcome: Find a teacher → Send request
+  → Pay only after the teacher accepts. Skippable, shown once.
+- Role-based home: student/parent see "Find a teacher" first; teacher
+  sees "Requests waiting for you" first; admin sees payments to check.
+- Short help answers in Amharic and English for the top 10 questions,
+  linked from the screens they belong to.
+
+### Phase 4 — measure and fix
+
+- Count where users stop: sign-in started vs finished, request sent,
+  payment reference sent, confirmed. Fix the biggest drop first.
+- Test with real users on low-end Android phones and slow connections;
+  keep pages light, images small, and skeletons honest.
+- Accessibility pass: keyboard order, screen-reader labels, contrast,
+  200% zoom, Arabic RTL check after every navigation change.
+
+## Checklist for every future screen
+
+- [ ] One main button, plain verb label, at least 44px tall
+- [ ] Labels in i18n (all six locales), short enough for a phone
+- [ ] Empty state with a next-action button — no dead ends
+- [ ] Error state says what to do next; help phone where users get stuck
+- [ ] Status shown in words, not colour alone
+- [ ] Works one-handed on a small phone; bottom nav labels visible
+- [ ] No demo data, no auto-approval, no new sign-in steps

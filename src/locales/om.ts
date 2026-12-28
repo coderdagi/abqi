@@ -779,4 +779,12 @@ export const om: Record<string, string> = {
     'Linkiiwwan daree haasawa keessatti qoodamu, gonkumaa uummataaf miti.',
   'messages.note_guardian':
     'Maatii herrega irratti dabalame haasawa wajjin tokkicha ilaala.',
+  'easy.need_help_call': 'Gargaarsa barbaaddaa? Bilbili',
+  'easy.no_bookings': 'Asitti ammaaf qabsiisni hin jiru.',
+  'easy.no_bookings_next':
+    'Barsiisaa barbaadii gaaffii kee jalqabaa ergi. Kan kaffaltu barsiisaan erga fudhatee booda qofa.',
+  'easy.no_payments': 'Ammaaf kaffaltiin hin jiru.',
+  'easy.no_payments_next':
+    'Barsiisaan gaaffii kee erga fudhatee booda kaffaltiin asitti mul\'ata. Kaffaluuf qabsiisa bani.',
+  'easy.go_bookings': 'Gara qabsiisa kootti deemi',
 }

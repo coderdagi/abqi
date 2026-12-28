@@ -738,6 +738,15 @@ export function LandingPage() {
                 </span>
               ))}
             </div>
+            <p className='mt-4 text-sm text-muted-foreground'>
+              {t('easy.need_help_call')}{' '}
+              <a
+                href='tel:+251995270894'
+                className='inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline'
+              >
+                0995270894
+              </a>
+            </p>
             <button
               type='button'
               onClick={openInstallSteps}
@@ -755,7 +764,7 @@ export function LandingPage() {
                   <li key={link.labelKey}>
                     <Link
                       to={link.to}
-                      className='inline-flex min-h-8 items-center transition-colors hover:text-foreground active:text-foreground'
+                      className='inline-flex min-h-11 items-center transition-colors hover:text-foreground active:text-foreground'
                     >
                       {t(link.labelKey)}
                     </Link>
@@ -772,7 +781,7 @@ export function LandingPage() {
               <li>
                 <a
                   href='/terms'
-                  className='inline-flex min-h-8 items-center transition-colors hover:text-foreground active:text-foreground'
+                  className='inline-flex min-h-11 items-center transition-colors hover:text-foreground active:text-foreground'
                 >
                   {t('landing.terms')}
                 </a>
@@ -780,7 +789,7 @@ export function LandingPage() {
               <li>
                 <a
                   href='/privacy'
-                  className='transition-colors hover:text-foreground'
+                  className='inline-flex min-h-11 items-center transition-colors hover:text-foreground active:text-foreground'
                 >
                   {t('landing.privacy')}
                 </a>

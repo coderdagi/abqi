@@ -16,6 +16,7 @@ import {
   type Booking as RealBooking,
   type BookingStatus as RealBookingStatus,
 } from '@/lib/bookings'
+import { useI18n } from '@/lib/i18n'
 import { paymentMethods, paymentsConfigured } from '@/lib/payment-config'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -90,7 +91,7 @@ const STATUS_BADGE: Record<Status, { label: string; className: string }> = {
   },
   accepted: { label: 'To pay', className: 'bg-tint-butter text-warning' },
   awaiting_verification: {
-    label: 'Awaiting verification',
+    label: 'Admin checking payment',
     className: 'bg-tint-butter text-warning',
   },
   confirmed: { label: 'Confirmed', className: 'bg-tint-mint text-success' },
@@ -238,8 +239,13 @@ function BookingCard({
         {booking.status === 'accepted' && (
           <div className='space-y-2 rounded-xl border bg-tint-butter/40 p-3 text-sm'>
             <p className='flex items-center gap-1.5 font-medium'>
-              <Clock3 className='size-4 text-warning' /> Pay soon — admin verifies manually
+              <Clock3 className='size-4 text-warning' /> Teacher accepted — now pay
             </p>
+            <ol className='list-decimal space-y-0.5 ps-5 text-muted-foreground'>
+              <li>Pay the amount below to the account shown.</li>
+              <li>Paste the payment reference (the code in your confirmation).</li>
+              <li>Admin checks it by hand. Your booking is confirmed only after admin approves.</li>
+            </ol>
             {booking.rejectReason && (
               <p className='text-destructive'>
                 Previous payment was rejected by admin: {booking.rejectReason}
@@ -284,36 +290,42 @@ function BookingCard({
                     htmlFor={`payment-reference-${booking.id}`}
                     className='font-medium'
                   >
-                    Transaction reference
+                    Payment reference
                   </label>
                   <Input
                     id={`payment-reference-${booking.id}`}
+                    className='min-h-11'
                     value={reference}
                     onChange={(event) => setReference(event.target.value)}
-                    placeholder='Reference from your Telebirr / CBE confirmation'
+                    placeholder='Code from your Telebirr / CBE confirmation'
                     autoComplete='off'
                   />
                   <p className='text-xs text-muted-foreground'>
-                    Receipt file upload is not built yet. Your reference is
-                    saved on the booking for an admin to match against the
-                    account statement — a screenshot alone is never proof.
+                    Admin matches this code against the account statement — a
+                    screenshot alone is never proof of payment.
                   </p>
                 </div>
                 <div className='flex flex-wrap gap-2 pt-1'>
                   <Button
-                    size='sm'
+                    className='min-h-11 w-full sm:w-auto'
                     onClick={markPaid}
                     disabled={reference.trim().length < 4}
                   >
-                    I have paid — save reference
+                    I paid — send reference for checking
                   </Button>
                 </div>
               </>
             ) : (
               <p className='text-muted-foreground'>
-                Payments are not configured yet, so there is no account to pay
-                into. Please contact the Abqi team at help@abqi.et before
-                paying anyone for this booking.
+                Payments are not set up yet, so there is no account to pay
+                into. Do not pay anyone for this booking. Call{' '}
+                <a
+                  href='tel:+251995270894'
+                  className='font-semibold text-brand underline-offset-4 hover:underline'
+                >
+                  0995270894
+                </a>{' '}
+                or email help@abqi.et and we will help you.
               </p>
             )}
           </div>
@@ -322,11 +334,12 @@ function BookingCard({
         {booking.status === 'awaiting_verification' && (
           <div className='space-y-1 rounded-xl border p-3 text-sm text-muted-foreground'>
             <p className='font-medium text-foreground'>
-              Awaiting admin verification
+              Admin is checking your payment
             </p>
             <p>
-              An admin compares your saved transaction reference with the
-              account statement. A screenshot alone is never proof.
+              You do not need to pay again. An admin compares your payment
+              reference with the account statement, then confirms your
+              booking here. A screenshot alone is never proof.
             </p>
           </div>
         )}
@@ -403,6 +416,7 @@ function BookingCard({
 }
 
 export function BookingsPage() {
+  const { t } = useI18n()
   const [tab, setTab] = useState<string>('waiting')
   const [apiBookings, setApiBookings] = useState<Booking[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
@@ -457,8 +471,8 @@ export function BookingsPage() {
           Your lesson bookings
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
-          Follow each booking from request to confirmation, payment and
-          completion.
+          How it works: 1 Request → 2 Teacher accepts → 3 Pay → 4 Admin
+          checks payment → 5 Confirmed.
         </p>
       </PageHero>
 
@@ -505,8 +519,21 @@ export function BookingsPage() {
               return (
                 <TabsContent key={def.id} value={def.id} className='mt-4'>
                   {list.length === 0 ? (
-                    <div className='rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground'>
-                      No bookings in this tab yet.
+                    <div className='rounded-2xl border bg-card p-8 text-center'>
+                      <p className='font-medium'>{t('easy.no_bookings')}</p>
+                      <p className='mx-auto mt-1 max-w-md text-sm text-muted-foreground'>
+                        {t('easy.no_bookings_next')}
+                      </p>
+                      <div className='mt-4 flex flex-wrap items-center justify-center gap-2'>
+                        <Button asChild className='min-h-11'>
+                          <Link to='/teachers'>{t('nav.find_teachers')}</Link>
+                        </Button>
+                        <Button asChild variant='outline' className='min-h-11'>
+                          <a href='tel:+251995270894'>
+                            {t('easy.need_help_call')} 0995270894
+                          </a>
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <div className='space-y-4'>

@@ -766,4 +766,12 @@ export const en: Record<string, string> = {
     'Class links are shared inside the thread, never in a public feed.',
   'messages.note_guardian':
     'A guardian added to the account sees the same thread.',
+  'easy.need_help_call': 'Need help? Call',
+  'easy.no_bookings': 'No bookings here yet.',
+  'easy.no_bookings_next':
+    'Find a teacher and send your first request. You pay only after the teacher accepts.',
+  'easy.no_payments': 'No payments yet.',
+  'easy.no_payments_next':
+    'Payments appear here after a teacher accepts your request. To pay, open the booking.',
+  'easy.go_bookings': 'Go to my bookings',
 }

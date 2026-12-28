@@ -7,6 +7,7 @@ import {
 } from '@/lib/api-auth'
 import { cn } from '@/lib/utils'
 import { TelegramLoginButton } from '@/components/telegram-login-button'
+import { useI18n } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -26,6 +27,7 @@ function safeRedirect(redirectTo?: string): string {
  */
 export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormProps) {
   const navigate = useNavigate()
+  const { t } = useI18n()
   const { auth } = useAuthStore()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -70,10 +72,16 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
         <p className='text-sm text-muted-foreground'>
           First login: choose your own password to continue.
         </p>
-        <Input type='password' placeholder='New password (min 8 characters)'
-          value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
-          autoComplete='new-password' required />
-        <Button type='submit' disabled={busy}>{busy ? 'Saving…' : 'Set password and continue'}</Button>
+        <div className='grid gap-1.5'>
+          <label htmlFor='new-password' className='text-sm font-medium'>
+            New password
+          </label>
+          <Input id='new-password' type='password' placeholder='New password (min 8 characters)'
+            className='min-h-11'
+            value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+            autoComplete='new-password' required />
+        </div>
+        <Button type='submit' className='min-h-11' disabled={busy}>{busy ? 'Saving…' : 'Set password and continue'}</Button>
       </form>
     )
   }
@@ -88,18 +96,37 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
         One tap with your Telegram account — no password, no email code.
       </p>
       <div className='flex items-center gap-3 text-xs text-muted-foreground'>
-        <span className='h-px flex-1 bg-border' /> or username given by admin
+        <span className='h-px flex-1 bg-border' /> or use the username the admin gave you
         <span className='h-px flex-1 bg-border' />
       </div>
       <form onSubmit={onUsernameLogin} className='grid gap-3'>
-        <Input placeholder='Username' value={username}
-          onChange={(e) => setUsername(e.target.value)} autoComplete='username' required />
-        <Input type='password' placeholder='Password' value={password}
-          onChange={(e) => setPassword(e.target.value)} autoComplete='current-password' required />
-        <Button type='submit' variant='outline' disabled={busy}>
+        <div className='grid gap-1.5'>
+          <label htmlFor='username' className='text-sm font-medium'>
+            Username
+          </label>
+          <Input id='username' placeholder='Username' className='min-h-11' value={username}
+            onChange={(e) => setUsername(e.target.value)} autoComplete='username' required />
+        </div>
+        <div className='grid gap-1.5'>
+          <label htmlFor='password' className='text-sm font-medium'>
+            Password
+          </label>
+          <Input id='password' type='password' placeholder='Password' className='min-h-11' value={password}
+            onChange={(e) => setPassword(e.target.value)} autoComplete='current-password' required />
+        </div>
+        <Button type='submit' variant='outline' className='min-h-11' disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in with username'}
         </Button>
       </form>
+      <p className='text-center text-sm text-muted-foreground'>
+        {t('easy.need_help_call')}{' '}
+        <a
+          href='tel:+251995270894'
+          className='inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline'
+        >
+          0995270894
+        </a>
+      </p>
     </div>
   )
 }

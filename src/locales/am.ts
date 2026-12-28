@@ -706,4 +706,12 @@ export const am: Record<string, string> = {
     'ለእርስዎ፣ ለሌላኛው ወገን እና ለአብቂ የድጋፍ ቡድን ብቻ የተወሰነ ነው። በይፋ ፈጽሞ አይጋራም።',
   'messages.note_links': 'የክፍል ማስፈንጠሪያዎች በውይይቱ ውስጥ ይጋራሉ፣ በይፋ በፍጹም አይደለም።',
   'messages.note_guardian': 'በመገለጫው ላይ የተጨመረ ወላጅ ተመሳሳዩን ውይይት ያያል።',
+  'easy.need_help_call': 'እርዳታ ይፈልጋሉ? ይደውሉ',
+  'easy.no_bookings': 'እዚህ ገና ቀጠሮ የለም።',
+  'easy.no_bookings_next':
+    'መምህር ይፈልጉና የመጀመሪያ ጥያቄዎን ይላኩ። የሚከፍሉት መምህሩ ከተቀበለ በኋላ ብቻ ነው።',
+  'easy.no_payments': 'ገና ክፍያ የለም።',
+  'easy.no_payments_next':
+    'መምህሩ ጥያቄዎን ከተቀበለ በኋላ ክፍያዎች እዚህ ይታያሉ። ለመክፈል ቀጠሮውን ይክፈቱ።',
+  'easy.go_bookings': 'ወደ ቀጠሮዎቼ ሂድ',
 }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { CheckCircle2, Clock3, Info } from 'lucide-react'
-import { toast } from 'sonner'
 import { fetchMyBookings, type Booking, type BookingStatus } from '@/lib/bookings'
+import { useI18n } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -20,23 +21,20 @@ const PAYMENT_STATUS: Record<
   { label: string; className: string } | null
 > = {
   requested: null,
-  accepted: { label: 'Awaiting payment', className: 'text-warning' },
+  accepted: { label: 'To pay', className: 'text-warning' },
   awaiting_verification: {
-    label: 'Checking receipt',
+    label: 'Admin checking',
     className: 'text-warning',
   },
-  confirmed: { label: 'Verified', className: 'text-success' },
-  completed: { label: 'Verified', className: 'text-success' },
+  confirmed: { label: 'Paid & confirmed', className: 'text-success' },
+  completed: { label: 'Paid & confirmed', className: 'text-success' },
   declined: null,
   cancelled: null,
   refunded: { label: 'Refunded', className: 'text-muted-foreground' },
 }
 
-function paymentHelp() {
-  toast.info('Payment help: email help@abqi.et or call 0995270894.')
-}
-
 export function PaymentsPage() {
+  const { t } = useI18n()
   const [bookings, setBookings] = useState<Booking[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading'
@@ -101,7 +99,7 @@ export function PaymentsPage() {
             Payments
           </h1>
           <p className='mt-1 text-sm text-muted-foreground'>
-            History and status for your bookings. Refunds are handled manually by Abqi — contact us if needed. To pay, open the booking.
+            See what you paid and what is still to pay. To pay, open the booking and follow the steps there. Admin checks every payment by hand before a booking is confirmed.
           </p>
         </div>
       </PageHero>
@@ -157,9 +155,20 @@ export function PaymentsPage() {
             {status === 'loading' ? (
               <Skeleton className='h-48 w-full rounded-2xl' />
             ) : payable.length === 0 ? (
-              <p className='py-6 text-center text-sm text-muted-foreground'>
-                No payments yet.
-              </p>
+              <div className='py-6 text-center'>
+                <p className='font-medium'>{t('easy.no_payments')}</p>
+                <p className='mx-auto mt-1 max-w-md text-sm text-muted-foreground'>
+                  {t('easy.no_payments_next')}
+                </p>
+                <div className='mt-4 flex flex-wrap items-center justify-center gap-2'>
+                  <Button asChild className='min-h-11'>
+                    <Link to='/bookings'>{t('easy.go_bookings')}</Link>
+                  </Button>
+                  <Button asChild variant='outline' className='min-h-11'>
+                    <Link to='/teachers'>{t('nav.find_teachers')}</Link>
+                  </Button>
+                </div>
+              </div>
             ) : (
               <div className='overflow-x-auto'>
                 <Table>
@@ -204,9 +213,15 @@ export function PaymentsPage() {
           </CardContent>
         </Card>
 
-        <div className='flex flex-wrap gap-2'>
-          <Button variant='outline' onClick={paymentHelp}>
-            <Info className='me-1 size-4' /> Payment help
+        <div className='flex flex-wrap items-center gap-2'>
+          <Button asChild variant='outline' className='min-h-11'>
+            <a href='tel:+251995270894'>
+              <Info className='me-1 size-4' /> {t('easy.need_help_call')}{' '}
+              0995270894
+            </a>
+          </Button>
+          <Button asChild variant='ghost' className='min-h-11'>
+            <a href='mailto:help@abqi.et'>help@abqi.et</a>
           </Button>
         </div>
       </main>
