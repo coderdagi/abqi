@@ -11,6 +11,7 @@ import {
 import { toast } from 'sonner'
 import {
   fetchMyBookings,
+  submitPaymentReference,
   updateBookingStatus,
   type Booking as RealBooking,
   type BookingStatus as RealBookingStatus,
@@ -157,6 +158,9 @@ function BookingCard({
   const badge = STATUS_BADGE[booking.status]
   const [disputeOpen, setDisputeOpen] = useState(false)
   const [reference, setReference] = useState('')
+  const [method, setMethod] = useState<'telebirr' | 'cbe'>(
+    paymentMethods[0]?.id ?? 'telebirr'
+  )
 
   async function markPaid() {
     const trimmed = reference.trim()
@@ -172,18 +176,15 @@ function BookingCard({
       )
       return
     }
-    const { error } = await updateBookingStatus(
-      booking.id,
-      'awaiting_verification',
-      undefined,
-      { reference: trimmed, existingNote: booking.note ?? '' }
-    )
+    // Submitting a reference only makes the payment PENDING.
+    // Booking is confirmed only after admin/owner manually approves.
+    const { error } = await submitPaymentReference(booking.id, trimmed, method)
     if (error) {
       toast.error(error)
       return
     }
     toast.success(
-      'Payment reference saved — awaiting admin verification against the account statement.'
+      'Payment reference saved — pending. Admin/owner must manually approve it before your booking is confirmed.'
     )
     onChanged()
   }
@@ -239,6 +240,11 @@ function BookingCard({
             <p className='flex items-center gap-1.5 font-medium'>
               <Clock3 className='size-4 text-warning' /> Pay soon — admin verifies manually
             </p>
+            {booking.rejectReason && (
+              <p className='text-destructive'>
+                Previous payment was rejected by admin: {booking.rejectReason}
+              </p>
+            )}
             {paymentsConfigured ? (
               <>
                 <div className='space-y-1 text-muted-foreground'>
@@ -260,6 +266,20 @@ function BookingCard({
                   </p>
                 </div>
                 <div className='space-y-1.5 pt-1'>
+                  {paymentMethods.length > 1 && (
+                    <div className='flex gap-2'>
+                      {paymentMethods.map((m) => (
+                        <Button
+                          key={m.id}
+                          size='sm'
+                          variant={method === m.id ? 'default' : 'outline'}
+                          onClick={() => setMethod(m.id)}
+                        >
+                          {m.label}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
                   <label
                     htmlFor={`payment-reference-${booking.id}`}
                     className='font-medium'

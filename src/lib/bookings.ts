@@ -48,6 +48,11 @@ export interface Booking {
   rated: number
   disputeOpened: boolean
   createdAt: string
+  paymentReference: string
+  paymentMethod: string
+  paymentStatus: 'unpaid' | 'pending' | 'approved' | 'rejected'
+  paymentSubmittedAt: string | null
+  paymentRejectReason: string
 }
 
 export interface BookingInput {
@@ -87,6 +92,11 @@ interface BookingRow {
   rated: number
   dispute_opened: boolean
   created_at: string
+  payment_reference: string | null
+  payment_method: string | null
+  payment_status: 'unpaid' | 'pending' | 'approved' | 'rejected' | null
+  payment_submitted_at: string | null
+  payment_reject_reason: string | null
 }
 
 function fromRow(row: BookingRow): Booking {
@@ -113,6 +123,11 @@ function fromRow(row: BookingRow): Booking {
     rated: row.rated,
     disputeOpened: row.dispute_opened,
     createdAt: row.created_at,
+    paymentReference: row.payment_reference ?? '',
+    paymentMethod: row.payment_method ?? '',
+    paymentStatus: row.payment_status ?? 'unpaid',
+    paymentSubmittedAt: row.payment_submitted_at,
+    paymentRejectReason: row.payment_reject_reason ?? '',
   }
 }
 
@@ -207,6 +222,53 @@ export async function updateBookingStatus(
     .eq('id', id)
     .select('*')
     .single()
+  if (error) return { booking: null, error: error.message }
+  return { booking: fromRow(data as BookingRow), error: null }
+}
+
+/**
+ * Parent/student submits a Telebirr/CBE transaction reference.
+ * This only sets the payment to PENDING (awaiting_verification).
+ * It can never confirm the booking: a database trigger blocks any
+ * non-staff path to confirmed/approved. Only admin/owner approves
+ * manually in /admin/payments via decidePayment().
+ */
+export async function submitPaymentReference(
+  id: string,
+  reference: string,
+  method: 'telebirr' | 'cbe'
+): Promise<{ booking: Booking | null; error: string | null }> {
+  const { data, error } = await supabase
+    .from('bookings')
+    .update({
+      status: 'awaiting_verification',
+      payment_status: 'pending',
+      payment_reference: reference.trim(),
+      payment_method: method,
+    })
+    .eq('id', id)
+    .select('*')
+    .single()
+  if (error) return { booking: null, error: error.message }
+  return { booking: fromRow(data as BookingRow), error: null }
+}
+
+/**
+ * Admin/owner ONLY: manually approve or reject a pending payment.
+ * Server-side RPC checks the caller is admin/owner, requires a reason
+ * on reject, confirms the booking only on approve, and writes an
+ * audit-log row (who/when). There is no auto-approve path.
+ */
+export async function decidePayment(
+  id: string,
+  approve: boolean,
+  reason?: string
+): Promise<{ booking: Booking | null; error: string | null }> {
+  const { data, error } = await supabase.rpc('decide_payment', {
+    p_booking_id: id,
+    p_approve: approve,
+    p_reason: reason?.trim() ? reason.trim() : null,
+  })
   if (error) return { booking: null, error: error.message }
   return { booking: fromRow(data as BookingRow), error: null }
 }
