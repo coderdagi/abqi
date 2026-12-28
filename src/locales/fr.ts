@@ -783,4 +783,12 @@ export const fr: Record<string, string> = {
     'Les liens de cours sont partagés dans la conversation, jamais dans un fil public.',
   'messages.note_guardian':
     'Un tuteur ajouté au compte voit la même conversation.',
+  'easy.need_help_call': "Besoin d'aide ? Appelez le",
+  'easy.no_bookings': 'Aucune réservation ici pour le moment.',
+  'easy.no_bookings_next':
+    "Trouvez un enseignant et envoyez votre première demande. Vous payez seulement après son acceptation.",
+  'easy.no_payments': 'Aucun paiement pour le moment.',
+  'easy.no_payments_next':
+    'Les paiements apparaissent ici après acceptation de votre demande. Pour payer, ouvrez la réservation.',
+  'easy.go_bookings': 'Voir mes réservations',
 }

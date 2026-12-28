@@ -91,7 +91,7 @@ export function MobileBottomBar() {
                   to={item.url}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative flex min-h-11 flex-col items-center justify-center gap-1 rounded-[1.1rem] py-2 text-[10px] font-medium transition-[background-color,color,transform] active:scale-[0.94]',
+                    'relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-[1.1rem] py-2 text-[11px] font-medium transition-[background-color,color,transform] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.94]',
                     active
                       ? 'bg-primary text-primary-foreground shadow-pill'
                       : 'text-muted-foreground'
@@ -120,8 +120,9 @@ export function MobileBottomBar() {
           <li>
             <button
               type='button'
+              aria-label={t('nav.more')}
               onClick={() => setOpen(true)}
-              className='flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-[1.1rem] py-2 text-[10px] font-medium text-muted-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.94]'
+              className='flex min-h-12 w-full flex-col items-center justify-center gap-1 rounded-[1.1rem] py-2 text-[11px] font-medium text-muted-foreground transition-[background-color,transform] outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.94]'
             >
               <MoreHorizontal className='size-5' />
               {t('nav.more')}
