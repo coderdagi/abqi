@@ -132,21 +132,26 @@ export const om: Record<string, string> = {
   'landing.post_request': 'Waan barachuu barbaaddu barreessi',
   'landing.post_request_suffix': 'barsiisotaan si bira dhufan.',
   'landing.ready': 'Eegaluuf qophii dha?',
-  'landing.cta_sub':,
+  'landing.cta_sub':
+    'DaQiiqaa muraasa keessatti barnoota jalqabaa kee qabadhu — yookaan Abqi irratti barsiisiitii maatii Addii Abaabaa keessatti argadhu. Sakatta’uun bilisa; kan kaffaltu barnoota qabsiifteef qofa.',
   'landing.footer_legal': 'Seeraa',
   'landing.footer_rights': 'Mirgi seeraan eegame.',
   'settings.display.title': 'Agarsiisa',
   'settings.comfort': 'Sadarkaa mijaa’aa',
-  'settings.comfort_desc':,
+  'settings.comfort_desc':
+    'Barreeffamni appilikeeshinii keessatti hammam guddaa akka ta’u filadhu.',
   'settings.comfort.junior': 'Xiqqaa',
   'settings.comfort.standard': 'Idilee',
   'settings.comfort.comfort': 'Mijaa’aa',
   'settings.language': 'Afaan',
   'settings.language_desc': 'Afaan fuula filadhu.',
-  'settings.language_note':,
+  'settings.language_note':
+    'Afaan Oromoo, Amaariffa, Faransaayii, Ispaanishii fi Arabiffi fuula hunda irratti argamu.',
   'settings.preview': 'Agarsiisa',
-  'settings.preview_body':,
-  'settings.preview_secondary':,
+  'settings.preview_body':
+    'Abqi Itoophiyaa keessatti waltajjii barnootaa fi leenjii ti — online fi fuulduraan. Shaakalli xiqqaan yeroo hunda barnoota itti aanu salphisa.',
+  'settings.preview_secondary':
+    'Barreeffama lammaffaa sadarkaa filatame irratti.',
   'settings.update': 'Agarsiisa haaromsi',
   'notif.title': 'Beeksisa',
   'notif.mark_all_read': 'Hunda akka dubbatame godhi',
@@ -154,7 +159,8 @@ export const om: Record<string, string> = {
   'notif.caught_up': 'Hunda dubbatteetta',
   'notif.sample_data': 'Notifications are not connected yet',
   'needs.title': 'Fedhii barattootaa',
-  'needs.sub':,
+  'needs.sub':
+    'Waan barachuu barbaaddu barreessi; barsiisotaan gatii, yeroo jalqabaa fi karooraan si bira dhufu.',
   'needs.post': 'Gaaffii maxxansi',
   'needs.tab_mine': 'Gaaffii koo',
   'needs.tab_board': 'Gabatee',
@@ -164,7 +170,8 @@ export const om: Record<string, string> = {
   'needs.approach': 'Dhiyaadhu',
   'needs.empty': 'Amma gaaffiin hin jiru',
   'messages.title': 'Ergaawwan',
-  'messages.sub':,
+  'messages.sub':
+    'Waan waliigaltan hunda — gatii, yeroo jalqabaa, liinkii fi yaadannoo — haasawa tokko keessatti hafa.',
   'messages.empty': 'Amma haasawwiin hin jiru',
   'messages.placeholder': 'Ergaa barreessi…',
   'messages.send': 'Ergi',
@@ -174,24 +181,30 @@ export const om: Record<string, string> = {
   'help.title': 'Akkamitti si gargaaruu dandeenya?',
   'help.sub': 'Deebii armaan gadii barbaadi ykn help@abqi.et irratti imeelii ergi.',
   'help.peer_students_title': 'Barattoonni barattoota gargaaruu',
-  'help.peer_students_desc':,
+  'help.peer_students_desc':
+    'Waa’ee mata duree ulfaataa barataa biraa gaafadhu, hiriyyaa qo’annoo barbaadi yookaan gorsa hojjete dubbisi.',
   'help.peer_teachers_title': 'Barsiisotaan barsiisota deeggaru',
-  'help.peer_teachers_desc':,
+  'help.peer_teachers_desc':
+    'Barnoota uwwisi, ogeessa gorsaa barbaadi, waraqaa hojii qoodi yookaan kutaalee ulfaataa akkamitti akka geggeessan gaafadhu.',
   'dash.greeting': 'Baga nagaan dhuftan,',
-  'dash.learner.sub':,
+  'dash.learner.sub':
+    'Torban kana barnoota lama fi waraqaa hojii tokko Jimaataaf. Tarkaanfii xiqqaa, adeemsa cimaa.',
   'dash.my_lessons': 'Barnoota koo',
   'dash.view_requests': 'Gaaffiiwwan ilaali',
   'dash.open_schedule': 'Sagantaa bani',
   'errors.not_found_title': 'Fuulli hin argamne',
   'errors.not_found_sub': 'Fuulli barbaaddu socho’e yookaan hin turre.',
   'errors.general_title': 'Wanti tokko dogoggora',
-  'errors.general_sub':,
+  'errors.general_sub':
+    'Irra deebi’ii yaali, yookaan daashboordii keetti deebi’i.',
   'support.eyebrow.students': 'Kutaa qo’annoo',
   'support.eyebrow.teachers': 'Iddoo barsiisotaa',
   'support.title.students': 'Qormaata sana qormaate nama irraa baradhu',
-  'support.desc.students':,
+  'support.desc.students':
+    'Gaaffii gaafadhu, hiriyyaa qo’annoo argadhu yookaan tooftaa mata duree tokko ifa godhe qoodi. Deebiin barattoota biroo fi herrega maatii kee irraa dhufa — namoota hin beekamne irraa gonkumaa miti, odeeffannoon quunnamtii gabatee irra hin mul’atu.',
   'support.title.teachers': 'Uwwisa, gorsaa fi gorsa sa’aatii qusatu',
-  'support.desc.teachers':,
+  'support.desc.teachers':
+    'Yeroo jiruu kee tuqe barnoota barsiisaa mirkanaa’eef kenni, namni biraa kutaa ulfaataa akkamitti akka geggeessu gaafadhu, waraqaa hojii hojjetu qoodi, yookaan barsiisaa haaraaf gorsaa ta’i.',
   'support.label.students': 'Barattoonni barattoota gargaaruu',
   'support.label.teachers': 'Barsiisotaan barsiisota deeggaru',
   'support.kind.question': 'Gaaffii',
@@ -201,18 +214,27 @@ export const om: Record<string, string> = {
   'support.kind.mentor': 'Gorsa',
   'support.kind.resource': 'Meeshaa qooduu',
   'support.kind_hint.question': 'Nama qormaata sana qormaate gaafadhu.',
-  'support.kind_hint.buddy':,
+  'support.kind_hint.buddy':
+    'Nama tokko waliin qo’achuuf barbaadi, online yookaan naannoo.',
   'support.kind_hint.tip': 'Gorsa dhumarratti siif ife qoodi.',
   'support.kind_hint.cover': 'Barnoota barsiisaa mirkanaa’eef kenni.',
-  'support.kind_hint.mentor':,
-  'support.kind_hint.resource':,
-  'support.rules.students.1':,
-  'support.rules.students.2':,
-  'support.rules.students.3':,
+  'support.kind_hint.mentor':
+    'Barsiisaa muuxannoo qabuu irraa gorsa kenni yookaan gaafadhu.',
+  'support.kind_hint.resource':
+    'Fakkeenya, safartuu fi waraqaa hojii sa’aatii qusatu.',
+  'support.rules.students.1':
+    'Lakkoofsa bilbilaa, teessoo, maqaa mana barumsaa yookaan suuraa kee hin maxxansin.',
+  'support.rules.students.2':
+    'Barattoonni umrii 18 gadi maatii herrega irratti qabatanii gargaarsa argatu.',
+  'support.rules.students.3':
+    'Odeeffannoon quunnamtii Ergaawwan keessatti qofa hafa, gabatee irratti miti.',
   'support.rules.students.4': 'Waan dogoggora fakkaatu help@abqi.et irratti imeelii erguun gabaasi.',
-  'support.rules.teachers.1':,
-  'support.rules.teachers.2':,
-  'support.rules.teachers.3':,
+  'support.rules.teachers.1':
+    'Gaaffiin uwwisaa guyyaa, naannoo fi karoora barnootaa qabaachuu qaba.',
+  'support.rules.teachers.2':
+    'Kaffaltii barataa waltajjii ala hin geessin — adeemsa beellamaa fayyadami.',
+  'support.rules.teachers.3':
+    'Barsiisota haaraaf guyyaa 90 jalqabaa gorsaan bilisaa dha.',
   'support.rules.teachers.4': 'Meeshaa qooduuf mirga qabdu qofa qoodi.',
   'support.ask.students': 'Kutaa kee gaafadhu',
   'support.ask.teachers': 'Iddoo barsiisotaa irratti maxxansi',
@@ -228,7 +250,8 @@ export const om: Record<string, string> = {
   'support.ask.when_buddy': 'Yeroo qo’achuu dandeessu',
   'support.ask.area': 'Naannoo yookaan haala',
   'support.ask.anonymous': 'Maqaa dhoksaan maxxansi',
-  'support.ask.anonymous_note':,
+  'support.ask.anonymous_note':
+    'Maqaan kee kutaa irraa dhokata. Gareen keenya garuu eenyu maxxanse ni beeka.',
   'support.ask.submit_students': 'Kutaa kootti maxxansi',
   'support.ask.submit_teachers': 'Iddoo irratti maxxansi',
   'support.stat.open': 'Maxxansa banaa',
@@ -247,15 +270,20 @@ export const om: Record<string, string> = {
   'support.moderation.flagged': 'Mallattoofame',
   'support.moderation.hidden': 'Dhokate',
   'support.your_posts': 'Maxxansa kee asitti',
-  'support.your_posts_empty':,
+  'support.your_posts_empty':
+    'Kutaa kana keessatti amma hin maxxansin. Gaaffiin ifa ta’e guyyaa sana keessatti deebii argata.',
   'support.tips_title.students': 'Deebii gaarii akkamitti argatta',
   'support.tips_title.teachers': 'Barsiisaa gaarii akkamitti ta’a',
-  'support.tip.1':,
+  'support.tip.1':
+    'Maxxansa tokkoof gaaffii tokko — mata duree walmaksuun deebii hir’isa.',
   'support.tip.2': 'Waan yaalte dubbadhu — yeroo qusata.',
-  'support.tip.3':,
-  'support.tip.4':,
+  'support.tip.3':
+    'Deebii si gargaare mallattoo godhi — barataan itti aanu argata.',
+  'support.tip.4':
+    'Nama sana galateeffadhu — qabxiin gargaarsaa profaayilii kee ijaara.',
   'support.empty_filter': 'Calaltuu kanaan wal simu hin jiru',
-  'support.empty_filter_sub':,
+  'support.empty_filter_sub':
+    'Calaltuu haqi yookaan gaaffii jalqabaa maxxansi — kutaan sa’aatii jalqabaa keessatti saffisaan deebisa.',
   'support.empty_flagged': 'Kutaa kana keessatti mallattoofame hin jiru',
   'support.empty_hidden': 'Kutaa kana keessatti dhokate hin jiru',
   'support.empty_mod_sub': 'Gabatee guutuu ilaaluuf gara ‘Hunda’ deebi’i.',
@@ -266,18 +294,22 @@ export const om: Record<string, string> = {
   'support.pinned': 'Maxxanfame',
   'support.anonymous': 'Barataa dhokataa',
   'support.anonymous_self': 'Ati · dhokataa',
-  'support.own_points_hint':,
+  'support.own_points_hint':
+    'Namoonni maxxansa kee gargaaraa jedhanii mallattoo godhu — ati ofii kee hin dandeessu',
   'support.no_replies': 'Deebii hin jiru',
-  'support.no_replies_hint_students':,
+  'support.no_replies_hint_students':
+    'Gargaaraa jalqabaa ta’i — deebiin gabaabaa fi ifa ta’e caala.',
   'support.no_replies_hint_teachers': 'Barsiisaa jalqabaa ta’i.',
   'support.reply_placeholder': '{name} deebisi…',
   'support.reply_placeholder_author': 'Maxxansa keetti dabalata ida’i…',
   'support.reply_posted': 'Deebiin maxxanfame',
   'support.followup_posted': 'Dabalanni maxxanfame',
   'support.reply_min': 'Yoo xiqqaate hima gabaabaa barreessi.',
-  'support.thread_closed':,
+  'support.thread_closed':
+    'Haasawwi kun cufameera. Abbaan isaa dura banaa qaba.',
   'support.post_reply': 'Deebii maxxansi',
-  'support.no_contact':,
+  'support.no_contact':
+    'Lakkoofsa bilbilaa fi teessoo hin galchin — Abqi irratti hafi.',
   'support.accept': 'Deebii fudhadhu',
   'support.accept_toast': 'Fudhatame — haasawwi xumurame',
   'support.accepted_answer': 'Deebii fudhatame',
@@ -287,9 +319,12 @@ export const om: Record<string, string> = {
   'support.reply_helpful_hint': '{count} kana gargaaraa jedhe',
   'support.found_helpful': 'gargaaraa jedhan',
   'support.change_answer': 'Deebii fudhatame jijjiiri',
-  'support.change_answer_toast':,
-  'support.accepted_banner':,
-  'support.accepted_banner_cover':,
+  'support.change_answer_toast':
+    'Deebiin gadhiifame — yeroo barbaaddan biraa filadhu',
+  'support.accepted_banner':
+    'Deebiin fudhatame. Haasawwi dabalataaf banaa ta’a.',
+  'support.accepted_banner_cover':
+    'Teessoo fi lakkoofsa bilbilaa yeroo waliigaltee dhuunfaan jijjiiru — gabatee irratti miti.',
   'support.close_my_post': 'Maxxansa koo cufi',
   'support.close_toast': 'Maxxansi cufame — gabatee qulqulluu qabdaa galatoomi',
   'support.reopen': 'Maxxansa kana bani',
@@ -310,12 +345,14 @@ export const om: Record<string, string> = {
   'support.reply_hidden_toast': 'Deebiin dhokate',
   'support.reply_restored_toast': 'Deebiin deebi’e',
   'support.ops_anonymous': '{name} ({email}) maxxanse',
-  'support.report_note':,
+  'support.report_note':
+    'Maxxansa kamiyyuu banii mallattoofadhu, dhoksi yookaan cufi. Maxxansi dhokate kutaa keessaa ba’a garuu galmee keessa hafa.',
   'support.flagged_count': '{count} kutaa kana keessatti mallattoofaman',
   'support.new_post': 'Maxxansa haaraa',
   'support.post': 'Maxxansi',
   'support.need_teacher': 'Barsiisaa barbaaddaa? Gaaffii barumsaa maxxansi.',
-  'support.need_learner':,
+  'support.need_learner':
+    'Barataa barbaaddaa? Gabatee fedhii barattootaa baniitii dhiyaadhu.',
   'support.rules_title': 'Kutaan kun akkamitti nagaa ta’a',
   'support.open_thread': 'Haasawa bani',
   'support.you': 'Ati',
@@ -331,7 +368,8 @@ export const om: Record<string, string> = {
   'auth.or_continue': 'Yookaan kanaan itti fufi',
   'auth.demo_tap': '',
   'auth.password_help': 'Gargaarsa jecha icciitii',
-  'auth.forgot_sub2':,
+  'auth.forgot_sub2':
+    'Imeelii galmaa’e galchi; liinkii jecha icciitii jijjiiruuf siif ergina.',
   'auth.continue': 'Itti fufi',
   'auth.no_account_q': 'Herrega hin qabduu?',
   'auth.one_more_step': 'Tarkaanfii tokko dabalataa',
@@ -357,11 +395,15 @@ export const om: Record<string, string> = {
   'support.ask.title_ph.question': 'Maal irratti gargaarsa barbaadda?',
   'support.ask.title_ph.buddy': 'Hiriyyaa herrega kutaa 8, Kibxata',
   'support.ask.title_ph.tip': 'Qormaata keessatti maaltu si gargaare?',
-  'support.ask.title_ph.cover':,
+  'support.ask.title_ph.cover':
+    'Uwwisni barbaachisa: Kamisa 6 PM fiiziksii (Boolee)',
   'support.ask.title_ph.mentor': 'Gorsa jira: adeemsa qophii qormaataa',
-  'support.ask.title_ph.resource':,
-  'support.ask.details_ph.students':,
-  'support.ask.details_ph.teachers':,
+  'support.ask.title_ph.resource':
+    'Bilisa: fakkeenya waraqaa hojii + safartuu mallattoo',
+  'support.ask.details_ph.students':
+    'Eessatti akka dhiphattan, maal akka yaaltan fi maaltu gargaaru.',
+  'support.ask.details_ph.teachers':
+    'Barnoota, mata duree, maal uwwifamuu qabu fi maal dabarfattu.',
   'quick.question.1': 'Kun naaf hojjete…',
   'quick.question.2': 'Kana yaadachuuf karaan kun…',
   'quick.question.3': 'Gaaffii qormaata darbe kanaa barsiisaa kee gaafadhu…',
@@ -370,14 +412,16 @@ export const om: Record<string, string> = {
   'quick.buddy.3': 'Kutaa sana irratti argama, yeroo sana bilisaa nan qaba.',
   'quick.tip.1': 'Kun naafis hojjete — maxxansuuf galatoomi.',
   'quick.tip.2': 'Yaaleen jira, jijjiirama tokkootti na gargaare…',
-  'quick.cover.1':,
+  'quick.cover.1':
+    'Barnoota kana uwwisuu nan danda’a — yaadannoo kee naaf ergi.',
   'quick.cover.2': 'Yeroo sana bilisaa nan qaba, mata duree sana nan barsiisa.',
   'quick.mentor.1': 'Gorsa barbaada — eessaa jalqabna?',
   'quick.mentor.2': 'Adeemsa qormaataaf gorsa kennuu nan danda’a.',
   'quick.resource.1': 'Eeyyee maaloo — faayilii qooduu dandeessaa?',
   'quick.resource.2': 'Kanaa kan koo qaba, dabaluu nan danda’a.',
   'landing.explore': 'Abqi sakatta’i',
-  'landing.explore_sub':,
+  'landing.explore_sub':
+    'Gara kutaa ce’i, yookaan tarree barsiisotaa irraa jalqabi.',
   'stage.grade6': 'Kutaa 6',
   'stage.grade7': 'Kutaa 7',
   'stage.grade8': 'Kutaa 8',
@@ -392,19 +436,27 @@ export const om: Record<string, string> = {
   'stage.grades_9_12': 'Kutaa 9–12',
   'stage.all_ages': 'Umrii hunda',
   'support.search_aria': 'Maxxansaa deeggarsaa barbaadi',
-  'support.tip.students.1':,
+  'support.tip.students.1':
+    'Maxxansa tokkoof gaaffii tokko — mata duree walmakaan deebii hir’isa.',
   'support.tip.students.2': 'Wanti yaalte himi; yeroo qusata.',
-  'support.tip.students.3':,
-  'support.tip.students.4':,
-  'support.tip.teachers.1':,
-  'support.tip.teachers.2':,
-  'support.tip.teachers.3':,
-  'support.tip.teachers.4':,
+  'support.tip.students.3':
+    'Deebii si gargaare mallattoo godhi; barataan itti aanu akka argatu.',
+  'support.tip.students.4':
+    'Nama sana galateeffadhu — qabxiin gargaarsaa profaayilii kee ijaara.',
+  'support.tip.teachers.1':
+    'Uwwisaaf: guyyaa, naannoo, mata duree fi wanti dabarfattu.',
+  'support.tip.teachers.2':
+    'Sa’aatii muraasa keessatti deebi’i — uwwisni eeguu hin danda’u.',
+  'support.tip.teachers.3':
+    'Barsiisota haaraa: guyyaa 90 jalqabaa gorsi bilisa.',
+  'support.tip.teachers.4':
+    'Meeshaa kee qoodi; wanti liqeeffatte madda isaa ibsi.',
   'support.this_learner': 'barataa kana',
   'support.verified_teacher': 'Barsiisaa mirkanaa’e',
   'support.reply_one': 'deebii',
   'support.reply_many': 'deebiiwwan',
-  'support.accepted_banner_other':,
+  'support.accepted_banner_other':
+    'Loogistikii asitti hambisi; namni gaaffii kana qabu akka hordofu.',
   'support.ask.online': 'Online',
   'support.ask.place_ph_cover': 'Boolee, Addii Abaabaa',
   'support.ask.when_ph_cover': 'Kamisa 6:00–7:00 PM',
@@ -420,7 +472,8 @@ export const om: Record<string, string> = {
   'time.days_left': 'Guyyoota {count} hafe',
   'notify.eyebrow': 'Akeekkachiisota',
   'notify.title': 'Odeeffannoon haaraa bakka tokkotti',
-  'notify.sub':,
+  'notify.sub':
+    'Qabsiisaa, kaffaltii, barnoota, kaffaltii ba’iinsaa fi jijjiirama sirnaa — hunda bakka tokkotti.',
   'notify.mark_all': 'Hunda akka dubbifametti mallattoo godhi',
   'notify.unread': 'Hin dubbifamne',
   'notify.read': 'Dubbifame',
@@ -430,7 +483,8 @@ export const om: Record<string, string> = {
   'notify.caught_up': 'Hunda ilaalteetta',
   'notify.caught_up_sub': 'Amma akeekkachiisiin hin dubbifamne hin jiru.',
   'notify.marked_toast': 'Akka dubbifametti mallattoofame',
-  'notify.marked_all_toast':,
+  'notify.marked_all_toast':
+    'Akeekkachiisni hundi akka dubbifametti mallattoofame',
   'notify.kind.booking': 'Qabsiisa',
   'notify.kind.payment': 'Kaffaltii',
   'notify.kind.lesson': 'Barnoota',
@@ -441,19 +495,25 @@ export const om: Record<string, string> = {
   'auth.demo': 'Accounts',
   'common.sample_data': 'Not connected yet',
   'signout.title': 'Ba’i',
-  'signout.desc':,
+  'signout.desc':
+    'Dhugumaan ba’uu barbaaddaa? Herrega kee argachuuf irra deebi’ii seenuu qabda.',
   'messages.eyebrow': 'Ergaa',
-  'messages.page_title':,
-  'messages.desc':,
+  'messages.page_title':
+    'Tokkoon tokkoon walsimannaa irratti haasawa dhuunfaa tokko',
+  'messages.desc':
+    'Wanti waliigaltee kee — gatii, yeroo jalqabaa, liinkii kutaa fi yaadannoo — haasawa tokkotti hafa. Barattoota, maatii fi barsiisotaaf qofa; ummataaf miti.',
   'messages.unread_count': '{count} hin dubbifamne',
   'messages.requests_link': 'Fedhii barnootaa',
   'messages.search_ph': 'Haasawa barbaadi…',
   'messages.empty_title': 'Haasawwi amma ammaatti hin jiru',
-  'messages.empty_sub':,
+  'messages.empty_sub':
+    'Yeroon fedhaan barnootaa walsimsiifame haasawwi ofumaan bana.',
   'messages.go_requests': 'Gara fedhii deemi',
   'messages.pick_title': 'Haasawa filadhu',
-  'messages.pick_sub':,
-  'messages.pick_teacher':,
+  'messages.pick_sub':
+    'Yeroon barsiisaan fi barataan fedhii irratti waliigalan haasawwi ofumaan bana.',
+  'messages.pick_teacher':
+    'Jalqabuuf gabatee fedhii barattootaa irraa barataa bira dhaqi.',
   'messages.pick_learner': 'Fedhii maxxansiitii dhiyeessii fudhadhu.',
   'messages.open_requests': 'Fedhii bani',
   'messages.find_learners': 'Barattoota argadhu',
@@ -472,22 +532,26 @@ export const om: Record<string, string> = {
   'help.none_title': 'Barbaacha keetiif deebiin hin jiru',
   'help.none_sub': 'Jecha biraa yaali, yookaan garee jalatti ergaa ergi.',
   'help.contact_title': 'Garee Abqi qunnamaa',
-  'help.contact_desc':,
+  'help.contact_desc':
+    'Deebiin guyyaa hojii tokko keessatti dhufa, Dilbata hanga Kamisa.',
   'help.phone_title': 'Deeggarsa bilbilaa · Dilbata–Kamisa',
   'help.phone_hours': '9:00 AM – 6:00 PM (yeroo Addii Abaabaa)',
   'help.safety_note': 'Yaaddoo nageenyaaf help@abqi.et irratti imeelii ergi. Yoo daa’imni balaa hatattamaa keessa jiraate, dura tajaajila hatattamaa naannoo qunnami.',
   'help.location': 'Addii Abaabaa · afaan 6',
   'landing.sec_subjects_eyebrow': 'Barnoota fi dandeettii',
   'landing.sec_subjects_title': 'Subjects & skills, one shortlist.',
-  'landing.sec_subjects_desc':,
+  'landing.sec_subjects_desc':
+    "Barnoota, dandeettii, bashannana, kaka'umsa, saayikoolojii fi guddina dhuunfaa — mata duree filadhuutii eenyu torban kana bilisa akka jiru ilaali.",
   'landing.sec_subjects_cta': "Barsiisota hunda sakatta'i",
   'landing.sec_teachers_eyebrow': 'Teachers',
   'landing.sec_teachers_title': 'Piroofaayilii fakkeenyaa — galmeen dhugaa erga seentan booda.',
   'landing.sec_teachers_desc': 'Kaardiiwwan kun fakkeenya qofa, barsiisota dhugaa, sadarkaa ykn gatii miti. Galmee dhugaa arguuf seeni.',
   'landing.sec_teachers_cta': 'Barsiisota hunda ilaali',
   'landing.sec_how_eyebrow': 'Akkamitti hojjeta',
-  'landing.sec_how_title':,
-  'landing.sec_how_desc':,
+  'landing.sec_how_title':
+    "Karaa ifa ta'e: barbaacha jalqabaa irraa hanga guddina cimaatti.",
+  'landing.sec_how_desc':
+    'Tarkaanfii sadii, tokkoon tokkoon isaanii seera dirreen siif raawwatu qaba — namni tokkos eeguu yookaan tilmaamuu hin hafu.',
   'landing.sec_needs_eyebrow': 'Fedhii barattootaa',
   'landing.sec_needs_title': 'Barsiisaa sirrii hin argadne? Gaafadhu.',
   'landing.sec_needs_desc': 'Maal barachuu akka barbaaddu himi. Barsiisonni barsiisan gatii fi karoora erguu danda’u. Osoo hin qabatin dura haala mirkaneessaa ilaali.',
@@ -495,15 +559,19 @@ export const om: Record<string, string> = {
   'landing.sec_needs_cta2': "Barsiisota sakatta'i",
   'landing.sec_needs_note': 'Maxxansuun bilisa · deebiin barsiisota irraa dhufa, fakkeeffamaa miti.',
   'landing.sec_workspace_eyebrow': 'Bakka hojii tokko',
-  'landing.sec_workspace_title':,
-  'landing.sec_workspace_desc':,
+  'landing.sec_workspace_title':
+    'Wanti barnoota booda jiru hundi bakka tokkotti.',
+  'landing.sec_workspace_desc':
+    "Liinkii kutaa, yaadannoo, hojii manaa, argama, nagahee fi guddinni sarara yeroo tokkotti mul'atu — barataaf, maatiif fi barsiisaaf.",
   'landing.sec_roles_eyebrow': 'Gahee hundaaf ijaarame',
   'landing.sec_roles_title': 'Daashboordii afur, dirree tokko.',
-  'landing.sec_roles_desc':,
+  'landing.sec_roles_desc':
+    'Barattoota, maatii, barsiisota fi gareen oopereeyshinii fuula barbaachisu argatu — kan nama biraa gonkumaa hin argatan.',
   'landing.sec_voices_eyebrow': 'Seenaa fakkeenyaa',
   'landing.sec_voices_title': 'Abqi akkamitti gargaaruuf akka qophaa’e.',
   'landing.sec_safety_eyebrow': 'Nageenyi dursa',
-  'landing.sec_safety_title':,
+  'landing.sec_safety_title':
+    'Barattoota umrii hundaaf — fi maatii isaanii duubaa ijaarame.',
   'landing.sec_safety_desc': 'Seerota shan barumsa hunda dura, yeroo fi booda hundi akka hordofu gaafannu.',
   'landing.sec_faq_eyebrow': 'Gaaffii gaariin',
   'landing.sec_faq_title': 'Wanti maatiin barnoota jalqabaa dura gaafatu.',
@@ -523,36 +591,49 @@ export const om: Record<string, string> = {
   'landing.proof.2_title': "Kaffaltiin harkaan sakatta'ama",
   'landing.proof.2_copy': 'Dabarsi, lakkoofsa wabii kee kuusi, bulchaan ibsa herregaa waliin wal bira qaba.',
   'landing.proof.3_title': "Guddina mul'atu",
-  'landing.proof.3_copy':,
+  'landing.proof.3_copy':
+    "Barnoota tokkoon tokkoon booda argamni, yaadannoon, hojiin manaa fi sadarkaan profaayilii irratti mul'atu.",
   'landing.step.1_title': 'Barsiisaa argadhu',
-  'landing.step.1_copy':,
+  'landing.step.1_copy':
+    'Mata duree, naannoo, online yookaan fuulduraa fi gatiin calaluudhaan walsima sirrii argadhu.',
   'landing.step.2_title': 'Qabsiisiitii kaffali',
   'landing.step.2_copy': 'Barsiisaan erga fudhatee booda qofa kaffali, sana booda lakkoofsa wabii kuusi.',
   'landing.step.3_title': 'Nagaan baradhu',
-  'landing.step.3_copy':,
+  'landing.step.3_copy':
+    "Liinkiin kutaa mirkaneessa booda mul'ata. Barnoota tokkoon tokkoon booda yaadannoo fi waraqaan hojii dhufa.",
   'landing.role.learners': 'Barattoota',
-  'landing.role.learners_copy':,
+  'landing.role.learners_copy':
+    "Barnoota qabsiisi, tuqulaa tokkotti kutaa seeni, yaadannoo fi hojii manaa bakka tokkotti kaa'i.",
   'landing.role.parents': 'Maatii',
-  'landing.role.parents_copy':,
+  'landing.role.parents_copy':
+    'Herrega ijoollee, hayyama, kaffaltii, argama fi liinkii kutaa hunda.',
   'landing.role.teachers': 'Barsiisota',
-  'landing.role.teachers_copy':,
+  'landing.role.teachers_copy':
+    "Fedhii, sagantaa torbanii, meeshaa, galii fi kaffaltii ba'iinsaa daashboordii tokkotti.",
   'landing.role.ops': 'Oopereeyshinii',
   'landing.role.ops_copy': 'Iskiriinii kaffaltii, gabaasaa fi hojii garee Abqiif.',
   'landing.safety.1_title': 'Hayyama maatii ijoolleef',
   'landing.safety.1_copy': 'Warri ykn guddisee barattoota waggaa 18 gadiif herrega fi qabannaa mirkaneessuu qaba.',
   'landing.safety.2_title': 'Namni guddaan naannoo',
-  'landing.safety.2_copy':,
+  'landing.safety.2_copy':
+    'Barnoota fuulduraa ijoolleef, namni guddaan mana keessa yookaan naannoo tura.',
   'landing.safety.3_title': 'Hayyama malee waraabbii hin jiru',
-  'landing.safety.3_copy':,
+  'landing.safety.3_copy':
+    'Barnoonni kamiyyuu yoo kutaa keessa jiran hundi dura waliigalan malee hin waraabamu.',
   'landing.safety.4_title': 'Haasawwi uummataa hin jiru',
-  'landing.safety.4_copy':,
+  'landing.safety.4_copy':
+    "Haasawwi barataa, barsiisaa fi maatii gidduutti dhuunfaa ta'ee hafa.",
   'landing.safety.5_title': 'Beeksisni gonkumaa hin jiru',
-  'landing.safety.5_copy':,
-  'landing.voice.1_quote':,
+  'landing.safety.5_copy':
+    "Abqi beeksisa hin agarsiisu — maatiin nagaan sakatta'uutii qabsiisaa.",
+  'landing.voice.1_quote':
+    "Halkan tokko Boolee keessatti barsiisaa herregaa argadhe. Nagaheen barii guyyaa itti aanu sakatta'ame; liinkiin kutaa mana barumsaa dura dhufe.",
   'landing.voice.1_role': 'Maatii barataa kutaa 8',
-  'landing.voice.2_quote':,
+  'landing.voice.2_quote':
+    'Barsiisaan fedhii koo daqiiqaa 40 keessatti deebise. Barnoota booda yaadannoon fi waraqaan hojii galmee koo keessa turan — hordoffiin hin barbaachisne.',
   'landing.voice.2_role': 'Barataa kutaa 11',
-  'landing.voice.3_quote':,
+  'landing.voice.3_quote':
+    'Akka barsiisaatti fedhii, haala kaffaltii fi torban koo bakka tokkotti nan ilaala. Kaffaltiin yeroon dhufa, kaffaltiin ifa.',
   'landing.voice.3_role': 'Barsiisaa Ingiliffaa fi saayikoolojii',
   'landing.footer.product': 'Oomisha',
   'landing.footer.help': 'Gargaarsa',
@@ -584,15 +665,22 @@ export const om: Record<string, string> = {
   'landing.teacher_one': 'barsiisaa',
   'landing.teacher_many': 'barsiisota',
   'landing.need.1_title': 'Yeroo tokko maxxansi — bilisa',
-  'landing.need.1_copy':,
+  'landing.need.1_copy':
+    'Mata duree, sadarkaa, baajata, naannoo fi yeroo barachuu dandeessu.',
   'landing.need.2_title': 'Barsiisotaan si bira dhufu',
-  'landing.need.2_copy':,
+  'landing.need.2_copy':
+    'Dhiyeessiin tokkoon tokkoon gatii, yeroo jalqabaa fi karoora qabaata.',
   'landing.need.3_title': 'Filadhu, baradhu, gamaaggami',
-  'landing.need.3_copy':,
-  'landing.workspace.1':,
-  'landing.workspace.2':,
-  'landing.workspace.3':,
-  'landing.workspace.4':,
+  'landing.need.3_copy':
+    'Barsiisaa tokko fudhadhu, sana booda namoonni kaan akka sirriitti filatan barnoota gamaaggami.',
+  'landing.workspace.1':
+    "Liinkiin kutaa kaffaltiin erga mirkanaa'e qofa mul'ata.",
+  'landing.workspace.2':
+    'Barnoota tokkoon tokkoon booda yaadannoon fi waraqaan hojii galmee keessatti dhufu.',
+  'landing.workspace.3':
+    'Argamni fi gamaaggamni fuula guddinaa ofumaan ijaaru.',
+  'landing.workspace.4':
+    'Maatiin qabsiisaa, kaffaltii fi nagahee sana ni argu.',
   'landing.workspace_cta': "Agarsiisa sakatta'i",
   'landing.from_price': 'Pilot now open',
   'landing.per_lesson_checked': "barnoota tokkoof · mirkanaa'e",
@@ -628,37 +716,53 @@ export const om: Record<string, string> = {
   'landing.trust_id_badge': 'Piroofaayilii fakkeenyaa',
   'landing.preview.friday': 'Jimaata',
   'landing.faq1_q': 'Abqi ilaaluuf bilisa dhaa?',
-  'landing.faq1_a':,
+  'landing.faq1_a':
+    "Eeyyee. Barbaaduu, barsiisota walbira qabuu fi gamaaggama dubbisuun bilisa. Kaffaltii barnoota ajajjattuuf qofa, gatiin kaardii barsiisaatti mul'atuun.",
   'landing.faq2_q': "Sakatta'aan kaffaltii akkamitti hojjeta?",
   'landing.faq2_a': 'Herrega qabannaa kee irratti agarsiifamutti kaffali, maqaa mirkaneessi, lakkoofsa wabii kuusi. Bulchaan ibsa waliin wal bira qaba.',
   'landing.faq3_q': 'Barnoonni online, fuulduraan, yookaan lamaanuu?',
-  'landing.faq3_a':,
+  'landing.faq3_a':
+    'Lamaanuu. Kaardiin barsiisaa hundi haala isaa agarsiisa. Barnoonni online Zoom yookaan Meet irraa liinkii kutaatiin oofa; barnoonni fuulduraa naannoo waliigalame Addii Abaabaa keessatti agarsiisa.',
   'landing.faq4_q': "Barsiisaa filachuu kan hin beekne yoo ta'e hoo?",
   'landing.faq4_a': 'Gaaffii barumsaa maxxansi; barsiisonni gatii fi karoora erguu danda’u. Wal bira qabi, haala mirkaneessaa ilaali, tokko fudhadhu. Maxxansuun bilisa.',
   'landing.faq5_q': "Barsiisaan yoo didde maal ta'a?",
-  'landing.faq5_a':,
+  'landing.faq5_a':
+    'Ariitii siif himama; barruu gabaabaa keessaa barsiisaa biraa filachuu dandeessa. Fedhii hin fudhatamneef kaffaltiin hin fudhatamu.',
   'landing.faq6_q': 'Barsiisota akkamitti mirkaneessitu?',
   'landing.faq6_a': 'Mirkaneessi babal’achaa jira. Mallattoo Verified qaban qofa qorannoo xumuraniiru. Osoo hin qabatin dura yeroo hunda mallattoo ilaali.',
   'landing.faq7_q': "Maallaqa deebisuu nan argachuu danda'aa?",
-  'landing.faq7_a':,
+  'landing.faq7_a':
+    "Eeyyee — barnoonni osoo hin jalqabin yoo haqame, yookaan barsiisaan yoo hin dhufne, maallaqni karaa kaffaltii jalqabaatti deebi'ee fuula kaffaltii kee irratti hordofama.",
   'install.title': 'Appii Abqi fidaa',
-  'install.subtitle':,
+  'install.subtitle':
+    'Skiriinii guutuu, liinkiin barnootaa tuqii tokkotti, osoo browser hin barbaachisin banama.',
   'install.cta': 'Maxxansi',
   'install.how': 'Akkamitti maxxanfamuu',
   'install.later': 'Amma hin barbaadu',
   'install.sheet_title': 'Abqi fuula jalqabaa irratti dabali',
-  'install.sheet_sub':,
-  'install.ios_earlier_safari':,
-  'install.ios_share':,
+  'install.sheet_sub':
+    'Sekondii muraasa qofa — suuqii appii hin barbaachisu, buufannaan hin jiru.',
+  'install.ios_earlier_safari':
+    "Duraan fuula kana Safariitti bani — iPhone irratti Chrome, Firefox fi Edge appii fuula jalqabaatti dabaluu hin danda'an.",
+  'install.ios_share':
+    'Giraaba meeshaa Safari irra jiru keessatti qabduu Share (sikweerii xiyya wajjin) tuqi.',
   'install.ios_add': 'Menu gadii buusiitii “Add to Home Screen” filadhu.',
-  'install.ios_confirm':,
-  'install.android_install':,
-  'install.android_menu':,
-  'install.android_confirm':,
-  'install.desktop_address':,
-  'install.desktop_menu':,
-  'install.inapp':,
-  'install.note':,
+  'install.ios_confirm':
+    "Add tuqi. Abqi fuula jalqabaa keetirratti mul'atee skiriinii guutuun banama.",
+  'install.android_install':
+    'Gadii “Maxxansi” tuqi, sana booda mirkaneessa browserii mirkaneessi.',
+  'install.android_menu':
+    'Yookaan Chrome keessatti menu ⋮ baniitii “Install app” filadhu.',
+  'install.android_confirm':
+    'Mirkaneessi — Abqi fuula jalqabaa keetirratti argama, suuqii hin barbaachisu.',
+  'install.desktop_address':
+    'Adeemsa teessoo qarqara mirgaa irra jiru qabduu maxxansaa tuqi.',
+  'install.desktop_menu':
+    'Yookaan menu browserii baniitii “Install Abqi” filadhu.',
+  'install.inapp':
+    "Browseriin kun appii maxxansuu hin danda'u. abqi.app Safari yookaan Chrome keessatti baniitii sana booda maxxansi.",
+  'install.note':
+    'iPhone, iPad, Android, Windows, Mac fi Linux irratti hojjeta.',
   'install.menu_row': 'Appii maxxansi',
   'messages.qr_move': 'Barnoota torban kanaa jijjiiruu dandeenyaa?',
   'messages.qr_materials': 'Meeshaalee kam qopheessuu qaba?',
@@ -666,16 +770,22 @@ export const om: Record<string, string> = {
   'messages.qr_link': 'Linkii daree barnoota keenya jalqabaa kunooti.',
   'messages.qr_worksheet': 'Waraqaa hojii sanada keessaniitti ergeera.',
   'messages.view_request': 'Gaaffii ilaali',
-  'messages.ops_note':,
+  'messages.ops_note':
+    'Ilaalcha deeggarsaa — haasawwi barataa, barsiisaa fi maatii gidduutti qofa tura. Ergaan erguun dhaabateera.',
   'messages.send_aria': 'Ergaa ergi',
-  'messages.privacy_note':,
-  'messages.note_links':,
-  'messages.note_guardian':,
+  'messages.privacy_note':
+    'Siif, gama biraatiif fi gareen deeggarsaa Abqiif qofa. Gonkumaa uummataaf hin qoodamu.',
+  'messages.note_links':
+    'Linkiiwwan daree haasawa keessatti qoodamu, gonkumaa uummataaf miti.',
+  'messages.note_guardian':
+    'Maatii herrega irratti dabalame haasawa wajjin tokkicha ilaala.',
   'easy.need_help_call': 'Gargaarsa barbaaddaa? Bilbili',
   'easy.no_bookings': 'Asitti ammaaf qabsiisni hin jiru.',
-  'easy.no_bookings_next':,
+  'easy.no_bookings_next':
+    'Barsiisaa barbaadii gaaffii kee jalqabaa ergi. Kan kaffaltu barsiisaan erga fudhatee booda qofa.',
   'easy.no_payments': 'Ammaaf kaffaltiin hin jiru.',
-  'easy.no_payments_next':,
+  'easy.no_payments_next':
+    'Barsiisaan gaaffii kee erga fudhatee booda kaffaltiin asitti mul\'ata. Kaffaluuf qabsiisa bani.',
   'easy.go_bookings': 'Gara qabsiisa kootti deemi',
   'state.try_again': 'Irra deebiʼii yaali',
   'state.go_dashboard': 'Gara daashboordii deemi',

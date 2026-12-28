@@ -132,7 +132,8 @@ export const es: Record<string, string> = {
   'landing.post_request': 'Publica lo que quieres aprender',
   'landing.post_request_suffix': 'y deja que los profesores te contacten.',
   'landing.ready': '¿Listo para empezar?',
-  'landing.cta_sub':,
+  'landing.cta_sub':
+    'Reserva tu primera clase en minutos — o enseña en Abqi y llega a familias de Addis Abeba. Explorar es gratis; pagas solo la clase que reservas.',
   'landing.footer_legal': 'Legal',
   'landing.footer_rights': 'Todos los derechos reservados.',
   'settings.display.title': 'Pantalla',
@@ -143,9 +144,11 @@ export const es: Record<string, string> = {
   'settings.comfort.comfort': 'Cómodo',
   'settings.language': 'Idioma',
   'settings.language_desc': 'Elige el idioma de la interfaz.',
-  'settings.language_note':,
+  'settings.language_note':
+    'Amárico, oromo, francés, español y árabe están disponibles en toda la app.',
   'settings.preview': 'Vista previa',
-  'settings.preview_body':,
+  'settings.preview_body':
+    'Abqi es una plataforma de clases y formación en Etiopía — en línea y presencial. La práctica constante facilita la próxima clase.',
   'settings.preview_secondary': 'Texto secundario en el nivel elegido.',
   'settings.update': 'Actualizar pantalla',
   'notif.title': 'Notificaciones',
@@ -154,7 +157,8 @@ export const es: Record<string, string> = {
   'notif.caught_up': 'Estás al día',
   'notif.sample_data': 'Notifications are not connected yet',
   'needs.title': 'Solicitudes de alumnos',
-  'needs.sub':,
+  'needs.sub':
+    'Publica lo que quieres aprender y los profesores te proponen precio, horario y plan.',
   'needs.post': 'Publicar una solicitud',
   'needs.tab_mine': 'Mis solicitudes',
   'needs.tab_board': 'Tablero',
@@ -164,7 +168,8 @@ export const es: Record<string, string> = {
   'needs.approach': 'Postularme',
   'needs.empty': 'Aún no hay solicitudes',
   'messages.title': 'Mensajes',
-  'messages.sub':,
+  'messages.sub':
+    'Todo lo acordado — precio, horario, enlaces y notas — queda en una sola conversación.',
   'messages.empty': 'Aún no hay conversaciones',
   'messages.placeholder': 'Escribe un mensaje…',
   'messages.send': 'Enviar',
@@ -174,11 +179,14 @@ export const es: Record<string, string> = {
   'help.title': '¿Cómo podemos ayudarte?',
   'help.sub': 'Busca abajo o escribe a help@abqi.et. El reporte dentro de la app aún no existe.',
   'help.peer_students_title': 'Alumnos ayudando a alumnos',
-  'help.peer_students_desc':,
+  'help.peer_students_desc':
+    'Pregunta a otro alumno, encuentra un compañero de estudio o lee el consejo que lo hizo más fácil.',
   'help.peer_teachers_title': 'Profesores apoyando a profesores',
-  'help.peer_teachers_desc':,
+  'help.peer_teachers_desc':
+    'Cubre una clase, encuentra un mentor, comparte una ficha o pregunta cómo manejan una clase difícil.',
   'dash.greeting': 'Qué bueno verte,',
-  'dash.learner.sub':,
+  'dash.learner.sub':
+    'Dos clases esta semana y una ficha para el viernes. Pasos pequeños, progreso constante.',
   'dash.my_lessons': 'Mis clases',
   'dash.view_requests': 'Ver solicitudes',
   'dash.open_schedule': 'Abrir agenda',
@@ -189,9 +197,11 @@ export const es: Record<string, string> = {
   'support.eyebrow.students': 'Círculo de estudio',
   'support.eyebrow.teachers': 'Sala de profesores',
   'support.title.students': 'Aprende de alguien que hizo el mismo examen',
-  'support.desc.students':,
+  'support.desc.students':
+    'Haz una pregunta, encuentra un compañero de estudio o comparte el truco que aclaró un tema. Las respuestas vienen de otros alumnos y de la cuenta de tu familia — nunca de desconocidos, y los datos de contacto no aparecen en el tablero.',
   'support.title.teachers': 'Cobertura, mentoría y trucos que ahorran horas',
-  'support.desc.teachers':,
+  'support.desc.teachers':
+    'Deja una clase a un colega verificado cuando la vida se complica, pregunta cómo manejar una clase difícil, comparte la ficha que funciona u ofrece mentoría a un docente nuevo.',
   'support.label.students': 'Alumnos ayudando a alumnos',
   'support.label.teachers': 'Profesores apoyando a profesores',
   'support.kind.question': 'Pregunta',
@@ -201,19 +211,29 @@ export const es: Record<string, string> = {
   'support.kind.mentor': 'Mentoría',
   'support.kind.resource': 'Compartir recursos',
   'support.kind_hint.question': 'Pregunta a quienes acaban de hacer el examen.',
-  'support.kind_hint.buddy':,
+  'support.kind_hint.buddy':
+    'Encuentra a alguien para repasar, en línea o cerca.',
   'support.kind_hint.tip': 'Comparte el truco que por fin lo hizo claro.',
   'support.kind_hint.cover': 'Deja una clase a un colega verificado.',
-  'support.kind_hint.mentor':,
-  'support.kind_hint.resource':,
-  'support.rules.students.1':,
-  'support.rules.students.2':,
-  'support.rules.students.3':,
+  'support.kind_hint.mentor':
+    'Ofrece o pide orientación a un docente con experiencia.',
+  'support.kind_hint.resource':
+    'Plantillas, rúbricas y fichas que ahorran horas.',
+  'support.rules.students.1':
+    'Nunca publiques tu teléfono, dirección, nombre del colegio ni una foto tuya.',
+  'support.rules.students.2':
+    'Los alumnos menores de 18 reciben ayuda con un padre vinculado a la cuenta.',
+  'support.rules.students.3':
+    'Los datos de contacto quedan en Mensajes, nunca en el tablero.',
   'support.rules.students.4': 'Reporta cualquier cosa extraña a help@abqi.et.',
-  'support.rules.teachers.1':,
-  'support.rules.teachers.2':,
-  'support.rules.teachers.3':,
-  'support.rules.teachers.4':,
+  'support.rules.teachers.1':
+    'Las solicitudes de cobertura deben incluir fecha, zona y plan de clase.',
+  'support.rules.teachers.2':
+    'Nunca muevas el pago de un alumno fuera de la plataforma — usa el flujo de reserva.',
+  'support.rules.teachers.3':
+    'La mentoría es gratis para docentes nuevos en sus primeros 90 días.',
+  'support.rules.teachers.4':
+    'Comparte solo recursos que tengas derecho a difundir.',
   'support.ask.students': 'Pregunta a tu círculo',
   'support.ask.teachers': 'Publica en la sala de profesores',
   'support.ask.new_post': 'Nueva publicación',
@@ -228,7 +248,8 @@ export const es: Record<string, string> = {
   'support.ask.when_buddy': 'Cuándo puedes estudiar',
   'support.ask.area': 'Zona o formato',
   'support.ask.anonymous': 'Publicar de forma anónima',
-  'support.ask.anonymous_note':,
+  'support.ask.anonymous_note':
+    'Tu nombre se oculta al círculo; el equipo ve quién publicó.',
   'support.ask.submit_students': 'Publicar en mi círculo',
   'support.ask.submit_teachers': 'Publicar en la sala',
   'support.stat.open': 'Publicaciones abiertas',
@@ -247,15 +268,20 @@ export const es: Record<string, string> = {
   'support.moderation.flagged': 'Marcadas',
   'support.moderation.hidden': 'Ocultas',
   'support.your_posts': 'Tus publicaciones aquí',
-  'support.your_posts_empty':,
+  'support.your_posts_empty':
+    'Aún no has publicado aquí. Una pregunta concreta suele recibir respuesta el mismo día.',
   'support.tips_title.students': 'Cómo obtener una buena respuesta',
   'support.tips_title.teachers': 'Cómo ser un buen colega',
-  'support.tip.1':,
+  'support.tip.1':
+    'Una pregunta por publicación: mezclar temas reduce las respuestas.',
   'support.tip.2': 'Di lo que ya intentaste; ahorra una vuelta.',
-  'support.tip.3':,
-  'support.tip.4':,
+  'support.tip.3':
+    'Marca la respuesta útil para que el siguiente alumno la encuentre.',
+  'support.tip.4':
+    'Agradece a la persona: los puntos de ayuda construyen tu perfil.',
   'support.empty_filter': 'Nada coincide con los filtros',
-  'support.empty_filter_sub':,
+  'support.empty_filter_sub':
+    'Limpia los filtros o publica la primera pregunta: el círculo responde rápido la primera hora.',
   'support.empty_flagged': 'No hay nada marcado en esta sala',
   'support.empty_hidden': 'No hay nada oculto en esta sala',
   'support.empty_mod_sub': 'Vuelve a «Todo» para ver el tablero completo.',
@@ -266,9 +292,11 @@ export const es: Record<string, string> = {
   'support.pinned': 'Fijada',
   'support.anonymous': 'Alumno anónimo',
   'support.anonymous_self': 'Tú · anónimo',
-  'support.own_points_hint':,
+  'support.own_points_hint':
+    'Otros marcan tu publicación; tú no puedes marcarla',
   'support.no_replies': 'Aún sin respuestas',
-  'support.no_replies_hint_students':,
+  'support.no_replies_hint_students':
+    'Sé el primero en ayudar: una respuesta breve y concreta es mejor.',
   'support.no_replies_hint_teachers': 'Sé el primer colega en responder.',
   'support.reply_placeholder': 'Responder a {name}…',
   'support.reply_placeholder_author': 'Añade un seguimiento a tu publicación…',
@@ -287,11 +315,15 @@ export const es: Record<string, string> = {
   'support.reply_helpful_hint': 'A {count} personas les resultó útil',
   'support.found_helpful': 'lo encontraron útil',
   'support.change_answer': 'Cambiar la respuesta aceptada',
-  'support.change_answer_toast':,
-  'support.accepted_banner':,
-  'support.accepted_banner_cover':,
+  'support.change_answer_toast':
+    'Respuesta liberada: elige otra cuando quieras',
+  'support.accepted_banner':
+    'Respuesta aceptada. El hilo sigue abierto para seguimientos.',
+  'support.accepted_banner_cover':
+    'Intercambien dirección y teléfono en privado al acordar; nunca en el tablero.',
   'support.close_my_post': 'Cerrar mi publicación',
-  'support.close_toast':,
+  'support.close_toast':
+    'Publicación cerrada: gracias por mantener el tablero ordenado',
   'support.reopen': 'Reabrir esta publicación',
   'support.close_thread': 'Cerrar hilo',
   'support.reopen_thread': 'Reabrir hilo',
@@ -310,12 +342,14 @@ export const es: Record<string, string> = {
   'support.reply_hidden_toast': 'Respuesta oculta',
   'support.reply_restored_toast': 'Respuesta restaurada',
   'support.ops_anonymous': 'publicado por {name} ({email})',
-  'support.report_note':,
+  'support.report_note':
+    'Abre cualquier publicación para marcarla, ocultarla o cerrarla. Las ocultas salen del círculo pero quedan registradas.',
   'support.flagged_count': '{count} marcadas en esta sala',
   'support.new_post': 'Nueva publicación',
   'support.post': 'Publicar',
   'support.need_teacher': '¿Necesitas un docente? Publica una solicitud.',
-  'support.need_learner':,
+  'support.need_learner':
+    '¿Necesitas un alumno? Abre el tablero de solicitudes.',
   'support.rules_title': 'Cómo se mantiene segura esta sala',
   'support.open_thread': 'Abrir hilo',
   'support.you': 'Tú',
@@ -331,7 +365,8 @@ export const es: Record<string, string> = {
   'auth.or_continue': 'O continúa con',
   'auth.demo_tap': '',
   'auth.password_help': 'Ayuda con la contraseña',
-  'auth.forgot_sub2':,
+  'auth.forgot_sub2':
+    'Ingresa tu correo registrado y te enviaremos un enlace para restablecerla.',
   'auth.continue': 'Continuar',
   'auth.no_account_q': '¿No tienes cuenta?',
   'auth.one_more_step': 'Un paso más',
@@ -357,14 +392,18 @@ export const es: Record<string, string> = {
   'support.ask.title_ph.question': '¿Con qué necesitas ayuda?',
   'support.ask.title_ph.buddy': 'Compañero de matemáticas de 8.º, martes',
   'support.ask.title_ph.tip': '¿Qué te funcionó en el examen?',
-  'support.ask.title_ph.cover':,
+  'support.ask.title_ph.cover':
+    'Se necesita cobertura: jueves 6 p. m. física (Bole)',
   'support.ask.title_ph.mentor': 'Mentoría disponible: ritmo de preparación',
   'support.ask.title_ph.resource': 'Gratis: plantilla de ficha + rúbrica',
-  'support.ask.details_ph.students':,
-  'support.ask.details_ph.teachers':,
+  'support.ask.details_ph.students':
+    'Dónde te trabas, qué intentaste y qué ayudaría.',
+  'support.ask.details_ph.teachers':
+    'Clase, tema, qué debe cubrirse y qué entregarás.',
   'quick.question.1': 'Esto es lo que me funcionó…',
   'quick.question.2': 'Así puedes recordarlo…',
-  'quick.question.3':,
+  'quick.question.3':
+    'Pregunta a tu profesor por esta pregunta de examen anterior…',
   'quick.buddy.1': 'Quiero unirme: ¿qué horario te sirve?',
   'quick.buddy.2': 'Puedo traer los exámenes del año pasado.',
   'quick.buddy.3': 'Estoy en el mismo grado y libre a esa hora.',
@@ -377,7 +416,8 @@ export const es: Record<string, string> = {
   'quick.resource.1': 'Sí, por favor: ¿puedes compartir el archivo?',
   'quick.resource.2': 'Tengo una versión que puedo añadir.',
   'landing.explore': 'Explora Abqi',
-  'landing.explore_sub':,
+  'landing.explore_sub':
+    'Ve a una sección o empieza por la lista de profesores.',
   'stage.grade6': '6.º',
   'stage.grade7': '7.º',
   'stage.grade8': '8.º',
@@ -392,19 +432,26 @@ export const es: Record<string, string> = {
   'stage.grades_9_12': 'Grados 9–12',
   'stage.all_ages': 'Todas las edades',
   'support.search_aria': 'Buscar publicaciones de apoyo',
-  'support.tip.students.1':,
+  'support.tip.students.1':
+    'Una pregunta por publicación: mezclar temas reduce las respuestas.',
   'support.tip.students.2': 'Di qué ya intentaste; ahorra una ida y vuelta.',
-  'support.tip.students.3':,
-  'support.tip.students.4':,
+  'support.tip.students.3':
+    'Marca la respuesta que ayudó para que el siguiente alumno la encuentre.',
+  'support.tip.students.4':
+    'Agradece a la persona: los puntos de ayuda fortalecen tu perfil.',
   'support.tip.teachers.1': 'Para cobertura: fecha, zona, tema y qué entregas.',
-  'support.tip.teachers.2':,
-  'support.tip.teachers.3':,
-  'support.tip.teachers.4':,
+  'support.tip.teachers.2':
+    'Responde en pocas horas: la cobertura no puede esperar.',
+  'support.tip.teachers.3':
+    'Profesores nuevos: la mentoría es gratis los primeros 90 días.',
+  'support.tip.teachers.4':
+    'Comparte tus materiales; cita lo que tomes prestado.',
   'support.this_learner': 'este alumno',
   'support.verified_teacher': 'Profesor verificado',
   'support.reply_one': 'respuesta',
   'support.reply_many': 'respuestas',
-  'support.accepted_banner_other':,
+  'support.accepted_banner_other':
+    'Deja la logística aquí para que la siguiente persona pueda seguir el hilo.',
   'support.ask.online': 'En línea',
   'support.ask.place_ph_cover': 'Bole, Addis Abeba',
   'support.ask.when_ph_cover': 'Jue 6:00–7:00 p. m.',
@@ -420,7 +467,8 @@ export const es: Record<string, string> = {
   'time.days_left': 'Quedan {count} días',
   'notify.eyebrow': 'Notificaciones',
   'notify.title': 'Tus novedades en un solo lugar',
-  'notify.sub':,
+  'notify.sub':
+    'Reservas, pagos, clases, liquidaciones y avisos del sistema, todo en un lugar.',
   'notify.mark_all': 'Marcar todo como leído',
   'notify.unread': 'Sin leer',
   'notify.read': 'Leído',
@@ -441,19 +489,24 @@ export const es: Record<string, string> = {
   'auth.demo': 'Accounts',
   'common.sample_data': 'Not connected yet',
   'signout.title': 'Cerrar sesión',
-  'signout.desc':,
+  'signout.desc':
+    '¿Seguro que quieres cerrar sesión? Tendrás que iniciar sesión de nuevo para acceder a tu cuenta.',
   'messages.eyebrow': 'Mensajes',
   'messages.page_title': 'Un hilo privado por cada emparejamiento',
-  'messages.desc':,
+  'messages.desc':
+    'Todo lo acordado —precio, primer horario, enlaces de clase y notas— queda en una conversación. Solo alumnos, familias y profesores; nunca público.',
   'messages.unread_count': '{count} sin leer',
   'messages.requests_link': 'Solicitudes de aprendizaje',
   'messages.search_ph': 'Buscar conversaciones…',
   'messages.empty_title': 'Aún no hay conversaciones',
-  'messages.empty_sub':,
+  'messages.empty_sub':
+    'Un hilo se abre solo cuando se empareja una solicitud de aprendizaje.',
   'messages.go_requests': 'Ir a solicitudes',
   'messages.pick_title': 'Elige una conversación',
-  'messages.pick_sub':,
-  'messages.pick_teacher':,
+  'messages.pick_sub':
+    'Las conversaciones se abren cuando profesor y alumno acuerdan una solicitud.',
+  'messages.pick_teacher':
+    'Contacta a un alumno desde el tablero de solicitudes.',
   'messages.pick_learner': 'Publica una solicitud y acepta una propuesta.',
   'messages.open_requests': 'Abrir solicitudes',
   'messages.find_learners': 'Buscar alumnos',
@@ -479,15 +532,18 @@ export const es: Record<string, string> = {
   'help.location': 'Addis Abeba · 6 idiomas',
   'landing.sec_subjects_eyebrow': 'Materias y habilidades',
   'landing.sec_subjects_title': 'Subjects & skills, one shortlist.',
-  'landing.sec_subjects_desc':,
+  'landing.sec_subjects_desc':
+    'Escolar, habilidades, aficiones, motivación, psicología y desarrollo personal: elige una materia y mira quién está libre esta semana.',
   'landing.sec_subjects_cta': 'Ver todos los profesores',
   'landing.sec_teachers_eyebrow': 'Teachers',
   'landing.sec_teachers_title': 'Perfiles de ejemplo: directorio real tras iniciar sesión.',
   'landing.sec_teachers_desc': 'Estas tarjetas son ejemplos, no docentes, notas ni precios reales. Inicia sesión para ver el directorio real y el estado de verificación.',
   'landing.sec_teachers_cta': 'Ver todos los profesores',
   'landing.sec_how_eyebrow': 'Cómo funciona',
-  'landing.sec_how_title':,
-  'landing.sec_how_desc':,
+  'landing.sec_how_title':
+    'Un camino más claro: de la primera búsqueda al progreso constante.',
+  'landing.sec_how_desc':
+    'Tres pasos, cada uno con una regla que la plataforma aplica: nadie espera ni adivina.',
   'landing.sec_needs_eyebrow': 'Necesidades de alumnos',
   'landing.sec_needs_title': '¿No encuentras al profesor adecuado? Pídelo.',
   'landing.sec_needs_desc': 'Di qué quieres aprender. Los docentes pueden enviarte un precio, un horario y su plan. Compara, elige y comprueba la verificación antes de reservar.',
@@ -495,18 +551,23 @@ export const es: Record<string, string> = {
   'landing.sec_needs_cta2': 'Mejor ver profesores',
   'landing.sec_needs_note': 'Publicar es gratis: las respuestas vienen de docentes, nunca simuladas.',
   'landing.sec_workspace_eyebrow': 'Un solo espacio',
-  'landing.sec_workspace_title':,
-  'landing.sec_workspace_desc':,
+  'landing.sec_workspace_title':
+    'Todo lo posterior a la clase en un solo lugar.',
+  'landing.sec_workspace_desc':
+    'Enlaces de clase, notas, deberes, asistencia, recibos y progreso en la misma línea de tiempo, para alumno, familia y profesor.',
   'landing.sec_roles_eyebrow': 'Hecho para cada rol',
   'landing.sec_roles_title': 'Cuatro paneles, una plataforma.',
-  'landing.sec_roles_desc':,
+  'landing.sec_roles_desc':
+    'Alumnos, familias, profesores y el equipo de operaciones tienen sus pantallas, y nunca ven las de otros.',
   'landing.sec_voices_eyebrow': 'Historias ilustrativas',
   'landing.sec_voices_title': 'Cómo está diseñado Abqi para ayudar.',
   'landing.sec_safety_eyebrow': 'Primero la seguridad',
-  'landing.sec_safety_title':,
+  'landing.sec_safety_title':
+    'Hecho para alumnos de toda edad, y para sus familias.',
   'landing.sec_safety_desc': 'Cinco reglas que pedimos seguir antes, durante y después de cada clase.',
   'landing.sec_faq_eyebrow': 'Buenas preguntas',
-  'landing.sec_faq_title':,
+  'landing.sec_faq_title':
+    'Lo que preguntan las familias antes de la primera clase.',
   'landing.sec_faq_cta': 'Centro de ayuda',
   'landing.next_lesson': 'Próxima clase confirmada',
   'landing.attendance': 'Asistencia',
@@ -523,36 +584,49 @@ export const es: Record<string, string> = {
   'landing.proof.2_title': 'Pagos revisados a mano',
   'landing.proof.2_copy': 'Transfiere, guarda tu referencia y un administrador la compara con el extracto de la cuenta.',
   'landing.proof.3_title': 'Progreso visible',
-  'landing.proof.3_copy':,
+  'landing.proof.3_copy':
+    'Asistencia, notas, deberes y valoraciones aparecen en el perfil tras cada clase.',
   'landing.step.1_title': 'Encuentra un profesor',
-  'landing.step.1_copy':,
+  'landing.step.1_copy':
+    'Filtra por materia, zona, en línea o presencial y precio hasta dar con el indicado.',
   'landing.step.2_title': 'Reserva y paga',
   'landing.step.2_copy': 'Paga solo después de que el docente acepte y guarda tu referencia de transacción.',
   'landing.step.3_title': 'Aprende con seguridad',
-  'landing.step.3_copy':,
+  'landing.step.3_copy':
+    'El enlace de clase aparece tras la confirmación. Notas y ficha llegan después de cada clase.',
   'landing.role.learners': 'Alumnos',
-  'landing.role.learners_copy':,
+  'landing.role.learners_copy':
+    'Reserva clases, entra con un toque y guarda notas y deberes en un lugar.',
   'landing.role.parents': 'Familias',
-  'landing.role.parents_copy':,
+  'landing.role.parents_copy':
+    'Cuentas de hijos, consentimiento, pagos, asistencia y todos los enlaces.',
   'landing.role.teachers': 'Profesores',
-  'landing.role.teachers_copy':,
+  'landing.role.teachers_copy':
+    'Solicitudes, agenda semanal, materiales, ingresos y liquidaciones en un panel.',
   'landing.role.ops': 'Operaciones',
   'landing.role.ops_copy': 'Pantallas de pagos, informes y operaciones para el equipo de Abqi.',
   'landing.safety.1_title': 'Consentimiento familiar para menores',
   'landing.safety.1_copy': 'Un padre o tutor debe aprobar la cuenta y las reservas de menores de 18 años.',
   'landing.safety.2_title': 'Un adulto cerca',
-  'landing.safety.2_copy':,
+  'landing.safety.2_copy':
+    'En clases presenciales con niños, un adulto permanece en casa o cerca.',
   'landing.safety.3_title': 'Sin grabación sin permiso',
-  'landing.safety.3_copy':,
+  'landing.safety.3_copy':
+    'Ninguna clase se graba sin el acuerdo previo de todos.',
   'landing.safety.4_title': 'Sin chat público',
-  'landing.safety.4_copy':,
+  'landing.safety.4_copy':
+    'Las conversaciones quedan privadas entre alumno, profesor y familia.',
   'landing.safety.5_title': 'Nunca hay anuncios',
-  'landing.safety.5_copy':,
-  'landing.voice.1_quote':,
+  'landing.safety.5_copy':
+    'Abqi no muestra anuncios: las familias navegan y reservan en paz.',
+  'landing.voice.1_quote':
+    'Encontré un profesor de matemáticas en Bole en una tarde. Revisaron el recibo a la mañana siguiente y el enlace llegó antes de clase.',
   'landing.voice.1_role': 'Familiar de un alumno de 8.º',
-  'landing.voice.2_quote':,
+  'landing.voice.2_quote':
+    'El profesor respondió en 40 minutos. Las notas y la ficha estaban en mis documentos tras la clase, sin perseguir a nadie.',
   'landing.voice.2_role': 'Alumno de 11.º',
-  'landing.voice.3_quote':,
+  'landing.voice.3_quote':
+    'Como profesor veo la solicitud, el estado del pago y mi semana en un solo lugar. Los pagos llegan a tiempo y las tarifas son claras.',
   'landing.voice.3_role': 'Profesor de inglés y psicología',
   'landing.footer.product': 'Producto',
   'landing.footer.help': 'Ayuda',
@@ -584,15 +658,21 @@ export const es: Record<string, string> = {
   'landing.teacher_one': 'profesor',
   'landing.teacher_many': 'profesores',
   'landing.need.1_title': 'Publica una vez: gratis',
-  'landing.need.1_copy':,
+  'landing.need.1_copy':
+    'Materia, nivel, presupuesto, zona y horarios disponibles.',
   'landing.need.2_title': 'Los profesores te contactan',
   'landing.need.2_copy': 'Cada propuesta trae precio, primer horario y plan.',
   'landing.need.3_title': 'Elige, aprende, opina',
-  'landing.need.3_copy':,
-  'landing.workspace.1':,
-  'landing.workspace.2':,
-  'landing.workspace.3':,
-  'landing.workspace.4':,
+  'landing.need.3_copy':
+    'Acepta un profesor y valora la clase para que otros elijan bien.',
+  'landing.workspace.1':
+    'El enlace de clase aparece solo tras confirmar el pago.',
+  'landing.workspace.2':
+    'Notas y ficha llegan a tus documentos tras cada clase.',
+  'landing.workspace.3':
+    'Asistencia y valoraciones construyen la página de progreso.',
+  'landing.workspace.4':
+    'Las familias ven las mismas reservas, pagos y recibos.',
   'landing.workspace_cta': 'Sign in',
   'landing.from_price': 'Pilot now open',
   'landing.per_lesson_checked': 'prices set by teachers',
@@ -602,9 +682,11 @@ export const es: Record<string, string> = {
   'landing.subjects_psychology': 'Psicología',
   'landing.subjects_exam': 'Preparación de examen',
   'landing.trust_parents': 'Las familias se mantienen informadas',
-  'landing.preview.title1':,
+  'landing.preview.title1':
+    'Clases de canto para un principiante que se bloquea',
   'landing.preview.title2': 'Trigonometría de 10.º antes del examen',
-  'landing.preview.title3':,
+  'landing.preview.title3':
+    'Guitarra para un niño de 10 años: primeros acordes',
   'landing.preview.meta1': 'Bole · En línea y presencial · 450 ETB',
   'landing.preview.meta2': 'Sarbet · 500 ETB · 3 sesiones',
   'landing.preview.meta3': 'Kazanchis · Presencial · 380 ETB',
@@ -628,54 +710,75 @@ export const es: Record<string, string> = {
   'landing.trust_id_badge': 'Perfil de ejemplo',
   'landing.preview.friday': 'Vie.',
   'landing.faq1_q': '¿Navegar en Abqi es gratis?',
-  'landing.faq1_a':,
+  'landing.faq1_a':
+    'Sí. Buscar, comparar profesores y leer reseñas es gratis. Solo pagas la clase que reservas, al precio que muestra la tarjeta del profesor.',
   'landing.faq2_q': '¿Cómo funciona la verificación del pago?',
   'landing.faq2_a': 'Paga a la cuenta indicada en tu reserva, comprueba el nombre y guarda la referencia. Un administrador la compara con el extracto. Una captura sola nunca basta.',
   'landing.faq3_q': '¿Las clases son en línea, presenciales o ambas?',
-  'landing.faq3_a':,
+  'landing.faq3_a':
+    'Ambas. Cada tarjeta indica el formato. Las clases en línea se dan por Zoom o Meet desde el enlace; las presenciales indican la zona acordada en Adís Abeba.',
   'landing.faq4_q': '¿Y si no sé qué profesor elegir?',
   'landing.faq4_a': 'Publica una solicitud: los docentes pueden proponerte precio, horario y plan. Compara, comprueba la verificación y acepta uno. Publicar es gratis.',
   'landing.faq5_q': '¿Qué pasa si un profesor rechaza?',
-  'landing.faq5_a':,
+  'landing.faq5_a':
+    'Te avisamos al instante y puedes elegir otro profesor de tu lista. No se cobra nada por una solicitud que nunca se aceptó.',
   'landing.faq6_q': '¿Cómo se verifica a los profesores?',
   'landing.faq6_a': 'La verificación se está desplegando. Solo los perfiles con insignia de verificado han completado los controles. Comprueba siempre la insignia antes de reservar, sobre todo en persona con menores.',
   'landing.faq7_q': '¿Puedo obtener un reembolso?',
-  'landing.faq7_a':,
+  'landing.faq7_a':
+    'Sí: si una clase se cancela antes de empezar o el profesor no aparece, el reembolso va al método de pago original y se sigue en tu página de pagos.',
   'install.title': 'Instala la app de Abqi',
-  'install.subtitle':,
+  'install.subtitle':
+    'Pantalla completa, tus enlaces de clase a un toque y se abre sin navegador.',
   'install.cta': 'Instalar',
   'install.how': 'Cómo instalar',
   'install.later': 'Ahora no',
   'install.sheet_title': 'Añade Abqi a tu pantalla de inicio',
   'install.sheet_sub': 'Son unos segundos: sin tienda de apps ni descargas.',
-  'install.ios_earlier_safari':,
-  'install.ios_share':,
-  'install.ios_add':,
-  'install.ios_confirm':,
+  'install.ios_earlier_safari':
+    'Abre esta página en Safari primero: en iPhone, Chrome, Firefox y Edge no pueden añadir apps a la pantalla de inicio.',
+  'install.ios_share':
+    'Toca el botón Compartir en la barra de Safari (el cuadrado con una flecha).',
+  'install.ios_add':
+    'Desplázate por el menú y elige «Añadir a pantalla de inicio».',
+  'install.ios_confirm':
+    'Toca Añadir. Abqi aparece en tu pantalla de inicio y se abre a pantalla completa.',
   'install.android_install': 'Toca Instalar abajo y confirma en el navegador.',
-  'install.android_menu':,
-  'install.android_confirm':,
-  'install.desktop_address':,
-  'install.desktop_menu':,
-  'install.inapp':,
+  'install.android_menu':
+    'O abre el menú ⋮ de Chrome y elige «Instalar aplicación».',
+  'install.android_confirm':
+    'Confirma: Abqi queda en tu pantalla de inicio, sin tienda.',
+  'install.desktop_address':
+    'Haz clic en el icono de instalación al final de la barra de direcciones.',
+  'install.desktop_menu':
+    'O abre el menú del navegador y elige «Instalar Abqi».',
+  'install.inapp':
+    'Este navegador no puede instalar aplicaciones. Abre abqi.app en Safari o Chrome y instala desde ahí.',
   'install.note': 'Funciona en iPhone, iPad, Android, Windows, Mac y Linux.',
   'install.menu_row': 'Instalar la app',
   'messages.qr_move': '¿Podemos cambiar la clase de esta semana?',
   'messages.qr_materials': '¿Qué materiales debo preparar?',
   'messages.qr_thanks': '¡Gracias, nos vemos entonces!',
-  'messages.qr_link':,
+  'messages.qr_link':
+    'Aquí está el enlace de la clase para nuestra primera lección.',
   'messages.qr_worksheet': 'Envié la hoja de ejercicios a tus documentos.',
   'messages.view_request': 'Ver la solicitud',
-  'messages.ops_note':,
+  'messages.ops_note':
+    'Vista de soporte: las conversaciones siguen siendo privadas entre el alumno, el profesor y el padre o la madre. El envío está desactivado.',
   'messages.send_aria': 'Enviar mensaje',
-  'messages.privacy_note':,
-  'messages.note_links':,
-  'messages.note_guardian':,
+  'messages.privacy_note':
+    'Privado entre tú, la otra parte y el equipo de soporte de Abqi. Nunca se comparte públicamente.',
+  'messages.note_links':
+    'Los enlaces de clase se comparten dentro de la conversación, nunca en un muro público.',
+  'messages.note_guardian':
+    'Un tutor añadido a la cuenta ve la misma conversación.',
   'easy.need_help_call': '¿Necesitas ayuda? Llama al',
   'easy.no_bookings': 'Aún no hay reservas aquí.',
-  'easy.no_bookings_next':,
+  'easy.no_bookings_next':
+    'Busca un profesor y envía tu primera solicitud. Pagas solo después de que el profesor acepte.',
   'easy.no_payments': 'Aún no hay pagos.',
-  'easy.no_payments_next':,
+  'easy.no_payments_next':
+    'Los pagos aparecen aquí después de que un profesor acepte tu solicitud. Para pagar, abre la reserva.',
   'easy.go_bookings': 'Ir a mis reservas',
   'state.try_again': 'Intentar de nuevo',
   'state.go_dashboard': 'Ir al panel',

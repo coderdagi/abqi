@@ -132,7 +132,8 @@ export const ar: Record<string, string> = {
   'landing.post_request': 'انشر ما تريد تعلّمه',
   'landing.post_request_suffix': 'ودع المعلمين يتقدمون إليك.',
   'landing.ready': 'مستعد للبدء؟',
-  'landing.cta_sub':,
+  'landing.cta_sub':
+    'احجز درسك الأول في دقائق — أو علّم على أبكي وصِل إلى أسر في أديس أبابا. التصفح مجاني، وتدفع فقط مقابل الدرس الذي تحجزه.',
   'landing.footer_legal': 'قانوني',
   'landing.footer_rights': 'جميع الحقوق محفوظة.',
   'settings.display.title': 'العرض',
@@ -143,9 +144,11 @@ export const ar: Record<string, string> = {
   'settings.comfort.comfort': 'مريح',
   'settings.language': 'اللغة',
   'settings.language_desc': 'اختر لغة الواجهة.',
-  'settings.language_note':,
+  'settings.language_note':
+    'الأمهرية والأورومو والفرنسية والإسبانية والعربية متاحة في كل مكان.',
   'settings.preview': 'معاينة',
-  'settings.preview_body':,
+  'settings.preview_body':
+    'أبكي منصة دروس وتدريب في إثيوبيا — عبر الإنترنت وحضوريًا. التدريب المنتظم يجعل الدرس القادم أسهل.',
   'settings.preview_secondary': 'نص ثانوي بالمستوى المحدد.',
   'settings.update': 'تحديث العرض',
   'notif.title': 'الإشعارات',
@@ -164,7 +167,8 @@ export const ar: Record<string, string> = {
   'needs.approach': 'التقدّم',
   'needs.empty': 'لا توجد طلبات بعد',
   'messages.title': 'الرسائل',
-  'messages.sub':,
+  'messages.sub':
+    'كل ما اتفقتم عليه — السعر والموعد والروابط والملاحظات — يبقى في محادثة واحدة.',
   'messages.empty': 'لا توجد محادثات بعد',
   'messages.placeholder': 'اكتب رسالة…',
   'messages.send': 'إرسال',
@@ -174,11 +178,14 @@ export const ar: Record<string, string> = {
   'help.title': 'كيف نساعدك؟',
   'help.sub': 'ابحث أدناه أو راسل help@abqi.et. الإبلاغ داخل التطبيق غير متاح بعد.',
   'help.peer_students_title': 'الطلاب يساعدون الطلاب',
-  'help.peer_students_desc':,
+  'help.peer_students_desc':
+    'اسأل طالبًا آخر عن موضوع صعب، أو ابحث عن رفيق دراسة، أو اقرأ النصيحة التي حلّت الأمر.',
   'help.peer_teachers_title': 'المعلمون يدعمون المعلمين',
-  'help.peer_teachers_desc':,
+  'help.peer_teachers_desc':
+    'غطِّ درسًا، أو ابحث عن مرشد، أو شارك ورقة عمل، أو اسأل كيف يتعامل الزملاء مع صف صعب.',
   'dash.greeting': 'سعيد برؤيتك،',
-  'dash.learner.sub':,
+  'dash.learner.sub':
+    'درسان هذا الأسبوع وورقة عمل يوم الجمعة. خطوات صغيرة وتقدم ثابت.',
   'dash.my_lessons': 'دروسي',
   'dash.view_requests': 'عرض الطلبات',
   'dash.open_schedule': 'فتح الجدول',
@@ -189,9 +196,11 @@ export const ar: Record<string, string> = {
   'support.eyebrow.students': 'حلقة الدراسة',
   'support.eyebrow.teachers': 'مجلس المعلمين',
   'support.title.students': 'تعلّم من شخص خاض الامتحان نفسه',
-  'support.desc.students':,
+  'support.desc.students':
+    'اطرح سؤالًا، أو اعثر على رفيق دراسة، أو شارك الحيلة التي أوضحت الموضوع. تأتي الإجابات من طلاب آخرين ومن حساب ولي الأمر — لا من غرباء أبدًا، وبيانات التواصل لا تظهر على اللوحة.',
   'support.title.teachers': 'تغطية الدروس والإرشاد والحيل التي توفّر الساعات',
-  'support.desc.teachers':,
+  'support.desc.teachers':
+    'سلّم درسًا لزميل موثّق عند الطوارئ، أو اسأل كيف يتعامل غيرك مع صف صعب، أو شارك ورقة العمل الناجحة، أو اعرض الإرشاد على معلم جديد.',
   'support.label.students': 'الطلاب يساعدون الطلاب',
   'support.label.teachers': 'المعلمون يدعمون المعلمين',
   'support.kind.question': 'سؤال',
@@ -201,17 +210,22 @@ export const ar: Record<string, string> = {
   'support.kind.mentor': 'إرشاد',
   'support.kind.resource': 'مشاركة مواد',
   'support.kind_hint.question': 'اسأل من خاضوا الامتحان نفسه.',
-  'support.kind_hint.buddy':,
+  'support.kind_hint.buddy':
+    'ابحث عن شخص واحد للمراجعة، عبر الإنترنت أو قريبًا.',
   'support.kind_hint.tip': 'شارك الحيلة التي جعلتك تفهم أخيرًا.',
   'support.kind_hint.cover': 'سلّم درسًا لزميل موثّق.',
   'support.kind_hint.mentor': 'اعرض أو اطلب توجيهًا من معلم خبير.',
   'support.kind_hint.resource': 'قوالب ومعايير وأوراق عمل توفّر الساعات.',
-  'support.rules.students.1':,
-  'support.rules.students.2':,
+  'support.rules.students.1':
+    'لا تنشر رقم هاتفك أو عنوانك أو اسم مدرستك أو صورتك.',
+  'support.rules.students.2':
+    'الطلاب دون 18 عامًا يتلقون المساعدة بحساب مرتبط بولي الأمر.',
   'support.rules.students.3': 'بيانات التواصل تبقى في الرسائل، لا على اللوحة.',
   'support.rules.students.4': 'أبلغ عن أي شيء مريب عبر help@abqi.et.',
-  'support.rules.teachers.1':,
-  'support.rules.teachers.2':,
+  'support.rules.teachers.1':
+    'طلبات التغطية يجب أن تتضمن التاريخ والمنطقة وخطة الدرس.',
+  'support.rules.teachers.2':
+    'لا تُخرج دفع الطالب خارج المنصة — استخدم مسار الحجز.',
   'support.rules.teachers.3': 'الإرشاد مجاني للمعلمين الجدد في أول 90 يومًا.',
   'support.rules.teachers.4': 'شارك فقط المواد التي تملك حق مشاركتها.',
   'support.ask.students': 'اسأل حلقتك',
@@ -247,7 +261,8 @@ export const ar: Record<string, string> = {
   'support.moderation.flagged': 'مُعلَّمة',
   'support.moderation.hidden': 'مخفية',
   'support.your_posts': 'منشوراتك هنا',
-  'support.your_posts_empty':,
+  'support.your_posts_empty':
+    'لم تنشر هنا بعد. السؤال المحدد يحصل على إجابة في اليوم نفسه عادة.',
   'support.tips_title.students': 'كيف تحصل على إجابة جيدة',
   'support.tips_title.teachers': 'كيف تكون زميلًا جيدًا',
   'support.tip.1': 'سؤال واحد لكل منشور — خلط المواضيع يقلل الإجابات.',
@@ -255,7 +270,8 @@ export const ar: Record<string, string> = {
   'support.tip.3': 'علّم الإجابة المفيدة ليجدها الطالب التالي.',
   'support.tip.4': 'اشكر الشخص — نقاط الإفادة تبني ملفك.',
   'support.empty_filter': 'لا شيء يطابق عوامل التصفية',
-  'support.empty_filter_sub':,
+  'support.empty_filter_sub':
+    'امسح عوامل التصفية أو انشر أول سؤال — تجيب الحلقة بسرعة في الساعة الأولى.',
   'support.empty_flagged': 'لا شيء مُعلَّم في هذه الغرفة',
   'support.empty_hidden': 'لا شيء مخفي في هذه الغرفة',
   'support.empty_mod_sub': 'عُد إلى «الكل» لرؤية اللوحة كاملة.',
@@ -266,9 +282,11 @@ export const ar: Record<string, string> = {
   'support.pinned': 'مثبّت',
   'support.anonymous': 'طالب مجهول',
   'support.anonymous_self': 'أنت · مجهول',
-  'support.own_points_hint':,
+  'support.own_points_hint':
+    'الآخرون يعلّمون منشورك مفيدًا — لا يمكنك تعليمه بنفسك',
   'support.no_replies': 'لا ردود بعد',
-  'support.no_replies_hint_students':,
+  'support.no_replies_hint_students':
+    'كن أول من يساعد — الإجابة القصيرة المحددة أفضل.',
   'support.no_replies_hint_teachers': 'كن أول زميل يجيب.',
   'support.reply_placeholder': 'رد على {name}…',
   'support.reply_placeholder_author': 'أضف متابعة لمنشورك…',
@@ -289,7 +307,8 @@ export const ar: Record<string, string> = {
   'support.change_answer': 'غيّر الإجابة المقبولة',
   'support.change_answer_toast': 'تم تحرير الإجابة — اختر أخرى وقتما تشاء',
   'support.accepted_banner': 'تم قبول الإجابة. يبقى الموضوع مفتوحًا للمتابعة.',
-  'support.accepted_banner_cover':,
+  'support.accepted_banner_cover':
+    'تبادلا العنوان والهاتف على انفراد بعد الاتفاق — لا على اللوحة.',
   'support.close_my_post': 'أغلق منشوري',
   'support.close_toast': 'أُغلق المنشور — شكرًا لتنظيم اللوحة',
   'support.reopen': 'أعد فتح المنشور',
@@ -310,7 +329,8 @@ export const ar: Record<string, string> = {
   'support.reply_hidden_toast': 'أُخفي الرد',
   'support.reply_restored_toast': 'أُعيد الرد',
   'support.ops_anonymous': 'نشرها {name} ({email})',
-  'support.report_note':,
+  'support.report_note':
+    'افتح أي منشور لتعليمه أو إخفائه أو إغلاقه. المنشورات المخفية تخرج من الحلقة لكنها تبقى في السجل.',
   'support.flagged_count': '{count} مُعلَّمة في هذه الغرفة',
   'support.new_post': 'منشور جديد',
   'support.post': 'نشر',
@@ -361,7 +381,8 @@ export const ar: Record<string, string> = {
   'support.ask.title_ph.mentor': 'إرشاد متاح: وتيرة التحضير للامتحان',
   'support.ask.title_ph.resource': 'مجانًا: قالب ورقة عمل + معيار تصحيح',
   'support.ask.details_ph.students': 'أين تتعثر، وما جربته، وما قد يساعد.',
-  'support.ask.details_ph.teachers':,
+  'support.ask.details_ph.teachers':
+    'الدرس والموضوع وما يجب تغطيته وما ستسلّمه.',
   'quick.question.1': 'هذا ما نجح معي…',
   'quick.question.2': 'إليك طريقة لتذكّره…',
   'quick.question.3': 'اسأل معلمك عن سؤال سابق…',
@@ -404,7 +425,8 @@ export const ar: Record<string, string> = {
   'support.verified_teacher': 'معلم موثّق',
   'support.reply_one': 'رد',
   'support.reply_many': 'ردود',
-  'support.accepted_banner_other':,
+  'support.accepted_banner_other':
+    'أبقِ التفاصيل هنا ليتمكن من يمر بالحالة نفسها من المتابعة.',
   'support.ask.online': 'عبر الإنترنت',
   'support.ask.place_ph_cover': 'بولي، أديس أبابا',
   'support.ask.when_ph_cover': 'الخميس 6:00–7:00 م',
@@ -420,7 +442,8 @@ export const ar: Record<string, string> = {
   'time.days_left': 'بقي {count} يومًا',
   'notify.eyebrow': 'الإشعارات',
   'notify.title': 'تحديثاتك في مكان واحد',
-  'notify.sub':,
+  'notify.sub':
+    'الحجوزات والمدفوعات والدروس والمدفوعات الصادرة وتحديثات النظام — في مكان واحد.',
   'notify.mark_all': 'تحديد الكل كمقروء',
   'notify.unread': 'غير مقروء',
   'notify.read': 'مقروء',
@@ -441,10 +464,12 @@ export const ar: Record<string, string> = {
   'auth.demo': 'Accounts',
   'common.sample_data': 'Not connected yet',
   'signout.title': 'تسجيل الخروج',
-  'signout.desc':,
+  'signout.desc':
+    'هل تريد تسجيل الخروج؟ ستحتاج إلى تسجيل الدخول مجددًا للوصول إلى حسابك.',
   'messages.eyebrow': 'الرسائل',
   'messages.page_title': 'محادثة خاصة واحدة لكل تطابق',
-  'messages.desc':,
+  'messages.desc':
+    'كل ما اتفقتم عليه — السعر والموعد الأول وروابط الصف والملاحظات — يبقى في محادثة واحدة. للطلاب وأولياء الأمور والمعلمين فقط؛ وليس للعامة.',
   'messages.unread_count': '{count} غير مقروء',
   'messages.requests_link': 'طلبات التعلّم',
   'messages.search_ph': 'ابحث في المحادثات…',
@@ -479,7 +504,8 @@ export const ar: Record<string, string> = {
   'help.location': 'أديس أبابا · 6 لغات للواجهة',
   'landing.sec_subjects_eyebrow': 'المواد والمهارات',
   'landing.sec_subjects_title': 'Subjects & skills, one shortlist.',
-  'landing.sec_subjects_desc':,
+  'landing.sec_subjects_desc':
+    'مواد دراسية ومهارات وهوايات ودافعية وعلم نفس وتطوير شخصي — اختر مادة واعرف من هو متاح هذا الأسبوع.',
   'landing.sec_subjects_cta': 'تصفح كل المعلمين',
   'landing.sec_teachers_eyebrow': 'Teachers',
   'landing.sec_teachers_title': 'ملفات نموذجية — الدليل الحقيقي بعد تسجيل الدخول.',
@@ -487,7 +513,8 @@ export const ar: Record<string, string> = {
   'landing.sec_teachers_cta': 'شاهد كل المعلمين',
   'landing.sec_how_eyebrow': 'كيف يعمل',
   'landing.sec_how_title': 'مسار أوضح من أول بحث إلى تقدّم ثابت.',
-  'landing.sec_how_desc':,
+  'landing.sec_how_desc':
+    'ثلاث خطوات، لكل منها قاعدة تطبقها المنصة — فلا أحد ينتظر أو يخمّن.',
   'landing.sec_needs_eyebrow': 'طلبات الطلاب',
   'landing.sec_needs_title': 'لم تجد المعلم المناسب؟ اطلب واحدًا.',
   'landing.sec_needs_desc': 'قل ما تريد تعلمه. يمكن للمعلمين إرسال سعر وموعد وخطة. قارن واختر — وتحقق من حالة التحقق قبل الحجز.',
@@ -496,10 +523,12 @@ export const ar: Record<string, string> = {
   'landing.sec_needs_note': 'النشر مجاني · الردود تأتي من المعلمين، وليست محاكاة أبدًا.',
   'landing.sec_workspace_eyebrow': 'مساحة واحدة',
   'landing.sec_workspace_title': 'كل ما بعد الدرس في مكان واحد.',
-  'landing.sec_workspace_desc':,
+  'landing.sec_workspace_desc':
+    'روابط الصف والملاحظات والواجبات والحضور والإيصالات والتقدم في الخط الزمني نفسه — للطالب وولي الأمر والمعلم.',
   'landing.sec_roles_eyebrow': 'مصمم لكل دور',
   'landing.sec_roles_title': 'أربع لوحات، منصة واحدة.',
-  'landing.sec_roles_desc':,
+  'landing.sec_roles_desc':
+    'للطلاب وأولياء الأمور والمعلمين وفريق التشغيل شاشاتهم الخاصة — ولا يرون شاشات غيرهم أبدًا.',
   'landing.sec_voices_eyebrow': 'قصص توضيحية',
   'landing.sec_voices_title': 'كيف صُمم Abqi للمساعدة.',
   'landing.sec_safety_eyebrow': 'السلامة أولًا',
@@ -523,36 +552,46 @@ export const ar: Record<string, string> = {
   'landing.proof.2_title': 'مدفوعات تُفحص يدويًا',
   'landing.proof.2_copy': 'حوّل، واحفظ مرجع المعاملة، وسيقارنه مسؤول بكشف الحساب.',
   'landing.proof.3_title': 'تقدّم تراه',
-  'landing.proof.3_copy':,
+  'landing.proof.3_copy':
+    'يظهر الحضور والملاحظات والواجبات والتقييمات على الملف بعد كل درس.',
   'landing.step.1_title': 'اعثر على معلم',
-  'landing.step.1_copy':,
+  'landing.step.1_copy':
+    'صفِّ حسب المادة والمنطقة وعبر الإنترنت أو حضوريًا والسعر حتى تجد المناسب.',
   'landing.step.2_title': 'احجز وادفع',
   'landing.step.2_copy': 'ادفع فقط بعد قبول المعلم، ثم احفظ مرجع المعاملة للتحقق.',
   'landing.step.3_title': 'تعلّم بأمان',
-  'landing.step.3_copy':,
+  'landing.step.3_copy':
+    'يظهر رابط الصف بعد التأكيد. وتصل الملاحظات وورقة عمل بعد كل درس.',
   'landing.role.learners': 'الطلاب',
-  'landing.role.learners_copy':,
+  'landing.role.learners_copy':
+    'احجز الدروس وانضم للصف بلمسة واحدة واحفظ الملاحظات والواجبات في مكان واحد.',
   'landing.role.parents': 'أولياء الأمور',
-  'landing.role.parents_copy':,
+  'landing.role.parents_copy':
+    'حسابات الأطفال والموافقة والمدفوعات والحضور وكل روابط الصف.',
   'landing.role.teachers': 'المعلمون',
-  'landing.role.teachers_copy':,
+  'landing.role.teachers_copy':
+    'الطلبات والجدول الأسبوعي والمواد والأرباح والمدفوعات في لوحة واحدة.',
   'landing.role.ops': 'التشغيل',
   'landing.role.ops_copy': 'شاشات المدفوعات والتقارير والعمليات لفريق Abqi.',
   'landing.safety.1_title': 'موافقة ولي الأمر للأطفال',
   'landing.safety.1_copy': 'يجب أن يوافق ولي الأمر على الحساب والحجوزات لمن هم دون 18 عامًا.',
   'landing.safety.2_title': 'شخص بالغ قريب',
-  'landing.safety.2_copy':,
+  'landing.safety.2_copy':
+    'في الدروس الحضورية مع الأطفال، يبقى شخص بالغ في المنزل أو بالقرب.',
   'landing.safety.3_title': 'لا تسجيل دون موافقة',
   'landing.safety.3_copy': 'لا يُسجَّل أي درس دون موافقة الجميع أولًا.',
   'landing.safety.4_title': 'لا محادثة عامة',
   'landing.safety.4_copy': 'تبقى المحادثات خاصة بين الطالب والمعلم وولي الأمر.',
   'landing.safety.5_title': 'لا إعلانات أبدًا',
   'landing.safety.5_copy': 'أبكي لا يعرض إعلانات — تتصفح الأسر وتحجز بهدوء.',
-  'landing.voice.1_quote':,
+  'landing.voice.1_quote':
+    'وجدت معلم رياضيات في بولي في مساء واحد. فُحص الإيصال صباح اليوم التالي ووصل رابط الصف قبل المدرسة.',
   'landing.voice.1_role': 'والد طالب في الصف 8',
-  'landing.voice.2_quote':,
+  'landing.voice.2_quote':
+    'أجاب المعلم على طلبي في 40 دقيقة. كانت الملاحظات وورقة العمل في مستنداتي بعد الدرس — دون مطاردة.',
   'landing.voice.2_role': 'طالب في الصف 11',
-  'landing.voice.3_quote':,
+  'landing.voice.3_quote':
+    'كمعلم أرى الطلب وحالة الدفع وأسبوعي في مكان واحد. تصل المدفوعات في وقتها والرسوم واضحة.',
   'landing.voice.3_role': 'معلم إنجليزي وعلم نفس',
   'landing.footer.product': 'المنتج',
   'landing.footer.help': 'المساعدة',
@@ -584,15 +623,18 @@ export const ar: Record<string, string> = {
   'landing.teacher_one': 'معلم',
   'landing.teacher_many': 'معلمون',
   'landing.need.1_title': 'انشر مرة واحدة — مجانًا',
-  'landing.need.1_copy':,
+  'landing.need.1_copy':
+    'المادة والمستوى والميزانية والمنطقة والأوقات المتاحة.',
   'landing.need.2_title': 'المعلمون يتواصلون معك',
   'landing.need.2_copy': 'كل عرض يحمل سعرًا وموعدًا أول وخطة.',
   'landing.need.3_title': 'اختر وتعلّم وقيّم',
-  'landing.need.3_copy':,
+  'landing.need.3_copy':
+    'اقبل معلمًا واحدًا ثم قيّم الدرس ليساعد الآخرين على الاختيار.',
   'landing.workspace.1': 'يظهر رابط الصف بعد تأكيد الدفع فقط.',
   'landing.workspace.2': 'تصل الملاحظات وورقة العمل إلى مستنداتك بعد كل درس.',
   'landing.workspace.3': 'الحضور والتقييمات تبني صفحة التقدم تلقائيًا.',
-  'landing.workspace.4':,
+  'landing.workspace.4':
+    'يرى أولياء الأمور الحجوزات والمدفوعات والإيصالات نفسها.',
   'landing.workspace_cta': 'Sign in',
   'landing.from_price': 'Pilot now open',
   'landing.per_lesson_checked': 'prices set by teachers',
@@ -628,19 +670,23 @@ export const ar: Record<string, string> = {
   'landing.trust_id_badge': 'ملف نموذجي',
   'landing.preview.friday': 'الجمعة',
   'landing.faq1_q': 'هل التصفح في أبكي مجاني؟',
-  'landing.faq1_a':,
+  'landing.faq1_a':
+    'نعم. البحث ومقارنة المعلمين وقراءة التقييمات مجاني. تدفع فقط مقابل الدرس الذي تحجزه بالسعر الظاهر على بطاقة المعلم.',
   'landing.faq2_q': 'كيف يعمل فحص الدفع؟',
   'landing.faq2_a': 'ادفع إلى الحساب الظاهر في حجزك، وتحقق من الاسم، ثم احفظ مرجع المعاملة. يقارنه مسؤول بالكشف، ولقطة الشاشة وحدها ليست دليلًا.',
   'landing.faq3_q': 'هل الدروس عبر الإنترنت أم حضوريًا أم كلاهما؟',
-  'landing.faq3_a':,
+  'landing.faq3_a':
+    'كلاهما. كل بطاقة معلم تعرض شكله. الدروس عبر الإنترنت تُقام على Zoom أو Meet من رابط الصف، والدروس الحضورية تعرض المنطقة المتفق عليها في أديس أبابا.',
   'landing.faq4_q': 'ماذا لو لم أعرف أي معلم أختار؟',
   'landing.faq4_a': 'انشر طلب تعلم: يمكن للمعلمين اقتراح سعر وموعد وخطة. قارن، وتحقق من الحالة، واقبل واحدًا. النشر مجاني.',
   'landing.faq5_q': 'ماذا يحدث إذا رفض المعلم؟',
-  'landing.faq5_a':,
+  'landing.faq5_a':
+    'يُبلَّغ لك فورًا ويمكنك اختيار معلم آخر من قائمتك. لا يُحصَّل أي مبلغ لطلب لم يُقبل.',
   'landing.faq6_q': 'كيف يتم التحقق من المعلمين؟',
   'landing.faq6_a': 'يجري طرح التحقق تدريجيًا. فقط الملفات ذات شارة موثّق أكملت الفحوصات. تحقق دائمًا من الشارة قبل الحجز، خاصة للدروس الحضورية مع الأطفال.',
   'landing.faq7_q': 'هل يمكنني استرداد المبلغ؟',
-  'landing.faq7_a':,
+  'landing.faq7_a':
+    'نعم — إذا أُلغي الدرس قبل بدايته أو لم يحضر المعلم، يُعاد المبلغ إلى وسيلة الدفع الأصلية ويُتابَع في صفحة المدفوعات.',
   'install.title': 'ثبّت تطبيق أبكي',
   'install.subtitle': 'بملء الشاشة، وروابط دروسك بلمسة واحدة، ويفتح دون متصفح.',
   'install.cta': 'تثبيت',
@@ -648,16 +694,19 @@ export const ar: Record<string, string> = {
   'install.later': 'لاحقًا',
   'install.sheet_title': 'أضف أبكي إلى شاشتك الرئيسية',
   'install.sheet_sub': 'ثوانٍ قليلة فقط — بلا متجر تطبيقات وبلا تنزيل.',
-  'install.ios_earlier_safari':,
+  'install.ios_earlier_safari':
+    'افتح هذه الصفحة في Safari أولًا — كروم وفايرفوكس وإيدج على آيفون لا تستطيع إضافة التطبيقات إلى الشاشة الرئيسية.',
   'install.ios_share': 'اضغط زر المشاركة في شريط Safari (المربع مع سهم).',
   'install.ios_add': 'مرّر القائمة للأسفل واختر «إضافة إلى الشاشة الرئيسية».',
-  'install.ios_confirm':,
+  'install.ios_confirm':
+    'اضغط إضافة. يظهر أبكي على شاشتك الرئيسية ويفتح بملء الشاشة.',
   'install.android_install': 'اضغط تثبيت أدناه ثم أكّد الطلب في المتصفح.',
   'install.android_menu': 'أو افتح قائمة ⋮ في كروم واختر «تثبيت التطبيق».',
   'install.android_confirm': 'أكّد — يصل أبكي إلى شاشتك الرئيسية دون متجر.',
   'install.desktop_address': 'اضغط أيقونة التثبيت في طرف شريط العنوان.',
   'install.desktop_menu': 'أو افتح قائمة المتصفح واختر «تثبيت أبكي».',
-  'install.inapp':,
+  'install.inapp':
+    'هذا المتصفح لا يستطيع تثبيت التطبيقات. افتح abqi.app في Safari أو كروم ثم ثبّت من هناك.',
   'install.note': 'يعمل على آيفون وآيباد وأندرويد وويندوز وماك ولينكس.',
   'install.menu_row': 'ثبّت التطبيق',
   'messages.qr_move': 'هل يمكننا تأجيل درس هذا الأسبوع؟',
@@ -666,16 +715,20 @@ export const ar: Record<string, string> = {
   'messages.qr_link': 'هذا رابط الصف لدرسنا الأول.',
   'messages.qr_worksheet': 'أرسلت ورقة العمل إلى مستنداتك.',
   'messages.view_request': 'عرض الطلب',
-  'messages.ops_note':,
+  'messages.ops_note':
+    'عرض الدعم — تبقى المحادثات خاصة بين الطالب والمعلم وولي الأمر. الإرسال معطّل.',
   'messages.send_aria': 'إرسال الرسالة',
-  'messages.privacy_note':,
+  'messages.privacy_note':
+    'خاص بك وبالطرف الآخر وفريق دعم أبكي. لا يُشارك علنًا أبدًا.',
   'messages.note_links': 'تُشارك روابط الصف داخل المحادثة، وليس في أي موجز عام.',
   'messages.note_guardian': 'يرى ولي الأمر المضاف إلى الحساب المحادثة نفسها.',
   'easy.need_help_call': 'تحتاج مساعدة؟ اتصل بـ',
   'easy.no_bookings': 'لا توجد حجوزات هنا بعد.',
-  'easy.no_bookings_next':,
+  'easy.no_bookings_next':
+    'ابحث عن معلم وأرسل طلبك الأول. تدفع فقط بعد أن يقبل المعلم.',
   'easy.no_payments': 'لا توجد مدفوعات بعد.',
-  'easy.no_payments_next':,
+  'easy.no_payments_next':
+    'تظهر المدفوعات هنا بعد قبول المعلم لطلبك. للدفع، افتح الحجز.',
   'easy.go_bookings': 'اذهب إلى حجوزاتي',
   'state.try_again': 'حاول مرة أخرى',
   'state.go_dashboard': 'اذهب إلى لوحة التحكم',

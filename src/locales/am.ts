@@ -132,7 +132,8 @@ export const am: Record<string, string> = {
   'landing.post_request': 'የሚፈልጉትን ይጻፉ',
   'landing.post_request_suffix': 'መምህራን እንዲቀርቡልዎ ያድርጉ።',
   'landing.ready': 'ለመጀመር ዝግጁ ነዎት?',
-  'landing.cta_sub':,
+  'landing.cta_sub':
+    'በደቂቃዎች ውስጥ የመጀመሪያ ትምህርትዎን ይያዙ — ወይም በአብቂ ያስተምሩ እና በአዲስ አበባ ያሉ ቤተሰቦችን ያግኙ። ማሰስ ነጻ ነው፤ የሚከፍሉት ለሚያስይዙት ትምህርት ብቻ ነው።',
   'landing.footer_legal': 'ህጋዊ',
   'landing.footer_rights': 'መብቱ በህግ የተጠበቀ ነው።',
   'settings.display.title': 'ማሳያ',
@@ -145,7 +146,8 @@ export const am: Record<string, string> = {
   'settings.language_desc': 'የገጹን ቋንቋ ይምረጡ።',
   'settings.language_note': 'አማርኛ፣ ኦሮምኛ፣ ፈረንሳይኛ፣ ስፓንኛና አረብኛ በየትኛውም ገጽ ይገኛሉ።',
   'settings.preview': 'ማሳያ',
-  'settings.preview_body':,
+  'settings.preview_body':
+    'አብቂ በኢትዮጵያ የትምህርትና የስልጠና መድረክ ነው — በመስመርና በአካል። ትንሽ ተከታታይ ልምምድ የቀጣዩን ትምህርት ቀላል ያደርጋል።',
   'settings.preview_secondary': 'በተመረጠው ደረጃ ላይ ያለ ተጨማሪ ጽሑፍ።',
   'settings.update': 'ማሳያ አዘምን',
   'notif.title': 'ማሳወቂያዎች',
@@ -164,7 +166,8 @@ export const am: Record<string, string> = {
   'needs.approach': 'ቅረብ',
   'needs.empty': 'እስካሁን ጥያቄ የለም',
   'messages.title': 'መልዕክቶች',
-  'messages.sub':,
+  'messages.sub':
+    'የተስማሙበት ሁሉ — ዋጋ፣ የመጀመሪያ ሰዓት፣ የክፍል አገናኞችና ማስታወሻዎች — በአንድ ውይይት ውስጥ ይቆያል።',
   'messages.empty': 'እስካሁን ውይይት የለም',
   'messages.placeholder': 'መልእክት ይጻፉ…',
   'messages.send': 'ላክ',
@@ -174,9 +177,11 @@ export const am: Record<string, string> = {
   'help.title': 'እንዴት እንርዳዎት?',
   'help.sub': 'ከዚህ በታች መልሶችን ይፈልጉ ወይም help@abqi.et ኢሜይል ይላኩ።',
   'help.peer_students_title': 'ተማሪዎች ተማሪዎችን መርዳት',
-  'help.peer_students_desc':,
+  'help.peer_students_desc':
+    'ስለ አንድ አስቸጋሪ ርዕስ ሌላ ተማሪን ይጠይቁ፣ የጥናት ጓደኛ ያግኙ ወይም የሰራውን ምክር ያንብቡ።',
   'help.peer_teachers_title': 'መምህራን መምህራንን መደገፍ',
-  'help.peer_teachers_desc':,
+  'help.peer_teachers_desc':
+    'ትምህርት ይሸፍኑ፣ አማካሪ ያግኙ፣ ሉህ ያጋሩ ወይም ባልደረቦች አስቸጋሪ ክፍልን እንዴት እንደሚያስተናግዱ ይጠይቁ።',
   'dash.greeting': 'እንኳን ደህና መጡ፣',
   'dash.learner.sub': 'በዚህ ሳምንት ሁለት ትምህርቶች፣ አርብም አንድ ሉህ። ትንሽ እርምጃ፣ ቀጣይ እድገት።',
   'dash.my_lessons': 'ትምህርቶቼ',
@@ -189,9 +194,11 @@ export const am: Record<string, string> = {
   'support.eyebrow.students': 'የጥናት ክበብ',
   'support.eyebrow.teachers': 'የመምህራን ማዕድ',
   'support.title.students': 'ተመሳሳዩን ፈተና ከፈተነ ሰው ተማር',
-  'support.desc.students':,
+  'support.desc.students':
+    'ጥያቄ ይጠይቁ፣ የጥናት ጓደኛ ያግኙ ወይም ርዕስን ያስረዳውን ዘዴ ያጋሩ። መልሶች ከሌሎች ተማሪዎችና ከወላጅ አካውንትዎ ይመጣሉ — ከማያውቋቸው ሰዎች ፈጽሞ አይደለም፤ የመገኛ መረጃም በሰሌዳው ላይ አይታየም።',
   'support.title.teachers': 'ሽፋን፣ አማካሪነትና ሰዓት የሚቆጥቡ ምክሮች',
-  'support.desc.teachers':,
+  'support.desc.teachers':
+    'ህይወት ሲያስቸግር ትምህርትን ለተረጋገጠ ባልደረባ ያስረክቡ፣ ሌላው አስቸጋሪ ክፍልን እንዴት እንደሚያስተናግድ ይጠይቁ፣ የሰራውን ሉህ ያጋሩ ወይም ለአዲስ መምህር አማካሪነት ይስጡ።',
   'support.label.students': 'ተማሪዎች ተማሪዎችን መርዳት',
   'support.label.teachers': 'መምህራን መምህራንን መደገፍ',
   'support.kind.question': 'ጥያቄ',
@@ -206,7 +213,8 @@ export const am: Record<string, string> = {
   'support.kind_hint.cover': 'ትምህርትን ለተረጋገጠ ባልደረባ ያስረክቡ።',
   'support.kind_hint.mentor': 'ከልምድ ካለው መምህር ጋር ግንዛቤ ይለዋወጡ።',
   'support.kind_hint.resource': 'ሰዓት የሚቆጥቡ አብነቶች፣ መለኪያዎችና ሉሆች።',
-  'support.rules.students.1':,
+  'support.rules.students.1':
+    'ስልክ ቁጥርዎን፣ አድራሻዎን፣ የትምህርት ቤትዎን ስም ወይም ፎቶዎን አትለጥፉ።',
   'support.rules.students.2': 'ከ18 ዓመት በታች ያሉ ተማሪዎች ከወላጅ ጋር በተያያዘ አካውንት ይረዱ።',
   'support.rules.students.3': 'የመገናኛ መረጃ በመልዕክቶች ውስጥ ብቻ ይቆያል፣ በሰሌዳው ላይ አይደለም።',
   'support.rules.students.4': 'የተሳሳተ የሚመስል ነገር help@abqi.et ኢሜይል በመላክ ሪፖርት ያድርጉ።',
@@ -247,7 +255,8 @@ export const am: Record<string, string> = {
   'support.moderation.flagged': 'ምልክት የተደረገ',
   'support.moderation.hidden': 'የተደበቀ',
   'support.your_posts': 'የእርስዎ ልጥፎች',
-  'support.your_posts_empty':,
+  'support.your_posts_empty':
+    'በዚህ ክፍል እስካሁን አልለጠፉም። አንድ ግልጽ ጥያቄ በዚያው ቀን መልስ ያገኛል።',
   'support.tips_title.students': 'ጥሩ መልስ እንዴት ያገኛሉ',
   'support.tips_title.teachers': 'ጥሩ ባልደረባ እንዴት ይሆናሉ',
   'support.tip.1': 'በአንድ ልጥፍ አንድ ጥያቄ — ርዕሶችን መቀላቀል መልስ ይቀንሳል።',
@@ -255,7 +264,8 @@ export const am: Record<string, string> = {
   'support.tip.3': 'የረዳውን መልስ ምልክት ያድርጉ — ቀጣዩ ተማሪ ያገኘዋል።',
   'support.tip.4': 'ሰውየውን ያመስግኑ — የጠቃሚነት ነጥቦች መገለጫዎን ይገነባሉ።',
   'support.empty_filter': 'ከማጣሪያዎቹ ጋር የሚስማማ የለም',
-  'support.empty_filter_sub':,
+  'support.empty_filter_sub':
+    'ማጣሪያዎቹን ያጽዱ ወይም የመጀመሪያውን ጥያቄ ይለጥፉ — ክበቡ በመጀመሪያው ሰዓት ፈጥኖ ይመልሳል።',
   'support.empty_flagged': 'በዚህ ክፍል ምልክት የተደረገ የለም',
   'support.empty_hidden': 'በዚህ ክፍል የተደበቀ የለም',
   'support.empty_mod_sub': 'ሙሉ ሰሌዳውን ለማየት ወደ ‘ሁሉም’ ይመለሱ።',
@@ -289,7 +299,8 @@ export const am: Record<string, string> = {
   'support.change_answer': 'የተቀበለውን መልስ ይቀይሩ',
   'support.change_answer_toast': 'መልሱ ተለቋል — በፈለጉት ጊዜ ሌላ ይምረጡ',
   'support.accepted_banner': 'መልሱ ተቀብሏል። ውይይቱ ለተጨማሪ መልስ ክፍት ነው።',
-  'support.accepted_banner_cover':,
+  'support.accepted_banner_cover':
+    'አድራሻና ስልክ ቁጥር ሲስማሙ በግል ይለዋወጡ — በሰሌዳው ላይ አይደለም።',
   'support.close_my_post': 'ልጥፌን ዝጋ',
   'support.close_toast': 'ልጥፉ ተዘግቷል — ሰሌዳውን ስላጸዱ እናመሰግናለን',
   'support.reopen': 'ልጥፉን እንደገና ክፈት',
@@ -310,7 +321,8 @@ export const am: Record<string, string> = {
   'support.reply_hidden_toast': 'መልሱ ተደብቋል',
   'support.reply_restored_toast': 'መልሱ ተመልሷል',
   'support.ops_anonymous': 'በ{name} ({email}) ተለጥፏል',
-  'support.report_note':,
+  'support.report_note':
+    'ማንኛውንም ልጥፍ ለማመልከት፣ ለመደበቅ ወይም ለመዝጋት ይክፈቱ። የተደበቁ ልጥፎች ከክበቡ ይወጣሉ ግን በመዝገቡ ይቆያሉ።',
   'support.flagged_count': '{count} በዚህ ክፍል ምልክት ተደርጎባቸዋል',
   'support.new_post': 'አዲስ ልጥፍ',
   'support.post': 'ለጥፍ',
@@ -404,7 +416,8 @@ export const am: Record<string, string> = {
   'support.verified_teacher': 'የተረጋገጠ መምህር',
   'support.reply_one': 'መልስ',
   'support.reply_many': 'መልሶች',
-  'support.accepted_banner_other':,
+  'support.accepted_banner_other':
+    'ሎጂስቲክሱን እዚህ ያቆዩ፤ ተመሳሳይ ጥያቄ ያለው ቀጣዩ ሰው እንዲከታተል።',
   'support.ask.online': 'በመስመር',
   'support.ask.place_ph_cover': 'ቦሌ፣ አዲስ አበባ',
   'support.ask.when_ph_cover': 'ሐሙስ 6:00–7:00 ሰዓት',
@@ -420,7 +433,8 @@ export const am: Record<string, string> = {
   'time.days_left': '{count} ቀናት ቀርተዋል',
   'notify.eyebrow': 'ማሳወቂያዎች',
   'notify.title': 'ሁሉም ዝመናዎችዎ በአንድ ቦታ',
-  'notify.sub':,
+  'notify.sub':
+    'ቦታ ማስያዣዎች፣ ክፍያዎች፣ ትምህርቶች፣ ክፍያ መውጫዎችና የስርዓት ዝመናዎች — በአንድ ማጠቃለያ።',
   'notify.mark_all': 'ሁሉንም እንደተነበበ ምልክት አድርግ',
   'notify.unread': 'ያልተነበበ',
   'notify.read': 'ተነብቧል',
@@ -444,7 +458,8 @@ export const am: Record<string, string> = {
   'signout.desc': 'በእርግጥ መውጣት ይፈልጋሉ? አካውንትዎን ለመጠቀም እንደገና መግባት ይኖርብዎታል።',
   'messages.eyebrow': 'መልዕክቶች',
   'messages.page_title': 'ለእያንዳንዱ ግጥሚያ አንድ የግል ውይይት',
-  'messages.desc':,
+  'messages.desc':
+    'የተስማሙበት ሁሉ — ዋጋ፣ የመጀመሪያ ሰዓት፣ የክፍል አገናኞችና ማስታወሻዎች — በአንድ ውይይት ውስጥ ይቆያል። ለተማሪዎች፣ ለወላጆችና ለመምህራን ብቻ፤ ለሕዝብ አይደለም።',
   'messages.unread_count': '{count} ያልተነበቡ',
   'messages.requests_link': 'የትምህርት ጥያቄዎች',
   'messages.search_ph': 'ውይይቶችን ይፈልጉ…',
@@ -479,7 +494,8 @@ export const am: Record<string, string> = {
   'help.location': 'አዲስ አበባ · 6 የገጽታ ቋንቋዎች',
   'landing.sec_subjects_eyebrow': 'ትምህርቶችና ክህሎቶች',
   'landing.sec_subjects_title': 'Subjects & skills, one shortlist.',
-  'landing.sec_subjects_desc':,
+  'landing.sec_subjects_desc':
+    'ትምህርታዊ ትምህርቶች፣ ክህሎቶች፣ የትርፍ ጊዜ ፍላጎቶች፣ ተነሳሽነት፣ ሳይኮሎጂና የግል እድገት — ትምህርት ይምረጡ እና በዚህ ሳምንት ነጻ ያለውን ይመልከቱ።',
   'landing.sec_subjects_cta': 'ሁሉንም መምህራን ያስሱ',
   'landing.sec_teachers_eyebrow': 'Teachers',
   'landing.sec_teachers_title': 'የናሙና መገለጫዎች — እውነተኛው ዝርዝር ከገቡ በኋላ።',
@@ -487,7 +503,8 @@ export const am: Record<string, string> = {
   'landing.sec_teachers_cta': 'ሁሉንም መምህራን ይመልከቱ',
   'landing.sec_how_eyebrow': 'እንዴት እንደሚሰራ',
   'landing.sec_how_title': 'ከመጀመሪያ ፍለጋ እስከ ተጠናከረ እድገት የተብራራ መንገድ።',
-  'landing.sec_how_desc':,
+  'landing.sec_how_desc':
+    'ሦስት እርምጃዎች፣ እያንዳንዱ መድረኩ ለእርስዎ የሚያስፈጽመው ደንብ አለው — ማንም እየጠበቀ ወይም እየገመተ አይቀርም።',
   'landing.sec_needs_eyebrow': 'የተማሪዎች ፍላጎት',
   'landing.sec_needs_title': 'ተስማሚውን መምህር አላገኙም? ይጠይቁ።',
   'landing.sec_needs_desc': 'ምን መማር እንደሚፈልጉ ይንገሩ። የሚያስተምሩ አስተማሪዎች ዋጋና እቅድ ሊልኩ ይችላሉ። ከመያዝዎ በፊት የማረጋገጫ ሁኔታን ይመልከቱ።',
@@ -496,10 +513,12 @@ export const am: Record<string, string> = {
   'landing.sec_needs_note': 'መለጠፍ ነጻ ነው · ምላሾች ከአስተማሪዎች ይመጣሉ፣ የተመሰሉ አይደሉም።',
   'landing.sec_workspace_eyebrow': 'አንድ የሥራ ቦታ',
   'landing.sec_workspace_title': 'ከትምህርቱ በኋላ ያለው ሁሉ በአንድ ቦታ።',
-  'landing.sec_workspace_desc':,
+  'landing.sec_workspace_desc':
+    'የክፍል አገናኞች፣ ማስታወሻዎች፣ የቤት ስራ፣ ክትትል፣ ደረሰኞችና እድገት በአንድ የጊዜ መስመር ላይ ይደርሳሉ — ለተማሪው፣ ለወላጁና ለመምህሩ።',
   'landing.sec_roles_eyebrow': 'ለእያንዳንዱ ሚና የተሰራ',
   'landing.sec_roles_title': 'አራት ዳሽቦርዶች፣ አንድ መድረክ።',
-  'landing.sec_roles_desc':,
+  'landing.sec_roles_desc':
+    'ተማሪዎች፣ ወላጆች፣ መምህራንና የኦፕሬሽን ቡድን የሚፈልጉትን ገጽ ያገኛሉ — የሌላውን ፈጽሞ አያዩም።',
   'landing.sec_voices_eyebrow': 'የናሙና ታሪኮች',
   'landing.sec_voices_title': 'Abqi እንዴት ለመርዳት እንደተዘጋጀ።',
   'landing.sec_safety_eyebrow': 'ደህንነት በመጀመሪያ',
@@ -523,19 +542,24 @@ export const am: Record<string, string> = {
   'landing.proof.2_title': 'ክፍያዎች በእጅ ይመረመራሉ',
   'landing.proof.2_copy': 'ያስተላልፉ፣ የማጣቀሻ ቁጥርዎን ያስቀምጡ፣ አስተዳዳሪው ከሂሳብ መግለጫው ጋር ያነጻጽራል።',
   'landing.proof.3_title': 'የሚታይ እድገት',
-  'landing.proof.3_copy':,
+  'landing.proof.3_copy':
+    'ከየትምህርቱ በኋላ ክትትል፣ ማስታወሻ፣ የቤት ስራና ደረጃዎች በመገለጫው ላይ ይታያሉ።',
   'landing.step.1_title': 'መምህር ያግኙ',
-  'landing.step.1_copy':,
+  'landing.step.1_copy':
+    'በትምህርት፣ በአካባቢ፣ በመስመር ወይም በአካልና በዋጋ እያጣሩ ትክክለኛው እስኪመጣ ይፈልጉ።',
   'landing.step.2_title': 'ያስይዙና ይክፈሉ',
   'landing.step.2_copy': 'አስተማሪው ከተቀበለ በኋላ ብቻ ይክፈሉ፣ ከዚያ የማጣቀሻ ቁጥርዎን ያስቀምጡ።',
   'landing.step.3_title': 'በደህንነት ይማሩ',
-  'landing.step.3_copy':,
+  'landing.step.3_copy':
+    'የክፍሉ አገናኝ ከማረጋገጫ በኋላ ይታያል። ከየትምህርቱ በኋላ ማስታወሻና የሉህ ስራ ይመጣል።',
   'landing.role.learners': 'ተማሪዎች',
-  'landing.role.learners_copy':,
+  'landing.role.learners_copy':
+    'ትምህርቶችን ያስይዙ፣ በአንድ ንክኪ ወደ ክፍል ይግቡ፣ ማስታወሻና የቤት ስራን በአንድ ቦታ ያስቀምጡ።',
   'landing.role.parents': 'ወላጆች',
   'landing.role.parents_copy': 'የልጆች አካውንቶች፣ ፈቃድ፣ ክፍያዎች፣ ክትትልና ሁሉም የክፍል አገናኞች።',
   'landing.role.teachers': 'መምህራን',
-  'landing.role.teachers_copy':,
+  'landing.role.teachers_copy':
+    'ጥያቄዎች፣ ሳምንታዊ መርሃ ግብር፣ ቁሳቁሶች፣ ገቢና ክፍያዎች በአንድ ዳሽቦርድ።',
   'landing.role.ops': 'ኦፕሬሽን',
   'landing.role.ops_copy': 'ለAbqi ቡድን የክፍያ፣ ሪፖርትና ሥራ ማያ ገጾች።',
   'landing.safety.1_title': 'የወላጅ ፈቃድ ለልጆች',
@@ -548,11 +572,14 @@ export const am: Record<string, string> = {
   'landing.safety.4_copy': 'ውይይቶች በተማሪው፣ በመምህሩና በወላጁ መካከል ብቻ ይቆያሉ።',
   'landing.safety.5_title': 'ማስታወቂያ በፍጹም የለም',
   'landing.safety.5_copy': 'አብቂ ማስታወቂያ አያሳይም — ቤተሰቦች በሰላም ያስሱና ያስይዙ።',
-  'landing.voice.1_quote':,
+  'landing.voice.1_quote':
+    'በአንድ ምሽት በቦሌ የሒሳብ መምህር አገኘሁ። ደረሰኙ በማግስቱ ጠዋት ተመረመረ፤ የክፍሉ አገናኝም ትምህርት ቤት ከመጀመሩ በፊት ደረሰ።',
   'landing.voice.1_role': 'የ8ኛ ክፍል ተማሪ ወላጅ',
-  'landing.voice.2_quote':,
+  'landing.voice.2_quote':
+    'መምህሩ ጥያቄዬን በ40 ደቂቃ ውስጥ መለሰ። ከትምህርቱ በኋላ ማስታወሻና የሉህ ስራው በሰነዶቼ ውስጥ ነበሩ — መከታተል አልተቻለም።',
   'landing.voice.2_role': 'የ11ኛ ክፍል ተማሪ',
-  'landing.voice.3_quote':,
+  'landing.voice.3_quote':
+    'እንደ አሰልጣኝ ጥያቄውን፣ የክፍያ ሁኔታውንና ሳምንቴን በአንድ ቦታ አያለሁ። ክፍያዎች በሰዓቱ ይደርሳሉ፤ ክፍያውም ግልጽ ነው።',
   'landing.voice.3_role': 'የእንግሊዝኛና ሳይኮሎጂ አሰልጣኝ',
   'landing.footer.product': 'ምርት',
   'landing.footer.help': 'እርዳታ',
@@ -628,19 +655,23 @@ export const am: Record<string, string> = {
   'landing.trust_id_badge': 'የናሙና መገለጫ',
   'landing.preview.friday': 'ዓርብ',
   'landing.faq1_q': 'አብቂ ለማሰስ ነፃ ነው?',
-  'landing.faq1_a':,
+  'landing.faq1_a':
+    'አዎ። መፈለግ፣ መምህራንን ማነጻጸርና ግምገማዎችን ማንበብ ነፃ ነው። የሚከፍሉት ለሚያስይዙት ትምህርት ብቻ ነው፣ በመምህሩ ካርድ ላይ በሚታየው ዋጋ።',
   'landing.faq2_q': 'የክፍያ ማረጋገጫው እንዴት ይሰራል?',
   'landing.faq2_a': 'በቦታ ማስያዝዎ ላይ ወደሚታየው ሂሳብ ይክፈሉ፣ ስሙን ያረጋግጡ፣ የማጣቀሻ ቁጥሩን ያስቀምጡ። አስተዳዳሪው ከመግለጫው ጋር ያነጻጽራል።',
   'landing.faq3_q': 'ትምህርቶቹ በመስመር፣ በአካል ወይስ ሁለቱም?',
-  'landing.faq3_a':,
+  'landing.faq3_a':
+    'ሁለቱም። እያንዳንዱ የመምህር ካርድ ቅርጹን ያሳያል። በመስመር ትምህርቶች በZoom ወይም Meet ከክፍል አገናኙ ይካሄዳሉ፤ በአካል ትምህርቶች የተስማሙበትን አካባቢ በአዲስ አበባ ያሳያሉ።',
   'landing.faq4_q': 'መምህሩን መምረጥ ካላወቅሁስ?',
   'landing.faq4_a': 'የመማር ጥያቄ ይለጥፉ፤ የሚያስተምሩ አስተማሪዎች ዋጋና እቅድ ሊልኩ ይችላሉ። ያወዳድሩ፣ የማረጋገጫ ሁኔታን ይመልከቱ፣ አንዱን ይቀበሉ። መለጠፍ ነጻ ነው።',
   'landing.faq5_q': 'መምህሩ እምቢ ቢልስ?',
-  'landing.faq5_a':,
+  'landing.faq5_a':
+    'ወዲያውኑ ይነገርዎታል፤ ከአጭር ዝርዝርዎ ሌላ መምህር መምረጥ ይችላሉ። ላልተቀበለው ጥያቄ ክፍያ አይወሰድም።',
   'landing.faq6_q': 'መምህራን እንዴት ይረጋገጣሉ?',
   'landing.faq6_a': 'ማረጋገጫ እየተዘረጋ ነው። የVerified ምልክት ያላቸው ብቻ ምርመራውን አጠናቅቀዋል። ከመያዝዎ በፊት ሁልጊዜ ምልክቱን ይመልከቱ።',
   'landing.faq7_q': 'ተመላሽ ገንዘብ ማግኘት እችላለሁ?',
-  'landing.faq7_a':,
+  'landing.faq7_a':
+    'አዎ — ትምህርት ከመጀመሩ በፊት ከተሰረዘ ወይም መምህሩ ካልተገኘ፣ ተመላሹ ወደ ዋናው የክፍያ መንገድ ተመልሶ በክፍያ ገጽዎ ይከታተላል።',
   'install.title': 'የአብቂ መተግበሪያን ያግኙ',
   'install.subtitle': 'ሙሉ ስክሪን፣ የትምህርት አገናኞችዎ በአንድ ንክኪ፣ ያለ አሳሽ ይከፈታል።',
   'install.cta': 'ጫን',
@@ -648,7 +679,8 @@ export const am: Record<string, string> = {
   'install.later': 'አሁን አይደለም',
   'install.sheet_title': 'አብቂን በመነሻ ስክሪንዎ ላይ ያክሉ',
   'install.sheet_sub': 'ጥቂት ሰከንዶች ብቻ — የመተግበሪያ መደብር አያስፈልግም፣ ማውረድም የለም።',
-  'install.ios_earlier_safari':,
+  'install.ios_earlier_safari':
+    'መጀመሪያ ይህን ገጽ በSafari ይክፈቱ — በiPhone ላይ Chrome፣ Firefox እና Edge መተግበሪያ ወደ መነሻ ስክሪን ማከል አይችሉም።',
   'install.ios_share': 'በSafari የመሳሪያ አሞሌ ውስጥ የShare አዝራሩን (ካሬውን ከቀስት ጋር) ይንኩ።',
   'install.ios_add': 'ወደታች ወርደው “Add to Home Screen” ይምረጡ።',
   'install.ios_confirm': 'Add ን ይንኩ። አብቂ በመነሻ ስክሪንዎ ላይ ይታያል እና ሙሉ ስክሪን ይከፈታል።',
@@ -657,7 +689,8 @@ export const am: Record<string, string> = {
   'install.android_confirm': 'ያረጋግጡ — አብቂ በመነሻ ስክሪንዎ ላይ ይገኛል፣ መደብር አያስፈልግም።',
   'install.desktop_address': 'በአድራሻ አሞሌው ቀኝ ጫፍ ያለውን የመጫኛ አዶ ይጫኑ።',
   'install.desktop_menu': 'ወይም የአሳሽ ምናሌውን ከፍተው “Install Abqi” ይምረጡ።',
-  'install.inapp':,
+  'install.inapp':
+    'ይህ አሳሽ መተግበሪያ መጫን አይችልም። abqi.app ን በSafari ወይም በChrome ይክፈቱ፣ ከዚያ ይጫኑ።',
   'install.note': 'በiPhone፣ iPad፣ Android፣ Windows፣ Mac እና Linux ላይ ይሰራል።',
   'install.menu_row': 'መተግበሪያውን ጫን',
   'messages.qr_move': 'የዚህን ሳምንት ትምህርት ማስተካከል እንችላለን?',
@@ -666,16 +699,20 @@ export const am: Record<string, string> = {
   'messages.qr_link': 'የመጀመሪያ ትምህርታችን የክፍል ማስፈንጠሪያ ይህ ነው።',
   'messages.qr_worksheet': 'የስራ ወረቀቱን ወደ ሰነዶችዎ ልኬዋለሁ።',
   'messages.view_request': 'ጥያቄውን ይመልከቱ',
-  'messages.ops_note':,
+  'messages.ops_note':
+    'የድጋፍ እይታ — ውይይቶች በተማሪው፣ በአስተማሪው እና በወላጁ መካከል ብቻ ይቆያሉ። መልእክት መላክ ተሰናክሏል።',
   'messages.send_aria': 'መልእክት ይላኩ',
-  'messages.privacy_note':,
+  'messages.privacy_note':
+    'ለእርስዎ፣ ለሌላኛው ወገን እና ለአብቂ የድጋፍ ቡድን ብቻ የተወሰነ ነው። በይፋ ፈጽሞ አይጋራም።',
   'messages.note_links': 'የክፍል ማስፈንጠሪያዎች በውይይቱ ውስጥ ይጋራሉ፣ በይፋ በፍጹም አይደለም።',
   'messages.note_guardian': 'በመገለጫው ላይ የተጨመረ ወላጅ ተመሳሳዩን ውይይት ያያል።',
   'easy.need_help_call': 'እርዳታ ይፈልጋሉ? ይደውሉ',
   'easy.no_bookings': 'እዚህ ገና ቀጠሮ የለም።',
-  'easy.no_bookings_next':,
+  'easy.no_bookings_next':
+    'መምህር ይፈልጉና የመጀመሪያ ጥያቄዎን ይላኩ። የሚከፍሉት መምህሩ ከተቀበለ በኋላ ብቻ ነው።',
   'easy.no_payments': 'ገና ክፍያ የለም።',
-  'easy.no_payments_next':,
+  'easy.no_payments_next':
+    'መምህሩ ጥያቄዎን ከተቀበለ በኋላ ክፍያዎች እዚህ ይታያሉ። ለመክፈል ቀጠሮውን ይክፈቱ።',
   'easy.go_bookings': 'ወደ ቀጠሮዎቼ ሂድ',
   'state.try_again': 'እንደገና ይሞክሩ',
   'state.go_dashboard': 'ወደ ዳሽቦርድ ሂድ',
