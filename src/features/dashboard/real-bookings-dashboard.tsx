@@ -100,7 +100,7 @@ export function RealBookingsDashboard({
                         {b.subject} · {b.teacherName} · {b.childName}
                       </span>
                       <span className='text-muted-foreground'>
-                        {b.date} {b.time} · {b.status.replaceAll('_', ' ')}
+                        {b.date} {b.time} · {b.status.replace(/_/g, ' ')}
                       </span>
                     </div>
                   ))

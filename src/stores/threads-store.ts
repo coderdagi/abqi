@@ -44,14 +44,6 @@ export type NewThread = Omit<Thread, 'id' | 'messages' | 'unread' | 'createdAt'>
 
 const COOKIE_KEY = 'abqi_threads_v2'
 
-function hoursAgo(hours: number) {
-  return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
-}
-
-function minutesAgo(minutes: number) {
-  return new Date(Date.now() - minutes * 60 * 1000).toISOString()
-}
-
 const seedThreads: Thread[] = []
 
 function load(): Thread[] {

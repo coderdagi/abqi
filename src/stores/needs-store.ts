@@ -137,10 +137,6 @@ export function subjectMatches(needSubject: string, teacherSubjects: string[]) {
 
 const COOKIE_KEY = 'abqi_needs_v2'
 
-function hoursAgo(hours: number) {
-  return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
-}
-
 function daysFromNow(days: number) {
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()
 }

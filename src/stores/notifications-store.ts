@@ -23,10 +23,6 @@ interface NotificationsState {
   addNotification: (notification: Omit<Notification, 'id' | 'read'>) => void
 }
 
-function hoursAgo(hours: number): string {
-  return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
-}
-
 const seedNotifications: Notification[] = []
 
 function loadNotifications(): Notification[] {

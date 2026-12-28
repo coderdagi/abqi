@@ -66,10 +66,6 @@ export type SupportReply = {
 
 const COOKIE_KEY = 'abqi_support_v2'
 
-function hoursAgo(hours: number) {
-  return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
-}
-
 /* ------------------------------------------------------------------ */
 /* Seeds — students room                                              */
 /* ------------------------------------------------------------------ */
