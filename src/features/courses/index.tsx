@@ -1,2 +1,13 @@
+import { useI18n } from '@/lib/i18n'
 import { NotConnectedPage } from '@/components/not-connected'
-export function CoursesPage(){return <NotConnectedPage title='Courses' description="Courses and enrolments are not built yet. Book individual lessons with a teacher from the directory." />}
+
+export function CoursesPage() {
+  const { t } = useI18n()
+  return (
+    <NotConnectedPage
+      titleKey='nav.courses'
+      descriptionKey='nc.courses_desc'
+      action={{ label: t('state.find_teacher'), to: '/teachers' }}
+    />
+  )
+}

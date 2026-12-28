@@ -3,7 +3,9 @@ import { Link } from '@tanstack/react-router'
 import {
   AlertTriangle,
   CalendarDays,
+  Check,
   Clock3,
+  Copy,
   MapPin,
   Star,
   Video,
@@ -156,12 +158,24 @@ function BookingCard({
   booking: Booking
   onChanged: () => void
 }) {
+  const { t } = useI18n()
   const badge = STATUS_BADGE[booking.status]
+  const [copiedAccount, setCopiedAccount] = useState<string | null>(null)
   const [disputeOpen, setDisputeOpen] = useState(false)
   const [reference, setReference] = useState('')
   const [method, setMethod] = useState<'telebirr' | 'cbe'>(
     paymentMethods[0]?.id ?? 'telebirr'
   )
+
+  async function copyAccount(account: string) {
+    try {
+      await navigator.clipboard.writeText(account)
+      setCopiedAccount(account)
+      toast.success(t('phase2.account_copied'))
+    } catch {
+      toast.error(t('phase2.copy_failed'))
+    }
+  }
 
   async function markPaid() {
     const trimmed = reference.trim()
@@ -184,9 +198,7 @@ function BookingCard({
       toast.error(error)
       return
     }
-    toast.success(
-      'Payment reference saved — pending. Admin/owner must manually approve it before your booking is confirmed.'
-    )
+    toast.success(t('phase2.admin_checking_title'))
     onChanged()
   }
 
@@ -253,19 +265,49 @@ function BookingCard({
             )}
             {paymentsConfigured ? (
               <>
-                <div className='space-y-1 text-muted-foreground'>
-                  {paymentMethods.map((method) => (
-                    <p key={method.id}>
-                      {method.label}: {method.account}
-                      {method.accountName
-                        ? ` · name: ${method.accountName}`
-                        : ''}
+                <div className='space-y-3'>
+                  <div>
+                    <p className='text-xs text-muted-foreground'>
+                      {t('phase2.amount_to_pay')}
                     </p>
+                    <p className='text-3xl font-semibold text-foreground'>
+                      ETB {booking.priceEtb.toLocaleString()}
+                    </p>
+                  </div>
+                  {paymentMethods.map((method) => (
+                    <div
+                      key={method.id}
+                      className='flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3'
+                    >
+                      <div className='min-w-0'>
+                        <p className='text-xs text-muted-foreground'>
+                          {method.label}
+                          {method.accountName
+                            ? ` · ${method.accountName}`
+                            : ''}
+                        </p>
+                        <p className='truncate text-lg font-semibold tracking-wide'>
+                          {method.account}
+                        </p>
+                      </div>
+                      <Button
+                        type='button'
+                        variant='outline'
+                        className='min-h-11 shrink-0'
+                        onClick={() => void copyAccount(method.account)}
+                      >
+                        {copiedAccount === method.account ? (
+                          <Check className='me-1 size-4' aria-hidden='true' />
+                        ) : (
+                          <Copy className='me-1 size-4' aria-hidden='true' />
+                        )}
+                        {copiedAccount === method.account
+                          ? t('phase2.account_copied')
+                          : t('phase2.copy_account')}
+                      </Button>
+                    </div>
                   ))}
-                  <p className='font-medium text-foreground'>
-                    Amount: ETB {booking.priceEtb}
-                  </p>
-                  <p>
+                  <p className='text-muted-foreground'>
                     Before you confirm, check the account name shown by your
                     payment app matches exactly. If it does not match, stop
                     and contact the Abqi team — do not pay.
@@ -297,12 +339,11 @@ function BookingCard({
                     className='min-h-11'
                     value={reference}
                     onChange={(event) => setReference(event.target.value)}
-                    placeholder='Code from your Telebirr / CBE confirmation'
+                    placeholder={t('phase2.reference_example')}
                     autoComplete='off'
                   />
                   <p className='text-xs text-muted-foreground'>
-                    Admin matches this code against the account statement — a
-                    screenshot alone is never proof of payment.
+                    {t('phase2.reference_help')}
                   </p>
                 </div>
                 <div className='flex flex-wrap gap-2 pt-1'>
@@ -324,7 +365,8 @@ function BookingCard({
                   className='font-semibold text-brand underline-offset-4 hover:underline'
                 >
                   0995270894
-                </a>{' '}
+                </a>
+                          <Link to='/help-center' className='inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline'>{t('phase3.help_answers')}</Link>{' '}
                 or email help@abqi.et and we will help you.
               </p>
             )}
@@ -332,15 +374,15 @@ function BookingCard({
         )}
 
         {booking.status === 'awaiting_verification' && (
-          <div className='space-y-1 rounded-xl border p-3 text-sm text-muted-foreground'>
-            <p className='font-medium text-foreground'>
-              Admin is checking your payment
+          <div className='space-y-2 rounded-xl border p-3 text-sm text-muted-foreground'>
+            <p className='flex items-center gap-1.5 font-medium text-foreground'>
+              <Clock3 className='size-4 text-warning' aria-hidden='true' />
+              {t('phase2.admin_checking_title')}
             </p>
-            <p>
-              You do not need to pay again. An admin compares your payment
-              reference with the account statement, then confirms your
-              booking here. A screenshot alone is never proof.
-            </p>
+            <p>{t('phase2.admin_checking_body')}</p>
+            <Button size='sm' variant='outline' className='min-h-11' asChild>
+              <Link to='/notifications'>{t('nav.notifications')}</Link>
+            </Button>
           </div>
         )}
 

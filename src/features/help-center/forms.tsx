@@ -26,21 +26,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useI18n } from '@/lib/i18n'
+import { HelpContact } from '@/components/help-contact'
 import { Textarea } from '@/components/ui/textarea'
 import { reportKindLabels, reportKinds } from './data'
 
-const reportFormSchema = z.object({
-  kind: z.enum(reportKinds),
-  message: z
-    .string()
-    .min(10, 'Tell us a little more (at least 10 characters).'),
-})
+function reportFormSchema(minMessage: string) {
+  return z.object({
+    kind: z.enum(reportKinds),
+    message: z.string().min(10, minMessage),
+  })
+}
 
-type ReportFormValues = z.infer<typeof reportFormSchema>
+type ReportFormValues = z.infer<ReturnType<typeof reportFormSchema>>
 
 export function ReportForm() {
+  const { t } = useI18n()
   const form = useForm<ReportFormValues>({
-    resolver: zodResolver(reportFormSchema),
+    resolver: zodResolver(reportFormSchema(t('help.min_chars'))),
     defaultValues: { kind: 'problem', message: '' },
   })
 
@@ -60,22 +63,17 @@ export function ReportForm() {
       encodeURIComponent(subject) +
       '&body=' +
       encodeURIComponent(body)
-    toast.info(
-      'Your email app should open — your report is only sent when you press send there. If a child is in immediate danger, contact local emergency services first.'
-    )
+    toast.info(t('help.report_toast'))
   }
 
   return (
     <Card className='gap-4'>
       <CardHeader className='gap-1.5'>
         <CardTitle className='flex items-center gap-2 text-base'>
-          <Flag className='size-4 shrink-0 text-teal' /> Report a problem
+          <Flag className='size-4 shrink-0 text-teal' /> {t('help.report_title')}
         </CardTitle>
         <CardDescription>
-          Tell us what went wrong. In-app reporting is not built yet, so this
-          opens a pre-filled email to help@abqi.et — your report reaches us
-          only when you send that email. If a child is in immediate danger,
-          contact local emergency services first.
+          {t('help.report_desc')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -90,20 +88,20 @@ export function ReportForm() {
               name='kind'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>What is this about?</FormLabel>
+                  <FormLabel>{t('help.report_about')}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger
                         className='w-full'
-                        aria-label='Report kind'
+                        aria-label={t('help.report_kind_aria')}
                       >
-                        <SelectValue placeholder='Choose a kind' />
+                        <SelectValue placeholder={t('help.choose_kind')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {reportKinds.map((kind) => (
                         <SelectItem key={kind} value={kind}>
-                          {reportKindLabels[kind]}
+                          {t(`help.kind_${kind}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -117,10 +115,10 @@ export function ReportForm() {
               name='message'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>What happened?</FormLabel>
+                  <FormLabel>{t('help.what_happened')}</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder='Booking number, what you saw, and what you expected…'
+                      placeholder={t('help.report_ph')}
                       className='min-h-28 resize-none'
                       {...field}
                     />
@@ -129,9 +127,10 @@ export function ReportForm() {
                 </FormItem>
               )}
             />
-            <Button type='submit' className='w-full sm:w-auto'>
-              Email this report to help@abqi.et
+            <Button type='submit' className='min-h-11 w-full sm:w-auto'>
+              {t('help.email_report')}
             </Button>
+            <HelpContact className='justify-start' />
           </form>
         </Form>
       </CardContent>
@@ -139,17 +138,18 @@ export function ReportForm() {
   )
 }
 
-const feedbackFormSchema = z.object({
-  message: z
-    .string()
-    .min(10, 'Tell us a little more (at least 10 characters).'),
-})
+function feedbackFormSchema(minMessage: string) {
+  return z.object({
+    message: z.string().min(10, minMessage),
+  })
+}
 
-type FeedbackFormValues = z.infer<typeof feedbackFormSchema>
+type FeedbackFormValues = z.infer<ReturnType<typeof feedbackFormSchema>>
 
 export function FeedbackForm() {
+  const { t } = useI18n()
   const form = useForm<FeedbackFormValues>({
-    resolver: zodResolver(feedbackFormSchema),
+    resolver: zodResolver(feedbackFormSchema(t('help.min_chars'))),
     defaultValues: { message: '' },
   })
 
@@ -159,20 +159,17 @@ export function FeedbackForm() {
       encodeURIComponent('Abqi feedback') +
       '&body=' +
       encodeURIComponent(data.message)
-    toast.info(
-      'Your email app should open — your feedback is only sent when you press send there.'
-    )
+    toast.info(t('help.feedback_toast'))
   }
 
   return (
     <Card className='gap-4'>
       <CardHeader className='gap-1.5'>
         <CardTitle className='flex items-center gap-2 text-base'>
-          <MessageSquare className='size-4 shrink-0 text-teal' /> Send feedback
+          <MessageSquare className='size-4 shrink-0 text-teal' /> {t('help.feedback_title')}
         </CardTitle>
         <CardDescription>
-          Ideas, praise or a feature you wish Abqi had. This opens a
-          pre-filled email to help@abqi.et.
+          {t('help.feedback_desc')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -187,10 +184,10 @@ export function FeedbackForm() {
               name='message'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your feedback</FormLabel>
+                  <FormLabel>{t('help.your_feedback')}</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder='What should we build or improve next?'
+                      placeholder={t('help.feedback_ph')}
                       className='min-h-28 resize-none'
                       {...field}
                     />
@@ -199,9 +196,10 @@ export function FeedbackForm() {
                 </FormItem>
               )}
             />
-            <Button type='submit' className='w-full sm:w-auto'>
-              Email this feedback
+            <Button type='submit' className='min-h-11 w-full sm:w-auto'>
+              {t('help.email_feedback')}
             </Button>
+            <HelpContact className='justify-start' />
           </form>
         </Form>
       </CardContent>

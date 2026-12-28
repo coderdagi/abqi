@@ -15,9 +15,10 @@ import { submitReview } from '@/lib/reviews'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { useI18n } from '@/lib/i18n'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { EmptyState, LoadingState } from '@/components/empty-state'
 import { PageHero } from '@/components/dashboard/page-hero'
 import { LiveRoomDialog } from '@/features/live/room-dialog'
 
@@ -28,15 +29,16 @@ function StarPicker({
   value: number
   onChange: (value: number) => void
 }) {
+  const { t } = useI18n()
   return (
-    <div className='flex gap-1' role='radiogroup' aria-label='Rating'>
+    <div className='flex gap-1' role='radiogroup' aria-label={t('lessons.rating_aria')}>
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
           type='button'
           role='radio'
           aria-checked={value === star}
-          aria-label={`${star} star${star > 1 ? 's' : ''}`}
+          aria-label={t('lessons.star_aria', { count: star })}
           onClick={() => onChange(star)}
           className='rounded p-1'
         >
@@ -61,6 +63,7 @@ function canDispute(booking: Booking): boolean {
 }
 
 export function LessonsPage() {
+  const { t } = useI18n()
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const [disputeId, setDisputeId] = useState<string | null>(null)
@@ -108,7 +111,7 @@ export function LessonsPage() {
 
   async function joinLessonRoom(lesson: Booking) {
     if (!lesson.teacherId) {
-      toast.error('This lesson has no teacher assigned yet.')
+      toast.error(t('lessons.no_teacher_toast'))
       return
     }
     setJoining(lesson.id)
@@ -116,12 +119,15 @@ export function LessonsPage() {
       bookingId: lesson.id,
       teacherId: lesson.teacherId,
       teacherName: lesson.teacherName,
-      title: `${lesson.subject} with ${lesson.teacherName}`,
+      title: t('lessons.with_teacher', {
+        subject: lesson.subject,
+        teacher: lesson.teacherName,
+      }),
       subject: lesson.subject,
     })
     setJoining(null)
     if (roomError || !room) {
-      toast.error(roomError || 'Could not open the class')
+      toast.error(roomError || t('lessons.room_error'))
       return
     }
     setActiveRoom({ id: room.id, title: room.title })
@@ -130,18 +136,18 @@ export function LessonsPage() {
   function copyLink(link: string) {
     navigator.clipboard
       ?.writeText(link)
-      .then(() => toast.success('Class link copied'))
-      .catch(() => toast.error('Could not copy the link'))
+      .then(() => toast.success(t('lessons.link_copied')))
+      .catch(() => toast.error(t('lessons.link_copy_error')))
   }
 
   async function submitRating() {
     if (rating === 0) {
-      toast.error('Choose 1 to 5 stars first')
+      toast.error(t('lessons.choose_stars'))
       return
     }
     const lesson = unrated.find((b) => b.id === targetId)
     if (!targetId || !lesson || !lesson.teacherId) {
-      toast.error('No unrated lesson left')
+      toast.error(t('lessons.no_unrated_toast'))
       return
     }
     const { error: rateError } = await submitReview({
@@ -154,7 +160,7 @@ export function LessonsPage() {
       toast.error(rateError)
       return
     }
-    toast.success(`Rating submitted: ${rating} star${rating > 1 ? 's' : ''}`)
+    toast.success(t('lessons.rating_submitted', { count: rating }))
     setRating(0)
     setComment('')
     load()
@@ -163,9 +169,7 @@ export function LessonsPage() {
   if (status === 'loading') {
     return (
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className='h-32 w-full rounded-2xl' />
-        ))}
+        <LoadingState rows={3} />
       </main>
     )
   }
@@ -174,36 +178,43 @@ export function LessonsPage() {
     <>
       <PageHero art='learning'>
         <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
-          Lessons
+          {t('lessons.eyebrow')}
         </p>
         <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
-          Your lessons
+          {t('lessons.title')}
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
-          Class links, agreed places, notes, homework and ratings.
+          {t('lessons.sub')}
         </p>
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         {status === 'error' && (
-          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
-            <p className='font-medium text-destructive'>
-              Could not load your lessons
-            </p>
-            <p className='mt-1 text-muted-foreground'>{error}</p>
-            <Button className='mt-2' size='sm' variant='outline' onClick={load}>
-              Try again
-            </Button>
-          </div>
+          <EmptyState
+            tone='error'
+            title={t('lessons.load_error')}
+            description={error ?? undefined}
+            action={{ label: t('state.try_again'), onClick: load }}
+            secondaryAction={{
+              label: t('state.go_bookings'),
+              to: '/bookings',
+            }}
+          />
         )}
 
         {/* Upcoming */}
         <section className='space-y-4'>
-          <h2 className='text-lg font-semibold'>Upcoming</h2>
+          <h2 className='text-lg font-semibold'>{t('lessons.upcoming')}</h2>
           {upcoming.length === 0 && (
-            <p className='text-sm text-muted-foreground'>
-              No confirmed lessons yet.
-            </p>
+            <EmptyState
+              title={t('lessons.no_upcoming')}
+              description={t('lessons.no_upcoming_next')}
+              action={{ label: t('state.find_teacher'), to: '/teachers' }}
+              secondaryAction={{
+                label: t('state.go_bookings'),
+                to: '/bookings',
+              }}
+            />
           )}
           {upcoming.map((lesson) => (
             <Card
@@ -215,18 +226,21 @@ export function LessonsPage() {
                   <div>
                     <p className='text-sm opacity-80'>
                       {lesson.format === 'Online'
-                        ? 'Online class'
-                        : 'In-person class'}
+                        ? t('lessons.online_class')
+                        : t('lessons.in_person_class')}
                     </p>
                     <p className='mt-1 text-lg font-semibold'>
-                      {lesson.subject} with {lesson.teacherName}
+                      {t('lessons.with_teacher', {
+                        subject: lesson.subject,
+                        teacher: lesson.teacherName,
+                      })}
                     </p>
                     <p className='text-sm opacity-80'>
                       {lesson.date} · {lesson.time}
                     </p>
                   </div>
                   <span className='rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-medium'>
-                    Confirmed
+                    {t('status.confirmed')}
                   </span>
                 </div>
 
@@ -234,8 +248,7 @@ export function LessonsPage() {
                   <div className='space-y-2'>
                     <div className='flex flex-col gap-2 rounded-xl bg-primary-foreground/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between'>
                       <span className='text-xs sm:text-sm'>
-                        Native Abqi video call — camera + mic, right in your
-                        browser.
+                        {t('lessons.video_note')}
                       </span>
                       <Button
                         size='sm'
@@ -245,7 +258,7 @@ export function LessonsPage() {
                         onClick={() => joinLessonRoom(lesson)}
                       >
                         <Video className='me-1 size-4' />
-                        {joining === lesson.id ? 'Opening…' : 'Join class'}
+                        {joining === lesson.id ? t('lessons.opening') : t('lessons.join_class')}
                       </Button>
                     </div>
                     {lesson.classLink && (
@@ -259,7 +272,7 @@ export function LessonsPage() {
                           className='shrink-0'
                           onClick={() => copyLink(lesson.classLink)}
                         >
-                          <Copy className='me-1 size-4' /> Copy link
+                          <Copy className='me-1 size-4' /> {t('lessons.copy_link')}
                         </Button>
                       </div>
                     )}
@@ -267,7 +280,7 @@ export function LessonsPage() {
                 ) : (
                   <div className='flex items-center gap-2 rounded-xl bg-primary-foreground/10 p-3 text-sm'>
                     <MapPin className='size-4 shrink-0' />
-                    {lesson.area || 'Agreed place to be confirmed'}
+                    {lesson.area || t('lessons.place_tbc')}
                   </div>
                 )}
               </CardContent>
@@ -277,12 +290,14 @@ export function LessonsPage() {
 
         {/* Past lessons */}
         <section className='space-y-4'>
-          <h2 className='text-lg font-semibold'>Past lessons</h2>
+          <h2 className='text-lg font-semibold'>{t('lessons.past')}</h2>
           <div className='space-y-3'>
             {pastLessons.length === 0 && (
-              <p className='text-sm text-muted-foreground'>
-                No completed lessons yet.
-              </p>
+              <EmptyState
+                title={t('lessons.no_past')}
+                description={t('lessons.no_past_next')}
+                action={{ label: t('state.go_bookings'), to: '/bookings' }}
+              />
             )}
             {pastLessons.map((lesson) => (
               <Card key={lesson.id}>
@@ -303,21 +318,21 @@ export function LessonsPage() {
                           : 'bg-tint-butter text-warning'
                       }
                     >
-                      {lesson.attended ? 'Attended' : 'Not attended'}
+                      {lesson.attended ? t('lessons.attended') : t('lessons.not_attended')}
                     </Badge>
                   </div>
 
                   <div className='grid gap-2 text-sm sm:grid-cols-2'>
                     <p className='rounded-xl border p-3'>
-                      <span className='block font-medium'>Notes</span>
+                      <span className='block font-medium'>{t('lessons.notes')}</span>
                       <span className='text-muted-foreground'>
-                        {lesson.notes || 'No notes yet'}
+                        {lesson.notes || t('lessons.no_notes')}
                       </span>
                     </p>
                     <p className='rounded-xl border p-3'>
-                      <span className='block font-medium'>Homework</span>
+                      <span className='block font-medium'>{t('lessons.homework')}</span>
                       <span className='text-muted-foreground'>
-                        {lesson.homework || 'None assigned'}
+                        {lesson.homework || t('lessons.none_assigned')}
                       </span>
                     </p>
                   </div>
@@ -325,13 +340,13 @@ export function LessonsPage() {
                   <div className='flex flex-wrap items-center gap-2'>
                     {lesson.rated > 0 ? (
                       <span className='flex items-center gap-1 text-sm text-muted-foreground'>
-                        Your rating:
+                        {t('lessons.your_rating')}
                         <Star className='size-4 fill-warning text-warning' />
                         {lesson.rated}
                       </span>
                     ) : (
                       <span className='text-sm text-muted-foreground'>
-                        Not rated yet
+                        {t('lessons.not_rated')}
                       </span>
                     )}
                     <div className='ms-auto flex gap-2'>
@@ -341,7 +356,7 @@ export function LessonsPage() {
                           variant='outline'
                           onClick={() => setDisputeId(lesson.id)}
                         >
-                          <AlertTriangle className='me-1 size-4' /> Dispute
+                          <AlertTriangle className='me-1 size-4' /> {t('lessons.dispute')}
                         </Button>
                       )}
                       <Button
@@ -350,11 +365,11 @@ export function LessonsPage() {
                         onClick={() =>
                           toast.info(
                             lesson.homework ||
-                              'No homework has been assigned for this lesson.'
+                              t('lessons.no_homework_toast')
                           )
                         }
                       >
-                        <ClipboardCheck className='me-1 size-4' /> Homework
+                        <ClipboardCheck className='me-1 size-4' /> {t('lessons.homework')}
                       </Button>
                     </div>
                   </div>
@@ -369,18 +384,17 @@ export function LessonsPage() {
           <Card>
             <CardHeader>
               <CardTitle className='flex items-center gap-2'>
-                <Star className='size-5 text-warning' /> Rate a completed lesson
+                <Star className='size-5 text-warning' /> {t('lessons.rate_title')}
               </CardTitle>
               <p className='text-sm text-muted-foreground'>
-                Rate within 48 hours of the lesson. Disputes close the rating
-                window.
+                {t('lessons.rate_sub')}
               </p>
             </CardHeader>
             <CardContent className='space-y-4'>
               {unrated.length > 0 ? (
                 <div className='space-y-1.5'>
                   <label className='text-sm font-medium' htmlFor='rate-lesson'>
-                    Lesson to rate
+                    {t('lessons.lesson_to_rate')}
                   </label>
                   <select
                     id='rate-lesson'
@@ -397,34 +411,36 @@ export function LessonsPage() {
                 </div>
               ) : (
                 <p className='text-sm text-muted-foreground'>
-                  No unrated lessons right now.
+                  {t('lessons.no_unrated')}
                 </p>
               )}
               <div className='flex flex-wrap items-center gap-4'>
                 <StarPicker value={rating} onChange={setRating} />
                 <span className='text-sm text-muted-foreground'>
-                  {rating > 0 ? `${rating} of 5` : 'No rating selected'}
+                  {rating > 0
+                  ? t('lessons.of_five', { count: rating })
+                  : t('lessons.no_rating_selected')}
                 </span>
               </div>
               <Textarea
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
-                placeholder='What went well? What should improve? (optional)'
+                placeholder={t('lessons.comment_ph')}
                 rows={3}
               />
               <div className='flex flex-wrap gap-2'>
                 <Button onClick={submitRating} disabled={unrated.length === 0}>
-                  <CheckCircle2 className='me-1 size-4' /> Submit rating
+                  <CheckCircle2 className='me-1 size-4' /> {t('lessons.submit_rating')}
                 </Button>
                 <Button
                   variant='outline'
                   onClick={() =>
                     toast.info(
-                      'Report by email: help@abqi.et — include the lesson date and teacher.'
+                      t('lessons.report_toast')
                     )
                   }
                 >
-                  <AlertTriangle className='me-1 size-4' /> Report a problem
+                  <AlertTriangle className='me-1 size-4' /> {t('lessons.report_problem')}
                 </Button>
               </div>
             </CardContent>
@@ -437,9 +453,9 @@ export function LessonsPage() {
         onOpenChange={(open) => {
           if (!open) setDisputeId(null)
         }}
-        title='Dispute this lesson?'
-        desc='A dispute must be opened within 48 hours of the lesson. An admin reviews the notes and decides — the lesson will not complete while the dispute is open.'
-        confirmText='Open dispute'
+        title={t('lessons.dispute_title')}
+        desc={t('lessons.dispute_desc')}
+        confirmText={t('lessons.open_dispute')}
         destructive
         handleConfirm={async () => {
           if (disputeId) {
@@ -447,7 +463,7 @@ export function LessonsPage() {
             if (disputeError) {
               toast.error(disputeError)
             } else {
-              toast.success('Dispute opened')
+              toast.success(t('lessons.dispute_opened'))
               load()
             }
           }
@@ -461,7 +477,7 @@ export function LessonsPage() {
           if (!open) setActiveRoom(null)
         }}
         roomId={activeRoom?.id ?? null}
-        title={activeRoom?.title ?? 'Lesson'}
+        title={activeRoom?.title ?? t('lessons.lesson_fallback')}
         mode='send-recv'
       />
     </>

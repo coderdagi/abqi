@@ -1,43 +1,45 @@
-import { Link } from '@tanstack/react-router'
 import { Construction } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useI18n } from '@/lib/i18n'
+import { EmptyState, type EmptyStateAction } from '@/components/empty-state'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 
+/**
+ * Honest "not connected yet" page (no demo data): translated title and
+ * explanation, one next-action button, and the tap-to-call help line via
+ * the shared EmptyState. Pass i18n keys, not hard-coded English.
+ */
 export function NotConnectedPage({
-  title,
-  description,
+  titleKey,
+  descriptionKey,
+  action,
+  secondaryAction,
 }: {
-  title: string
-  description: string
+  titleKey: string
+  descriptionKey: string
+  action?: EmptyStateAction
+  secondaryAction?: EmptyStateAction
 }) {
+  const { t } = useI18n()
   return (
     <>
       <Header />
       <Main>
-        <Card className='mx-auto max-w-2xl'>
-          <CardHeader>
-            <CardTitle className='flex items-center gap-2'>
-              <Construction className='size-5' /> {title}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4 text-sm text-muted-foreground'>
-            <p>{description}</p>
-            <p>
-              This feature is not connected to real data yet, so Abqi shows
-              nothing here instead of sample content.
-            </p>
-            <div className='flex flex-wrap gap-2'>
-              <Button asChild>
-                <Link to='/dashboard'>Go to dashboard</Link>
-              </Button>
-              <Button asChild variant='outline'>
-                <Link to='/teachers'>Find a teacher</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Construction}
+          title={t(titleKey)}
+          description={`${t(descriptionKey)} ${t('state.not_connected_note')}`}
+          action={
+            action ?? { label: t('state.find_teacher'), to: '/teachers' }
+          }
+          secondaryAction={
+            secondaryAction ?? {
+              label: t('state.go_dashboard'),
+              to: '/dashboard',
+            }
+          }
+          className='mx-auto max-w-2xl'
+        />
       </Main>
     </>
   )

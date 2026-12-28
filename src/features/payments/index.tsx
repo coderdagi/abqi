@@ -147,6 +147,21 @@ export function PaymentsPage() {
           </div>
         )}
 
+        {awaitingChecking.length > 0 && (
+          <div className='space-y-2 rounded-2xl border bg-tint-butter/40 p-4 text-sm'>
+            <p className='flex items-center gap-1.5 font-medium'>
+              <Clock3 className='size-4 text-warning' aria-hidden='true' />
+              {t('phase2.admin_checking_title')}
+            </p>
+            <p className='text-muted-foreground'>
+              {t('phase2.admin_checking_body')}
+            </p>
+            <Button size='sm' variant='outline' className='min-h-11' asChild>
+              <Link to='/notifications'>{t('nav.notifications')}</Link>
+            </Button>
+          </div>
+        )}
+
         <Card>
           <CardHeader>
             <CardTitle>Payment history</CardTitle>
@@ -192,8 +207,8 @@ export function PaymentsPage() {
                           <TableCell className='text-muted-foreground'>
                             {booking.date}
                           </TableCell>
-                          <TableCell className='whitespace-nowrap'>
-                            ETB {booking.priceEtb}
+                          <TableCell className='text-base font-semibold whitespace-nowrap'>
+                            ETB {booking.priceEtb.toLocaleString()}
                           </TableCell>
                           <TableCell>
                             <span className={`text-sm font-medium ${p.className}`}>
@@ -219,6 +234,9 @@ export function PaymentsPage() {
               <Info className='me-1 size-4' /> {t('easy.need_help_call')}{' '}
               0995270894
             </a>
+          </Button>
+          <Button asChild variant='outline' className='min-h-11'>
+            <Link to='/help-center'>{t('phase3.help_answers')}</Link>
           </Button>
           <Button asChild variant='ghost' className='min-h-11'>
             <a href='mailto:help@abqi.et'>help@abqi.et</a>
