@@ -146,6 +146,8 @@ export function Faq({ items }: { items: { qKey: string; aKey: string }[] }) {
               type='button'
               onClick={() => setOpen(expanded ? null : index)}
               aria-expanded={expanded}
+              aria-controls={`faq-panel-${index}`}
+              id={`faq-button-${index}`}
               className='flex min-h-12 w-full items-center justify-between gap-3 rounded-[1.1rem] px-3.5 py-3 text-start active:bg-muted/50 sm:gap-4 sm:px-4'
             >
               <span className='font-display text-[0.85rem] leading-5 font-semibold tracking-tight sm:text-[0.95rem]'>
@@ -167,6 +169,9 @@ export function Faq({ items }: { items: { qKey: string; aKey: string }[] }) {
               </span>
             </button>
             <div
+              id={`faq-panel-${index}`}
+              role='region'
+              aria-labelledby={`faq-button-${index}`}
               aria-hidden={!expanded}
               className={cn(
                 'grid transition-all duration-300 ease-out motion-reduce:transition-none',

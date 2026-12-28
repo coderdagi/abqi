@@ -320,6 +320,7 @@ function BookingCard({
                         <Button
                           key={m.id}
                           size='sm'
+                          aria-pressed={method === m.id}
                           variant={method === m.id ? 'default' : 'outline'}
                           onClick={() => setMethod(m.id)}
                         >
@@ -341,8 +342,12 @@ function BookingCard({
                     onChange={(event) => setReference(event.target.value)}
                     placeholder={t('phase2.reference_example')}
                     autoComplete='off'
+                    aria-describedby={`payment-reference-help-${booking.id}`}
                   />
-                  <p className='text-xs text-muted-foreground'>
+                  <p
+                    id={`payment-reference-help-${booking.id}`}
+                    className='text-xs text-muted-foreground'
+                  >
                     {t('phase2.reference_help')}
                   </p>
                 </div>

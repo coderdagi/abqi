@@ -301,6 +301,7 @@ function TeacherProfile({
                   <button
                     key={f}
                     type='button'
+                    aria-pressed={format === f}
                     onClick={() => setFormat(f)}
                     className={cn(
                       'flex-1 rounded-xl border px-3 py-2 text-sm capitalize transition-colors',
@@ -343,7 +344,11 @@ function TeacherProfile({
               />
               <p className='text-xs text-muted-foreground'>{note.length}/300</p>
             </div>
-            {error && <p className='text-sm text-destructive'>{error}</p>}
+            {error && (
+                <p role='alert' className='text-sm text-destructive'>
+                  {error}
+                </p>
+              )}
             <div className='flex flex-col gap-2 sm:flex-row'>
               <Button
                 className='flex-1'
@@ -620,13 +625,15 @@ export function TeachersPage() {
         {/* Search + filters */}
         <div className='space-y-3 rounded-[1.75rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur sm:p-4'>
           <div className='relative'>
-            <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+            <Search aria-hidden className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder='Search by name or subject…'
               className='ps-9'
               aria-label='Search teachers'
+              type='search'
+              autoComplete='off'
             />
           </div>
           <div className='hidden grid-cols-1 gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-4'>
@@ -692,6 +699,8 @@ export function TeachersPage() {
               src='/images/brand/empty-state.webp'
               alt=''
               aria-hidden
+              loading='lazy'
+              decoding='async'
               className='mx-auto w-40 rounded-[1.5rem]'
             />
             <p className='mt-3 font-display text-lg font-semibold'>

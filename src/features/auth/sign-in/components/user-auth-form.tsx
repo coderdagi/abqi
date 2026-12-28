@@ -79,9 +79,13 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
           <Input id='new-password' type='password' placeholder='New password (min 8 characters)'
             className='min-h-11'
             value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
-            autoComplete='new-password' required />
+            autoComplete='new-password' required minLength={8}
+            aria-describedby='new-password-hint' />
+          <p id='new-password-hint' className='text-xs text-muted-foreground'>
+            At least 8 characters.
+          </p>
         </div>
-        <Button type='submit' className='min-h-11' disabled={busy}>{busy ? 'Saving…' : 'Set password and continue'}</Button>
+        <Button type='submit' className='min-h-11' disabled={busy} aria-busy={busy}>{busy ? 'Saving…' : 'Set password and continue'}</Button>
       </form>
     )
   }
@@ -114,7 +118,7 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
           <Input id='password' type='password' placeholder='Password' className='min-h-11' value={password}
             onChange={(e) => setPassword(e.target.value)} autoComplete='current-password' required />
         </div>
-        <Button type='submit' variant='outline' className='min-h-11' disabled={busy}>
+        <Button type='submit' variant='outline' className='min-h-11' disabled={busy} aria-busy={busy}>
           {busy ? 'Signing in…' : 'Sign in with username'}
         </Button>
       </form>

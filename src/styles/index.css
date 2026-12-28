@@ -59,6 +59,18 @@
     outline: none;
   }
 
+  /* Global keyboard focus ring. Component-level ring utilities still win
+     where they set their own; this guarantees no interactive element is
+     left with outline:none and nothing in its place. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Skip-link target receives programmatic focus only — no ring. */
+  #content:focus {
+    outline: none;
+  }
+
   /* Override Radix scroll locking for sticky headers */
   body[data-scroll-locked] {
     overflow: unset !important;
@@ -436,5 +448,19 @@ html.comfort-comfort {
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow {
     animation: none;
+  }
+}
+
+/* Honour reduced-motion everywhere, not just the marquee/float helpers:
+   collapse transitions/animations (incl. tw-animate-css enter/exit) to a
+   near-instant state change. Scroll behaviour is already gated above. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

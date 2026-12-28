@@ -4,6 +4,7 @@ import { LogoMark } from '@/assets/logo'
 import { useI18n } from '@/lib/i18n'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { SkipToMain } from '@/components/skip-to-main'
 
 type AuthLayoutProps = {
   children: React.ReactNode
@@ -17,6 +18,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { t } = useI18n()
   return (
     <div className='relative grid min-h-svh lg:grid-cols-[1.02fr_1fr]'>
+      <SkipToMain />
       <div className='absolute end-4 top-4 z-30 flex items-center gap-2 sm:end-6 sm:top-6'>
         <LanguageSwitcher />
         <ThemeToggle />
@@ -28,12 +30,16 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           src='/images/brand/auth-light.webp'
           alt=''
           aria-hidden
+          decoding='async'
+          fetchPriority='low'
           className='absolute inset-0 size-full object-cover dark:hidden'
         />
         <img
           src='/images/brand/auth-dark.webp'
           alt=''
           aria-hidden
+          decoding='async'
+          fetchPriority='low'
           className='absolute inset-0 hidden size-full object-cover dark:block'
         />
         <div className='relative flex h-full flex-col justify-between p-10 xl:p-14'>
@@ -72,7 +78,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       </aside>
 
       {/* Form panel */}
-      <main className='aurora flex min-h-svh items-center justify-center px-4 py-12 sm:px-8'>
+      <main id='content' tabIndex={-1} className='aurora flex min-h-svh items-center justify-center px-4 py-12 sm:px-8'>
         <div className='w-full max-w-[26rem]'>
           <Link to='/' className='mb-8 flex items-center gap-2.5 lg:hidden'>
             <LogoMark className='size-10' />

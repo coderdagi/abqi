@@ -31,6 +31,27 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      // Set lang/dir before first paint so Arabic never flashes LTR.
+      // Mirrors detectLang() in src/lib/i18n.tsx (?lang= wins, then stored).
+      ;(function () {
+        try {
+          var langs = ['en', 'am', 'om', 'fr', 'es', 'ar']
+          var fromUrl = new URLSearchParams(location.search).get('lang')
+          var stored = localStorage.getItem('abqi_lang')
+          var lang =
+            langs.indexOf(fromUrl) >= 0
+              ? fromUrl
+              : langs.indexOf(stored) >= 0
+                ? stored
+                : 'en'
+          document.documentElement.lang = lang
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+        } catch (e) {
+          /* i18n provider applies lang/dir on mount as a fallback */
+        }
+      })()
+    </script>
 
     <!-- Primary Meta Tags -->
     <title>Abqi | Tutoring and training</title>
