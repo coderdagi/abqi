@@ -2,134 +2,147 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="/images/favicon.svg"
-      media="(prefers-color-scheme: light)"
-    />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="/images/favicon_light.svg"
-      media="(prefers-color-scheme: dark)"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      href="/images/favicon.png"
-      media="(prefers-color-scheme: light)"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      href="/images/favicon_light.png"
-      media="(prefers-color-scheme: dark)"
-    />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
-    />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon_light.svg" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" href="/images/favicon.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" href="/images/favicon_light.png" media="(prefers-color-scheme: dark)" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="light dark" />
     <script>
-      // Set lang/dir before first paint so Arabic never flashes LTR.
-      // Mirrors detectLang() in src/lib/i18n.tsx (?lang= wins, then stored).
       ;(function () {
         try {
           var langs = ['en', 'am', 'om', 'fr', 'es', 'ar']
           var fromUrl = new URLSearchParams(location.search).get('lang')
           var stored = localStorage.getItem('abqi_lang')
-          var lang =
-            langs.indexOf(fromUrl) >= 0
-              ? fromUrl
-              : langs.indexOf(stored) >= 0
-                ? stored
-                : 'en'
+          var lang = langs.indexOf(fromUrl) >= 0 ? fromUrl : langs.indexOf(stored) >= 0 ? stored : 'en'
           document.documentElement.lang = lang
           document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
-        } catch (e) {
-          /* i18n provider applies lang/dir on mount as a fallback */
-        }
+        } catch (e) {}
       })()
     </script>
 
-    <!-- Primary Meta Tags -->
-    <title>Abqi | Tutoring and training</title>
-    <meta name="title" content="Abqi | Tutoring and training" />
-    <meta
-      name="description"
-      content="Abqi is a tutoring and training platform for learners, families, and teachers in Ethiopia."
-    />
+    <!-- SEO: canonical host is the apex domain -->
+    <title>Abqi | Find Teachers &amp; Tutors in Ethiopia — አብቂ መምህራን ይፈልጉ</title>
+    <meta name="description" content="Abqi connects students and parents with teachers and trainers in Ethiopia. Book lessons, learn online or in person. አብቂ ተማሪዎችን ከመምህራን ጋር ያገናኛል። Call 0995270894." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://abqi.org.et/" />
+    <link rel="alternate" hreflang="en" href="https://abqi.org.et/?lang=en" />
+    <link rel="alternate" hreflang="am" href="https://abqi.org.et/?lang=am" />
+    <link rel="alternate" hreflang="om" href="https://abqi.org.et/?lang=om" />
+    <link rel="alternate" hreflang="ar" href="https://abqi.org.et/?lang=ar" />
+    <link rel="alternate" hreflang="x-default" href="https://abqi.org.et/" />
+    <meta name="author" content="Abqi" />
+    <meta name="geo.region" content="ET" />
+    <meta name="geo.placename" content="Ethiopia" />
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Abqi | Tutoring and training" />
-    <meta
-      property="og:description"
-      content="Abqi is a tutoring and training platform for learners, families, and teachers in Ethiopia."
-    />
-    <meta property="og:url" content="https://abqi.vercel.app" />
     <meta property="og:site_name" content="Abqi" />
-    <meta property="og:image" content="https://abqi.vercel.app/images/brand/og-card.png" />
+    <meta property="og:title" content="Abqi | Find Teachers &amp; Tutors in Ethiopia — አብቂ" />
+    <meta property="og:description" content="Students and parents find teachers and trainers in Ethiopia. Book a lesson and learn online or in person. አብቂ ተማሪዎችን ከመምህራን ጋር ያገናኛል።" />
+    <meta property="og:url" content="https://abqi.org.et/" />
+    <meta property="og:image" content="https://abqi.org.et/images/brand/og-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Abqi — find teachers and tutors in Ethiopia" />
+    <meta property="og:locale" content="en_ET" />
+    <meta property="og:locale:alternate" content="am_ET" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content="Abqi | Tutoring and training" />
-    <meta
-      property="twitter:description"
-      content="Abqi is a tutoring and training platform for learners, families, and teachers in Ethiopia."
-    />
-    <meta property="twitter:image" content="https://abqi.vercel.app/images/brand/og-card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Abqi | Find Teachers &amp; Tutors in Ethiopia — አብቂ" />
+    <meta name="twitter:description" content="Students and parents find teachers and trainers in Ethiopia. Book a lesson and learn online or in person." />
+    <meta name="twitter:image" content="https://abqi.org.et/images/brand/og-card.png" />
+    <meta name="twitter:image:alt" content="Abqi — find teachers and tutors in Ethiopia" />
 
-    <!-- font family: Figtree (default) + Noto Sans Ethiopic, with Inter/Manrope as options -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "EducationalOrganization",
+          "@id": "https://abqi.org.et/#organization",
+          "name": "Abqi",
+          "alternateName": "አብቂ",
+          "url": "https://abqi.org.et/",
+          "logo": "https://abqi.org.et/images/brand/og-card.png",
+          "description": "Abqi connects students and parents with teachers and trainers in Ethiopia for online and in-person lessons.",
+          "areaServed": { "@type": "Country", "name": "Ethiopia" },
+          "knowsLanguage": ["en", "am", "om", "ar"],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+251995270894",
+            "email": "help@abqi.et",
+            "contactType": "customer support",
+            "availableLanguage": ["en", "am"]
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://abqi.org.et/#website",
+          "url": "https://abqi.org.et/",
+          "name": "Abqi",
+          "publisher": { "@id": "https://abqi.org.et/#organization" },
+          "inLanguage": ["en", "am", "om", "ar"]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://abqi.org.et/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do I find a teacher on Abqi?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Sign in with Telegram or the username an admin gave you, search by subject, and send a request to a teacher. You pay only after the teacher accepts." }
+            },
+            {
+              "@type": "Question",
+              "name": "How does payment work on Abqi?",
+              "acceptedAnswer": { "@type": "Answer", "text": "After a teacher accepts your request, pay using the account shown and send your payment reference. An admin checks it manually and confirms your booking." }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I contact Abqi?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Call 0995270894 or email help@abqi.et." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Noto+Sans+Ethiopic:wght@100..900&family=Noto+Sans+Arabic:wght@100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Noto+Sans+Ethiopic:wght@100..900&family=Noto+Sans+Arabic:wght@100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet" />
 
-    <meta
-      name="theme-color"
-      content="#f4f1ea"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#08080b"
-      media="(prefers-color-scheme: dark)"
-    />
-
-    <!-- PWA -->
+    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08080b" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="/images/brand/apple-touch-icon.png"
-    />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/brand/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Abqi" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
-
   <body>
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>Abqi — Find Teachers &amp; Tutors in Ethiopia</h1>
+        <p>አብቂ ተማሪዎችን እና ወላጆችን ከመምህራን እና አሰልጣኞች ጋር ያገናኛል። Abqi connects students and parents with teachers and trainers in Ethiopia. Book a lesson and learn online or in person.</p>
+        <nav>
+          <a href="/sign-up">Create an account</a> ·
+          <a href="/sign-in">Sign in</a> ·
+          <a href="/terms">Terms</a> ·
+          <a href="/privacy">Privacy</a>
+        </nav>
+        <p>Help: <a href="tel:+251995270894">0995270894</a></p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
     <script>
-      // Register the Abqi offline shell (ignored outside http/https)
-      if (
-        'serviceWorker' in navigator &&
-        location.protocol.startsWith('http')
-      ) {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js').catch(function () {
-            /* offline shell unavailable — app still works online */
-          })
+          navigator.serviceWorker.register('/sw.js').catch(function () {})
         })
       }
     </script>
