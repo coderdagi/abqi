@@ -420,7 +420,7 @@ export function LessonsPage() {
                   variant='outline'
                   onClick={() =>
                     toast.info(
-                      'Reporting is not built yet — contact support instead.'
+                      'Report by email: help@abqi.et — include the lesson date and teacher.'
                     )
                   }
                 >

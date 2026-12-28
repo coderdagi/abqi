@@ -360,7 +360,7 @@ export const om: Record<string, string> = {
   'nav.alerts': 'Akeekkachiisa',
   'nav.needs': 'Fedhii',
   'auth.join': 'Abqi makami',
-  'auth.signup_desc': 'Herrega uumuuf imeelii fi jecha icciitii kee galchi.',
+  'auth.signup_desc': 'Choose your role, then continue with Telegram. No email code.',
   'auth.already_account': 'Herrega qabdaa?',
   'auth.confirm_password': 'Jecha icciitii mirkaneessi',
   'auth.create_account_cta': 'Herrega uumi',
@@ -539,7 +539,7 @@ export const om: Record<string, string> = {
   'help.safety_note': 'Yaaddoo nageenyaaf help@abqi.et irratti imeelii ergi. Yoo daa’imni balaa hatattamaa keessa jiraate, dura tajaajila hatattamaa naannoo qunnami.',
   'help.location': 'Addii Abaabaa · afaan 6',
   'landing.sec_subjects_eyebrow': 'Barnoota fi dandeettii',
-  'landing.sec_subjects_title': 'Mata duree digdama, filannoo gabaabaa tokko.',
+  'landing.sec_subjects_title': 'Subjects & skills, one shortlist.',
   'landing.sec_subjects_desc':
     "Barnoota, dandeettii, bashannana, kaka'umsa, saayikoolojii fi guddina dhuunfaa — mata duree filadhuutii eenyu torban kana bilisa akka jiru ilaali.",
   'landing.sec_subjects_cta': "Barsiisota hunda sakatta'i",
@@ -682,7 +682,7 @@ export const om: Record<string, string> = {
   'landing.workspace.4':
     'Maatiin qabsiisaa, kaffaltii fi nagahee sana ni argu.',
   'landing.workspace_cta': "Agarsiisa sakatta'i",
-  'landing.from_price': 'ETB 300 irraa',
+  'landing.from_price': 'Pilot now open',
   'landing.per_lesson_checked': "barnoota tokkoof · mirkanaa'e",
   'landing.city_addis': 'Addii Abaabaa',
   'landing.in_person': 'Fuulduraan',

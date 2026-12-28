@@ -40,6 +40,7 @@ type Booking = {
   status: Status
   note?: string
   rejectReason?: string
+  classLink?: string
 }
 
 function fromReal(booking: RealBooking): Booking {
@@ -58,6 +59,7 @@ function fromReal(booking: RealBooking): Booking {
     status: booking.status,
     note: booking.note || undefined,
     rejectReason: booking.rejectReason || undefined,
+    classLink: booking.classLink || undefined,
   }
 }
 
@@ -235,7 +237,7 @@ function BookingCard({
         {booking.status === 'accepted' && (
           <div className='space-y-2 rounded-xl border bg-tint-butter/40 p-3 text-sm'>
             <p className='flex items-center gap-1.5 font-medium'>
-              <Clock3 className='size-4 text-warning' /> Pay within 24 hours
+              <Clock3 className='size-4 text-warning' /> Pay soon — admin verifies manually
             </p>
             {paymentsConfigured ? (
               <>
@@ -312,16 +314,24 @@ function BookingCard({
         {booking.status === 'confirmed' && (
           <div className='flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal/20 bg-teal/5 p-3 text-sm'>
             <span className='text-muted-foreground'>
-              Class link appears only after confirmation.
+              {booking.classLink
+                ? 'Your teacher added a class link.'
+                : 'Join from Lessons, or use the class link if your teacher adds one.'}
             </span>
-            <Button size='sm' asChild>
-              <Link to='/lessons'>Join class</Link>
-            </Button>
+            {booking.classLink ? (
+              <Button size='sm' asChild>
+                <a href={booking.classLink} target='_blank' rel='noreferrer'>Join class</a>
+              </Button>
+            ) : (
+              <Button size='sm' asChild>
+                <Link to='/lessons'>Join class</Link>
+              </Button>
+            )}
           </div>
         )}
 
         {booking.note && booking.status !== 'accepted' && (
-          <p className='text-sm text-muted-foreground'>{booking.note}</p>
+          <p className='text-sm text-muted-foreground'>{booking.note.split('\n').filter((l) => !l.startsWith('Payment reference:')).join(' ')}</p>
         )}
 
         <div className='flex flex-wrap gap-2 border-t pt-3'>
@@ -363,7 +373,7 @@ function BookingCard({
         open={disputeOpen}
         onOpenChange={setDisputeOpen}
         title='Cancel this request?'
-        desc='The teacher will be notified. You can request the lesson again later if the time is still free.'
+        desc='The teacher will see this in their bookings. You can request the lesson again later if the time is still free.'
         confirmText='Cancel request'
         destructive
         handleConfirm={cancelRequest}

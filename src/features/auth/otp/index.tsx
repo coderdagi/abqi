@@ -28,7 +28,7 @@ export function Otp() {
             No code needed
           </CardTitle>
           <CardDescription>
-Sign-in is Telegram-only now.
+Telegram or admin-given username now.
           </CardDescription>
         </CardHeader>
         <CardContent>

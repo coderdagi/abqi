@@ -1,28 +1,36 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import {
+  Link,
+} from '@tanstack/react-router'
 import {
   ArrowRight,
   ArrowUpRight,
   Menu,
-  BadgeCheck,
   CalendarCheck,
-  Check,
-  Clock3,
   Download,
-  MapPin,
-  Megaphone,
   Receipt,
   ShieldCheck,
   Sparkles,
-  Star,
-  Users,
-  Video,
 } from 'lucide-react'
-import { LogoMark } from '@/assets/logo'
-import { useI18n } from '@/lib/i18n'
-import { openInstallSteps } from '@/lib/pwa'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
+import {
+  LogoMark,
+} from '@/assets/logo'
+import {
+  useI18n,
+} from '@/lib/i18n'
+import {
+  openInstallSteps,
+} from '@/lib/pwa'
+import {
+  cn,
+} from '@/lib/utils'
+import {
+  Button,
+} from '@/components/ui/button'
 import {
   Sheet,
   SheetContent,
@@ -30,16 +38,21 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { LanguageSwitcher } from '@/components/language-switcher'
-import { ThemeToggle } from '@/components/theme-toggle'
-import { Faq, Rail, Reveal, SectionHeading } from './components'
 import {
-  areaLabel,
-  badgeLabel,
+  LanguageSwitcher,
+} from '@/components/language-switcher'
+import {
+  ThemeToggle,
+} from '@/components/theme-toggle'
+import {
+  Faq,
+  Rail,
+  Reveal,
+  SectionHeading,
+} from './components'
+import {
   faqs,
-  featuredTeachers,
   footerColumns,
-  formatLabel,
   proofPoints,
   roles,
   safetyRules,
@@ -47,13 +60,11 @@ import {
   steps,
   subjectCards,
   subjectLabel,
-  testimonials,
 } from './data'
 
 const navLinks = [
   { href: '#subjects', key: 'landing.nav_subjects' },
   { href: '#teachers', key: 'landing.nav_teachers' },
-  { href: '#needs', key: 'landing.nav_needs' },
   { href: '#how-it-works', key: 'landing.nav_how' },
   { href: '#safety', key: 'landing.nav_safety' },
   { href: '#faq', key: 'landing.nav_faq' },
@@ -178,17 +189,6 @@ export function LandingPage() {
         <div className='relative mx-auto grid max-w-6xl gap-7 px-4 pt-8 pb-10 sm:gap-12 sm:px-8 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:py-20'>
           <div>
             <div className='inline-flex items-center gap-3 rounded-full border border-border/70 bg-card/80 py-1 ps-1 pe-3.5 shadow-soft backdrop-blur'>
-              <span className='flex -space-x-2 ps-1'>
-                {featuredTeachers.map((teacher) => (
-                  <img
-                    key={teacher.name}
-                    src={teacher.photo}
-                    alt=''
-                    aria-hidden
-                    className='size-7 rounded-full border-2 border-card object-cover'
-                  />
-                ))}
-              </span>
               <span className='flex items-center gap-1 text-xs font-semibold'>
                 <Sparkles className='size-3.5 text-brand' />
                 <span className='font-normal text-muted-foreground'>
@@ -236,7 +236,7 @@ export function LandingPage() {
             <p className='mt-4 rounded-2xl border border-border/60 bg-card/60 px-3.5 py-2.5 text-[0.8rem] leading-5 text-muted-foreground sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-sm'>
               {t('landing.not_sure')}{' '}
               <Link
-                to='/needs'
+                to='/teachers'
                 className='font-semibold text-brand underline-offset-4 hover:underline'
               >
                 {t('landing.post_request')}
@@ -273,64 +273,6 @@ export function LandingPage() {
               />
             </div>
 
-            {/* Phones: the floating cards would cover the art, so the same
-                signal sits in a compact strip underneath it instead. */}
-            <div className='mt-2.5 flex items-stretch gap-2 sm:hidden'>
-              <div className='flex flex-1 items-center gap-2 rounded-2xl border border-border/70 bg-card/95 px-3 py-2 shadow-soft'>
-                <span className='grid size-7 shrink-0 place-items-center rounded-full bg-tint-mint text-success'>
-                  <CalendarCheck className='size-4' />
-                </span>
-                <span className='min-w-0 text-[0.68rem] leading-4'>
-                  <span className='block font-semibold'>
-                    {t('landing.next_lesson')}
-                  </span>
-                  <span className='block truncate text-muted-foreground'>
-                    {t('landing.subjects_math')} · 4:00 PM
-                  </span>
-                </span>
-              </div>
-              <div className='shrink-0 rounded-2xl border border-border/70 bg-card/95 px-3 py-2 text-center shadow-soft'>
-                <span className='block text-[0.58rem] text-muted-foreground'>
-                  {t('landing.attendance')}
-                </span>
-                <span className='font-display text-sm font-semibold'>92%</span>
-              </div>
-            </div>
-
-            <div className='absolute -start-3 -bottom-6 hidden w-56 rounded-2xl border border-border/70 bg-card/95 p-3 shadow-float backdrop-blur sm:block'>
-              <p className='flex items-center gap-2 text-xs font-semibold'>
-                <span className='grid size-7 place-items-center rounded-full bg-tint-mint text-success'>
-                  <CalendarCheck className='size-4' />
-                </span>
-                {t('landing.next_lesson')}
-              </p>
-              <p className='mt-1 ps-9 text-xs text-muted-foreground'>
-                {t('landing.subjects_math')} · {t('messages.today')} 4:00 PM
-              </p>
-            </div>
-
-            <div className='absolute -end-2 -top-5 hidden rounded-2xl border border-border/70 bg-card/95 px-3.5 py-3 shadow-float backdrop-blur md:block'>
-              <p className='text-[0.7rem] text-muted-foreground'>
-                {t('landing.attendance')}
-              </p>
-              <p className='mt-0.5 font-display text-xl font-semibold'>92%</p>
-              <div className='mt-1.5 h-1 w-20 rounded-full bg-muted'>
-                <div className='h-full w-[92%] rounded-full bg-success' />
-              </div>
-            </div>
-
-            <div className='absolute -end-1 bottom-14 hidden items-center gap-2 rounded-full border border-border/70 bg-card/95 py-1 ps-1 pe-3 shadow-float backdrop-blur lg:flex'>
-              <img
-                src={featuredTeachers[0].photo}
-                alt=''
-                aria-hidden
-                className='size-7 rounded-full object-cover'
-              />
-              <span className='text-[0.7rem] font-semibold'>
-                {t('support.verified_teacher')}
-              </span>
-              <BadgeCheck className='size-4 text-brand' />
-            </div>
           </div>
         </div>
       </section>
@@ -465,12 +407,7 @@ export function LandingPage() {
                     <p className='font-display text-[0.8rem] leading-tight font-semibold tracking-tight sm:text-sm'>
                       {subjectLabel(card.name, t)}
                     </p>
-                    <p className='mt-0.5 text-[0.68rem] text-muted-foreground sm:text-xs'>
-                      {card.teachers}{' '}
-                      {card.teachers === 1
-                        ? t('landing.teacher_one')
-                        : t('landing.teacher_many')}
-                    </p>
+                    <p className='mt-0.5 text-[0.68rem] text-muted-foreground sm:text-xs'>Teachers joining</p>
                   </div>
                   <span className='grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground'>
                     <ArrowUpRight className='size-3.5' />
@@ -482,99 +419,10 @@ export function LandingPage() {
         </Rail>
       </section>
 
-      {/* ── Featured teachers ────────────────────────────────────── */}
-      <section
-        id='teachers'
-        className='scroll-mt-28 bg-muted/30 py-10 sm:py-14'
-      >
+      {/* ── Teachers ─ */}
+      <section id='teachers' className='scroll-mt-28 bg-muted/30 py-10 sm:py-14'>
         <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
-          <SectionHeading
-            eyebrow={t('landing.sec_teachers_eyebrow')}
-            title={t('landing.sec_teachers_title')}
-            description={t('landing.sec_teachers_desc')}
-            actions={
-              <Button asChild>
-                <Link to='/teachers'>
-                  {t('landing.sec_teachers_cta')}{' '}
-                  <ArrowRight className='size-4' />
-                </Link>
-              </Button>
-            }
-          />
-
-          <Rail className='mt-6 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3'>
-            {featuredTeachers.map((teacher, index) => (
-              <Reveal
-                key={teacher.name}
-                delay={index * 80}
-                className='w-[84%] shrink-0 snap-start sm:w-auto'
-              >
-                <article className='group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-soft lift hover:shadow-float active:scale-[0.995] sm:rounded-[1.75rem]'>
-                  <div className='relative'>
-                    <img
-                      src={teacher.photo}
-                      alt={`Portrait of ${teacher.name}`}
-                      loading='lazy'
-                      className='aspect-[5/4] w-full object-cover sm:aspect-[4/3]'
-                    />
-                    <span className='absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 text-[0.7rem] font-semibold shadow-soft backdrop-blur'>
-                      <BadgeCheck className='size-3.5 text-brand' />{' '}
-                      {t('landing.trust_id_badge')}
-                    </span>
-                    <span className='absolute end-3 top-3 rounded-full bg-primary px-2.5 py-1 text-[0.7rem] font-semibold text-primary-foreground'>
-                      {badgeLabel(teacher.badge, t)}
-                    </span>
-                  </div>
-                  <div className='flex flex-1 flex-col p-4 sm:p-5'>
-                    <div className='flex items-start justify-between gap-2'>
-                      <div>
-                        <h3 className='font-display text-lg leading-tight font-semibold tracking-tight'>
-                          {teacher.name}
-                        </h3>
-                        <p className='mt-0.5 text-sm text-muted-foreground'>
-                          {subjectLabel(teacher.subject, t)}
-                        </p>
-                      </div>
-                      <span className='inline-flex shrink-0 items-center gap-1 rounded-full bg-tint-butter px-2.5 py-1 text-xs font-semibold text-warning'>
-                        <Star className='size-3.5 fill-warning' />
-                        {teacher.rating}
-                      </span>
-                    </div>
-
-                    <div className='mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground'>
-                      <span className='inline-flex items-center gap-1.5'>
-                        <MapPin className='size-3.5' />{' '}
-                        {areaLabel(teacher.area, t)}
-                      </span>
-                      <span className='inline-flex items-center gap-1.5'>
-                        <Video className='size-3.5' />{' '}
-                        {formatLabel(teacher.format, t)}
-                      </span>
-                    </div>
-
-                    <div className='mt-4 flex items-center justify-between gap-2 border-t border-border/60 pt-4'>
-                      <p className='text-sm'>
-                        <span className='font-display text-lg font-semibold'>
-                          {t('landing.per_lesson_price', {
-                            price: teacher.priceEtb,
-                          })}
-                        </span>
-                      </p>
-                      <span className='text-xs text-muted-foreground'>
-                        {t('landing.reviews_count', { count: teacher.reviews })}
-                      </span>
-                    </div>
-
-                    <Button asChild variant='soft' className='mt-4 w-full'>
-                      <Link to='/teachers' search={{ teacher: teacher.id }}>
-                        {t('landing.view_profile')}
-                      </Link>
-                    </Button>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </Rail>
+          <SectionHeading eyebrow='Teachers' title='Real teachers, real profiles' description='Abqi is in pilot. Sign in to see the real teacher directory, each profile verification status, subjects and prices set by teachers. No sample teachers are shown.' actions={<Button asChild><Link to='/teachers'>{t('landing.sec_teachers_cta')} <ArrowRight className='size-4' /></Link></Button>} />
         </div>
       </section>
 
@@ -627,303 +475,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── Student needs: ask and let teachers approach ─────────── */}
-      <section
-        id='needs'
-        className='mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 sm:py-14 lg:px-8'
-      >
-        <Reveal>
-          <div className='relative overflow-hidden rounded-[2rem] border border-border/60 bg-primary text-primary-foreground shadow-float'>
-            <img
-              src='/images/brand/wash-teaching.webp'
-              alt=''
-              aria-hidden
-              loading='lazy'
-              className='pointer-events-none absolute inset-0 size-full object-cover opacity-25 mix-blend-luminosity'
-            />
-            <div className='relative grid gap-6 p-5 sm:gap-8 sm:p-9 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-10'>
-              <div>
-                <p className='inline-flex items-center gap-2 rounded-full bg-highlight/90 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-[#14131a] uppercase'>
-                  <Megaphone className='size-3.5' />{' '}
-                  {t('landing.sec_needs_eyebrow')}
-                </p>
-                <h2 className='mt-3 font-display text-[1.55rem] leading-[1.1] font-semibold tracking-tight text-balance sm:mt-4 sm:text-[2.4rem]'>
-                  {t('landing.sec_needs_title')}
-                </h2>
-                <p className='mt-2.5 max-w-lg text-[0.82rem] leading-6 text-primary-foreground/75 sm:mt-3 sm:text-base sm:leading-7'>
-                  {t('landing.sec_needs_desc')}
-                </p>
-
-                <ul className='mt-5 space-y-2.5 text-[0.82rem] sm:mt-6 sm:space-y-3 sm:text-sm'>
-                  {[
-                    {
-                      icon: Megaphone,
-                      titleKey: 'landing.need.1_title',
-                      copyKey: 'landing.need.1_copy',
-                    },
-                    {
-                      icon: Users,
-                      titleKey: 'landing.need.2_title',
-                      copyKey: 'landing.need.2_copy',
-                    },
-                    {
-                      icon: Star,
-                      titleKey: 'landing.need.3_title',
-                      copyKey: 'landing.need.3_copy',
-                    },
-                  ].map((item) => (
-                    <li key={item.titleKey} className='flex items-start gap-3'>
-                      <span className='mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-primary-foreground/10'>
-                        <item.icon className='size-4' />
-                      </span>
-                      <span>
-                        <span className='font-semibold'>
-                          {t(item.titleKey)}
-                        </span>
-                        <span className='block text-primary-foreground/70'>
-                          {t(item.copyKey)}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className='mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:gap-3'>
-                  <Button asChild size='lg' variant='highlight'>
-                    <Link to='/needs'>
-                      {t('landing.sec_needs_cta')}{' '}
-                      <ArrowRight className='size-4' />
-                    </Link>
-                  </Button>
-                  <Button
-                    asChild
-                    size='lg'
-                    className='border border-primary-foreground/25 bg-transparent text-primary-foreground hover:bg-primary-foreground/10'
-                  >
-                    <Link to='/teachers'>{t('landing.sec_needs_cta2')}</Link>
-                  </Button>
-                </div>
-                <p className='mt-3 text-xs text-primary-foreground/60'>
-                  {t('landing.sec_needs_note')}
-                </p>
-              </div>
-
-              <div className='relative min-w-0'>
-                <div className='-mx-1 no-scrollbar flex w-full min-w-0 snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:block sm:space-y-3 sm:overflow-visible sm:px-0 sm:pb-0'>
-                  {[
-                    {
-                      subject: 'landing.subjects_vocal',
-                      tint: 'bg-tint-lilac text-brand',
-                      title: 'landing.preview.title1',
-                      meta: 'landing.preview.meta1',
-                      foot: t('landing.preview.approaches', {
-                        count: 2,
-                        time: t('landing.preview.hours_ago', { count: 2 }),
-                      }),
-                    },
-                    {
-                      subject: 'landing.subjects_math',
-                      tint: 'bg-tint-butter text-warning',
-                      title: 'landing.preview.title2',
-                      meta: 'landing.preview.meta2',
-                      foot: t('landing.preview.approach_one', {
-                        count: 1,
-                        time: t('landing.preview.hours_ago', { count: 5 }),
-                      }),
-                    },
-                    {
-                      subject: 'landing.subjects_guitar',
-                      tint: 'bg-tint-mint text-success',
-                      title: 'landing.preview.title3',
-                      meta: 'landing.preview.meta3',
-                      foot: t('landing.preview.just_posted'),
-                    },
-                  ].map((item, index) => (
-                    <div
-                      key={item.title}
-                      className={cn(
-                        'w-[78%] shrink-0 snap-start rounded-[1.25rem] border border-border/60 bg-card p-3.5 text-foreground shadow-float transition-transform duration-300 sm:w-auto sm:rounded-[1.35rem] sm:p-4',
-                        index === 0 && 'sm:-rotate-1',
-                        index === 1 && 'sm:translate-x-4 sm:rotate-[0.6deg]',
-                        index === 2 && 'sm:-translate-x-2 sm:-rotate-[0.8deg]'
-                      )}
-                    >
-                      <div className='flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2'>
-                        <span
-                          className={cn(
-                            'rounded-full px-2.5 py-1 text-[0.68rem] font-semibold',
-                            item.tint
-                          )}
-                        >
-                          {t(item.subject)}
-                        </span>
-                        <span className='text-[0.68rem] text-muted-foreground'>
-                          {item.foot}
-                        </span>
-                      </div>
-                      <p className='mt-2 text-sm leading-5 font-semibold'>
-                        {t(item.title)}
-                      </p>
-                      <p className='mt-1 text-xs text-muted-foreground'>
-                        {t(item.meta)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <div className='mt-2.5 inline-flex rounded-full bg-highlight px-3 py-1.5 text-[0.66rem] font-semibold text-[#14131a] shadow-pill sm:absolute sm:-end-2 sm:-top-3 sm:mt-0 sm:text-[0.68rem]'>
-                  {t('landing.preview.teachers_approached', { count: 3 })}
-                </div>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ── Product preview ──────────────────────────────────────── */}
-      <section className='mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8'>
-        <div className='grid items-center gap-7 sm:gap-10 lg:grid-cols-[0.95fr_1.05fr]'>
-          <div>
-            <SectionHeading
-              eyebrow={t('landing.sec_workspace_eyebrow')}
-              title={t('landing.sec_workspace_title')}
-              description={t('landing.sec_workspace_desc')}
-            />
-            <ul className='mt-4 space-y-2.5 text-[0.82rem] sm:mt-6 sm:space-y-3 sm:text-sm'>
-              {[
-                'landing.workspace.1',
-                'landing.workspace.2',
-                'landing.workspace.3',
-                'landing.workspace.4',
-              ].map((key) => (
-                <li key={key} className='flex items-start gap-2.5'>
-                  <span className='mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-tint-mint text-success'>
-                    <Check className='size-3' />
-                  </span>
-                  <span className='leading-6 text-muted-foreground'>
-                    {t(key)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Button
-              asChild
-              variant='soft'
-              className='mt-5 w-full sm:mt-7 sm:w-auto'
-            >
-              <Link to='/sign-in'>
-                {t('landing.workspace_cta')} <ArrowRight className='size-4' />
-              </Link>
-            </Button>
-          </div>
-
-          <Reveal>
-            <div className='relative'>
-              <div
-                aria-hidden
-                className='absolute -inset-4 -z-10 rounded-[3rem] bg-tint-lilac/60 blur-2xl dark:bg-brand/10'
-              />
-              <div className='overflow-hidden rounded-[1.4rem] border border-border/70 bg-card shadow-float sm:rounded-[1.75rem]'>
-                <div className='flex items-center gap-1.5 border-b border-border/60 bg-muted/40 px-3 py-2 sm:gap-2 sm:px-4 sm:py-2.5'>
-                  <span className='size-2.5 rounded-full bg-destructive/60' />
-                  <span className='size-2.5 rounded-full bg-warning/60' />
-                  <span className='size-2.5 rounded-full bg-success/60' />
-                  <span className='mx-auto rounded-full border border-border/60 bg-card px-2.5 py-0.5 text-[0.6rem] text-muted-foreground sm:px-3 sm:text-[0.65rem]'>
-                    abqi.app/dashboard
-                  </span>
-                </div>
-
-                <div className='space-y-2.5 p-2.5 sm:space-y-3 sm:p-4'>
-                  <div className='flex items-center gap-2.5 rounded-[1.05rem] border border-border/60 bg-tint-mint/60 p-2.5 sm:gap-3 sm:rounded-[1.15rem] sm:p-3'>
-                    <img
-                      src={featuredTeachers[0].photo}
-                      alt=''
-                      aria-hidden
-                      className='size-10 rounded-full object-cover'
-                    />
-                    <div className='min-w-0 flex-1'>
-                      <p className='truncate text-sm font-semibold'>
-                        {t('landing.subjects_math')} · Dawit B.
-                      </p>
-                      <p className='flex items-center gap-1 text-[0.68rem] text-muted-foreground sm:text-xs'>
-                        <Clock3 className='size-3' />{' '}
-                        {t('landing.preview.today')} 4:00 PM ·{' '}
-                        {t('landing.format_online')}
-                      </p>
-                    </div>
-                    <span className='rounded-full bg-primary px-2.5 py-1.5 text-[0.65rem] font-semibold text-primary-foreground sm:px-3 sm:text-[0.7rem]'>
-                      {t('landing.preview.join')}
-                    </span>
-                  </div>
-
-                  <div className='grid gap-2.5 sm:grid-cols-2 sm:gap-3'>
-                    <div className='rounded-[1.05rem] border border-border/60 bg-card/70 p-2.5 sm:rounded-[1.15rem] sm:p-3'>
-                      <p className='text-[0.7rem] text-muted-foreground'>
-                        {t('landing.preview.progress', {
-                          subject: t('landing.subjects_math'),
-                        })}
-                      </p>
-                      <div className='mt-2 flex items-center gap-3'>
-                        <div
-                          className='grid size-12 place-items-center rounded-full sm:size-14'
-                          style={{
-                            background:
-                              'conic-gradient(var(--brand) 72%, color-mix(in srgb, var(--muted-foreground) 18%, transparent) 72%)',
-                          }}
-                        >
-                          <span className='grid size-9 place-items-center rounded-full bg-card text-[0.68rem] font-semibold sm:size-10 sm:text-xs'>
-                            72%
-                          </span>
-                        </div>
-                        <div className='text-xs leading-5 text-muted-foreground'>
-                          <p className='font-semibold text-foreground'>
-                            {t('landing.preview.lessons', {
-                              done: 9,
-                              total: 12,
-                            })}
-                          </p>
-                          <p>{t('landing.preview.worksheets', { count: 3 })}</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className='rounded-[1.05rem] border border-border/60 bg-card/70 p-2.5 sm:rounded-[1.15rem] sm:p-3'>
-                      <p className='text-[0.7rem] text-muted-foreground'>
-                        {t('landing.preview.payment')}
-                      </p>
-                      <p className='mt-1 font-display text-lg font-semibold'>
-                        ETB 450
-                      </p>
-                      <span className='mt-1 inline-flex items-center gap-1 rounded-full bg-tint-butter px-2 py-0.5 text-[0.65rem] font-semibold text-warning'>
-                        <Receipt className='size-3' />{' '}
-                        {t('landing.preview.receipt_checked')}
-                      </span>
-                      <p className='mt-2 text-[0.65rem] leading-4 text-muted-foreground'>
-                        {t('landing.preview.verified', {
-                          time: t('landing.preview.hours_ago', { count: 11 }),
-                          ref: '8842',
-                        })}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className='flex items-center justify-between gap-2 rounded-[1.05rem] border border-border/60 bg-card/70 px-2.5 py-2 sm:rounded-[1.15rem] sm:px-3 sm:py-2.5'>
-                    <p className='text-xs font-medium'>
-                      {t('landing.preview.next_invoice')}
-                    </p>
-                    <p className='text-xs text-muted-foreground'>
-                      {t('landing.preview.reminder', {
-                        day: t('landing.preview.friday'),
-                        time: '4:00 PM',
-                      })}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
       {/* ── Roles ────────────────────────────────────────────────── */}
       <section className='mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8'>
         <SectionHeading
@@ -955,57 +506,6 @@ export function LandingPage() {
               </Reveal>
             )
           })}
-        </div>
-      </section>
-
-      {/* ── Testimonials ─────────────────────────────────────────── */}
-      <section className='bg-muted/30 py-10 sm:py-14'>
-        <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
-          <SectionHeading
-            eyebrow={t('landing.sec_voices_eyebrow')}
-            title={t('landing.sec_voices_title')}
-          />
-          <Rail className='mt-6 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3'>
-            {testimonials.map((item, index) => (
-              <Reveal
-                key={item.name}
-                delay={index * 80}
-                className='w-[85%] shrink-0 snap-start sm:w-auto'
-              >
-                <figure className='flex h-full flex-col justify-between rounded-[1.4rem] border border-border/70 bg-card p-5 shadow-soft sm:rounded-[1.75rem] sm:p-6'>
-                  <div>
-                    <div className='flex gap-0.5'>
-                      {Array.from({ length: 5 }).map((_, star) => (
-                        <Star
-                          key={star}
-                          className='size-4 fill-warning text-warning'
-                        />
-                      ))}
-                    </div>
-                    <blockquote className='mt-3 text-[0.82rem] leading-6 text-foreground/90 sm:mt-4 sm:text-sm sm:leading-7'>
-                      “{t(item.quoteKey)}”
-                    </blockquote>
-                  </div>
-                  <figcaption className='mt-5 flex items-center gap-2.5 border-t border-border/60 pt-3.5 sm:mt-6 sm:gap-3 sm:pt-4'>
-                    <span
-                      className={cn(
-                        'grid size-9 place-items-center rounded-full text-xs font-semibold',
-                        item.tint
-                      )}
-                    >
-                      {item.initials}
-                    </span>
-                    <div>
-                      <p className='text-sm font-semibold'>{item.name}</p>
-                      <p className='text-xs text-muted-foreground'>
-                        {t(item.roleKey)}
-                      </p>
-                    </div>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </Rail>
         </div>
       </section>
 

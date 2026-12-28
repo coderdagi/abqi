@@ -42,7 +42,7 @@ export type Thread = {
 
 export type NewThread = Omit<Thread, 'id' | 'messages' | 'unread' | 'createdAt'>
 
-const COOKIE_KEY = 'abqi_threads_v1'
+const COOKIE_KEY = 'abqi_threads_v2'
 
 function hoursAgo(hours: number) {
   return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
@@ -52,134 +52,7 @@ function minutesAgo(minutes: number) {
   return new Date(Date.now() - minutes * 60 * 1000).toISOString()
 }
 
-const seedThreads: Thread[] = [
-  {
-    id: 'th-1',
-    needId: 'need-4',
-    needTitle: 'English conversation — confidence for grade 11 oral exams',
-    subject: 'English',
-    learnerName: 'Hana M.',
-    learnerEmail: 'learner@abqi.com',
-    teacherName: 'Selamawit Girma',
-    teacherEmail: 'selamawit.g@example.com',
-    priceEtb: 400,
-    availability: 'Mon & Thu 7–8 PM · online',
-    createdAt: hoursAgo(50),
-    unread: { learner: 1, teacher: 0 },
-    messages: [
-      {
-        id: 'th-1-m1',
-        from: 'system',
-        body: 'Hana accepted Selamawit’s approach · ETB 400 per lesson · Mon & Thu 7–8 PM, online.',
-        at: hoursAgo(50),
-      },
-      {
-        id: 'th-1-m2',
-        from: 'teacher',
-        body: 'Welcome Hana! I read your request — we start speaking from minute one, no grammar drills first. Does Monday 7 PM work for our first lesson?',
-        at: hoursAgo(49),
-      },
-      {
-        id: 'th-1-m3',
-        from: 'learner',
-        body: 'Monday works. I am nervous about the oral exam in January, so I would like to practise the exam questions.',
-        at: hoursAgo(48),
-      },
-      {
-        id: 'th-1-m4',
-        from: 'teacher',
-        body: 'Perfect. Here is the class link for Monday: meet.google.com/abqi-english-hana. I will send the oral-exam question sheet the night before.',
-        at: hoursAgo(47),
-      },
-      {
-        id: 'th-1-m5',
-        from: 'system',
-        body: 'Lesson marked as completed by Hana. You can review the teacher from the request page.',
-        at: hoursAgo(46),
-      },
-      {
-        id: 'th-1-m6',
-        from: 'teacher',
-        body: 'Great work in the lesson — your pronunciation is much clearer already. I left two voice notes in your documents for practice.',
-        at: minutesAgo(35),
-      },
-    ],
-  },
-  {
-    id: 'th-2',
-    needId: 'need-10',
-    needTitle: 'Grade 9 maths — weekly catch-up after school',
-    subject: 'Mathematics',
-    learnerName: 'Selam T.',
-    learnerEmail: 'parent@abqi.com',
-    teacherName: 'Dawit Bekele',
-    teacherEmail: 'teacher@abqi.com',
-    priceEtb: 450,
-    availability: 'Tuesdays 6:30–7:30 PM · online',
-    createdAt: hoursAgo(30),
-    unread: { learner: 0, teacher: 2 },
-    messages: [
-      {
-        id: 'th-2-m1',
-        from: 'system',
-        body: 'Selam accepted Dawit’s approach · ETB 450 per lesson · Tuesdays 6:30–7:30 PM, online.',
-        at: hoursAgo(30),
-      },
-      {
-        id: 'th-2-m2',
-        from: 'teacher',
-        body: 'Thank you Selam. Could you send a photo of Hana’s last maths test? I will build the first lesson around what she missed.',
-        at: hoursAgo(29),
-      },
-      {
-        id: 'th-2-m3',
-        from: 'learner',
-        body: 'Sent it through documents. She is weakest on fractions and word problems.',
-        at: hoursAgo(6),
-      },
-      {
-        id: 'th-2-m4',
-        from: 'learner',
-        body: 'Also — can we move this week’s lesson to Thursday? There is a school event on Tuesday.',
-        at: minutesAgo(25),
-      },
-    ],
-  },
-  {
-    id: 'th-3',
-    needId: 'need-9',
-    needTitle: 'Chemistry grade 12 — organic chemistry revision',
-    subject: 'Chemistry',
-    learnerName: 'Abel G.',
-    learnerEmail: 'abel.g@example.com',
-    teacherName: 'Ruth Hailu',
-    teacherEmail: 'ruth.h@example.com',
-    priceEtb: 480,
-    availability: 'Mon & Fri mornings · online',
-    createdAt: hoursAgo(200),
-    unread: { learner: 0, teacher: 0 },
-    messages: [
-      {
-        id: 'th-3-m1',
-        from: 'system',
-        body: 'Abel accepted Ruth’s approach · ETB 480 per lesson · Mon & Fri mornings, online.',
-        at: hoursAgo(200),
-      },
-      {
-        id: 'th-3-m2',
-        from: 'teacher',
-        body: 'Starting with reaction mechanisms on Monday. Bring your past papers.',
-        at: hoursAgo(198),
-      },
-      {
-        id: 'th-3-m3',
-        from: 'learner',
-        body: 'Thank you — the mechanism maps helped a lot in the exam.',
-        at: hoursAgo(60),
-      },
-    ],
-  },
-]
+const seedThreads: Thread[] = []
 
 function load(): Thread[] {
   const cookie = getCookie(COOKIE_KEY)

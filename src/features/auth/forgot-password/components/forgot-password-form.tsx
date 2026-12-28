@@ -13,11 +13,10 @@ export function ForgotPasswordForm({
   return (
     <div className={cn('grid gap-4', className)} {...props}>
       <p className='text-sm text-muted-foreground'>
-        Abqi no longer uses passwords or email codes. Sign in with the
-        Telegram account you registered with — there is nothing to reset.
+        Telegram accounts have no password to reset — sign in with Telegram. If an admin gave you a username and password and you forgot it, ask that admin or the owner to reset it for you.
       </p>
       <Button asChild className='h-12 w-full text-base'>
-        <Link to='/sign-in'>Sign in with Telegram</Link>
+        <Link to='/sign-in'>Go to sign-in</Link>
       </Button>
     </div>
   )

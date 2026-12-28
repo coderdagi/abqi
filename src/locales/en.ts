@@ -133,7 +133,7 @@ export const en: Record<string, string> = {
   'landing.post_request_suffix': 'and let teachers approach you.',
   'landing.ready': 'Ready to start?',
   'landing.cta_sub':
-    'Book your first lesson in minutes — or teach on Abqi and reach families across Addis Ababa. Free to browse, pay only for the lesson you book.',
+    'Book a lesson with a real teacher — or teach on Abqi and reach families across Addis Ababa. Browse the directory free after sign-in.',
   'landing.footer_legal': 'Legal',
   'landing.footer_rights': 'All rights reserved.',
   'settings.display.title': 'Display',
@@ -354,7 +354,7 @@ export const en: Record<string, string> = {
   'nav.alerts': 'Alerts',
   'nav.needs': 'Needs',
   'auth.join': 'Join Abqi',
-  'auth.signup_desc': 'Enter your email and password to create an account.',
+  'auth.signup_desc': 'Choose your role, then continue with Telegram. No email code.',
   'auth.already_account': 'Already have an account?',
   'auth.confirm_password': 'Confirm password',
   'auth.create_account_cta': 'Create account',
@@ -530,7 +530,7 @@ export const en: Record<string, string> = {
   'help.safety_note': 'For safety concerns, email help@abqi.et. If a child is in immediate danger, contact local emergency services first.',
   'help.location': 'Addis Ababa · 6 interface languages',
   'landing.sec_subjects_eyebrow': 'Subjects & skills',
-  'landing.sec_subjects_title': 'Twenty subjects, one shortlist.',
+  'landing.sec_subjects_title': 'Subjects & skills, one shortlist.',
   'landing.sec_subjects_desc':
     'Academics, skills, hobbies, motivation, psychology and personal development — pick a subject and see who is free this week.',
   'landing.sec_subjects_cta': 'Browse all teachers',
@@ -671,9 +671,9 @@ export const en: Record<string, string> = {
     'Attendance and ratings build the progress page automatically.',
   'landing.workspace.4':
     'Parents see the same bookings, payments and receipts.',
-  'landing.workspace_cta': 'Explore the demo',
-  'landing.from_price': 'From ETB 300',
-  'landing.per_lesson_checked': 'per lesson · checked',
+  'landing.workspace_cta': 'Sign in',
+  'landing.from_price': 'Pilot now open',
+  'landing.per_lesson_checked': 'prices set by teachers',
   'landing.city_addis': 'Addis Ababa',
   'landing.in_person': 'In person',
   'landing.subjects_homework': 'Homework help',
@@ -712,9 +712,9 @@ export const en: Record<string, string> = {
   'landing.faq2_a': 'Pay with Telebirr or CBE Birr to the account shown on your booking, check the account name matches, then save the transaction reference. An admin compares it with the account statement. A screenshot alone is never accepted as proof.',
   'landing.faq3_q': 'Are lessons online, in person, or both?',
   'landing.faq3_a':
-    'Both. Every teacher card shows their format. Online lessons run on Zoom or Meet from the class link; in-person lessons show the agreed area in Addis Ababa.',
+    'Both. Every teacher card shows their format. Online lessons use Abqi live rooms or a link agreed with the teacher; in-person lessons show the agreed area in Addis Ababa.',
   'landing.faq4_q': 'What if I don’t know which teacher to choose?',
-  'landing.faq4_a': 'Post a learning request instead: write what you want to learn and teachers who teach it can approach you with a price, a first slot and their plan. Compare approaches, check verification status, and accept one. Posting is free.',
+  'landing.faq4_a': 'Browse the teacher directory after sign-in, compare subjects, prices and verification status, then send a lesson request to the teacher you choose.',
   'landing.faq5_q': 'What happens if a teacher declines?',
   'landing.faq5_a':
     'You are notified straight away and can pick another teacher from your shortlist. No payment is taken for a request that was never accepted.',
@@ -722,7 +722,7 @@ export const en: Record<string, string> = {
   'landing.faq6_a': 'Verification is being rolled out. Only profiles with a Verified badge have completed Abqi ID and subject checks; profiles marked Verification pending have not. Always check the badge before booking, especially for in-person lessons with children.',
   'landing.faq7_q': 'Can I get a refund?',
   'landing.faq7_a':
-    'Yes — if a lesson is cancelled before it starts, or a teacher does not join, the refund is processed to the original payment method and tracked in your payments page.',
+    'Refunds are handled manually by the Abqi team. Contact us before the lesson, or if a teacher does not join, and we will agree a reschedule or refund with you.',
   'install.title': 'Get the Abqi app',
   'install.subtitle':
     'Full-screen, your lesson links one tap away, and it opens without the browser.',

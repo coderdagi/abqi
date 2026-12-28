@@ -33,7 +33,7 @@ const PAYMENT_STATUS: Record<
 }
 
 function paymentHelp() {
-  toast.info('Payment help: contact support from the Support page.')
+  toast.info('Payment help: email help@abqi.et or call 0995270894.')
 }
 
 export function PaymentsPage() {
@@ -75,7 +75,7 @@ export function PaymentsPage() {
 
   const stats = [
     {
-      label: 'Paid this month',
+      label: 'Verified lessons this month (by lesson date)',
       value: `ETB ${paidTotal.toLocaleString()}`,
       note: `${paidThisMonth.length} booking${paidThisMonth.length === 1 ? '' : 's'}`,
       icon: CheckCircle2,
@@ -101,7 +101,7 @@ export function PaymentsPage() {
             Payments
           </h1>
           <p className='mt-1 text-sm text-muted-foreground'>
-            History, status and refunds for your bookings.
+            History and status for your bookings. Refunds are handled manually by Abqi — contact us if needed. To pay, open the booking.
           </p>
         </div>
       </PageHero>
