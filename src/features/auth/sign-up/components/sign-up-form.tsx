@@ -4,32 +4,21 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { toAuthUser, type ApiUser, type SignupRole } from '@/lib/api-auth'
 import { cn } from '@/lib/utils'
+import { RoleChoice } from '@/components/role-choice'
 import { TelegramLoginButton } from '@/components/telegram-login-button'
-import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-
-const SIGNUP_ROLES = [
-  { value: 'learner', label: 'Learner' },
-  { value: 'parent', label: 'Parent' },
-  { value: 'teacher', label: 'Teacher' },
-] as const
 
 /**
- * Telegram-only sign-up: pick a role, then confirm with Telegram. The role
- * is sent with the signed Telegram payload and applied server-side only if
- * this Telegram account is new — an existing account keeps its role.
+ * Telegram-only sign-up. New users MUST choose Teacher or Student (Parent
+ * is a smaller third option) before the Telegram button unlocks — nothing
+ * is pre-selected and there is no silent default. The role is applied
+ * server-side only if this Telegram account is new; existing accounts
+ * keep their role.
  */
 export function SignUpForm({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  const [role, setRole] = useState<SignupRole>('learner')
+  const [role, setRole] = useState<SignupRole | null>(null)
   const navigate = useNavigate()
   const { auth } = useAuthStore()
 
@@ -52,32 +41,17 @@ export function SignUpForm({
 
   return (
     <div className={cn('grid gap-4', className)} {...props}>
-      <div className='grid gap-2'>
-        <Label htmlFor='signup-role'>I am a...</Label>
-        <Select
-          value={role}
-          onValueChange={(value) => setRole(value as SignupRole)}
-        >
-          <SelectTrigger id='signup-role' className='w-full'>
-            <SelectValue placeholder='Select a role' />
-          </SelectTrigger>
-          <SelectContent>
-            {SIGNUP_ROLES.map((r) => (
-              <SelectItem key={r.value} value={r.value}>
-                {r.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <RoleChoice value={role} onChange={setRole} />
       <TelegramLoginButton
-        role={role}
+        role={role ?? undefined}
+        disabled={!role}
         onSuccess={handleSuccess}
         onError={(message) => toast.error(message)}
       />
       <p className='text-center text-sm text-muted-foreground'>
-        Your Abqi account is created from your Telegram account — no password,
-        no email code.
+        {role
+          ? 'Now tap Log in with Telegram to create your account — no password, no email code.'
+          : 'Choose Teacher or Student first, then continue with Telegram.'}
       </p>
     </div>
   )

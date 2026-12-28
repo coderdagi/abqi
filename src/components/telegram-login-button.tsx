@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import {
+  ApiAuthError,
   telegramBotUsername,
   telegramClientId,
   telegramLogin,
@@ -9,11 +10,14 @@ import {
   type TelegramAuthPayload,
 } from '@/lib/api-auth'
 import { Button } from '@/components/ui/button'
+import { RoleChoice } from '@/components/role-choice'
 import { recordSignInStarted } from '@/lib/funnel'
 
 interface TelegramLoginButtonProps {
   /** Role chosen before sign-in; honoured server-side only for new profiles. */
   role?: SignupRole
+  /** Block sign-in until the caller has a required choice (sign-up). */
+  disabled?: boolean
   onSuccess: (result: { user: ApiUser; isNewUser: boolean }) => void
   onError?: (message: string) => void
 }
@@ -45,6 +49,7 @@ interface TelegramLoginApi {
  */
 export function TelegramLoginButton({
   role,
+  disabled,
   onSuccess,
   onError,
 }: TelegramLoginButtonProps) {
@@ -55,6 +60,13 @@ export function TelegramLoginButton({
   const [oidcReady, setOidcReady] = useState(false)
   const [useLegacy, setUseLegacy] = useState(!clientId)
   const [loadError, setLoadError] = useState<string | null>(null)
+  // New Telegram account reached sign-in without a role: server replies
+  // role_required, we keep the verified credential in memory only and
+  // retry once the user picks Teacher / Student / Parent.
+  const [pendingPayload, setPendingPayload] = useState<
+    { id_token: string } | TelegramAuthPayload | null
+  >(null)
+  const [chosenRole, setChosenRole] = useState<SignupRole | null>(null)
   const reactId = useId().replace(/[^A-Za-z0-9]/g, '')
   const callbackName = `__abqiTelegramAuth_${reactId}`
 
@@ -63,22 +75,32 @@ export function TelegramLoginButton({
   handlerRef.current = { role, onSuccess, onError }
 
   const finish = useCallback(
-    (payload: { id_token: string } | TelegramAuthPayload) => {
+    (
+      payload: { id_token: string } | TelegramAuthPayload,
+      roleOverride?: SignupRole
+    ) => {
       // Aggregate counter only; throttled so the OIDC tap below and
       // this payload can never double-count one attempt.
       recordSignInStarted()
       const { role: currentRole, onSuccess: ok, onError: fail } =
         handlerRef.current
       setIsLoading(true)
-      telegramLogin(payload, currentRole)
-        .then(ok)
-        .catch((err: unknown) =>
+      telegramLogin(payload, roleOverride ?? currentRole)
+        .then((result) => {
+          setPendingPayload(null)
+          ok(result)
+        })
+        .catch((err: unknown) => {
+          if (err instanceof ApiAuthError && err.code === 'role_required') {
+            setPendingPayload(payload)
+            return
+          }
           fail?.(
             err instanceof Error
               ? err.message
               : 'Telegram sign-in failed. Please try again.'
           )
-        )
+        })
         .finally(() => setIsLoading(false))
     },
     []
@@ -215,7 +237,7 @@ export function TelegramLoginButton({
           type='button'
           className='tg-auth-button'
           onClick={openOidc}
-          disabled={isLoading}
+          disabled={isLoading || disabled}
           aria-label='Sign in with Telegram'
           style={{
             background: '#119af5',
@@ -225,14 +247,39 @@ export function TelegramLoginButton({
             borderRadius: 22,
             fontWeight: 600,
             fontSize: 16,
-            cursor: 'pointer',
+            cursor: disabled ? 'not-allowed' : 'pointer',
+            opacity: disabled ? 0.5 : 1,
           }}
         >
           {oidcReady ? 'Log in with Telegram' : 'Loading Telegram…'}
         </button>
       ) : null}
       {useLegacy ? (
-        <div ref={legacyRef} aria-label='Log in with Telegram' />
+        <div
+          ref={legacyRef}
+          aria-label='Log in with Telegram'
+          aria-disabled={disabled || undefined}
+          style={
+            disabled
+              ? { opacity: 0.5, pointerEvents: 'none' }
+              : undefined
+          }
+        />
+      ) : null}
+      {pendingPayload ? (
+        <div className='grid w-full max-w-sm gap-2'>
+          <p className='text-center text-sm text-muted-foreground'>
+            You are new to Abqi. Choose one to create your account:
+          </p>
+          <RoleChoice
+            value={chosenRole}
+            disabled={isLoading}
+            onChange={(picked) => {
+              setChosenRole(picked)
+              finish(pendingPayload, picked)
+            }}
+          />
+        </div>
       ) : null}
       {loadError ? (
         <p className='max-w-sm text-center text-sm text-destructive'>

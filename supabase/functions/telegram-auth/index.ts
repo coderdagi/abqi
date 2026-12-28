@@ -100,7 +100,7 @@ function optionalString(
 /** Strict payload validation; unknown fields are dropped, never forwarded. */
 function parsePayload(
   body: Record<string, unknown>
-): { payload: TelegramAuthPayload; role: string } | null {
+): { payload: TelegramAuthPayload; role: string | null } | null {
   const { id, first_name, auth_date, hash, role } = body
   const last_name = optionalString(body.last_name, 128)
   const username = optionalString(body.username, 64)
@@ -119,10 +119,12 @@ function parsePayload(
   ) {
     return null
   }
-  // Role is only honoured for brand-new profiles (see below); anything
-  // outside the whitelist falls back to learner rather than failing login.
+  // Role is required for brand-new profiles (Teacher / Student / Parent)
+  // and ignored for existing ones. Missing/invalid stays null here and is
+  // rejected below only if the profile turns out to be new — never a
+  // silent default.
   const safeRole =
-    typeof role === 'string' && ROLES.has(role) ? role : 'learner'
+    typeof role === 'string' && ROLES.has(role) ? role : null
   return {
     payload: {
       id,
@@ -181,12 +183,12 @@ Deno.serve(async (req: Request) => {
   // Preferred: official OIDC id_token, verified against Telegram's public
   // JWKS — no bot-token secret. Legacy widget HMAC kept as fallback.
   let payload: TelegramAuthPayload
-  let role: string
+  let role: string | null
   if (typeof body.id_token === 'string') {
     if (!clientId) {
       return json(origin, 503, { error: 'Telegram login is not configured yet.' })
     }
-    role = typeof body.role === 'string' && ROLES.has(body.role) ? body.role : 'learner'
+    role = typeof body.role === 'string' && ROLES.has(body.role) ? body.role : null
     const verified = await verifyTelegramIdToken(body.id_token, clientId).catch(
       () => ({ ok: false as const, reason: 'invalid' as const })
     )
@@ -236,6 +238,16 @@ Deno.serve(async (req: Request) => {
     .maybeSingle()
   if (linkedProfile?.id) userId = linkedProfile.id as string
 
+  // New users must choose Teacher or Student (Parent also accepted)
+  // before any account is created. Existing linked profiles sign in
+  // as-is and any role sent is ignored — role never changes here.
+  if (!userId && !role) {
+    return json(origin, 422, {
+      error: 'Choose Teacher or Student to create your account.',
+      code: 'role_required',
+    })
+  }
+
   // 2) Otherwise create the auth user. email_confirm: the Telegram HMAC is
   //    the proof of identity; there is no mailbox to confirm.
   if (!userId) {
@@ -245,7 +257,7 @@ Deno.serve(async (req: Request) => {
         email_confirm: true,
         user_metadata: {
           name: displayName,
-          role,
+          role: role ?? undefined,
           telegram_id: telegramId,
           telegram_username: payload.username ?? null,
           avatar_url: payload.photo_url ?? null,
@@ -287,7 +299,19 @@ Deno.serve(async (req: Request) => {
     telegram_username: payload.username ?? null,
     avatar_url: payload.photo_url ?? null,
   }
-  if (isNewUser) profileFields.role = role
+  if (!linkedProfile?.id && role) {
+    // Only set role when there is no existing profile row for this user;
+    // an existing profile keeps its role whatever was sent.
+    const { data: existingProfile } = await admin
+      .from('profiles')
+      .select('id')
+      .eq('id', userId)
+      .maybeSingle()
+    if (isNewUser || !existingProfile?.id) {
+      profileFields.role = role
+      isNewUser = true
+    }
+  }
   const { error: profileError } = await admin
     .from('profiles')
     .upsert(profileFields, { onConflict: 'id' })
@@ -321,7 +345,7 @@ Deno.serve(async (req: Request) => {
     is_new_user: isNewUser,
     user: {
       name: (profile?.name as string) || displayName,
-      role: (profile?.role as string) || role,
+      role: (profile?.role as string) || role || 'learner',
     },
   })
 })

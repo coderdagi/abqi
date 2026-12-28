@@ -10,7 +10,15 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 describe('SignUpForm (Telegram-only)', () => {
   it('keeps role choice, drops email/password fields', async () => {
     const screen = await render(<SignUpForm />)
-    await expect.element(screen.getByText(/I am a/i)).toBeInTheDocument()
+    await expect
+      .element(screen.getByText(/Teacher or a Student/i))
+      .toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('radio', { name: /Teacher/i }))
+      .toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('radio', { name: /Student/i }))
+      .toBeInTheDocument()
     await expect
       .element(screen.getByText(/Telegram login is not configured yet/i))
       .toBeInTheDocument()

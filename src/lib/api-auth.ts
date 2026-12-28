@@ -47,10 +47,12 @@ export interface TelegramAuthPayload {
 /** An auth request that failed — `status` is 0 when unreachable. */
 export class ApiAuthError extends Error {
   status: number
-  constructor(status: number, message: string) {
+  code?: string
+  constructor(status: number, message: string, code?: string) {
     super(message)
     this.name = 'ApiAuthError'
     this.status = status
+    this.code = code
   }
 }
 
@@ -135,19 +137,25 @@ export async function telegramLogin(
   )
   if (error || !data?.token_hash) {
     let message = data?.error || ''
+    let code = (data as { code?: string } | null)?.code
     // FunctionsHttpError carries the JSON body on error.context.
     const context = (error as { context?: Response } | null)?.context
     if (!message && context && typeof context.json === 'function') {
       try {
-        const body = (await context.clone().json()) as { error?: string }
+        const body = (await context.clone().json()) as {
+          error?: string
+          code?: string
+        }
         message = body.error || ''
+        code = body.code
       } catch {
         // fall through to generic message
       }
     }
     throw new ApiAuthError(
       context?.status ?? 401,
-      message || 'Telegram sign-in failed. Please try again.'
+      message || 'Telegram sign-in failed. Please try again.',
+      code
     )
   }
 
