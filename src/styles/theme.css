@@ -22,10 +22,10 @@
   --secondary: #ebe6dc;
   --secondary-foreground: #17161d;
   --muted: #ede8df;
-  --muted-foreground: #6d6862;
+  --muted-foreground: #5f5a54; /* 6.05:1 on --background, 5.59:1 on --muted (was 4.89/4.52) */
   --accent: #ece7ff;
   --accent-foreground: #1d1935;
-  --destructive: #c23b2e;
+  --destructive: #b93427; /* 5.20:1 on --background (was 4.70) */
   --border: #e3ddd1;
   --input: #e3ddd1;
   --ring: #6f5cff;
@@ -37,7 +37,7 @@
   --highlight: #cdf27a;
   --highlight-foreground: #1b2410;
   --teal: #0f6f62;
-  --success: #12805a;
+  --success: #0e7050; /* 5.39:1 on --background (was 4.37, below AA for small text) */
   --warning: #8a5300;
 
   /* Pastel tiles (course cards, stat tiles, sticky notes) */

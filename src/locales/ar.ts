@@ -33,6 +33,7 @@ export const ar: Record<string, string> = {
   'common.rating': 'تقييم',
   'common.minutes': 'دقيقة',
   'common.required': 'مطلوب',
+  'common.skip_to_content': 'تخطَّ إلى المحتوى الرئيسي',
   'nav.group.learning': 'التعلّم',
   'nav.group.family': 'العائلة',
   'nav.group.teaching': 'التدريس',

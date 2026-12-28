@@ -11,6 +11,7 @@
  * Bot username (public): VITE_TELEGRAM_BOT_USERNAME.
  */
 import type { User } from '@supabase/supabase-js'
+import { recordSignInFinished, recordSignInStarted } from '@/lib/funnel'
 import { supabase } from '@/lib/supabase'
 
 /** @deprecated Plesk API retired; kept so legacy api.ts compiles. */
@@ -161,8 +162,10 @@ export async function telegramLogin(
       'Telegram sign-in failed. Please try again.'
     )
   }
+  const user = await toApiUser(session.user)
+  recordSignInFinished()
   return {
-    user: await toApiUser(session.user),
+    user,
     isNewUser: Boolean(data.is_new_user),
   }
 }
@@ -194,11 +197,13 @@ export function toAuthUser(user: ApiUser, onboardingCompleted = true) {
 export async function usernameLogin(username: string, password: string): Promise<ApiUser> {
   const u = username.trim().toLowerCase()
   if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(u)) throw new ApiAuthError(400, 'Enter a valid username')
+  recordSignInStarted()
   const { data, error } = await supabase.auth.signInWithPassword({
     email: `${u}@accounts.abqi.org.et`, password,
   })
   if (error || !data.user) throw new ApiAuthError(401, 'Wrong username or password')
   const user = await toApiUser(data.user)
+  recordSignInFinished()
   return user
 }
 

@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
+import {
+  fetchFunnelDaily,
+  summarizeFunnel,
+  type FunnelDayRow,
+} from '@/lib/funnel'
 import { supabase, type AppRole } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -88,6 +93,88 @@ const roleLabels: { role: AppRole; label: string }[] = [
   { role: 'owner', label: 'Owners' },
 ]
 
+/**
+ * Aggregate funnel counters (Phase 4A): daily totals only, no
+ * per-person data exists to show. Staff-only via RLS; if the
+ * counters cannot be read this says so instead of showing numbers.
+ */
+function FunnelPanel() {
+  const [rows, setRows] = useState<FunnelDayRow[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [days, setDays] = useState<7 | 30>(7)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchFunnelDaily().then((result) => {
+      if (cancelled) return
+      setRows(result.rows)
+      setError(result.error)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const steps = rows ? summarizeFunnel(rows, days) : []
+  const started = steps[0]?.count ?? 0
+  const confirmed = steps[steps.length - 1]?.count ?? 0
+  const overall =
+    started > 0 ? Math.round((confirmed / started) * 1000) / 10 : null
+
+  return (
+    <div className='rounded-2xl border bg-card p-4 sm:p-5'>
+      <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
+        <span className='font-medium'>Funnel — last {days} days</span>
+        <div className='flex gap-1'>
+          {([7, 30] as const).map((option) => (
+            <Button
+              key={option}
+              size='sm'
+              variant={days === option ? 'default' : 'outline'}
+              className='rounded-full'
+              onClick={() => setDays(option)}
+            >
+              {option} days
+            </Button>
+          ))}
+        </div>
+      </div>
+      {error ? (
+        <p className='mt-3 text-sm text-muted-foreground'>
+          Funnel counters could not be loaded ({error}). No figures are
+          shown rather than sample numbers.
+        </p>
+      ) : rows === null ? (
+        <Skeleton className='mt-4 h-40 w-full rounded-2xl' />
+      ) : (
+        <>
+          <div className='mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-5'>
+            {steps.map((step) => (
+              <div key={step.event}>
+                <p className='text-sm text-muted-foreground'>{step.label}</p>
+                <p className='mt-1 text-2xl font-semibold'>{step.count}</p>
+                <p className='mt-1 text-xs text-muted-foreground'>
+                  {step.conversionFromPrevious === null
+                    ? '—'
+                    : `${step.conversionFromPrevious}% of previous step`}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className='mt-4 text-sm text-muted-foreground'>
+            {overall === null
+              ? 'Overall conversion appears once sign-ins are counted.'
+              : `Overall: ${overall}% from sign-in started to booking confirmed.`}{' '}
+            Daily totals only — no person, device or session is recorded,
+            so steps count events in the period, not the same people
+            tracked through.
+          </p>
+        </>
+      )}
+    </div>
+  )
+}
+
 export function AdminOverview() {
   const [counts, setCounts] = useState<OverviewCounts | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
@@ -134,6 +221,7 @@ export function AdminOverview() {
       />
       <PageMain>
         <ManualAccounts />
+        <FunnelPanel />
         {status === 'error' && (
           <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
             <p className='font-medium text-destructive'>

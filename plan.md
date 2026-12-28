@@ -149,7 +149,16 @@ account; no demo or sample data anywhere — real data or an honest
 - [x] Phase 3: first-time 3-card welcome (skippable, once per user),
   role-based first action on home, top-10 help answers in English +
   Amharic (other locales: translated labels, English Q&A fallback).
-- [ ] Phase 4: measure drop-off, real-user testing, accessibility pass.
-- Remaining: native review of Amharic/Oromo strings; Telegram push
-  notifications (in-app only for now); payments still need real
-  Telebirr/CBE account details before copy-account buttons appear.
+- [x] Phase 4 (2026-12-28): privacy-safe funnel counters (daily totals
+  only — sign-in started/finished, request sent, payment reference sent,
+  confirmed; no user/IP/device data; admin/owner-only panel in `/admin`
+  with 7/30-day view); accessibility pass (working skip links, global
+  focus ring, reduced-motion, AA contrast fixes, aria-pressed/labels,
+  Arabic RTL first-paint fix); Amharic/Oromo untranslated strings fixed
+  (Arabic help text still needs translation); page weight measured
+  (~404 KB brotli initial — next wins: lazy-load locales, trim fonts).
+- Remaining: real-user testing on low-end phones; native review of
+  Amharic/Oromo/Arabic strings; Telegram push (in-app only — bot token
+  invalid, owner must store a fresh token as Supabase secret, see
+  `docs/telegram-push.md`); payments still need real Telebirr/CBE
+  account details before copy-account buttons appear.

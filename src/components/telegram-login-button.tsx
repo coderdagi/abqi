@@ -9,6 +9,7 @@ import {
   type TelegramAuthPayload,
 } from '@/lib/api-auth'
 import { Button } from '@/components/ui/button'
+import { recordSignInStarted } from '@/lib/funnel'
 
 interface TelegramLoginButtonProps {
   /** Role chosen before sign-in; honoured server-side only for new profiles. */
@@ -63,6 +64,9 @@ export function TelegramLoginButton({
 
   const finish = useCallback(
     (payload: { id_token: string } | TelegramAuthPayload) => {
+      // Aggregate counter only; throttled so the OIDC tap below and
+      // this payload can never double-count one attempt.
+      recordSignInStarted()
       const { role: currentRole, onSuccess: ok, onError: fail } =
         handlerRef.current
       setIsLoading(true)
@@ -184,6 +188,7 @@ export function TelegramLoginButton({
   }
 
   const openOidc = () => {
+    recordSignInStarted()
     const api = (window as { Telegram?: { Login?: TelegramLoginApi } })
       .Telegram?.Login
     if (!api) {

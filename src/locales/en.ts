@@ -33,6 +33,7 @@ export const en: Record<string, string> = {
   'common.rating': 'rating',
   'common.minutes': 'min',
   'common.required': 'Required',
+  'common.skip_to_content': 'Skip to main content',
   'nav.group.learning': 'Learning',
   'nav.group.family': 'Family',
   'nav.group.teaching': 'Teaching',

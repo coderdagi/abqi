@@ -41,6 +41,7 @@ import {
 import {
   LanguageSwitcher,
 } from '@/components/language-switcher'
+import { SkipToMain } from '@/components/skip-to-main'
 import {
   ThemeToggle,
 } from '@/components/theme-toggle'
@@ -115,6 +116,7 @@ export function LandingPage() {
 
   return (
     <main className='min-h-svh bg-background text-foreground'>
+      <SkipToMain />
       {/* ── Navigation ───────────────────────────────────────────── */}
       <nav className='sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4'>
         <div
@@ -147,6 +149,8 @@ export function LandingPage() {
               type='button'
               onClick={() => setMenuOpen(true)}
               aria-label={t('nav.menu')}
+              aria-haspopup='dialog'
+              aria-expanded={menuOpen}
               className='grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:hidden sm:size-10'
             >
               <Menu className='size-5' />
@@ -172,7 +176,7 @@ export function LandingPage() {
       </nav>
 
       {/* ── Hero ─────────────────────────────────────────────────── */}
-      <section className='aurora relative mx-3 mt-3 overflow-hidden rounded-[2rem] border border-border/60 sm:mx-5 sm:rounded-[2.25rem]'>
+      <section id='content' tabIndex={-1} className='aurora relative mx-3 mt-3 overflow-hidden rounded-[2rem] border border-border/60 sm:mx-5 sm:rounded-[2.25rem]'>
         <div
           aria-hidden
           className='pointer-events-none absolute inset-0 dot-grid [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)] opacity-40'
@@ -269,6 +273,8 @@ export function LandingPage() {
               <img
                 src='/images/brand/hero-learner.webp'
                 alt='Illustration of a learner studying with books and a laptop'
+                fetchPriority='high'
+                decoding='async'
                 className='w-full rounded-[1.35rem] object-cover sm:rounded-[1.6rem]'
               />
             </div>
@@ -399,6 +405,7 @@ export function LandingPage() {
                     alt=''
                     aria-hidden
                     loading='lazy'
+                    decoding='async'
                     className='aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]'
                   />
                 </div>
@@ -531,6 +538,7 @@ export function LandingPage() {
                   src='/images/brand/safety-home.webp'
                   alt='A parent and child sitting together during an online lesson at home'
                   loading='lazy'
+                  decoding='async'
                   className='aspect-[16/10] w-full object-cover sm:aspect-[4/3]'
                 />
               </div>
@@ -629,6 +637,7 @@ export function LandingPage() {
             alt=''
             aria-hidden
             loading='lazy'
+            decoding='async'
             className='relative hidden w-52 rounded-[1.75rem] sm:block'
           />
         </div>
