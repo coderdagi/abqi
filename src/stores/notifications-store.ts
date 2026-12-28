@@ -18,6 +18,8 @@ interface NotificationsState {
   load: () => Promise<void>
   markRead: (id: string) => void
   markAllRead: () => void
+  /** Legacy call sites (needs board): notifications are created by DB triggers only, so this just reloads real rows. */
+  addNotification: (input?: unknown) => void
 }
 
 function unread(notifications: Notification[]): number {
@@ -57,6 +59,7 @@ export const useNotificationsStore = create<NotificationsState>()(
         if (error) void get().load()
       })
     },
+    addNotification: () => { void get().load() },
     markAllRead: () => {
       const notifications = get().notifications.map((item) => ({
         ...item,
