@@ -109,8 +109,8 @@ export const es: Record<string, string> = {
   'auth.terms': 'Términos del servicio',
   'auth.privacy': 'Política de privacidad',
   'auth.and': 'y',
-  'auth.demo_title': 'Cuentas de demostración',
-  'auth.demo_hint': 'Toca para rellenar',
+  'auth.demo_title': 'Accounts',
+  'auth.demo_hint': '',
   'landing.tagline': 'Clases y formación en Etiopía',
   'landing.nav_subjects': 'Materias',
   'landing.nav_teachers': 'Profesores',
@@ -155,7 +155,7 @@ export const es: Record<string, string> = {
   'notif.mark_all_read': 'Marcar todo como leído',
   'notif.view_all': 'Ver todo',
   'notif.caught_up': 'Estás al día',
-  'notif.sample_data': 'Datos de ejemplo · Vista previa fase 1',
+  'notif.sample_data': 'Notifications are not connected yet',
   'needs.title': 'Solicitudes de alumnos',
   'needs.sub':
     'Publica lo que quieres aprender y los profesores te proponen precio, horario y plan.',
@@ -363,7 +363,7 @@ export const es: Record<string, string> = {
   'auth.create_account_cta': 'Crear cuenta',
   'auth.remember': 'Recuérdame',
   'auth.or_continue': 'O continúa con',
-  'auth.demo_tap': 'toca para rellenar',
+  'auth.demo_tap': '',
   'auth.password_help': 'Ayuda con la contraseña',
   'auth.forgot_sub2':
     'Ingresa tu correo registrado y te enviaremos un enlace para restablecerla.',
@@ -486,8 +486,8 @@ export const es: Record<string, string> = {
   'notify.kind.need': 'Solicitud',
   'notify.kind.support': 'Apoyo',
   'notify.kind.system': 'Sistema',
-  'auth.demo': 'Cuentas de demostración',
-  'common.sample_data': 'Datos de ejemplo · vista previa',
+  'auth.demo': 'Accounts',
+  'common.sample_data': 'Not connected yet',
   'signout.title': 'Cerrar sesión',
   'signout.desc':
     '¿Seguro que quieres cerrar sesión? Tendrás que iniciar sesión de nuevo para acceder a tu cuenta.',
@@ -535,7 +535,7 @@ export const es: Record<string, string> = {
   'landing.sec_subjects_desc':
     'Escolar, habilidades, aficiones, motivación, psicología y desarrollo personal: elige una materia y mira quién está libre esta semana.',
   'landing.sec_subjects_cta': 'Ver todos los profesores',
-  'landing.sec_teachers_eyebrow': 'Perfiles de docentes · ejemplos',
+  'landing.sec_teachers_eyebrow': 'Teachers',
   'landing.sec_teachers_title': 'Perfiles de ejemplo: directorio real tras iniciar sesión.',
   'landing.sec_teachers_desc': 'Estas tarjetas son ejemplos, no docentes, notas ni precios reales. Inicia sesión para ver el directorio real y el estado de verificación.',
   'landing.sec_teachers_cta': 'Ver todos los profesores',
