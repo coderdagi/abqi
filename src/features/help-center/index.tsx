@@ -13,7 +13,6 @@ import {
   X,
 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -27,8 +26,10 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
+import { EmptyState } from '@/components/empty-state'
+import { HelpContact } from '@/components/help-contact'
 import { PageHero } from '@/components/dashboard/page-hero'
-import { faqSections, type FaqSection } from './data'
+import { faqSections, topQuestionKeys, type FaqSection } from './data'
 import { FeedbackForm, ReportForm } from './forms'
 
 function filterSections(sections: FaqSection[], query: string): FaqSection[] {
@@ -52,7 +53,25 @@ export function HelpCenterPage() {
   const [openIds, setOpenIds] = useState<string[]>([])
 
   const searching = query.trim() !== ''
-  const sections = useMemo(() => filterSections(faqSections, query), [query])
+  const allSections = useMemo<FaqSection[]>(
+    () => [
+      {
+        id: 'top-questions',
+        title: t('phase3.top_questions'),
+        entries: topQuestionKeys.map((item) => ({
+          id: item.id,
+          question: t(item.questionKey),
+          answer: t(item.answerKey),
+        })),
+      },
+      ...faqSections,
+    ],
+    [t]
+  )
+  const sections = useMemo(
+    () => filterSections(allSections, query),
+    [allSections, query]
+  )
   const matches = sections.reduce(
     (total, section) => total + section.entries.length,
     0
@@ -153,20 +172,20 @@ export function HelpCenterPage() {
 
         {/* FAQ */}
         {sections.length === 0 ? (
-          <div className='rounded-2xl border bg-card p-10 text-center'>
-            <Search className='mx-auto size-8 text-muted-foreground' />
-            <p className='mt-3 font-medium'>{t('help.none_title')}</p>
-            <p className='mt-1 text-sm text-muted-foreground'>
-              {t('help.none_sub')}
-            </p>
-            <Button
-              variant='outline'
-              className='mt-4'
-              onClick={() => setQuery('')}
-            >
-              {t('help.clear_search')}
-            </Button>
-          </div>
+          <EmptyState
+            icon={Search}
+            title={t('help.none_title')}
+            description={t('help.none_sub')}
+            action={{
+              label: t('help.clear_search'),
+              onClick: () => setQuery(''),
+            }}
+            secondaryAction={{
+              label: t('state.go_bookings'),
+              to: '/bookings',
+            }}
+            className='bg-card'
+          />
         ) : (
           <div className='space-y-6'>
             {sections.map((section) => (
@@ -236,6 +255,7 @@ export function HelpCenterPage() {
               <div>
                 <p className='font-medium'>{t('help.phone_title')}</p>
                 <p className='text-muted-foreground'>{t('help.phone_hours')}</p>
+                <HelpContact showEmail className='justify-start' />
               </div>
             </div>
             <div className='flex items-start gap-2'>
@@ -249,9 +269,7 @@ export function HelpCenterPage() {
           </CardContent>
         </Card>
 
-        <p className='pb-2 text-center text-xs text-muted-foreground'>
-          {t('common.sample_data')}
-        </p>
+        <HelpContact showEmail className='pb-2' />
       </main>
     </>
   )

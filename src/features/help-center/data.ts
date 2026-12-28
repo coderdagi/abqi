@@ -142,3 +142,20 @@ export const reportKindLabels: Record<ReportKind, string> = {
   problem: 'Something is broken',
   feedback: 'General feedback',
 }
+
+/**
+ * Top 10 questions (Phase 3). The words live in the locale dictionaries
+ * (`phase3.help_q1` … `phase3.help_a10`) so Amharic and English are both
+ * complete; the other locales carry the English text for these long
+ * answers until they are translated, which is the sensible fallback and
+ * keeps the key-parity test green.
+ */
+export const topQuestionKeys: {
+  id: string
+  questionKey: string
+  answerKey: string
+}[] = Array.from({ length: 10 }, (_, i) => ({
+    id: `top-${i + 1}`,
+    questionKey: `phase3.help_q${i + 1}`,
+    answerKey: `phase3.help_a${i + 1}`,
+  }))

@@ -20,8 +20,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
+import { useI18n } from '@/lib/i18n'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { EmptyState, LoadingState } from '@/components/empty-state'
 import { PageHero } from '@/components/dashboard/page-hero'
 
 type FormState = {
@@ -41,6 +42,7 @@ const emptyForm: FormState = {
 }
 
 export function ChildrenPage() {
+  const { t } = useI18n()
   const [children, setChildren] = useState<Child[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState<string | null>(null)
@@ -95,7 +97,7 @@ export function ChildrenPage() {
 
   async function save() {
     const name = form.name.trim()
-    if (!name) return toast.error('Name is required')
+    if (!name) return toast.error(t('children.name_required'))
     const payload = {
       name,
       grade: form.grade.trim() || null,
@@ -113,11 +115,13 @@ export function ChildrenPage() {
       : await createChild(payload)
     setSaving(false)
     if (result.error || !result.child) {
-      toast.error(result.error ?? 'Could not save the account')
+      toast.error(result.error ?? t('children.save_error'))
       return
     }
     toast.success(
-      isEdit ? `${name}'s account updated` : `${name} added to your family`
+      isEdit
+        ? t('children.updated_toast', { name })
+        : t('children.added_toast', { name })
     )
     setDialogOpen(false)
     load()
@@ -132,7 +136,7 @@ export function ChildrenPage() {
       toast.error(deleteError)
       return
     }
-    toast.success(`${child.name}'s account removed`)
+    toast.success(t('children.removed_toast', { name: child.name }))
     load()
   }
 
@@ -141,34 +145,41 @@ export function ChildrenPage() {
       <PageHero art='family'>
         <div>
           <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
-            Family
+            {t('children.family')}
           </p>
           <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
-            Children accounts
+            {t('children.title')}
           </h1>
           <p className='mt-1 text-sm text-muted-foreground'>
-            Add children, record consent, and manage their lessons.
+            {t('children.sub')}
           </p>
         </div>
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         {status === 'loading' ? (
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className='h-40 w-full rounded-2xl' />
-            ))}
-          </div>
+          <LoadingState rows={3} />
         ) : status === 'error' ? (
-          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-center'>
-            <p className='font-medium text-destructive'>
-              Could not load your children
-            </p>
-            <p className='mt-1 text-sm text-muted-foreground'>{error}</p>
-            <Button className='mt-3' variant='outline' onClick={load}>
-              Try again
-            </Button>
-          </div>
+          <EmptyState
+            tone='error'
+            title={t('children.load_error')}
+            description={error ?? undefined}
+            action={{ label: t('state.try_again'), onClick: load }}
+            secondaryAction={{
+              label: t('state.go_dashboard'),
+              to: '/dashboard',
+            }}
+          />
+        ) : children.length === 0 ? (
+          <EmptyState
+            title={t('children.empty_title')}
+            description={t('children.empty_next')}
+            action={{ label: t('children.add_child'), onClick: openAdd }}
+            secondaryAction={{
+              label: t('state.find_teacher'),
+              to: '/teachers',
+            }}
+          />
         ) : (
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
             {children.map((child) => (
@@ -185,7 +196,7 @@ export function ChildrenPage() {
                       <Button
                         variant='ghost'
                         size='icon'
-                        aria-label={`Edit ${child.name}`}
+                        aria-label={t('children.edit_aria', { name: child.name })}
                         onClick={() => openEdit(child)}
                       >
                         <Pencil className='size-4' />
@@ -193,7 +204,7 @@ export function ChildrenPage() {
                       <Button
                         variant='ghost'
                         size='icon'
-                        aria-label={`Remove ${child.name}`}
+                        aria-label={t('children.remove_aria', { name: child.name })}
                         onClick={() => setPendingDelete(child)}
                       >
                         <X className='size-4' />
@@ -203,7 +214,7 @@ export function ChildrenPage() {
                 </CardHeader>
                 <CardContent className='space-y-3'>
                   <p className='text-sm text-muted-foreground'>
-                    Born {child.birthYear} · {(child.subjects ?? []).join(', ')}
+                    {t('children.born', { year: child.birthYear ?? '' })} · {(child.subjects ?? []).join(', ')}
                   </p>
                   <Badge className='bg-tint-mint text-success'>
                     {child.consent}
@@ -220,10 +231,8 @@ export function ChildrenPage() {
               <span className='grid size-10 shrink-0 place-items-center rounded-full bg-teal/5 text-teal'>
                 <Plus className='size-5' />
               </span>
-              <span className='font-medium'>Add child</span>
-              <span className='text-sm'>
-                One account per child, managed by you
-              </span>
+              <span className='font-medium'>{t('children.add_child')}</span>
+              <span className='text-sm'>{t('children.one_per_child')}</span>
             </button>
           </div>
         )}
@@ -232,10 +241,9 @@ export function ChildrenPage() {
           <CardContent className='flex flex-col gap-4 p-5 sm:flex-row sm:items-start'>
             <ShieldCheck className='mt-0.5 size-5 shrink-0 text-teal' />
             <div>
-              <p className='font-medium'>Safety during lessons</p>
+              <p className='font-medium'>{t('children.safety_title')}</p>
               <p className='mt-1 text-sm leading-6 text-muted-foreground'>
-                A parent receives every class link and an adult stays nearby
-                during lessons. Nothing is recorded without your consent.
+                {t('children.safety_sub')}
               </p>
             </div>
           </CardContent>
@@ -247,17 +255,16 @@ export function ChildrenPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editingId ? 'Edit child account' : 'Add a child'}
+              {editingId ? t('children.edit_title') : t('children.add_a_child')}
             </DialogTitle>
             <DialogDescription>
-              One account per child — used for bookings, lessons and consent
-              records.
+              {t('children.dialog_sub')}
             </DialogDescription>
           </DialogHeader>
           <div className='space-y-3'>
             <div className='space-y-1.5'>
               <label className='text-sm font-medium' htmlFor='child-name'>
-                Full name
+                {t('children.full_name')}
               </label>
               <Input
                 id='child-name'
@@ -265,13 +272,13 @@ export function ChildrenPage() {
                 onChange={(event) =>
                   setForm({ ...form, name: event.target.value })
                 }
-                placeholder='e.g. Hana Mekonnen'
+                placeholder={t('children.name_ph')}
               />
             </div>
             <div className='grid gap-3 sm:grid-cols-2'>
               <div className='space-y-1.5'>
                 <label className='text-sm font-medium' htmlFor='child-grade'>
-                  Grade
+                  {t('children.grade')}
                 </label>
                 <Input
                   id='child-grade'
@@ -279,12 +286,12 @@ export function ChildrenPage() {
                   onChange={(event) =>
                     setForm({ ...form, grade: event.target.value })
                   }
-                  placeholder='e.g. Grade 7'
+                  placeholder={t('children.grade_ph')}
                 />
               </div>
               <div className='space-y-1.5'>
                 <label className='text-sm font-medium' htmlFor='child-year'>
-                  Birth year
+                  {t('children.birth_year')}
                 </label>
                 <Input
                   id='child-year'
@@ -293,13 +300,13 @@ export function ChildrenPage() {
                   onChange={(event) =>
                     setForm({ ...form, birthYear: event.target.value })
                   }
-                  placeholder='e.g. 2014'
+                  placeholder={t('children.year_ph')}
                 />
               </div>
             </div>
             <div className='space-y-1.5'>
               <label className='text-sm font-medium' htmlFor='child-subjects'>
-                Subjects (comma separated)
+                {t('children.subjects_label')}
               </label>
               <Input
                 id='child-subjects'
@@ -307,12 +314,12 @@ export function ChildrenPage() {
                 onChange={(event) =>
                   setForm({ ...form, subjects: event.target.value })
                 }
-                placeholder='Mathematics, English'
+                placeholder={t('children.subjects_ph')}
               />
             </div>
             <div className='space-y-1.5'>
               <label className='text-sm font-medium' htmlFor='child-consent'>
-                Consent record
+                {t('children.consent_label')}
               </label>
               <Input
                 id='child-consent'
@@ -320,16 +327,16 @@ export function ChildrenPage() {
                 onChange={(event) =>
                   setForm({ ...form, consent: event.target.value })
                 }
-                placeholder='e.g. Consent recorded · 18 Dec 2026'
+                placeholder={t('children.consent_ph')}
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant='outline' onClick={() => setDialogOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button onClick={save} disabled={saving}>
-              {editingId ? 'Save changes' : 'Add child'}
+              {editingId ? t('children.save_changes') : t('children.add_child')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -341,9 +348,9 @@ export function ChildrenPage() {
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null)
         }}
-        title={`Remove ${pendingDelete?.name ?? ''}?`}
-        desc='The account and its consent record are removed. Bookings must be cancelled before a child can be removed.'
-        confirmText='Remove account'
+        title={t('children.remove_title', { name: pendingDelete?.name ?? '' })}
+        desc={t('children.remove_desc')}
+        confirmText={t('children.remove_confirm')}
         destructive
         handleConfirm={removeChild}
       />

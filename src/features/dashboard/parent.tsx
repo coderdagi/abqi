@@ -16,7 +16,6 @@ import { fetchMyBookings, type Booking, type BookingStatus } from '@/lib/booking
 import { fetchMyChildren, type Child } from '@/lib/children'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
   LessonHero,
   ListRow,
@@ -25,53 +24,80 @@ import {
 } from '@/components/dashboard/cards'
 import { PageHeader } from '@/components/dashboard/page-header'
 import { ProgressRing } from '@/components/dashboard/progress-ring'
+import { useI18n } from '@/lib/i18n'
+import { EmptyState, LoadingState } from '@/components/empty-state'
 import { StatTile } from '@/components/dashboard/stat-tile'
 
 type Tone = 'success' | 'warning' | 'muted' | 'danger' | 'lilac'
 
-const STATUS_LABEL: Record<BookingStatus, { label: string; tone: Tone }> = {
-  requested: { label: 'Waiting for answer', tone: 'muted' },
-  accepted: { label: 'To pay', tone: 'warning' },
-  awaiting_verification: { label: 'Checking receipt', tone: 'warning' },
-  confirmed: { label: 'Confirmed', tone: 'success' },
-  completed: { label: 'Completed', tone: 'muted' },
-  declined: { label: 'Declined', tone: 'danger' },
-  cancelled: { label: 'Cancelled', tone: 'muted' },
-  refunded: { label: 'Refunded', tone: 'success' },
+const STATUS_LABEL: Record<BookingStatus, { labelKey: string; tone: Tone }> = {
+  requested: { labelKey: 'status.requested', tone: 'muted' },
+  accepted: { labelKey: 'status.accepted', tone: 'warning' },
+  awaiting_verification: {
+    labelKey: 'status.awaiting_verification',
+    tone: 'warning',
+  },
+  confirmed: { labelKey: 'status.confirmed', tone: 'success' },
+  completed: { labelKey: 'status.completed', tone: 'muted' },
+  declined: { labelKey: 'status.declined', tone: 'danger' },
+  cancelled: { labelKey: 'status.cancelled', tone: 'muted' },
+  refunded: { labelKey: 'status.refunded', tone: 'success' },
 }
 
 const PAYMENT_STATUS: Record<
   BookingStatus,
-  { label: string; className: string } | null
+  { labelKey: string; className: string } | null
 > = {
   requested: null,
-  accepted: { label: 'Awaiting payment', className: 'text-warning' },
+  accepted: { labelKey: 'status.awaiting_payment', className: 'text-warning' },
   awaiting_verification: {
-    label: 'Checking receipt',
+    labelKey: 'status.awaiting_verification',
     className: 'text-warning',
   },
-  confirmed: { label: 'Verified', className: 'text-success' },
-  completed: { label: 'Verified', className: 'text-success' },
+  confirmed: { labelKey: 'status.verified', className: 'text-success' },
+  completed: { labelKey: 'status.verified', className: 'text-success' },
   declined: null,
   cancelled: null,
-  refunded: { label: 'Refunded', className: 'text-muted-foreground' },
+  refunded: { labelKey: 'status.refunded', className: 'text-muted-foreground' },
 }
 
 export function ParentDashboard({ name }: { name: string }) {
+  const { t } = useI18n()
   const [bookings, setBookings] = useState<Booking[]>([])
   const [children, setChildren] = useState<Child[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading'
   )
+  const [loadError, setLoadError] = useState<string | null>(null)
 
-  useEffect(() => {
+  function load() {
+    setStatus('loading')
     Promise.all([fetchMyBookings(), fetchMyChildren()]).then(
       ([bookingsResult, childrenResult]) => {
         setBookings(bookingsResult.bookings)
         setChildren(childrenResult.children)
-        setStatus('ready')
+        const err = bookingsResult.error ?? childrenResult.error
+        setLoadError(err)
+        setStatus(err ? 'error' : 'ready')
       }
     )
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([fetchMyBookings(), fetchMyChildren()]).then(
+      ([bookingsResult, childrenResult]) => {
+        if (cancelled) return
+        setBookings(bookingsResult.bookings)
+        setChildren(childrenResult.children)
+        const err = bookingsResult.error ?? childrenResult.error
+        setLoadError(err)
+        setStatus(err ? 'error' : 'ready')
+      }
+    )
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const childById = useMemo(
@@ -88,11 +114,11 @@ export function ParentDashboard({ name }: { name: string }) {
           childName,
           booking.subject,
           booking.date,
-          badge.label,
+          t(badge.labelKey),
           badge.tone,
         ] as const
       }),
-    [bookings, childById]
+    [bookings, childById, t]
   )
 
   const payments = useMemo(
@@ -104,11 +130,11 @@ export function ParentDashboard({ name }: { name: string }) {
           return [
             `${b.subject} · ${b.date}`,
             `ETB ${b.priceEtb}`,
-            p.label,
+            t(p.labelKey),
             p.className,
           ] as const
         }),
-    [bookings]
+    [bookings, t]
   )
 
   const nextLesson = useMemo(
@@ -148,13 +174,21 @@ export function ParentDashboard({ name }: { name: string }) {
   if (status === 'loading') {
     return (
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
-        <Skeleton className='h-40 w-full rounded-2xl' />
-        <div className='grid gap-3 sm:grid-cols-3'>
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className='h-28 w-full rounded-2xl' />
-          ))}
-        </div>
-        <Skeleton className='h-64 w-full rounded-2xl' />
+        <LoadingState rows={3} />
+      </main>
+    )
+  }
+
+  if (status === 'error') {
+    return (
+      <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
+        <EmptyState
+          tone='error'
+          title={t('dash.load_error')}
+          description={loadError ?? undefined}
+          action={{ label: t('state.try_again'), onClick: load }}
+          secondaryAction={{ label: t('state.go_bookings'), to: '/bookings' }}
+        />
       </main>
     )
   }
@@ -163,22 +197,23 @@ export function ParentDashboard({ name }: { name: string }) {
     <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
       <PageHeader
         art='family'
-        eyebrow='Parent dashboard'
+        eyebrow={t('parent.eyebrow')}
         title={
           <>
-            Welcome back,{name ? ` ${name}` : ''}{' '}
+            {t('parent.welcome_back')}
+            {name ? `, ${name}` : ''}{' '}
             <span className='animate-float-slow inline-block'>🌱</span>
           </>
         }
-        description='You receive every class link, approve each booking, and see progress after every lesson.'
+        description={t('parent.sub')}
         actions={
           <>
             <Button asChild variant='outline'>
-              <Link to='/children'>Manage children</Link>
+              <Link to='/children'>{t('parent.manage_children')}</Link>
             </Button>
             <Button asChild variant='brand'>
               <Link to='/teachers'>
-                Find a teacher <ArrowRight className='size-4' />
+                {t('state.find_teacher')} <ArrowRight className='size-4' />
               </Link>
             </Button>
           </>
@@ -189,44 +224,49 @@ export function ParentDashboard({ name }: { name: string }) {
         <StatTile
           tint='lilac'
           icon={Users}
-          label='Children accounts'
+          label={t('parent.children_accounts')}
           value={
             <>
               {children.length}{' '}
               <span className='text-sm font-normal text-on-tint-muted'>
-                managed by you
+                {t('parent.managed_by_you')}
               </span>
             </>
           }
           hint={
             children.length > 0
               ? children.map((c) => `${c.name} · ${c.grade || '—'}`).join(', ')
-              : 'Add a child to start booking lessons'
+              : t('parent.add_child_start')
           }
         />
         <StatTile
           tint='mint'
           icon={CalendarDays}
-          label='Lessons this month'
+          label={t('parent.lessons_month')}
           value={
             <>
               {lessonsThisMonth.length}{' '}
               <span className='text-sm font-normal text-on-tint-muted'>
-                booked
+                {t('parent.booked')}
               </span>
             </>
           }
-          hint={`${confirmedThisMonth} confirmed · ${waitingThisMonth} awaiting answer`}
+          hint={t('parent.month_hint', {
+            confirmed: confirmedThisMonth,
+            waiting: waitingThisMonth,
+          })}
         />
         <StatTile
           tint='butter'
           icon={CreditCard}
-          label='Payments confirmed'
+          label={t('parent.payments_confirmed')}
           value={<>{verifiedCount} / {payableCount || 0}</>}
           hint={
             payableCount - verifiedCount > 0
-              ? `${payableCount - verifiedCount} receipt(s) being checked`
-              : 'All caught up'
+              ? t('parent.receipts_checking', {
+                count: payableCount - verifiedCount,
+              })
+              : t('parent.all_caught_up')
           }
         />
       </div>
@@ -235,10 +275,15 @@ export function ParentDashboard({ name }: { name: string }) {
         <div className='min-w-0 space-y-6'>
           {nextLesson ? (
             <LessonHero
-              kicker='Next lesson · link sent to you'
+              kicker={t('parent.next_lesson_kicker')}
               title={`${nextLesson.subject} · ${childById.get(nextLesson.childId)?.name ?? ''}`}
-              subtitle={`${nextLesson.childName} with ${nextLesson.teacherName} · ${nextLesson.date}, ${nextLesson.time}`}
-              status='Confirmed'
+              subtitle={t('parent.with_teacher', {
+                child: nextLesson.childName,
+                teacher: nextLesson.teacherName,
+                date: nextLesson.date,
+                time: nextLesson.time,
+              })}
+              status={t('status.confirmed')}
               image='/images/brand/hero-learner.webp'
               meta={
                 <>
@@ -249,48 +294,57 @@ export function ParentDashboard({ name }: { name: string }) {
                     <CalendarDays className='size-4' /> {nextLesson.time}
                   </span>
                   <span className='flex items-center gap-2'>
-                    <ShieldCheck className='size-4' /> Adult nearby
+                    <ShieldCheck className='size-4' /> {t('parent.adult_nearby')}
                   </span>
                 </>
               }
               action={
                 <Button asChild variant='secondary' size='lg'>
                   <Link to='/lessons'>
-                    Open class link <ArrowUpRight className='size-4' />
+                    {t('parent.open_class_link')}{' '}
+                    <ArrowUpRight className='size-4' />
                   </Link>
                 </Button>
               }
             />
           ) : (
-            <Card>
-              <CardContent className='p-6 text-center text-sm text-muted-foreground'>
-                No confirmed lessons yet. Book a teacher to see your next
-                lesson here.
-              </CardContent>
-            </Card>
+            <EmptyState
+              title={t('parent.no_confirmed')}
+              description={t('parent.no_confirmed_next')}
+              action={{ label: t('state.find_teacher'), to: '/teachers' }}
+              secondaryAction={{
+                label: t('state.go_bookings'),
+                to: '/bookings',
+              }}
+            />
           )}
 
           <Card>
             <CardHeader className='flex flex-row items-center justify-between gap-3'>
-              <CardTitle>Lessons by child</CardTitle>
+              <CardTitle>{t('parent.lessons_by_child')}</CardTitle>
               <Button asChild variant='ghost' size='sm'>
-                <Link to='/bookings'>All bookings</Link>
+                <Link to='/bookings'>{t('dash.all_bookings')}</Link>
               </Button>
             </CardHeader>
             <CardContent>
               {lessons.length === 0 ? (
-                <p className='py-6 text-center text-sm text-muted-foreground'>
-                  No bookings yet.
-                </p>
+                <EmptyState
+                  title={t('easy.no_bookings')}
+                  description={t('dash.no_bookings_next')}
+                  action={{
+                    label: t('state.find_teacher'),
+                    to: '/teachers',
+                  }}
+                />
               ) : (
                 <div className='overflow-x-auto'>
                   <table className='w-full text-left text-sm'>
                     <thead className='text-muted-foreground'>
                       <tr className='text-[0.65rem] tracking-[0.12em] uppercase'>
-                        <th className='pb-3 font-semibold'>Child</th>
-                        <th className='pb-3 font-semibold'>Subject</th>
-                        <th className='pb-3 font-semibold'>Date</th>
-                        <th className='pb-3 font-semibold'>Status</th>
+                        <th className='pb-3 font-semibold'>{t('parent.child')}</th>
+                        <th className='pb-3 font-semibold'>{t('parent.subject')}</th>
+                        <th className='pb-3 font-semibold'>{t('parent.date')}</th>
+                        <th className='pb-3 font-semibold'>{t('parent.status_col')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -318,20 +372,20 @@ export function ParentDashboard({ name }: { name: string }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Class links &amp; reminders</CardTitle>
+              <CardTitle>{t('parent.links_title')}</CardTitle>
               <p className='text-sm text-muted-foreground'>
-                Everything you need before each lesson.
+                {t('parent.links_sub')}
               </p>
             </CardHeader>
             <CardContent className='space-y-2.5'>
               {nextLesson?.format === 'Online' && (
                 <ListRow
                   icon={Video}
-                  title="Join link for today's lesson"
-                  meta={nextLesson.classLink || 'Link shared before class'}
+                  title={t('parent.join_link_today')}
+                  meta={nextLesson.classLink || t('parent.link_before_class')}
                   hint={
                     <span className='font-medium text-success'>
-                      Payment confirmed
+                      {t('parent.payment_confirmed')}
                     </span>
                   }
                 />
@@ -339,15 +393,20 @@ export function ParentDashboard({ name }: { name: string }) {
               {nextLesson?.format === 'In person' && (
                 <ListRow
                   icon={MapPin}
-                  title='In-person place &amp; time'
-                  meta={`${nextLesson.date} · ${nextLesson.time} · ${nextLesson.area || 'agreed area'}`}
-                  hint='Adult must stay nearby for under-18 learners'
+                  title={t('parent.in_person_place')}
+                  meta={`${nextLesson.date} · ${nextLesson.time} · ${nextLesson.area || t('parent.agreed_area')}`}
+                  hint={t('parent.adult_nearby_u18')}
                 />
               )}
               {!nextLesson && (
-                <p className='text-sm text-muted-foreground'>
-                  Nothing scheduled yet.
-                </p>
+                <EmptyState
+                  title={t('parent.nothing_scheduled')}
+                  description={t('parent.nothing_scheduled_next')}
+                  action={{
+                    label: t('state.go_bookings'),
+                    to: '/bookings',
+                  }}
+                />
               )}
             </CardContent>
           </Card>
@@ -357,17 +416,19 @@ export function ParentDashboard({ name }: { name: string }) {
           <Card>
             <CardHeader className='flex flex-row items-center justify-between gap-3'>
               <CardTitle className='flex items-center gap-2'>
-                <Sparkles className='size-4 text-brand' /> Your children
+                <Sparkles className='size-4 text-brand' /> {t('parent.your_children')}
               </CardTitle>
               <Button asChild variant='ghost' size='sm'>
-                <Link to='/children'>Manage</Link>
+                <Link to='/children'>{t('parent.manage')}</Link>
               </Button>
             </CardHeader>
             <CardContent className='space-y-4'>
               {children.length === 0 ? (
-                <p className='text-sm text-muted-foreground'>
-                  No children added yet.
-                </p>
+                <EmptyState
+                  title={t('parent.no_children')}
+                  description={t('parent.no_children_next')}
+                  action={{ label: t('parent.add_child'), to: '/children' }}
+                />
               ) : (
                 children.map((child) => {
                   const childBookings = bookings.filter(
@@ -391,7 +452,7 @@ export function ParentDashboard({ name }: { name: string }) {
                       caption={
                         child.subjects.length > 0
                           ? child.subjects.join(', ')
-                          : 'No bookings yet'
+                          : t('easy.no_bookings')
                       }
                     />
                   )
@@ -403,12 +464,19 @@ export function ParentDashboard({ name }: { name: string }) {
           <Card>
             <CardHeader>
               <CardTitle className='flex items-center gap-2'>
-                <CreditCard className='size-4 text-brand' /> Payments
+                <CreditCard className='size-4 text-brand' /> {t('parent.payments')}
               </CardTitle>
             </CardHeader>
             <CardContent className='space-y-2.5 text-sm'>
               {payments.length === 0 ? (
-                <p className='text-muted-foreground'>No payments yet.</p>
+                <EmptyState
+                  title={t('easy.no_payments')}
+                  description={t('easy.no_payments_next')}
+                  action={{
+                    label: t('state.go_bookings'),
+                    to: '/bookings',
+                  }}
+                />
               ) : (
                 payments.map(([label, amount, state, stateClass]) => (
                   <div
@@ -433,24 +501,21 @@ export function ParentDashboard({ name }: { name: string }) {
                 size='sm'
                 className='mt-1 w-full'
               >
-                <Link to='/payments'>Payment help</Link>
+                <Link to='/payments'>{t('parent.payment_help')}</Link>
               </Button>
             </CardContent>
           </Card>
 
-          <NoteCard tint='butter' icon={Star} title='Rate a lesson'>
-            After a completed lesson you can rate the teacher or report a
-            problem within 48 hours.
+          <NoteCard tint='butter' icon={Star} title={t('parent.rate_title')}>
+            {t('parent.rate_sub')}
           </NoteCard>
 
           <NoteCard
             tint='mint'
             icon={ShieldCheck}
-            title='Your role as a parent'
+            title={t('parent.role_title')}
           >
-            You receive every class link, an adult stays nearby during lessons,
-            and nothing is recorded without your consent. Teacher identity is
-            verified for in-person lessons.
+            {t('parent.role_sub')}
           </NoteCard>
         </div>
       </div>

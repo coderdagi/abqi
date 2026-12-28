@@ -1,94 +1,74 @@
 import { create } from 'zustand'
-import { getCookie, setCookie } from '@/lib/cookies'
+import {
+  fetchMyNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  type AppNotification,
+  type NotificationKind,
+} from '@/lib/notifications'
 
-const NOTIFICATIONS_COOKIE = 'abqi_notifications_v2'
-
-export type NotificationKind =
-  'booking' | 'payment' | 'lesson' | 'payout' | 'need' | 'support' | 'system'
-
-export interface Notification {
-  id: string
-  title: string
-  body: string
-  kind: NotificationKind
-  read: boolean
-  createdAt: string
-}
+export type { NotificationKind }
+export type Notification = AppNotification
 
 interface NotificationsState {
   notifications: Notification[]
   unreadCount: number
+  status: 'idle' | 'loading' | 'ready' | 'error'
+  error: string | null
+  load: () => Promise<void>
   markRead: (id: string) => void
   markAllRead: () => void
-  addNotification: (notification: Omit<Notification, 'id' | 'read'>) => void
+  /** Legacy call sites (needs board): notifications are created by DB triggers only, so this just reloads real rows. */
+  addNotification: (input?: unknown) => void
 }
 
-const seedNotifications: Notification[] = []
-
-function loadNotifications(): Notification[] {
-  const cookie = getCookie(NOTIFICATIONS_COOKIE)
-  if (!cookie) return seedNotifications
-  try {
-    const parsed: unknown = JSON.parse(cookie)
-    if (Array.isArray(parsed)) return parsed as Notification[]
-    return seedNotifications
-  } catch {
-    return seedNotifications
-  }
+function unread(notifications: Notification[]): number {
+  return notifications.filter((item) => !item.read).length
 }
 
-function persist(notifications: Notification[]) {
-  setCookie(NOTIFICATIONS_COOKIE, JSON.stringify(notifications))
-}
-
-const initialNotifications = loadNotifications()
-
-export const useNotificationsStore = create<NotificationsState>()((set) => ({
-  notifications: initialNotifications,
-  unreadCount: initialNotifications.filter((item) => !item.read).length,
-  markRead: (id) =>
-    set((state) => {
-      const notifications = state.notifications.map((item) =>
+/**
+ * Real notifications from public.notifications (RLS: own rows only).
+ * Rows are created by database triggers on booking/payment changes —
+ * the client never invents a notification. Marking read updates the
+ * UI immediately and writes read_at back; on failure it reloads so
+ * the UI never claims something the database did not accept.
+ */
+export const useNotificationsStore = create<NotificationsState>()(
+  (set, get) => ({
+    notifications: [],
+    unreadCount: 0,
+    status: 'idle',
+    error: null,
+    load: async () => {
+      if (get().status === 'loading') return
+      set({ status: 'loading' })
+      const result = await fetchMyNotifications()
+      set({
+        notifications: result.notifications,
+        unreadCount: unread(result.notifications),
+        status: result.error ? 'error' : 'ready',
+        error: result.error,
+      })
+    },
+    markRead: (id) => {
+      const notifications = get().notifications.map((item) =>
         item.id === id ? { ...item, read: true } : item
       )
-      persist(notifications)
-      // Best-effort server sync (no-op when the API is offline).
-      fetch(`/api/notifications/${encodeURIComponent(id)}/read`, {
-        method: 'POST',
-        credentials: 'include',
-      }).catch(() => undefined)
-      return {
-        notifications,
-        unreadCount: notifications.filter((item) => !item.read).length,
-      }
-    }),
-  markAllRead: () =>
-    set((state) => {
-      const notifications = state.notifications.map((item) => ({
+      set({ notifications, unreadCount: unread(notifications) })
+      void markNotificationRead(id).then(({ error }) => {
+        if (error) void get().load()
+      })
+    },
+    addNotification: () => { void get().load() },
+    markAllRead: () => {
+      const notifications = get().notifications.map((item) => ({
         ...item,
         read: true,
       }))
-      persist(notifications)
-      // Best-effort server sync (no-op when the API is offline).
-      fetch('/api/notifications/read-all', {
-        method: 'POST',
-        credentials: 'include',
-      }).catch(() => undefined)
-      return { notifications, unreadCount: 0 }
-    }),
-  addNotification: (notification) =>
-    set((state) => {
-      const next: Notification = {
-        ...notification,
-        id: `n${Date.now()}`,
-        read: false,
-        createdAt: new Date().toISOString(),
-      }
-      const notifications = [next, ...state.notifications]
-      persist(notifications)
-      return {
-        notifications,
-        unreadCount: notifications.filter((item) => !item.read).length,
-      }
-    }),
-}))
+      set({ notifications, unreadCount: 0 })
+      void markAllNotificationsRead().then(({ error }) => {
+        if (error) void get().load()
+      })
+    },
+  })
+)

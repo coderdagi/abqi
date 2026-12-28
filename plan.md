@@ -133,3 +133,23 @@ account; no demo or sample data anywhere — real data or an honest
 - [ ] Status shown in words, not colour alone
 - [ ] Works one-handed on a small phone; bottom nav labels visible
 - [ ] No demo data, no auto-approval, no new sign-in steps
+
+## Status update — phases 1–3 done (2026-12-28)
+
+- [x] Phase 1: shared `EmptyState`/`LoadingState` + `HelpContact`; dead ends
+  fixed on dashboard, messages, needs, children, lessons, notifications,
+  requests, reviews, attendance, courses, documents, materials, tasks,
+  apps, chats, support, onboarding, earnings, schedule, progress, learning;
+  hard-coded strings moved to i18n in all six locales.
+- [x] Phase 2: one "Request this teacher" button, booking defaults +
+  remembered subject/area/format; payment amount big, copy-account button
+  (only when configured), reference example, "Admin is checking — we will
+  tell you here"; real in-app notifications table + triggers on booking /
+  payment status changes, bell + notifications page read real rows.
+- [x] Phase 3: first-time 3-card welcome (skippable, once per user),
+  role-based first action on home, top-10 help answers in English +
+  Amharic (other locales: translated labels, English Q&A fallback).
+- [ ] Phase 4: measure drop-off, real-user testing, accessibility pass.
+- Remaining: native review of Amharic/Oromo strings; Telegram push
+  notifications (in-app only for now); payments still need real
+  Telebirr/CBE account details before copy-account buttons appear.

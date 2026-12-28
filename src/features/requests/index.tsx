@@ -10,8 +10,9 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useI18n } from '@/lib/i18n'
+import { EmptyState, LoadingState } from '@/components/empty-state'
 import { PageHero } from '@/components/dashboard/page-hero'
 
 type RequestStatus = 'pending' | 'accepted' | 'declined'
@@ -33,10 +34,13 @@ function when(booking: Booking) {
   })
 }
 
-function timeLeft(booking: Booking) {
+function timeLeft(
+  booking: Booking,
+  t: (key: string, vars?: Record<string, string | number>) => string
+) {
   const created = new Date(booking.createdAt).getTime()
   const hrs = Math.max(0, 24 - Math.round((Date.now() - created) / 3_600_000))
-  return hrs > 0 ? `${hrs}h left` : 'due now'
+  return hrs > 0 ? t('requests.hours_left', { count: hrs }) : t('requests.due_now')
 }
 
 function RequestCard({
@@ -48,6 +52,7 @@ function RequestCard({
   onAccept: () => void
   onDecline: () => void
 }) {
+  const { t } = useI18n()
   const status = toRequestStatus(booking.status)
   const pending = status === 'pending'
   return (
@@ -68,10 +73,10 @@ function RequestCard({
             )}
           >
             {status === 'pending'
-              ? timeLeft(booking)
+              ? timeLeft(booking, t)
               : status === 'accepted'
-                ? 'Accepted'
-                : 'Declined'}
+                ? t('requests.accepted_tab')
+                : t('requests.declined_tab')}
           </Badge>
         </div>
 
@@ -80,7 +85,7 @@ function RequestCard({
             <Clock3 className='size-4' /> {when(booking)} · {booking.time}
           </span>
           <span className='flex items-center gap-1'>
-            <MapPin className='size-4' /> {booking.area || 'Online'}
+            <MapPin className='size-4' /> {booking.area || t('requests.online')}
           </span>
           <span className='flex items-center gap-1'>
             <Video className='size-4' /> {booking.format}
@@ -99,21 +104,21 @@ function RequestCard({
         <div className='flex flex-wrap gap-2'>
           {pending ? (
             <>
-              <Button onClick={onAccept}>Accept</Button>
+              <Button onClick={onAccept}>{t('requests.accept')}</Button>
               <Button variant='outline' onClick={onDecline}>
-                Decline
+                {t('requests.decline')}
               </Button>
             </>
           ) : status === 'accepted' ? (
             <Button
               variant='outline'
-              onClick={() => toast.info('Messaging is not built yet.')}
+              onClick={() => toast.info(t('requests.messaging_not_built'))}
             >
-              Message learner
+              {t('requests.message_learner')}
             </Button>
           ) : (
             <span className='text-sm text-muted-foreground'>
-              You declined this request.
+              {t('requests.you_declined')}
             </span>
           )}
         </div>
@@ -123,6 +128,7 @@ function RequestCard({
 }
 
 export function RequestsPage() {
+  const { t } = useI18n()
   const [bookings, setBookings] = useState<Booking[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading'
@@ -187,7 +193,7 @@ export function RequestsPage() {
       toast.error(error)
       return
     }
-    toast.success(`Request from ${b.childName} accepted`)
+    toast.success(t('requests.accepted_toast', { name: b.childName }))
     load()
   }
 
@@ -197,7 +203,7 @@ export function RequestsPage() {
       toast.error(error)
       return
     }
-    toast.success(`Request from ${b.childName} declined`)
+    toast.success(t('requests.declined_toast', { name: b.childName }))
     load()
   }
 
@@ -205,64 +211,74 @@ export function RequestsPage() {
     <>
       <PageHero art='teaching'>
         <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
-          Teaching
+          {t('requests.teaching')}
         </p>
         <h1 className='mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.35rem]'>
-          Lesson requests
+          {t('requests.title')}
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
-          Accept or decline before the timer runs out — replies are expected
-          within 24h.
+          {t('requests.sub')}
         </p>
       </PageHero>
 
       <main className='mx-auto w-full max-w-[92rem] space-y-6 p-4 sm:p-6 lg:p-8'>
         {status === 'error' && (
-          <div className='rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm'>
-            <p className='font-medium text-destructive'>
-              Could not load your lesson requests
-            </p>
-            <p className='mt-1 text-muted-foreground'>{loadError}</p>
-            <Button className='mt-2' size='sm' variant='outline' onClick={load}>
-              Try again
-            </Button>
-          </div>
+          <EmptyState
+            tone='error'
+            title={t('requests.load_error')}
+            description={loadError ?? undefined}
+            action={{ label: t('state.try_again'), onClick: load }}
+            secondaryAction={{
+              label: t('state.go_dashboard'),
+              to: '/dashboard',
+            }}
+          />
         )}
 
         {status === 'loading' ? (
-          <div className='space-y-4'>
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className='h-32 w-full rounded-2xl' />
-            ))}
-          </div>
+          <LoadingState rows={3} />
         ) : (
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList>
               <TabsTrigger value='pending'>
-                Pending ({counts.pending})
+                {t('requests.pending')} ({counts.pending})
               </TabsTrigger>
               <TabsTrigger value='accepted'>
-                Accepted ({counts.accepted})
+                {t('requests.accepted_tab')} ({counts.accepted})
               </TabsTrigger>
               <TabsTrigger value='declined'>
-                Declined ({counts.declined})
+                {t('requests.declined_tab')} ({counts.declined})
               </TabsTrigger>
-              <TabsTrigger value='all'>All ({counts.all})</TabsTrigger>
+              <TabsTrigger value='all'>
+                {t('common.all')} ({counts.all})
+              </TabsTrigger>
             </TabsList>
 
             {(['pending', 'accepted', 'declined', 'all'] as const).map(
               (key) => (
                 <TabsContent key={key} value={key} className='space-y-4'>
                   {list(key).length === 0 ? (
-                    <div className='grid place-items-center rounded-2xl border border-dashed border-border py-12 text-center'>
-                      <Inbox className='size-8 text-muted-foreground' />
-                      <p className='mt-3 text-sm font-medium'>
-                        No {key === 'all' ? '' : key} requests
-                      </p>
-                      <p className='mt-1 text-sm text-muted-foreground'>
-                        New lesson requests from learners appear here.
-                      </p>
-                    </div>
+                    <EmptyState
+                      icon={Inbox}
+                      title={t(
+                        key === 'pending'
+                          ? 'requests.empty_pending'
+                          : key === 'accepted'
+                            ? 'requests.empty_accepted'
+                            : key === 'declined'
+                              ? 'requests.empty_declined'
+                              : 'requests.empty_all'
+                      )}
+                      description={t('requests.empty_next')}
+                      action={{
+                        label: t('requests.update_profile'),
+                        to: '/settings',
+                      }}
+                      secondaryAction={{
+                        label: t('state.go_dashboard'),
+                        to: '/dashboard',
+                      }}
+                    />
                   ) : (
                     list(key).map((b) => (
                       <RequestCard

@@ -8,20 +8,24 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { useI18n } from '@/lib/i18n'
+import { HelpContact } from '@/components/help-contact'
 import { QrCard } from '@/components/qr-card'
 
 export function AttendancePage(){
+ const { t } = useI18n()
  const role=useAuthStore().auth.user?.role[0]
  const [date,setDate]=useState(new Date().toISOString().slice(0,10))
  return (<><Header/><Main className='space-y-4'>
-  <h1 className='text-2xl font-semibold'>Attendance</h1>
-  <Card><CardHeader><CardTitle>QR check-in</CardTitle></CardHeader>
+  <h1 className='text-2xl font-semibold'>{t('attendance.title')}</h1>
+  <Card><CardHeader><CardTitle>{t('attendance.qr_title')}</CardTitle></CardHeader>
   <CardContent className='space-y-3 text-sm text-muted-foreground'>
-   <p>Manual attendance marking is not connected yet. Teachers can open a real QR check-in session for a lesson; student check-ins are saved in Abqi.</p>
+   <p>{t('attendance.sub')}</p>
    {role==='teacher'||role==='admin'||role==='owner' ? (<div className='flex flex-wrap items-end gap-3'>
-     <label className='text-sm'>Date <input type='date' className='ml-2 rounded-xl border bg-background px-3 py-2' value={date} onChange={e=>setDate(e.target.value)} /></label>
-     <CheckinQrPanel courseName='Abqi lesson' date={date} /></div>)
-   : <p>When your teacher opens a check-in session, scan their QR code to check in.</p>}
+     <label className='text-sm'>{t('attendance.date')} <input type='date' className='ml-2 rounded-xl border bg-background px-3 py-2' value={date} onChange={e=>setDate(e.target.value)} /></label>
+     <CheckinQrPanel courseName={t('attendance.lesson_name')} date={date} /></div>)
+   : <p>{t('attendance.student_note')}</p>}
+   <HelpContact className='justify-start' />
   </CardContent></Card></Main></>)
 }
 
@@ -32,6 +36,7 @@ function CheckinQrPanel({
   courseName: string
   date: string
 }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [session, setSession] = useState<CheckinSession | null>(null)
   const [creating, setCreating] = useState(false)
@@ -64,7 +69,7 @@ function CheckinQrPanel({
     const created = await createCheckinSession(courseName, date)
     setCreating(false)
     if (!created) {
-      toast.error('Could not create a check-in session.')
+      toast.error(t('attendance.create_error'))
       setOpen(false)
       return
     }
@@ -93,35 +98,39 @@ function CheckinQrPanel({
   return (
     <>
       <Button type='button' variant='outline' onClick={handleOpen}>
-        <QrCode className='size-4' /> Check-in QR
+        <QrCode className='size-4' /> {t('attendance.checkin_qr')}
       </Button>
 
       <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle>Lesson check-in QR</DialogTitle>
+            <DialogTitle>{t('attendance.dialog_title')}</DialogTitle>
             <DialogDescription>
-              Show this code to your class. Students scan it to mark themselves
-              present for {courseName} on {date}.
+              {t('attendance.dialog_desc', {
+                course: courseName,
+                date,
+              })}
             </DialogDescription>
           </DialogHeader>
 
           {creating || !session ? (
             <div className='py-8 text-center text-sm text-muted-foreground'>
-              Creating session…
+              {t('attendance.creating')}
             </div>
           ) : (
             <div className='space-y-4'>
               <QrCard
-                title='Scan to check in'
-                description='Open while taking attendance — closes when you leave this dialog.'
+                title={t('attendance.scan_title')}
+                description={t('attendance.scan_desc')}
                 url={checkinUrl}
                 fileName={`checkin-${courseName}-${date}.png`}
               />
               <div className='flex items-center justify-between rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm'>
                 <span className='inline-flex items-center gap-1.5 font-medium'>
-                  <Users className='size-4 text-brand' /> {checkedInCount}{' '}
-                  checked in
+                  <Users className='size-4 text-brand' />{' '}
+                  {t('attendance.checked_in_count', {
+                    count: checkedInCount,
+                  })}
                 </span>
                 <Button
                   type='button'
@@ -129,7 +138,7 @@ function CheckinQrPanel({
                   size='sm'
                   onClick={handleClose}
                 >
-                  <X className='size-3.5' /> Close session
+                  <X className='size-3.5' /> {t('attendance.close_session')}
                 </Button>
               </div>
             </div>

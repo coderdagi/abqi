@@ -13,6 +13,8 @@ import {
 import { toast } from 'sonner'
 import { useTeachersStore } from '@/stores/teachers-store'
 import { createBooking } from '@/lib/bookings'
+import { loadBookingPrefs, saveBookingPrefs } from '@/lib/booking-prefs'
+import { useI18n } from '@/lib/i18n'
 import { fetchMyChildren, type Child } from '@/lib/children'
 import { areas, subjects } from '@/lib/reference-data'
 import { fetchTeacherReviews, type Review } from '@/lib/reviews'
@@ -75,6 +77,7 @@ function TeacherProfile({
   onOpenChange: (open: boolean) => void
   startRequest?: boolean
 }) {
+  const { t } = useI18n()
   const [reviews, setReviews] = useState<Review[]>([])
   const [reviewsStatus, setReviewsStatus] = useState<'loading' | 'ready'>(
     'loading'
@@ -91,11 +94,37 @@ function TeacherProfile({
     }
   }, [teacher.id])
   const [showForm, setShowForm] = useState(startRequest)
-  const [subject, setSubject] = useState(teacher.subjects[0] ?? 'Homework help')
-  const [date, setDate] = useState('')
+  // Shorter booking: prefill from the teacher and from the last booking
+  // on this device (subject / area / format). Everything stays editable.
+  const [prefs] = useState(loadBookingPrefs)
+  const [subject, setSubject] = useState(
+    prefs.subject && teacher.subjects.includes(prefs.subject)
+      ? prefs.subject
+      : (teacher.subjects[0] ?? 'Homework help')
+  )
+  const [date, setDate] = useState(() => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    return tomorrow.toISOString().slice(0, 10)
+  })
   const [startTime, setStartTime] = useState('16:00')
   const [endTime, setEndTime] = useState('17:00')
-  const [format, setFormat] = useState<'online' | 'in-person'>('online')
+  const [format, setFormat] = useState<'online' | 'in-person'>(
+    prefs.format === 'in-person' && teacher.inPerson
+      ? 'in-person'
+      : prefs.format === 'online' && teacher.online
+        ? 'online'
+        : teacher.online
+          ? 'online'
+          : 'in-person'
+  )
+  const [area, setArea] = useState(
+    prefs.area && (areas as readonly string[]).includes(prefs.area)
+      ? prefs.area
+      : (areas as readonly string[]).includes(teacher.area)
+        ? teacher.area
+        : areas[0]
+  )
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [children, setChildren] = useState<Child[]>([])
@@ -139,7 +168,7 @@ function TeacherProfile({
       date,
       time: `${startTime}–${endTime}`,
       format: format === 'online' ? 'Online' : 'In person',
-      area: format === 'online' ? 'Online' : 'Addis Ababa',
+      area: format === 'online' ? 'Online' : area,
       priceEtb: teacher.priceEtb,
       note: note || undefined,
     })
@@ -148,7 +177,8 @@ function TeacherProfile({
       setError(bookingError)
       return
     }
-    toast.success(`Request sent to ${teacher.name} — reply within 24h`)
+    saveBookingPrefs({ subject, area, format })
+    toast.success(t('phase2.request_sent', { name: teacher.name }))
     onOpenChange(false)
   }
   return (
@@ -172,7 +202,22 @@ function TeacherProfile({
       <div className='space-y-4 text-sm'>
         {showForm ? (
           <>
-            <p className='font-medium'>Request a lesson with {teacher.name}</p>
+            <p className='font-medium'>
+              {t('phase2.request_teacher_named', { name: teacher.name })}
+            </p>
+            <div className='rounded-xl border bg-muted/40 p-3'>
+              <p className='text-xs text-muted-foreground'>
+                {t('phase2.price_per_lesson')}
+              </p>
+              <p className='text-2xl font-semibold'>
+                {teacher.priceEtb > 0
+                  ? `ETB ${teacher.priceEtb.toLocaleString()}`
+                  : t('phase2.price_not_set')}
+              </p>
+              <p className='mt-1 text-xs text-muted-foreground'>
+                {t('phase2.booking_defaults_note')}
+              </p>
+            </div>
             <div className='space-y-1.5'>
               <Label>Child</Label>
               {childrenStatus === 'loading' && (
@@ -269,6 +314,23 @@ function TeacherProfile({
                 ))}
               </div>
             </div>
+            {format === 'in-person' && (
+              <div className='space-y-1.5'>
+                <Label>{t('phase2.area')}</Label>
+                <Select value={area} onValueChange={setArea}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {areas.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {item}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className='space-y-1.5'>
               <Label htmlFor='req-note'>Note (optional)</Label>
               <Textarea
@@ -367,8 +429,11 @@ function TeacherProfile({
               ))}
             </div>
             <div className='flex flex-col gap-2 sm:flex-row'>
-              <Button className='flex-1' onClick={() => setShowForm(true)}>
-                Request lesson
+              <Button
+                className='min-h-11 flex-1'
+                onClick={() => setShowForm(true)}
+              >
+                {t('phase2.request_teacher')}
               </Button>
               <Button
                 variant='outline'
@@ -386,6 +451,7 @@ function TeacherProfile({
 }
 
 export function TeachersPage() {
+  const { t } = useI18n()
   const route = getRouteApi('/_authenticated/teachers/')
   const navigate = route.useNavigate()
   // Landing subject cards link in as /teachers?subject=Physics.
@@ -665,7 +731,18 @@ export function TeachersPage() {
                   </span>
                   <div className='min-w-0 flex-1'>
                     <div className='flex flex-wrap items-center gap-1.5'>
-                      <h2 className='truncate font-semibold'>{teacher.name}</h2>
+                      <h2 className='truncate font-semibold'>
+                        <button
+                          type='button'
+                          className='truncate text-start hover:underline'
+                          onClick={() => {
+                            setRequestOnOpen(false)
+                            setSelected(teacher)
+                          }}
+                        >
+                          {teacher.name}
+                        </button>
+                      </h2>
                       {teacher.verified ? (
                         <Badge
                           variant='secondary'
@@ -714,26 +791,15 @@ export function TeachersPage() {
                   <span className='shrink-0 font-semibold whitespace-nowrap'>
                     {teacher.priceEtb > 0 ? <>ETB {teacher.priceEtb}{' '}<span className='text-xs font-normal text-muted-foreground'>/ lesson</span></> : 'Price not set'}
                   </span>
-                  <div className='flex w-full gap-2 sm:w-auto'>
-                    <Button
-                      size='sm'
-                      variant='outline'
-                      className='flex-1 sm:flex-none'
-                      onClick={() => setSelected(teacher)}
-                    >
-                      View profile
-                    </Button>
-                    <Button
-                      size='sm'
-                      className='flex-1 sm:flex-none'
-                      onClick={() => {
-                        setRequestOnOpen(true)
-                        setSelected(teacher)
-                      }}
-                    >
-                      Request lesson
-                    </Button>
-                  </div>
+                  <Button
+                    className='min-h-11 w-full sm:w-auto sm:min-w-44'
+                    onClick={() => {
+                      setRequestOnOpen(true)
+                      setSelected(teacher)
+                    }}
+                  >
+                    {t('phase2.request_teacher')}
+                  </Button>
                 </div>
               </article>
             ))}
@@ -756,6 +822,7 @@ export function TeachersPage() {
       >
         {selected && (
           <TeacherProfile
+            key={`${selected.id}-${requestOnOpen ? 'request' : 'profile'}`}
             teacher={selected}
             startRequest={requestOnOpen}
             onOpenChange={(open) => {

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { fetchMyBookings, type Booking } from '@/lib/bookings'
+import { useI18n } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyState, LoadingState } from '@/components/empty-state'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 
@@ -14,14 +15,31 @@ export function RealBookingsDashboard({
   name: string
   title: string
 }) {
+  const { t } = useI18n()
   const [bookings, setBookings] = useState<Booking[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  useEffect(() => {
+
+  function load() {
+    setBookings(null)
+    setError(null)
     fetchMyBookings().then(({ bookings: rows, error: err }) => {
       setBookings(rows)
       setError(err)
     })
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    fetchMyBookings().then(({ bookings: rows, error: err }) => {
+      if (cancelled) return
+      setBookings(rows)
+      setError(err)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
+
   const upcoming = (bookings ?? []).filter((b) =>
     ['requested', 'accepted', 'awaiting_verification', 'confirmed'].includes(
       b.status
@@ -34,25 +52,32 @@ export function RealBookingsDashboard({
       <Main className='space-y-4'>
         <div>
           <h1 className='text-2xl font-semibold'>
-            {title}, {name}
+            {t('dash.welcome_name', { title, name })}
           </h1>
-          <p className='text-sm text-muted-foreground'>
-            Real bookings from your Abqi account. Nothing here is sample data.
-          </p>
+          <p className='text-sm text-muted-foreground'>{t('dash.real_sub')}</p>
         </div>
         {error && (
-          <p className='rounded-lg border border-destructive/30 p-3 text-sm'>
-            Could not load bookings: {error}
-          </p>
+          <EmptyState
+            tone='error'
+            title={t('dash.load_error')}
+            description={error}
+            action={{ label: t('state.try_again'), onClick: load }}
+            secondaryAction={{
+              label: t('state.go_bookings'),
+              to: '/bookings',
+            }}
+          />
         )}
-        {bookings === null ? (
-          <Skeleton className='h-40 w-full' />
-        ) : (
+        {bookings === null && !error ? (
+          <LoadingState rows={2} />
+        ) : bookings !== null ? (
           <>
             <div className='grid gap-4 sm:grid-cols-3'>
               <Card>
                 <CardHeader>
-                  <CardTitle className='text-sm'>Upcoming / open</CardTitle>
+                  <CardTitle className='text-sm'>
+                    {t('dash.upcoming_open')}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className='text-3xl font-semibold'>
                   {upcoming.length}
@@ -60,7 +85,9 @@ export function RealBookingsDashboard({
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle className='text-sm'>Completed lessons</CardTitle>
+                  <CardTitle className='text-sm'>
+                    {t('dash.completed_lessons')}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className='text-3xl font-semibold'>
                   {completed.length}
@@ -68,7 +95,9 @@ export function RealBookingsDashboard({
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle className='text-sm'>All bookings</CardTitle>
+                  <CardTitle className='text-sm'>
+                    {t('dash.all_bookings')}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className='text-3xl font-semibold'>
                   {bookings.length}
@@ -77,38 +106,42 @@ export function RealBookingsDashboard({
             </div>
             <Card>
               <CardHeader>
-                <CardTitle>Your bookings</CardTitle>
+                <CardTitle>{t('dash.your_bookings')}</CardTitle>
               </CardHeader>
               <CardContent className='space-y-3 text-sm'>
                 {bookings.length === 0 ? (
+                  <EmptyState
+                    title={t('easy.no_bookings')}
+                    description={t('dash.no_bookings_next')}
+                    action={{
+                      label: t('state.find_teacher'),
+                      to: '/teachers',
+                    }}
+                  />
+                ) : (
                   <>
-                    <p className='text-muted-foreground'>
-                      No bookings yet. When a lesson is requested or assigned
-                      to you, it will appear here.
-                    </p>
-                    <Button asChild>
-                      <Link to='/teachers'>Find a teacher</Link>
+                    {bookings.slice(0, 10).map((b) => (
+                      <div
+                        key={b.id}
+                        className='flex flex-wrap justify-between gap-2 border-b pb-2 last:border-0'
+                      >
+                        <span>
+                          {b.subject} · {b.teacherName} · {b.childName}
+                        </span>
+                        <span className='text-muted-foreground'>
+                          {b.date} {b.time} · {t(`status.${b.status}`)}
+                        </span>
+                      </div>
+                    ))}
+                    <Button asChild variant='outline' className='min-h-11'>
+                      <Link to='/bookings'>{t('state.go_bookings')}</Link>
                     </Button>
                   </>
-                ) : (
-                  bookings.slice(0, 10).map((b) => (
-                    <div
-                      key={b.id}
-                      className='flex flex-wrap justify-between gap-2 border-b pb-2 last:border-0'
-                    >
-                      <span>
-                        {b.subject} · {b.teacherName} · {b.childName}
-                      </span>
-                      <span className='text-muted-foreground'>
-                        {b.date} {b.time} · {b.status.replace(/_/g, ' ')}
-                      </span>
-                    </div>
-                  ))
                 )}
               </CardContent>
             </Card>
           </>
-        )}
+        ) : null}
       </Main>
     </>
   )

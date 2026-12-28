@@ -1,2 +1,13 @@
+import { useI18n } from '@/lib/i18n'
 import { NotConnectedPage } from '@/components/not-connected'
-export function Chats(){return <NotConnectedPage title='Chats' description="Chat is not connected yet. Use booking notes, or contact Abqi for help reaching a teacher." />}
+
+export function Chats() {
+  const { t } = useI18n()
+  return (
+    <NotConnectedPage
+      titleKey='nav.chats'
+      descriptionKey='nc.chats_desc'
+      action={{ label: t('state.go_bookings'), to: '/bookings' }}
+    />
+  )
+}

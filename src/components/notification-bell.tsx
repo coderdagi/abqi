@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   Bell,
@@ -77,9 +78,16 @@ function NotificationRow({ item }: { item: Notification }) {
 }
 
 export function NotificationBell() {
+  const { t } = useI18n()
   const notifications = useNotificationsStore((state) => state.notifications)
   const unreadCount = useNotificationsStore((state) => state.unreadCount)
   const markAllRead = useNotificationsStore((state) => state.markAllRead)
+  const load = useNotificationsStore((state) => state.load)
+
+  // Real rows from public.notifications — loaded once when the bell mounts.
+  useEffect(() => {
+    void load()
+  }, [load])
 
   return (
     <DropdownMenu>
@@ -89,8 +97,8 @@ export function NotificationBell() {
           size='icon'
           aria-label={
             unreadCount > 0
-              ? `Notifications, ${unreadCount} unread`
-              : 'Notifications'
+              ? t('phase2.notifications_unread', { count: unreadCount })
+              : t('nav.notifications')
           }
           className='relative rounded-full border border-border/70 bg-card/60 text-muted-foreground shadow-soft'
         >
@@ -108,7 +116,7 @@ export function NotificationBell() {
         className='w-80 rounded-[1.25rem] p-2'
       >
         <div className='flex items-center justify-between px-2 py-1.5'>
-          <p className='text-sm font-semibold'>Notifications</p>
+          <p className='text-sm font-semibold'>{t('nav.notifications')}</p>
           <Button
             variant='ghost'
             size='sm'
@@ -116,14 +124,14 @@ export function NotificationBell() {
             disabled={unreadCount === 0}
             onClick={markAllRead}
           >
-            Mark all read
+            {t('phase2.mark_all_read')}
           </Button>
         </div>
 
         <div className='max-h-80 overflow-y-auto'>
           {notifications.length === 0 ? (
             <p className='px-2 py-8 text-center text-sm text-muted-foreground'>
-              You're all caught up
+              {t('phase2.notifications_empty')}
             </p>
           ) : (
             <div className='space-y-1'>
@@ -139,7 +147,7 @@ export function NotificationBell() {
             to='/notifications'
             className='block rounded-lg px-2 py-1.5 text-center text-sm font-medium text-primary hover:bg-accent'
           >
-            View all
+            {t('phase2.view_all')}
           </Link>
         </div>
       </DropdownMenuContent>

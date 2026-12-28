@@ -1,6 +1,18 @@
 import { RealBookingsDashboard } from '@/features/dashboard/real-bookings-dashboard'
 import { useAuthStore } from '@/stores/auth-store'
-export function ProgressPage(){
- const name=useAuthStore().auth.user?.name||'there'
- return <><RealBookingsDashboard name={name} title='Progress' /><p className='mx-auto max-w-3xl px-4 pb-8 text-sm text-muted-foreground'>Progress below is counted from your real bookings only. Homework and attendance percentages are not tracked yet.</p></>
+import { useI18n } from '@/lib/i18n'
+import { HelpContact } from '@/components/help-contact'
+
+export function ProgressPage() {
+  const { t } = useI18n()
+  const name = useAuthStore().auth.user?.name || t('dash.friend')
+  return (
+    <>
+      <RealBookingsDashboard name={name} title={t('nav.progress')} />
+      <div className='mx-auto max-w-3xl space-y-2 px-4 pb-8'>
+        <p className='text-sm text-muted-foreground'>{t('dash.progress_note')}</p>
+        <HelpContact className='justify-start' />
+      </div>
+    </>
+  )
 }
