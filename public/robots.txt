@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /$
+Allow: /sign-in$
+Allow: /sign-up$
+Allow: /terms$
+Allow: /privacy$
+Allow: /t/
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /users
+Disallow: /bookings
+Disallow: /payments
+Disallow: /lessons
+Disallow: /messages
+Disallow: /chats
+Disallow: /settings
+Disallow: /children
+Disallow: /notifications
+Disallow: /api/
+
+Sitemap: https://abqi.org.et/sitemap.xml
