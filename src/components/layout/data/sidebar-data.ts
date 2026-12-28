@@ -1,7 +1,5 @@
 import {
   Baby,
-  Bell,
-  BookOpen,
   BookOpenCheck,
   CalendarDays,
   Car,
@@ -11,19 +9,13 @@ import {
   Coins,
   Command,
   CreditCard,
-  FileText,
   Flag,
-  GraduationCap,
-  HeartHandshake,
   History,
   Inbox,
   LayoutDashboard,
-  MessagesSquare,
-  Megaphone,
   Radio,
   Search,
   Settings,
-  ShieldCheck,
   Star,
   UserCheck,
   UserRound,
@@ -31,7 +23,9 @@ import {
   Video,
   Wallet,
 } from 'lucide-react'
-import { type SidebarData } from '../types'
+import {
+  type SidebarData,
+} from '../types'
 
 /**
  * Nav menus per role (spec §4–7).
@@ -47,25 +41,15 @@ import { type SidebarData } from '../types'
  */
 export const sidebarData: SidebarData = {
   user: {
-    name: 'Hana M.',
-    email: 'hana@example.com',
-    avatar: '/avatars/shadcn.jpg',
+    name: 'Abqi user',
+    email: '',
+    avatar: '',
   },
   teams: [
     {
       name: 'Abqi',
       logo: Command,
       plan: 'Tutoring platform',
-    },
-    {
-      name: 'Learner space',
-      logo: GraduationCap,
-      plan: 'Personal learning',
-    },
-    {
-      name: 'Admin workspace',
-      logo: ShieldCheck,
-      plan: 'Operations',
     },
   ],
   navGroups: [
@@ -75,14 +59,9 @@ export const sidebarData: SidebarData = {
       items: [
         { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
         { title: 'Find teachers', url: '/teachers', icon: Search },
-        { title: 'My requests', url: '/needs', icon: Megaphone },
-        { title: 'Study circle', url: '/support', icon: HeartHandshake },
-        { title: 'Courses', url: '/courses', icon: BookOpen },
         { title: 'Bookings', url: '/bookings', icon: CalendarDays },
         { title: 'Lessons', url: '/lessons', icon: Video },
         { title: 'Live classes', url: '/live', icon: Radio },
-        { title: 'Materials', url: '/materials', icon: BookOpenCheck },
-        { title: 'Documents', url: '/documents', icon: FileText },
         { title: 'Progress', url: '/progress', icon: ChartNoAxesCombined },
       ],
     },
@@ -93,14 +72,10 @@ export const sidebarData: SidebarData = {
         { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
         { title: 'Children', url: '/children', icon: Baby },
         { title: 'Find teachers', url: '/teachers', icon: Search },
-        { title: 'Learning requests', url: '/needs', icon: Megaphone },
-        { title: 'Study circle', url: '/support', icon: HeartHandshake },
-        { title: 'Courses', url: '/courses', icon: BookOpen },
         { title: 'Bookings', url: '/bookings', icon: CalendarDays },
         { title: 'Attendance', url: '/attendance', icon: ClipboardList },
         { title: 'Live classes', url: '/live', icon: Radio },
         { title: 'Payments', url: '/payments', icon: CreditCard },
-        { title: 'Documents', url: '/documents', icon: FileText },
         { title: 'Progress', url: '/progress', icon: ChartNoAxesCombined },
       ],
     },
@@ -109,16 +84,11 @@ export const sidebarData: SidebarData = {
       roles: ['teacher'],
       items: [
         { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
-        { title: 'Courses', url: '/courses', icon: BookOpen },
         { title: 'Requests', url: '/requests', icon: Inbox },
-        { title: 'Student needs', url: '/needs', icon: Megaphone },
-        { title: 'Teacher lounge', url: '/support', icon: HeartHandshake },
         { title: 'Schedule', url: '/schedule', icon: CalendarDays },
         { title: 'Lessons', url: '/lessons', icon: Video },
         { title: 'Live classes', url: '/live', icon: Radio },
         { title: 'Attendance', url: '/attendance', icon: ClipboardList },
-        { title: 'Materials', url: '/materials', icon: BookOpenCheck },
-        { title: 'Documents', url: '/documents', icon: FileText },
         { title: 'Reviews', url: '/reviews', icon: Star },
         { title: 'Earnings', url: '/earnings', icon: Coins },
         { title: 'Profile', url: '/settings', icon: UserRound },
@@ -133,7 +103,6 @@ export const sidebarData: SidebarData = {
         { title: 'Teachers', url: '/admin/teachers', icon: UserCheck },
         { title: 'Payments', url: '/admin/payments', icon: CreditCard },
         { title: 'Bookings', url: '/admin/bookings', icon: CalendarDays },
-        { title: 'Requests board', url: '/needs', icon: Megaphone },
         { title: 'Rides', url: '/admin/rides', icon: Car },
         { title: 'Payouts', url: '/admin/payouts', icon: Wallet },
         { title: 'Users', url: '/users', icon: UsersRound },
@@ -155,19 +124,6 @@ export const sidebarData: SidebarData = {
     {
       title: 'Workspace',
       items: [
-        { title: 'Messages', url: '/messages', icon: MessagesSquare },
-        {
-          title: 'Support circles',
-          url: '/support',
-          icon: HeartHandshake,
-          roles: ['admin', 'owner'],
-        },
-        {
-          title: 'Tasks',
-          url: '/tasks',
-          icon: ClipboardList,
-          roles: ['admin', 'owner'],
-        },
         {
           title: 'Settings',
           icon: Settings,
@@ -179,13 +135,6 @@ export const sidebarData: SidebarData = {
             { title: 'Notifications', url: '/settings/notifications' },
           ],
         },
-        {
-          title: 'Teacher onboarding',
-          url: '/onboarding',
-          icon: UserCheck,
-          roles: ['teacher'],
-        },
-        { title: 'Notifications', url: '/notifications', icon: Bell },
         { title: 'Help center', url: '/help-center', icon: CircleHelp },
       ],
     },

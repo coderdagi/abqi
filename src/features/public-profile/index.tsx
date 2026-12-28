@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, BadgeCheck, Mail, Phone } from 'lucide-react'
+import { ArrowRight, Phone } from 'lucide-react'
 import { Logo } from '@/assets/logo'
 import { fetchTeacherBySlug, type Profile } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
@@ -83,16 +83,13 @@ export function PublicTeacherProfile({ slug }: { slug: string }) {
             </span>
             <h1 className='mt-4 flex items-center justify-center gap-1.5 font-display text-2xl font-semibold tracking-tight'>
               {profile.name}
-              <BadgeCheck className='size-5 text-brand' aria-hidden />
             </h1>
             <p className='mt-1 text-sm font-medium tracking-wide text-brand uppercase'>
               Teacher on Abqi
             </p>
 
             <div className='mt-6 flex flex-col items-center gap-2 text-sm text-muted-foreground'>
-              <span className='inline-flex items-center gap-2'>
-                <Mail className='size-4' /> {profile.email}
-              </span>
+              <span>Verification status, subjects and price are shown in the teacher directory after sign-in.</span>
               {profile.phone && (
                 <span className='inline-flex items-center gap-2'>
                   <Phone className='size-4' /> {profile.phone}

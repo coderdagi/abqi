@@ -21,9 +21,9 @@ export function ForgotPassword() {
             {t('auth.password_help')}
           </p>
           <CardTitle className='font-display text-[2rem] leading-none tracking-tight'>
-            No password needed
+            Password help
           </CardTitle>
-          <CardDescription>Sign-in is Telegram-only now.</CardDescription>
+          <CardDescription>Telegram or admin-given username now.</CardDescription>
         </CardHeader>
         <CardContent>
           <ForgotPasswordForm />

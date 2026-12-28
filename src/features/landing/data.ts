@@ -25,49 +25,49 @@ export const subjectCards: SubjectCard[] = [
   {
     name: 'Mathematics',
     image: '/images/brand/subject-math.webp',
-    teachers: 4,
+    teachers: 0,
     tint: 'bg-tint-lilac',
   },
   {
     name: 'Physics',
     image: '/images/brand/subject-physics.webp',
-    teachers: 2,
+    teachers: 0,
     tint: 'bg-tint-sky',
   },
   {
     name: 'Chemistry',
     image: '/images/brand/subject-chemistry.webp',
-    teachers: 1,
+    teachers: 0,
     tint: 'bg-tint-mint',
   },
   {
     name: 'Biology',
     image: '/images/brand/subject-biology.webp',
-    teachers: 2,
+    teachers: 0,
     tint: 'bg-tint-butter',
   },
   {
     name: 'English',
     image: '/images/brand/subject-english.webp',
-    teachers: 2,
+    teachers: 0,
     tint: 'bg-tint-peach',
   },
   {
     name: 'Guitar',
     image: '/images/brand/subject-guitar.webp',
-    teachers: 1,
+    teachers: 0,
     tint: 'bg-tint-blush',
   },
   {
     name: 'Music theory',
     image: '/images/brand/subject-music.webp',
-    teachers: 1,
+    teachers: 0,
     tint: 'bg-tint-lilac',
   },
   {
     name: 'Science & homework',
     image: '/images/brand/subject-science.webp',
-    teachers: 3,
+    teachers: 0,
     tint: 'bg-tint-mint',
   },
 ]
@@ -90,44 +90,7 @@ export type FeaturedTeacher = {
  * prices. The landing section labels them as samples; replace with real
  * directory data before removing that label.
  */
-export const featuredTeachers: FeaturedTeacher[] = [
-  {
-    id: 't1',
-    name: 'Dawit Bekele',
-    subject: 'Mathematics · Physics',
-    rating: 4.9,
-    reviews: 26,
-    priceEtb: 450,
-    area: 'Bole',
-    photo: '/images/brand/tutor-2.webp',
-    format: 'Online & in person',
-    badge: 'Exam prep',
-  },
-  {
-    id: 't2',
-    name: 'Selamawit Girma',
-    subject: 'English · Psychology',
-    rating: 4.8,
-    reviews: 19,
-    priceEtb: 400,
-    area: 'Kazanchis',
-    photo: '/images/brand/tutor-1.webp',
-    format: 'Online',
-    badge: 'Conversation',
-  },
-  {
-    id: 't4',
-    name: 'Ruth Hailu',
-    subject: 'Chemistry · Biology',
-    rating: 4.9,
-    reviews: 31,
-    priceEtb: 550,
-    area: 'Piassa',
-    photo: '/images/brand/tutor-3.webp',
-    format: 'Online & in person',
-    badge: 'Lab notes',
-  },
-]
+export const featuredTeachers: FeaturedTeacher[] = []
 
 // Pilot-stage honesty: no rating or family/teacher counts until they are
 // measured from real bookings. The time values are targets, not results.
@@ -248,29 +211,7 @@ export const roles = [
  * Illustrative stories only — not real customer testimonials. The landing
  * section labels them as illustrative until real, consented quotes exist.
  */
-export const testimonials = [
-  {
-    quoteKey: 'landing.voice.1_quote',
-    name: 'Hanna T.',
-    roleKey: 'landing.voice.1_role',
-    initials: 'HT',
-    tint: 'bg-tint-lilac text-brand',
-  },
-  {
-    quoteKey: 'landing.voice.2_quote',
-    name: 'Nahom A.',
-    roleKey: 'landing.voice.2_role',
-    initials: 'NA',
-    tint: 'bg-tint-mint text-success',
-  },
-  {
-    quoteKey: 'landing.voice.3_quote',
-    name: 'Selamawit G.',
-    roleKey: 'landing.voice.3_role',
-    initials: 'SG',
-    tint: 'bg-tint-peach text-on-tint',
-  },
-]
+export const testimonials = []
 
 export const faqs = [
   { qKey: 'landing.faq1_q', aKey: 'landing.faq1_a' },

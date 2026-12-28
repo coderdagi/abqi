@@ -14,7 +14,7 @@ import { toast } from 'sonner'
 import { useTeachersStore } from '@/stores/teachers-store'
 import { createBooking } from '@/lib/bookings'
 import { fetchMyChildren, type Child } from '@/lib/children'
-import { areas, subjects } from '@/lib/db'
+import { areas, subjects } from '@/lib/reference-data'
 import { fetchTeacherReviews, type Review } from '@/lib/reviews'
 import type { Teacher } from '@/lib/teachers'
 import { cn } from '@/lib/utils'
@@ -57,6 +57,7 @@ function initials(name: string) {
 }
 
 function Stars({ value }: { value: number }) {
+  if (!value) return <span className='text-sm text-muted-foreground'>New · no reviews yet</span>
   return (
     <span className='flex items-center gap-1 text-sm font-medium'>
       <Star className='size-4 fill-warning text-warning' />
@@ -306,7 +307,7 @@ function TeacherProfile({
                 {reviews.length} review{reviews.length === 1 ? '' : 's'}
               </span>
               <span className='font-semibold'>
-                ETB {teacher.priceEtb} / lesson
+                {teacher.priceEtb > 0 ? `ETB ${teacher.priceEtb} / lesson` : 'Price not set'}
               </span>
             </div>
             <p className='leading-6 text-muted-foreground'>{teacher.bio}</p>
@@ -711,10 +712,7 @@ export function TeachersPage() {
 
                 <div className='mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3'>
                   <span className='shrink-0 font-semibold whitespace-nowrap'>
-                    ETB {teacher.priceEtb}{' '}
-                    <span className='text-xs font-normal text-muted-foreground'>
-                      / lesson
-                    </span>
+                    {teacher.priceEtb > 0 ? <>ETB {teacher.priceEtb}{' '}<span className='text-xs font-normal text-muted-foreground'>/ lesson</span></> : 'Price not set'}
                   </span>
                   <div className='flex w-full gap-2 sm:w-auto'>
                     <Button

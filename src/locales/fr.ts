@@ -540,7 +540,7 @@ export const fr: Record<string, string> = {
   'help.safety_note': 'Pour la sécurité, écrivez à help@abqi.et. Si un enfant est en danger immédiat, contactez d’abord les secours locaux.',
   'help.location': 'Addis-Abeba · 6 langues d’interface',
   'landing.sec_subjects_eyebrow': 'Matières et compétences',
-  'landing.sec_subjects_title': 'Vingt matières, une seule sélection.',
+  'landing.sec_subjects_title': 'Subjects & skills, one shortlist.',
   'landing.sec_subjects_desc':
     'Scolaire, compétences, loisirs, motivation, psychologie et développement personnel — choisissez une matière et voyez qui est libre cette semaine.',
   'landing.sec_subjects_cta': 'Voir tous les professeurs',
@@ -682,9 +682,9 @@ export const fr: Record<string, string> = {
     'Présence et évaluations construisent automatiquement la page de progrès.',
   'landing.workspace.4':
     'Les parents voient les mêmes réservations, paiements et reçus.',
-  'landing.workspace_cta': 'Explorer la démo',
-  'landing.from_price': 'À partir de 300 ETB',
-  'landing.per_lesson_checked': 'par cours · vérifié',
+  'landing.workspace_cta': 'Sign in',
+  'landing.from_price': 'Pilot now open',
+  'landing.per_lesson_checked': 'prices set by teachers',
   'landing.city_addis': 'Addis-Abeba',
   'landing.in_person': 'En présentiel',
   'landing.subjects_homework': 'Aide aux devoirs',
