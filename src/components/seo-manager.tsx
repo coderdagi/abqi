@@ -27,6 +27,36 @@ const PUBLIC_PAGES: Record<string, { title: string; description: string }> = {
     title: 'Privacy Policy | Abqi',
     description: 'How Abqi handles your data and protects your privacy.',
   },
+  '/about': {
+    title: 'About Abqi | Teachers & Tutors in Ethiopia',
+    description:
+      'How Abqi connects students and parents with teachers and trainers in Ethiopia. Book lessons online or in person. Call 0995270894.',
+  },
+  '/contact': {
+    title: 'Contact Abqi | Call 0995270894',
+    description:
+      'Contact Abqi for booking, payment, and account help. Call 0995270894, email help@abqi.et, or open the Telegram bot @Abqibot.',
+  },
+  '/faq': {
+    title: 'Questions & Answers | Abqi',
+    description:
+      'How Abqi sign-in, booking, CBE and Telebirr payment, manual payment checking, cancelling, and teacher joining work.',
+  },
+  '/student-guide': {
+    title: 'Student & Parent Guide | Abqi',
+    description:
+      'Five plain steps to find a teacher, request a lesson, pay by CBE or Telebirr, and get a confirmed booking on Abqi.',
+  },
+  '/teacher-guide': {
+    title: 'Teacher Guide | Join Abqi',
+    description:
+      'Teacher checklist to join Abqi in Ethiopia: create a Teacher account, complete your profile, get verified, and receive lesson requests.',
+  },
+  '/refund-policy': {
+    title: 'Refunds & Cancelling | Abqi',
+    description:
+      'How to cancel an Abqi lesson and ask for a refund or reschedule. Refunds are agreed manually with the Abqi team.',
+  },
 }
 
 function setMeta(selector: string, attr: string, value: string) {

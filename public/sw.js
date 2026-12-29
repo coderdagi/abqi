@@ -1,6 +1,6 @@
 /* Abqi service worker — offline shell + stale-while-revalidate assets */
-const CACHE = 'abqi-v2'
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg']
+const CACHE = 'abqi-v3'
+const SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icon.svg']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -39,7 +39,12 @@ self.addEventListener('fetch', (event) => {
           return response
         })
         .catch(() =>
-          caches.match(request).then((cached) => cached ?? caches.match('/')),
+          caches
+            .match(request)
+            .then(
+              (cached) =>
+                cached ?? caches.match('/offline.html') ?? caches.match('/'),
+            ),
         ),
     )
     return

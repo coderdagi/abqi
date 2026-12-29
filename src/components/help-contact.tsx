@@ -1,4 +1,4 @@
-import { Mail, Phone } from 'lucide-react'
+import { Mail, Phone, Send } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 export const HELP_PHONE_DISPLAY = '0995270894'
 export const HELP_PHONE_HREF = 'tel:+251995270894'
 export const HELP_EMAIL = 'help@abqi.et'
+export const HELP_TELEGRAM_URL = 'https://t.me/Abqibot'
 
 /**
  * Shared help row: "Need help? Call 0995270894" (tap to call), with an
@@ -34,6 +35,16 @@ export function HelpContact({
       >
         <Phone className='size-4' aria-hidden='true' />
         <span dir='ltr'>{HELP_PHONE_DISPLAY}</span>
+      </a>
+      <span aria-hidden='true'>·</span>
+      <a
+        href={HELP_TELEGRAM_URL}
+        target='_blank'
+        rel='noreferrer'
+        className='inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary underline-offset-4 hover:underline'
+      >
+        <Send className='size-4' aria-hidden='true' />
+        @Abqibot
       </a>
       {showEmail && (
         <>
