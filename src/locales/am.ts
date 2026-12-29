@@ -83,6 +83,7 @@ export const am: Record<string, string> = {
   'nav.overview': 'አጠቃላይ እይታ',
   'nav.attendance': 'ክትትል',
   'nav.in_person': 'በአካል',
+  'nav.my_lessons': 'የእኔ ትምህርቶች',
   'nav.apps': 'መተግበሪያዎች',
   'nav.chats': 'ውይይቶች',
   'nav.menu': 'ዝርዝር',

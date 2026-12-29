@@ -24,6 +24,8 @@ Disallow: /requests
 Disallow: /reviews
 Disallow: /attendance
 Disallow: /in-person
+Disallow: /my-lessons
+Disallow: /video-class
 Disallow: /children
 Disallow: /progress
 Disallow: /earnings

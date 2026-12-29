@@ -83,6 +83,7 @@ export const ar: Record<string, string> = {
   'nav.overview': 'نظرة عامة',
   'nav.attendance': 'الحضور',
   'nav.in_person': 'حضوري',
+  'nav.my_lessons': 'دروسي',
   'nav.apps': 'التطبيقات',
   'nav.chats': 'المحادثات',
   'nav.menu': 'القائمة',

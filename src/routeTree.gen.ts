@@ -77,6 +77,9 @@ import { Route as AuthenticatedSupportIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedTasksIndexRouteImport } from './routes/_authenticated/tasks/index'
 import { Route as AuthenticatedTeachersIndexRouteImport } from './routes/_authenticated/teachers/index'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
+import { Route as AuthenticatedMyLessonsIndexRouteImport } from './routes/_authenticated/my-lessons/index'
+import { Route as AuthenticatedVideoClassIndexRouteImport } from './routes/_authenticated/video-class/index'
+import { Route as AuthenticatedVideoClassBookingIdRouteImport } from './routes/_authenticated/video-class/$bookingId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -450,6 +453,21 @@ const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
   path: '/users/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMyLessonsIndexRoute = AuthenticatedMyLessonsIndexRouteImport.update({
+  id: '/my-lessons/',
+  path: '/my-lessons/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVideoClassIndexRoute = AuthenticatedVideoClassIndexRouteImport.update({
+  id: '/video-class/',
+  path: '/video-class/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVideoClassBookingIdRoute = AuthenticatedVideoClassBookingIdRouteImport.update({
+  id: '/video-class/$bookingId',
+  path: '/video-class/$bookingId',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -517,6 +535,9 @@ export interface FileRoutesByFullPath {
   '/tasks/': typeof AuthenticatedTasksIndexRoute
   '/teachers/': typeof AuthenticatedTeachersIndexRoute
   '/users/': typeof AuthenticatedUsersIndexRoute
+  '/my-lessons/': typeof AuthenticatedMyLessonsIndexRoute
+  '/video-class/': typeof AuthenticatedVideoClassIndexRoute
+  '/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -582,6 +603,9 @@ export interface FileRoutesByTo {
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/teachers': typeof AuthenticatedTeachersIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
+  '/my-lessons': typeof AuthenticatedMyLessonsIndexRoute
+  '/video-class': typeof AuthenticatedVideoClassIndexRoute
+  '/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -645,6 +669,9 @@ export interface FileRoutesById {
   '/_authenticated/tasks/': typeof AuthenticatedTasksIndexRoute
   '/_authenticated/teachers/': typeof AuthenticatedTeachersIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
+  '/_authenticated/my-lessons/': typeof AuthenticatedMyLessonsIndexRoute
+  '/_authenticated/video-class/': typeof AuthenticatedVideoClassIndexRoute
+  '/_authenticated/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -708,6 +735,9 @@ export interface FileRouteTypes {
     | '/tasks/'
     | '/teachers/'
     | '/users/'
+    | '/my-lessons/'
+    | '/video-class/'
+    | '/video-class/$bookingId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -767,6 +797,9 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/teachers'
     | '/users'
+    | '/my-lessons'
+    | '/video-class'
+    | '/video-class/$bookingId'
   id:
     | '__root__'
     | '/'
@@ -829,6 +862,9 @@ export interface FileRouteTypes {
     | '/_authenticated/tasks/'
     | '/_authenticated/teachers/'
     | '/_authenticated/users/'
+    | '/_authenticated/my-lessons/'
+    | '/_authenticated/video-class/'
+    | '/_authenticated/video-class/$bookingId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1333,6 +1369,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUsersIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/my-lessons/': {
+      id: '/_authenticated/my-lessons/'
+      path: '/my-lessons'
+      fullPath: '/my-lessons/'
+      preLoaderRoute: typeof AuthenticatedMyLessonsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/video-class/': {
+      id: '/_authenticated/video-class/'
+      path: '/video-class'
+      fullPath: '/video-class/'
+      preLoaderRoute: typeof AuthenticatedVideoClassIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/video-class/$bookingId': {
+      id: '/_authenticated/video-class/$bookingId'
+      path: '/video-class/$bookingId'
+      fullPath: '/video-class/$bookingId'
+      preLoaderRoute: typeof AuthenticatedVideoClassBookingIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -1423,6 +1480,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
   AuthenticatedTeachersIndexRoute: typeof AuthenticatedTeachersIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
+  AuthenticatedMyLessonsIndexRoute: typeof AuthenticatedMyLessonsIndexRoute
+  AuthenticatedVideoClassIndexRoute: typeof AuthenticatedVideoClassIndexRoute
+  AuthenticatedVideoClassBookingIdRoute: typeof AuthenticatedVideoClassBookingIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1459,6 +1519,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,
   AuthenticatedTeachersIndexRoute: AuthenticatedTeachersIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
+  AuthenticatedMyLessonsIndexRoute: AuthenticatedMyLessonsIndexRoute,
+  AuthenticatedVideoClassIndexRoute: AuthenticatedVideoClassIndexRoute,
+  AuthenticatedVideoClassBookingIdRoute: AuthenticatedVideoClassBookingIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

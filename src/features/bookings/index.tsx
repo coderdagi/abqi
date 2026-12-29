@@ -396,7 +396,7 @@ function BookingCard({
             <span className='text-muted-foreground'>
               {booking.classLink
                 ? 'Your teacher added a class link.'
-                : 'Join from Lessons, or use the class link if your teacher adds one.'}
+                : 'Join from My Lessons video class.'}
             </span>
             {booking.classLink ? (
               <Button size='sm' asChild>
@@ -404,7 +404,9 @@ function BookingCard({
               </Button>
             ) : (
               <Button size='sm' asChild>
-                <Link to='/lessons'>Join class</Link>
+                <Link to='/video-class/$bookingId' params={{ bookingId: booking.id }}>
+                  Join video class
+                </Link>
               </Button>
             )}
           </div>

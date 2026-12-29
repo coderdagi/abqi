@@ -57,6 +57,7 @@ const NAV_KEYS: Record<string, string> = {
   'Subjects & exams': 'nav.subjects',
   Attendance: 'nav.attendance',
   'In-person': 'nav.in_person',
+  'My Lessons': 'nav.my_lessons',
 }
 
 export function navKeyFor(title: string) {
