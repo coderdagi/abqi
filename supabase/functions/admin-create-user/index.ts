@@ -47,8 +47,8 @@ Deno.serve(async (req) => {
   if (callerErr || !callerData.user) return json(origin, 401, { error: 'Sign in required' })
   const caller = callerData.user
   if (limited(caller.id)) return json(origin, 429, { error: 'Too many requests, wait a minute' })
-  const { data: callerProfile } = await admin.from('profiles').select('role').eq('id', caller.id).maybeSingle()
-  if (!callerProfile || !['admin','owner'].includes(callerProfile.role))
+  const { data: callerProfile } = await admin.from('profiles').select('role,is_disabled').eq('id', caller.id).maybeSingle()
+  if (!callerProfile || callerProfile.is_disabled || !['admin','owner'].includes(callerProfile.role))
     return json(origin, 403, { error: 'Admin or owner only' })
 
   let body: Record<string, unknown>
@@ -87,6 +87,11 @@ Deno.serve(async (req) => {
       id, email, name, role, phone, username, must_change_password: true, is_disabled: false,
     })
     if (pErr) { await admin.auth.admin.deleteUser(id); return json(origin, 500, { error: 'Could not create profile' }) }
+    if (role === 'teacher') {
+      // Unverified listing row so the teacher exists in admin/directory
+      // workflow; public directory shows verified teachers only.
+      await admin.from('teachers').upsert({ id, user_id: id, name, verified: false }, { onConflict: 'user_id' })
+    }
     await audit('create_account', id, username, { role })
     return json(origin, 201, { id, username, name, role, temporary_password: password })
   }

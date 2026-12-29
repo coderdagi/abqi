@@ -77,9 +77,11 @@ export async function fetchOwnProfile(): Promise<Profile | null> {
 export async function fetchTeacherBySlug(
   slug: string
 ): Promise<Profile | null> {
+  // Safe public view only: id/name/role/slug/avatar of verified teachers.
+  // Never read profiles directly here - that exposed email/phone/telegram.
   const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
+    .from('public_teacher_profiles')
+    .select('id, name, role, teacher_slug, avatar_url')
     .eq('teacher_slug', slug)
     .eq('role', 'teacher')
     .maybeSingle()
