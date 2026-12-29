@@ -108,7 +108,7 @@ export function ParentDashboard({ name }: { name: string }) {
   const lessons = useMemo(
     () =>
       bookings.map((booking) => {
-        const childName = childById.get(booking.childId)?.name ?? '—'
+        const childName = (booking.childId ? childById.get(booking.childId)?.name : booking.childName) ?? '—'
         const badge = STATUS_LABEL[booking.status]
         return [
           childName,
@@ -276,7 +276,7 @@ export function ParentDashboard({ name }: { name: string }) {
           {nextLesson ? (
             <LessonHero
               kicker={t('parent.next_lesson_kicker')}
-              title={`${nextLesson.subject} · ${childById.get(nextLesson.childId)?.name ?? ''}`}
+              title={`${nextLesson.subject} · ${(nextLesson.childId ? childById.get(nextLesson.childId)?.name : nextLesson.childName) ?? ''}`}
               subtitle={t('parent.with_teacher', {
                 child: nextLesson.childName,
                 teacher: nextLesson.teacherName,
