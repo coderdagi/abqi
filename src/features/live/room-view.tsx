@@ -1,43 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { ExternalLink, PhoneOff } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Copy, ExternalLink, Video } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 /**
- * Third-party video call: Jitsi Meet (meet.jit.si) via its iframe API.
- * No API key, no custom WebRTC/camera handling — Jitsi owns mute, camera,
- * screen share, chat and permission prompts.
+ * Third-party video call: Jitsi Meet (meet.ffmuc.net instance; meet.jit.si returned 502 and blocks embedding, verified 2026-12-29), opened in a new tab.
+ * meet.ffmuc.net refuses to be embedded in an iframe ("refused to connect"),
+ * so there is no embed here — one big button opens the room directly.
+ * Jitsi owns mute, camera, screen share, chat and permission prompts.
  *
  * The room name is derived from the live_rooms row id (a UUID only the
  * booking's teacher/student or broadcast host can read under RLS), so the
- * room is unique per booking and unguessable.
+ * room is unique per booking and unguessable. Do not share the link
+ * publicly: anyone with the exact link can join.
  */
-
-type JitsiApi = {
-  dispose: () => void
-  addEventListener: (event: string, cb: () => void) => void
-}
-
-declare global {
-  interface Window {
-    JitsiMeetExternalAPI?: new (domain: string, options: Record<string, unknown>) => JitsiApi
-  }
-}
-
-let scriptPromise: Promise<void> | null = null
-function loadJitsiScript(): Promise<void> {
-  if (window.JitsiMeetExternalAPI) return Promise.resolve()
-  if (!scriptPromise) {
-    scriptPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script')
-      script.src = 'https://meet.jit.si/external_api.js'
-      script.async = true
-      script.onload = () => resolve()
-      script.onerror = () => { scriptPromise = null; reject(new Error('load failed')) }
-      document.head.appendChild(script)
-    })
-  }
-  return scriptPromise
-}
 
 export function jitsiRoomName(roomId: string): string {
   return `abqi-${roomId.replace(/[^a-zA-Z0-9]/g, '')}`
@@ -46,92 +21,55 @@ export function jitsiRoomName(roomId: string): string {
 export function LiveRoomView({ roomId, name, mode, onLeave }: {
   roomId: string; userId: string; name: string; mode: 'send-recv' | 'send-only' | 'recv-only'; onLeave: () => void
 }) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const apiRef = useRef<JitsiApi | null>(null)
-  const leaveRef = useRef(onLeave)
-  leaveRef.current = onLeave
-  const [failed, setFailed] = useState(false)
-
+  const [copied, setCopied] = useState(false)
   const roomName = jitsiRoomName(roomId)
-  const fallbackUrl = `https://meet.jit.si/${roomName}#userInfo.displayName=${encodeURIComponent(name)}`
+  const muted = mode === 'recv-only'
+  const roomUrl =
+    `https://meet.ffmuc.net/${roomName}` +
+    `#userInfo.displayName=${encodeURIComponent(name)}` +
+    `&config.prejoinConfig.enabled=false` +
+    (muted ? '&config.startWithAudioMuted=true&config.startWithVideoMuted=true' : '')
 
-  useEffect(() => {
-    let cancelled = false
-    loadJitsiScript()
-      .then(() => {
-        if (cancelled || !containerRef.current || !window.JitsiMeetExternalAPI) return
-        const api = new window.JitsiMeetExternalAPI('meet.jit.si', {
-          roomName,
-          parentNode: containerRef.current,
-          width: '100%',
-          height: '100%',
-          userInfo: { displayName: name },
-          configOverwrite: {
-            prejoinConfig: { enabled: false },
-            startWithAudioMuted: mode === 'recv-only',
-            startWithVideoMuted: mode === 'recv-only',
-            disableDeepLinking: true,
-            subject: 'Abqi lesson',
-          },
-          interfaceConfigOverwrite: {
-            SHOW_JITSI_WATERMARK: false,
-            SHOW_WATERMARK_FOR_GUESTS: false,
-            TOOLBAR_BUTTONS: [
-              'microphone', 'camera', 'desktop', 'chat', 'raisehand',
-              'tileview', 'fullscreen', 'hangup',
-            ],
-          },
-        })
-        apiRef.current = api
-        api.addEventListener('readyToClose', () => leaveRef.current())
-      })
-      .catch(() => { if (!cancelled) setFailed(true) })
-    return () => {
-      cancelled = true
-      apiRef.current?.dispose()
-      apiRef.current = null
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(roomUrl)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Clipboard blocked: the link is visible below to copy manually.
     }
-    // Room identity is fixed for the dialog's lifetime.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomName])
+  }
 
   return (
-    <div className='space-y-3'>
-      {failed ? (
-        <div className='grid aspect-video place-items-center rounded-xl border border-dashed p-4 text-center text-sm'>
-          <div className='space-y-3'>
-            <p>Video could not load here. Open the class in a new tab instead:</p>
-            <Button asChild>
-              <a href={fallbackUrl} target='_blank' rel='noreferrer'>
-                <ExternalLink className='me-1 size-4' /> Open video class
-              </a>
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div
-          ref={containerRef}
-          className='h-[65vh] min-h-[420px] w-full overflow-hidden rounded-xl bg-neutral-900 [&>iframe]:h-full [&>iframe]:w-full [&>iframe]:border-0'
-          aria-label='Abqi video class'
-        />
-      )}
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <a
-          href={fallbackUrl}
-          target='_blank'
-          rel='noreferrer'
-          className='inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:underline'
-        >
-          <ExternalLink className='size-4' /> Open in new tab
-        </a>
-        <Button size='sm' variant='destructive' onClick={onLeave}>
-          <PhoneOff className='me-1 size-4' /> Leave
+    <div className='space-y-4'>
+      <div className='grid place-items-center gap-3 rounded-xl border border-dashed p-6 text-center'>
+        <span className='grid size-14 place-items-center rounded-full bg-primary/10 text-primary'>
+          <Video className='size-7' />
+        </span>
+        <p className='text-sm text-muted-foreground'>
+          Your video class opens in a new tab (Jitsi Meet). Tap the button,
+          allow camera and microphone there, and you are in.
+        </p>
+        <Button asChild size='lg' className='min-h-12 w-full text-base sm:w-auto sm:min-w-64'>
+          <a href={roomUrl} target='_blank' rel='noreferrer'>
+            <ExternalLink className='me-2 size-5' /> Open video class
+          </a>
         </Button>
+        <Button type='button' variant='outline' onClick={copyLink} className='min-h-11'>
+          {copied ? <Check className='me-2 size-4' /> : <Copy className='me-2 size-4' />}
+          {copied ? 'Link copied' : 'Copy class link'}
+        </Button>
+        <p className='max-w-full break-all text-xs text-muted-foreground'>{roomUrl}</p>
       </div>
-      <p className='text-xs text-muted-foreground'>
-        Video by Jitsi Meet. Use its buttons for microphone, camera, screen share and chat.
-        Left by mistake? Tap Join class again to rejoin.
-      </p>
+      <ol className='list-decimal space-y-1 ps-5 text-sm text-muted-foreground'>
+        <li>Tap <strong className='text-foreground'>Open video class</strong> — a new tab opens.</li>
+        <li>Allow camera and microphone when the browser asks.</li>
+        <li>Use Jitsi buttons for mute, camera, screen share and chat.</li>
+        <li>Keep this tab open. Closed the class by mistake? Tap Join class again to rejoin.</li>
+      </ol>
+      <div className='flex justify-end'>
+        <Button variant='outline' onClick={onLeave}>Close</Button>
+      </div>
     </div>
   )
 }
