@@ -9,7 +9,6 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { fetchMyBookings, openBookingDispute, type Booking } from '@/lib/bookings'
-import { getOrCreateLessonRoom } from '@/lib/live-rooms'
 import { submitReview } from '@/lib/reviews'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -19,7 +18,7 @@ import { useI18n } from '@/lib/i18n'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState, LoadingState } from '@/components/empty-state'
 import { PageHero } from '@/components/dashboard/page-hero'
-import { LiveRoomDialog } from '@/features/live/room-dialog'
+import { Link } from '@tanstack/react-router'
 import { InPersonPanel } from '@/features/attendance/in-person-panel'
 
 function StarPicker({
@@ -67,10 +66,6 @@ export function LessonsPage() {
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const [disputeId, setDisputeId] = useState<string | null>(null)
-  const [activeRoom, setActiveRoom] = useState<{ id: string; title: string } | null>(
-    null
-  )
-  const [joining, setJoining] = useState<string | null>(null)
   const [rateId, setRateId] = useState('')
   const [bookings, setBookings] = useState<Booking[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
@@ -109,29 +104,6 @@ export function LessonsPage() {
   const unrated = pastLessons.filter((b) => b.rated === 0 && b.teacherId)
   const targetId = rateId || unrated[0]?.id || ''
 
-  async function joinLessonRoom(lesson: Booking) {
-    if (!lesson.teacherId) {
-      toast.error(t('lessons.no_teacher_toast'))
-      return
-    }
-    setJoining(lesson.id)
-    const { room, error: roomError } = await getOrCreateLessonRoom({
-      bookingId: lesson.id,
-      teacherId: lesson.teacherId,
-      teacherName: lesson.teacherName,
-      title: t('lessons.with_teacher', {
-        subject: lesson.subject,
-        teacher: lesson.teacherName,
-      }),
-      subject: lesson.subject,
-    })
-    setJoining(null)
-    if (roomError || !room) {
-      toast.error(roomError || t('lessons.room_error'))
-      return
-    }
-    setActiveRoom({ id: room.id, title: room.title })
-  }
 
   function copyLink(link: string) {
     navigator.clipboard
@@ -250,15 +222,11 @@ export function LessonsPage() {
                       <span className='text-xs sm:text-sm'>
                         {t('lessons.video_note')}
                       </span>
-                      <Button
-                        size='sm'
-                        variant='secondary'
-                        className='shrink-0'
-                        disabled={joining === lesson.id}
-                        onClick={() => joinLessonRoom(lesson)}
-                      >
-                        <Video className='me-1 size-4' />
-                        {joining === lesson.id ? t('lessons.opening') : t('lessons.join_class')}
+                      <Button size='sm' variant='secondary' className='shrink-0' asChild>
+                        <Link to='/video-class/$bookingId' params={{ bookingId: lesson.id }}>
+                          <Video className='me-1 size-4' />
+                          {t('lessons.join_class')}
+                        </Link>
                       </Button>
                     </div>
                     {lesson.classLink && (
@@ -468,15 +436,6 @@ export function LessonsPage() {
         }}
       />
 
-      <LiveRoomDialog
-        open={activeRoom !== null}
-        onOpenChange={(open) => {
-          if (!open) setActiveRoom(null)
-        }}
-        roomId={activeRoom?.id ?? null}
-        title={activeRoom?.title ?? t('lessons.lesson_fallback')}
-        mode='send-recv'
-      />
     </>
   )
 }

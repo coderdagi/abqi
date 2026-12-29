@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { PageHero } from '@/components/dashboard/page-hero'
-import { LiveRoomDialog } from './room-dialog'
+import { Link, useNavigate } from '@tanstack/react-router'
 
 function formatWhen(iso: string): string {
   const d = new Date(iso)
@@ -55,7 +55,7 @@ export function LivePage() {
   const [subject, setSubject] = useState('')
   const [startsAt, setStartsAt] = useState(defaultStart)
   const [description, setDescription] = useState('')
-  const [activeRoom, setActiveRoom] = useState<LiveRoom | null>(null)
+  const navigate = useNavigate()
 
   const authUser = useAuthStore((s) => s.auth.user)
   const role = authUser?.role[0]
@@ -141,7 +141,11 @@ export function LivePage() {
           : 'Status updated'
     )
     load()
-    if (next === 'live') setActiveRoom({ ...room, status: 'live' })
+    if (next === 'live')
+      navigate({
+        to: '/video-class',
+        search: { room: room.id, title: room.title, subject: room.subject, host: room.hostName, mode: 'send-only' },
+      })
   }
 
   async function remove(room: LiveRoom) {
@@ -183,8 +187,19 @@ export function LivePage() {
           )}
           <div className='flex flex-wrap gap-2'>
             {room.status === 'live' && (
-              <Button size='sm' onClick={() => setActiveRoom(room)}>
-                <Video className='me-1 size-4' /> Join
+              <Button size='sm' asChild>
+                <Link
+                  to='/video-class'
+                  search={{
+                    room: room.id,
+                    title: room.title,
+                    subject: room.subject,
+                    host: room.hostName,
+                    mode: isHost ? 'send-only' : 'recv-only',
+                  }}
+                >
+                  <Video className='me-1 size-4' /> Join
+                </Link>
               </Button>
             )}
             {canManage && isHost && room.status !== 'live' && (
@@ -230,8 +245,7 @@ export function LivePage() {
               Watch &amp; teach live, right here
             </h1>
             <p className='mt-1 text-sm text-muted-foreground'>
-              Native Abqi video — camera + mic in your browser, no external
-              app, no extra account, ever.
+              Video class opens on its own page, then Jitsi Meet in a new tab — no extra account.
             </p>
           </div>
           {canManage && (
@@ -261,8 +275,7 @@ export function LivePage() {
             <div>
               <h2 className='font-semibold'>New live class</h2>
               <p className='text-sm text-muted-foreground'>
-                No link to share — students join your camera feed right in Abqi
-                once you go live.
+                Students join from Live classes or My Lessons once you go live.
               </p>
             </div>
             <div className='grid gap-3 sm:grid-cols-2'>
@@ -351,17 +364,6 @@ export function LivePage() {
         )}
       </main>
 
-      <LiveRoomDialog
-        open={activeRoom !== null}
-        onOpenChange={(open) => {
-          if (!open) setActiveRoom(null)
-        }}
-        roomId={activeRoom?.id ?? null}
-        title={activeRoom?.title ?? 'Live class'}
-        mode={
-          activeRoom && currentUserId === activeRoom.hostId ? 'send-only' : 'recv-only'
-        }
-      />
     </>
   )
 }
