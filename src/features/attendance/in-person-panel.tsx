@@ -115,8 +115,8 @@ export function InPersonPanel({ booking }: { booking: Booking }) {
           </Button>
         )}
         <Button size='sm' variant='ghost' asChild>
-          <Link to='/attendance'>
-            <ClipboardCheck className='me-1 size-4' /> Attendance
+          <Link to='/in-person'>
+            <ClipboardCheck className='me-1 size-4' /> In-person page
           </Link>
         </Button>
       </div>

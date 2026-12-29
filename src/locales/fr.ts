@@ -82,6 +82,7 @@ export const fr: Record<string, string> = {
   'nav.teachers': 'Professeurs',
   'nav.overview': 'Vue d’ensemble',
   'nav.attendance': 'Présence',
+  'nav.in_person': 'En personne',
   'nav.apps': 'Applications',
   'nav.chats': 'Discussions',
   'nav.menu': 'Menu',
