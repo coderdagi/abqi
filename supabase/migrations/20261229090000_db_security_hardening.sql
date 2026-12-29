@@ -359,7 +359,7 @@ begin
   if auth.role() = 'service_role' or v_uid is null then return new; end if;
 
   -- Nobody (staff included) edits price/reference/parties directly.
-  if not v_decision and (
+  if (
        new.price_etb is distinct from old.price_etb
     or new.parent_id is distinct from old.parent_id
     or new.teacher_id is distinct from old.teacher_id
@@ -368,13 +368,14 @@ begin
     or new.teacher_name is distinct from old.teacher_name) then
     raise exception 'Price and booking parties cannot be edited directly.';
   end if;
-  if v_staff and not v_decision and (
+  if v_staff and (
        new.payment_reference is distinct from old.payment_reference
     or new.payment_method is distinct from old.payment_method
     or new.payment_submitted_at is distinct from old.payment_submitted_at
-    or new.payment_decided_by is distinct from old.payment_decided_by
-    or new.payment_decided_at is distinct from old.payment_decided_at
-    or new.payment_reject_reason is distinct from old.payment_reject_reason) then
+    or (not v_decision and (
+         new.payment_decided_by is distinct from old.payment_decided_by
+      or new.payment_decided_at is distinct from old.payment_decided_at
+      or new.payment_reject_reason is distinct from old.payment_reject_reason))) then
     raise exception 'Payment reference/decision cannot be edited directly; use manual approval.';
   end if;
   -- attended/notes/homework/class_link: booking teacher, confirmed/completed
