@@ -1,7 +1,6 @@
 import {
   Baby,
   CalendarDays,
-  Car,
   ChartNoAxesCombined,
   CircleHelp,
   ClipboardList,

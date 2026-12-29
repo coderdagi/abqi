@@ -781,7 +781,6 @@ export function LandingPage() {
                       to={
                         !signedIn &&
                         (link.to === '/teachers' ||
-                          link.to === '/needs' ||
                           link.to === '/help-center')
                           ? '/sign-up'
                           : link.to
