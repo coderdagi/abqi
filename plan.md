@@ -160,5 +160,7 @@ account; no demo or sample data anywhere — real data or an honest
 - Remaining: real-user testing on low-end phones; native review of
   Amharic/Oromo/Arabic strings; Telegram push (in-app only — bot token
   invalid, owner must store a fresh token as Supabase secret, see
-  `docs/telegram-push.md`); payments still need real Telebirr/CBE
-  account details before copy-account buttons appear.
+  `docs/telegram-push.md`); payments configured 2026-12-29: Telebirr 0995270894
+  (haregewoin G/medhin) and CBE 1000721004396 (Dagmawi Amare) are set in
+  Vercel env; booking page shows accounts with copy buttons; approval
+  stays manual by admin/owner, never auto-approved.
