@@ -29,7 +29,7 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
               'relative isolate',
 
               // Room for the mobile bottom bar
-              'pb-24 sm:pb-0',
+              'pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:pb-0',
 
               // If layout is fixed, set the height
               // to 100svh to prevent overflow

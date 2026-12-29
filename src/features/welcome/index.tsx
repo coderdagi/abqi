@@ -123,7 +123,7 @@ export function WelcomePage() {
 
   return (
     <div className='aurora fixed inset-0 z-50 overflow-y-auto'>
-      <div className='mx-auto flex min-h-full w-full max-w-4xl flex-col items-center justify-center px-5 py-10 sm:px-8'>
+      <div className='mx-auto flex min-h-full w-full max-w-4xl flex-col items-center justify-start px-5 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:justify-center sm:px-8 sm:py-10'>
         {stage !== 'splash' && (
           <div className='mb-8 flex items-center gap-2' aria-hidden>
             <StepDot active={stage === 'role'} done={stage === 'success'} />
@@ -193,8 +193,8 @@ function SplashStage({
   onSkip: () => void
 }) {
   return (
-    <div className='grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-14'>
-      <div className='relative mx-auto w-full max-w-sm lg:max-w-none'>
+    <div className='grid w-full items-center gap-6 sm:gap-10 lg:grid-cols-2 lg:gap-14'>
+      <div className='relative mx-auto w-full max-w-[15rem] sm:max-w-sm lg:max-w-none'>
         <div
           aria-hidden
           className='absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-tint-lilac via-tint-mint to-tint-butter opacity-70 blur-2xl'
@@ -209,17 +209,22 @@ function SplashStage({
         <Badge variant='secondary' className='gap-1.5'>
           <Sparkles className='size-3.5' /> Welcome to Abqi
         </Badge>
-        <h1 className='mt-4 font-display text-3xl leading-[1.1] font-semibold tracking-tight sm:text-4xl'>
+        <h1 className='mt-3 font-display text-2xl leading-[1.15] font-semibold tracking-tight sm:mt-4 sm:text-4xl'>
           Hi {name}, you're in! 🎉
         </h1>
         <p className='mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground lg:mx-0'>
           {copy.blurb}
         </p>
-        <div className='mt-7 flex flex-wrap justify-center gap-3 lg:justify-start'>
-          <Button size='lg' variant='brand' className='gap-2' onClick={onStart}>
+        <div className='mt-6 flex flex-col items-stretch justify-center gap-2 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 lg:justify-start'>
+          <Button
+            size='lg'
+            variant='brand'
+            className='min-h-12 gap-2'
+            onClick={onStart}
+          >
             Let's get started <ArrowRight className='size-4' />
           </Button>
-          <Button size='lg' variant='ghost' onClick={onSkip}>
+          <Button size='lg' variant='ghost' className='min-h-12' onClick={onSkip}>
             Skip for now
           </Button>
         </div>
@@ -249,7 +254,7 @@ function SuccessStage({
       <img
         src='/images/brand/welcome-success.webp'
         alt=''
-        className='animate-float-slow w-full max-w-[14rem]'
+        className='animate-float-slow w-full max-w-[10rem] sm:max-w-[14rem]'
       />
       <Badge variant='secondary' className='mt-5 gap-1.5'>
         <CheckCircle2 className='size-3.5' /> All set
@@ -260,11 +265,11 @@ function SuccessStage({
       <p className='mt-2 max-w-md text-sm leading-6 text-muted-foreground'>
         {copy.successCopy}
       </p>
-      <div className='mt-6 flex flex-wrap justify-center gap-3'>
+      <div className='mt-6 flex w-full flex-col items-stretch justify-center gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3'>
         <Button
           size='lg'
           variant='brand'
-          className='gap-2'
+          className='min-h-12 gap-2'
           onClick={() => onGo(primary.path)}
         >
           {primary.label} <ArrowRight className='size-4' />
