@@ -4,6 +4,12 @@ Allow: /sign-in$
 Allow: /sign-up$
 Allow: /terms$
 Allow: /privacy$
+Allow: /about$
+Allow: /contact$
+Allow: /faq$
+Allow: /student-guide$
+Allow: /teacher-guide$
+Allow: /refund-policy$
 Allow: /t/
 Disallow: /admin
 Disallow: /dashboard

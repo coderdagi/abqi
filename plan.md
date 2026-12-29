@@ -164,3 +164,15 @@ account; no demo or sample data anywhere — real data or an honest
   (haregewoin G/medhin) and CBE 1000721004396 (Dagmawi Amare) are set in
   Vercel env; booking page shows accounts with copy buttons; approval
   stays manual by admin/owner, never auto-approved.
+- [x] Basics (2026-12-29): public About / Contact / FAQ / Student guide /
+  Teacher guide (checklist) / Refunds & cancelling pages, linked from the
+  footer with phone, email, Telegram @Abqibot, and Share Abqi; help rows
+  everywhere gained the Telegram link; sitemap + robots + per-page SEO for
+  the new pages; PWA offline fallback page (`/offline.html`) in the
+  service worker. Already present and verified: PWA manifest/icons/install
+  prompt, teacher search/filter/sort, error pages (401/403/404/500/503),
+  loading skeletons, Terms/Privacy footer links.
+- Owner decisions still open: confirm help@abqi.et is monitored; whether
+  @Abqibot is a support inbox or sign-in only; refund time limits/amounts
+  beyond manual agreement; chat/messages, courses, documents, payouts
+  remain not connected until built.

@@ -43,6 +43,7 @@ import {
   LanguageSwitcher,
 } from '@/components/language-switcher'
 import { SkipToMain } from '@/components/skip-to-main'
+import { ShareAbqiButton } from '@/features/info'
 import {
   ThemeToggle,
 } from '@/components/theme-toggle'
@@ -762,6 +763,25 @@ export function LandingPage() {
                 0995270894
               </a>
             </p>
+            <p className='mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted-foreground'>
+              <a
+                href='mailto:help@abqi.et'
+                className='inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline'
+              >
+                help@abqi.et
+              </a>
+              <a
+                href='https://t.me/Abqibot'
+                target='_blank'
+                rel='noreferrer'
+                className='inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline'
+              >
+                Telegram @Abqibot
+              </a>
+            </p>
+            <div className='mt-2'>
+              <ShareAbqiButton />
+            </div>
             <button
               type='button'
               onClick={openInstallSteps}
@@ -815,6 +835,23 @@ export function LandingPage() {
                   {t('landing.privacy')}
                 </a>
               </li>
+              {[
+                ['/about', 'About'],
+                ['/contact', 'Contact'],
+                ['/faq', 'FAQ'],
+                ['/student-guide', 'Student guide'],
+                ['/teacher-guide', 'Teacher guide'],
+                ['/refund-policy', 'Refunds & cancelling'],
+              ].map(([href, label]) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    className='inline-flex min-h-11 items-center transition-colors hover:text-foreground active:text-foreground'
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
