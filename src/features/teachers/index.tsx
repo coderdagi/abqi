@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTeachersStore } from '@/stores/teachers-store'
+import { useAuthStore } from '@/stores/auth-store'
 import { createBooking } from '@/lib/bookings'
 import { loadBookingPrefs, saveBookingPrefs } from '@/lib/booking-prefs'
 import { useI18n } from '@/lib/i18n'
@@ -101,6 +102,9 @@ function TeacherProfile({
     }
   }, [teacher.id])
   const [showForm, setShowForm] = useState(startRequest)
+  const authUser = useAuthStore((state) => state.auth.user)
+  const myRole = authUser?.role?.[0] ?? 'learner'
+  const isParent = myRole === 'parent'
   // Shorter booking: prefill from the teacher and from the last booking
   // on this device (subject / area / format). Everything stays editable.
   const [prefs] = useState(loadBookingPrefs)
@@ -142,7 +146,7 @@ function TeacherProfile({
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
-    if (!showForm) return
+    if (!showForm || !isParent) return
     let cancelled = false
     fetchMyChildren().then((result) => {
       if (cancelled) return
@@ -153,22 +157,24 @@ function TeacherProfile({
     return () => {
       cancelled = true
     }
-  }, [showForm])
+  }, [showForm, isParent])
 
   const today = new Date().toISOString().slice(0, 10)
 
   async function submitRequest() {
-    if (!childId) return setError('Add a child profile before requesting a lesson.')
+    if (isParent && !childId)
+      return setError('Add a child profile before requesting a lesson.')
     if (!date) return setError('Pick a date for the lesson.')
     if (endTime <= startTime)
       return setError('End time must be after start time.')
     setError(null)
-    const child = children.find((c) => c.id === childId)
-    if (!child) return setError('Pick which child this lesson is for.')
+    const child = isParent ? children.find((c) => c.id === childId) : null
+    if (isParent && !child)
+      return setError('Pick which child this lesson is for.')
     setSubmitting(true)
     const { error: bookingError } = await createBooking({
-      childId: child.id,
-      childName: child.name,
+      childId: child?.id ?? null,
+      childName: child?.name ?? authUser?.name ?? 'Student',
       teacherId: teacher.id,
       teacherName: teacher.name,
       subject: `${subject} · ${teacher.grades}`,
@@ -225,6 +231,7 @@ function TeacherProfile({
                 {t('phase2.booking_defaults_note')}
               </p>
             </div>
+            {isParent && (
             <div className='space-y-1.5'>
               <Label>Child</Label>
               {childrenStatus === 'loading' && (
@@ -256,6 +263,7 @@ function TeacherProfile({
                 </Select>
               )}
             </div>
+            )}
             <div className='space-y-1.5'>
               <Label>Subject</Label>
               <Select value={subject} onValueChange={setSubject}>
@@ -385,7 +393,7 @@ function TeacherProfile({
               <Button
                 className='flex-1'
                 onClick={submitRequest}
-                disabled={submitting || children.length === 0}
+                disabled={submitting || (isParent && children.length === 0)}
               >
                 {submitting ? 'Sending…' : 'Send request'}
               </Button>

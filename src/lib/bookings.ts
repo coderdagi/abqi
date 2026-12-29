@@ -28,7 +28,7 @@ export type BookingStatus =
 export interface Booking {
   id: string
   parentId: string
-  childId: string
+  childId: string | null
   childName: string
   teacherId: string | null
   teacherName: string
@@ -56,7 +56,8 @@ export interface Booking {
 }
 
 export interface BookingInput {
-  childId: string
+  /** Null when a student/learner books for themselves; required for parents. */
+  childId: string | null
   childName: string
   teacherId: string | null
   teacherName: string
@@ -72,7 +73,7 @@ export interface BookingInput {
 interface BookingRow {
   id: string
   parent_id: string
-  child_id: string
+  child_id: string | null
   child_name: string
   teacher_id: string | null
   teacher_name: string
@@ -103,7 +104,7 @@ function fromRow(row: BookingRow): Booking {
   return {
     id: row.id,
     parentId: row.parent_id,
-    childId: row.child_id,
+    childId: row.child_id ?? null,
     childName: row.child_name,
     teacherId: row.teacher_id,
     teacherName: row.teacher_name,
