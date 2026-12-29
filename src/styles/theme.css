@@ -1,7 +1,8 @@
 /* ==========================================================================
    Abqi design tokens — "Paper & Ink"
    Light: warm paper canvas, soft pastel tiles, ink-coloured controls.
-   Dark:  near-black canvas, deep pastel tiles, cream-coloured controls.
+   Dark:  soft charcoal canvas (never pure black), raised card surfaces,
+   muted brand colours and off-white text to avoid glare.
    Every colour used by the UI is defined here so both themes stay in sync.
    ========================================================================== */
 
@@ -26,13 +27,14 @@
   --accent: #ece7ff;
   --accent-foreground: #1d1935;
   --destructive: #b93427; /* 5.20:1 on --background (was 4.70) */
+  --destructive-foreground: #fff7f2;
   --border: #e3ddd1;
   --input: #e3ddd1;
   --ring: #6f5cff;
 
   /* Brand + semantic accents */
   --brand: #4a3df0;
-  --brand-foreground: #ffffff;
+  --brand-foreground: #fffaf2;
   --brand-soft: #ece7ff;
   --highlight: #cdf27a;
   --highlight-foreground: #1b2410;
@@ -78,67 +80,71 @@
 }
 
 .dark {
-  --background: #08080b;
-  --foreground: #f2efe8;
-  --card: #111116;
-  --card-foreground: #f2efe8;
-  --popover: #15151b;
-  --popover-foreground: #f2efe8;
+  /* Elevation by lightness, not pure-black shadow: background < sidebar <
+     card < popover, so hierarchy survives without drop shadows. */
+  --background: #121218;
+  --foreground: #ece9e2;
+  --card: #1b1b23;
+  --card-foreground: #ece9e2;
+  --popover: #21212b;
+  --popover-foreground: #ece9e2;
 
-  --primary: #f2efe8;
-  --primary-foreground: #14131a;
-  --secondary: #1b1b22;
-  --secondary-foreground: #f2efe8;
-  --muted: #17171d;
-  --muted-foreground: #a29d95;
-  --accent: #23222e;
-  --accent-foreground: #f2efe8;
-  --destructive: #ff6b5e;
-  --border: #26262f;
-  --input: #2b2b35;
-  --ring: #a78bfa;
+  --primary: #ece9e2;
+  --primary-foreground: #1a1922;
+  --secondary: #24242f;
+  --secondary-foreground: #ece9e2;
+  --muted: #1e1e27;
+  --muted-foreground: #b0aba2;
+  --accent: #2a2839;
+  --accent-foreground: #ece9e2;
+  --destructive: #f08a7d;
+  --destructive-foreground: #33110d;
+  --border: #343441;
+  --input: #3a3a48;
+  --ring: #b3a6f5;
 
-  --brand: #8c7bff;
-  --brand-foreground: #0d0b18;
-  --brand-soft: #211f36;
-  --highlight: #d7ff6b;
-  --highlight-foreground: #161d09;
-  --teal: #2dd4bf;
-  --success: #4ade80;
-  --warning: #fbbf24;
+  /* Muted dark variants: light-mode brand/highlight read as neon on charcoal */
+  --brand: #9788e8;
+  --brand-foreground: #17142b;
+  --brand-soft: #2a2742;
+  --highlight: #c9e67e;
+  --highlight-foreground: #1d260e;
+  --teal: #4dbfab;
+  --success: #6fce97;
+  --warning: #e3b95f;
 
-  --tint-peach: #2e211c;
-  --tint-lilac: #241f3a;
-  --tint-mint: #14291f;
-  --tint-butter: #2c2714;
-  --tint-sky: #16243a;
-  --tint-blush: #2f1d26;
-  --on-tint: #f5f2eb;
-  --on-tint-muted: #b6b1a8;
+  --tint-peach: #382720;
+  --tint-lilac: #2c2747;
+  --tint-mint: #1a3328;
+  --tint-butter: #36301a;
+  --tint-sky: #1d2d47;
+  --tint-blush: #3a2430;
+  --on-tint: #f0ede6;
+  --on-tint-muted: #c0bab0;
 
-  --chart-1: #8c7bff;
-  --chart-2: #2dd4bf;
+  --chart-1: #9788e8;
+  --chart-2: #4dbfab;
   --chart-3: #c4b5fd;
-  --chart-4: #fbbf8a;
-  --chart-5: #d7ff6b;
+  --chart-4: #e8b48a;
+  --chart-5: #c9e67e;
 
-  --sidebar: #0c0c10;
-  --sidebar-foreground: #f2efe8;
+  --sidebar: #16161e;
+  --sidebar-foreground: #ece9e2;
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #1b1b22;
-  --sidebar-accent-foreground: #f2efe8;
-  --sidebar-border: #24242c;
+  --sidebar-accent: #24242f;
+  --sidebar-accent-foreground: #ece9e2;
+  --sidebar-border: #30303c;
   --sidebar-ring: var(--ring);
 
   --elev-soft:
-    0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 45px -34px rgb(0 0 0 / 0.95);
+    0 1px 0 rgb(255 255 255 / 0.05) inset, 0 18px 36px -28px rgb(0 0 0 / 0.65);
   --elev-card:
-    0 1px 0 rgb(255 255 255 / 0.05) inset, 0 30px 60px -40px rgb(0 0 0 / 1);
+    0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 48px -36px rgb(0 0 0 / 0.7);
   --elev-float:
-    0 40px 90px -40px rgb(0 0 0 / 1), 0 1px 0 rgb(255 255 255 / 0.06) inset;
-  --elev-pill: 0 14px 30px -16px rgb(0 0 0 / 0.9);
-  --elev-neon: 0 24px 60px -30px rgb(140 123 255 / 0.55);
+    0 32px 72px -40px rgb(0 0 0 / 0.75), 0 1px 0 rgb(255 255 255 / 0.07) inset;
+  --elev-pill: 0 12px 26px -16px rgb(0 0 0 / 0.65);
+  --elev-neon: 0 20px 48px -30px rgb(151 136 232 / 0.45);
 }
 
 @theme inline {
@@ -178,6 +184,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

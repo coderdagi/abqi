@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useMemo } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 
 type Theme = 'dark' | 'light' | 'system'
@@ -7,6 +7,12 @@ type ResolvedTheme = Exclude<Theme, 'system'>
 const DEFAULT_THEME = 'system'
 const THEME_COOKIE_NAME = 'vite-ui-theme'
 const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // 1 year
+// Keep in sync with --background in src/styles/theme.css and the pre-paint
+// script in index.html.
+const THEME_COLORS: Record<ResolvedTheme, string> = {
+  light: '#f4f1ea',
+  dark: '#121218',
+}
 
 type ThemeProviderProps = {
   children: React.ReactNode
@@ -32,48 +38,56 @@ const initialState: ThemeProviderState = {
 
 const ThemeContext = createContext<ThemeProviderState>(initialState)
 
+function isTheme(value: unknown): value is Theme {
+  return value === 'dark' || value === 'light' || value === 'system'
+}
+
+function systemTheme(): ResolvedTheme {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = DEFAULT_THEME,
   storageKey = THEME_COOKIE_NAME,
   ...props
 }: ThemeProviderProps) {
-  const [theme, _setTheme] = useState<Theme>(
-    () => (getCookie(storageKey) as Theme) || defaultTheme
+  const [theme, _setTheme] = useState<Theme>(() => {
+    const stored = getCookie(storageKey)
+    return isTheme(stored) ? stored : defaultTheme
+  })
+  // State (not a memo) so a system light/dark change while the app is open
+  // re-renders consumers such as the toggle icon and toasts.
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
+    theme === 'system' ? systemTheme() : theme
   )
-
-  // Optimized: Memoize the resolved theme calculation to prevent unnecessary re-computations
-  const resolvedTheme = useMemo((): ResolvedTheme => {
-    if (theme === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
-    }
-    return theme as ResolvedTheme
-  }, [theme])
 
   useEffect(() => {
     const root = window.document.documentElement
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
-    const applyTheme = (currentResolvedTheme: ResolvedTheme) => {
-      root.classList.remove('light', 'dark') // Remove existing theme classes
-      root.classList.add(currentResolvedTheme) // Add the new theme class
+    const applyTheme = (next: ResolvedTheme) => {
+      root.classList.remove('light', 'dark')
+      root.classList.add(next)
+      root.style.colorScheme = next
+      // One place owns the browser-chrome colour, resolved (so 'system'
+      // shows the colour actually on screen, not always light).
+      document
+        .querySelectorAll("meta[name='theme-color']")
+        .forEach((meta) => meta.setAttribute('content', THEME_COLORS[next]))
+      setResolvedTheme(next)
     }
+
+    applyTheme(theme === 'system' ? systemTheme() : theme)
 
     const handleChange = () => {
-      if (theme === 'system') {
-        const systemTheme = mediaQuery.matches ? 'dark' : 'light'
-        applyTheme(systemTheme)
-      }
+      if (theme === 'system') applyTheme(systemTheme())
     }
-
-    applyTheme(resolvedTheme)
-
     mediaQuery.addEventListener('change', handleChange)
-
     return () => mediaQuery.removeEventListener('change', handleChange)
-  }, [theme, resolvedTheme])
+  }, [theme])
 
   const setTheme = (theme: Theme) => {
     setCookie(storageKey, theme, THEME_COOKIE_MAX_AGE)

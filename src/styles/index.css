@@ -5,6 +5,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
   * {
     @apply border-border outline-ring/50;
     scrollbar-width: thin;
@@ -170,7 +176,7 @@
   background:
     radial-gradient(
       60rem 40rem at 12% -10%,
-      color-mix(in srgb, var(--brand) 26%, transparent),
+      color-mix(in srgb, var(--brand) 17%, transparent),
       transparent 60%
     ),
     radial-gradient(
@@ -377,7 +383,7 @@
 }
 
 .dark .app-veil {
-  opacity: 0.5;
+  opacity: 0.35;
 }
 
 /* Comfort levels (spec §16): scale body text without touching layout

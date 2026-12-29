@@ -14,9 +14,9 @@ const buttonVariants = cva(
           'bg-brand-gradient text-brand-foreground shadow-neon hover:brightness-[1.06]',
         soft: 'bg-brand-soft text-brand hover:bg-brand-soft/80',
         highlight:
-          'bg-highlight text-[#14131a] shadow-pill hover:brightness-[1.03]',
+          'bg-highlight text-highlight-foreground shadow-pill hover:brightness-[1.03]',
         destructive:
-          'bg-destructive text-white shadow-pill hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/90',
+          'bg-destructive text-destructive-foreground shadow-pill hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/90',
         outline:
           'border border-border bg-card/80 text-foreground shadow-soft hover:bg-accent hover:text-accent-foreground',
         secondary:

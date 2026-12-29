@@ -22,7 +22,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
 const appearanceFormSchema = z.object({
-  theme: z.enum(['light', 'dark']),
+  theme: z.enum(['light', 'dark', 'system']),
   font: z.enum(fonts),
 })
 
@@ -34,7 +34,7 @@ export function AppearanceForm() {
 
   // This can come from your database or API.
   const defaultValues: Partial<AppearanceFormValues> = {
-    theme: theme as 'light' | 'dark',
+    theme,
     font,
   }
 
@@ -51,7 +51,9 @@ export function AppearanceForm() {
         const appearance = me.prefs.appearance as
           { theme?: string; font?: string } | undefined
         const nextTheme =
-          appearance?.theme === 'light' || appearance?.theme === 'dark'
+          appearance?.theme === 'light' ||
+          appearance?.theme === 'dark' ||
+          appearance?.theme === 'system'
             ? appearance.theme
             : undefined
         const nextFont =
@@ -131,7 +133,7 @@ export function AppearanceForm() {
               <RadioGroup
                 onValueChange={field.onChange}
                 defaultValue={field.value}
-                className='grid max-w-md grid-cols-2 gap-4 pt-2'
+                className='grid max-w-lg grid-cols-3 gap-3 pt-2 sm:gap-4'
               >
                 <FormItem>
                   <FormLabel className='[&:has([data-state=checked])>div]:border-brand [&:has([data-state=checked])>div]:shadow-neon'>
@@ -164,24 +166,48 @@ export function AppearanceForm() {
                     <FormControl>
                       <RadioGroupItem value='dark' className='sr-only' />
                     </FormControl>
-                    <div className='items-center rounded-[1.25rem] border-2 border-border/60 bg-[#08080b] p-1.5 transition-colors hover:border-brand/40'>
-                      <div className='space-y-2 rounded-2xl bg-[#0c0c10] p-2'>
-                        <div className='space-y-2 rounded-xl bg-[#1b1b22] p-2 shadow-xs'>
-                          <div className='h-2 w-20 rounded-full bg-[#3a3a45]' />
-                          <div className='h-2 w-25 rounded-full bg-[#3a3a45]' />
+                    <div className='items-center rounded-[1.25rem] border-2 border-border/60 bg-[#121218] p-1.5 transition-colors hover:border-brand/40'>
+                      <div className='space-y-2 rounded-2xl bg-[#16161e] p-2'>
+                        <div className='space-y-2 rounded-xl bg-[#24242f] p-2 shadow-xs'>
+                          <div className='h-2 w-20 rounded-full bg-[#4a4a5a]' />
+                          <div className='h-2 w-25 rounded-full bg-[#4a4a5a]' />
                         </div>
-                        <div className='flex items-center space-x-2 rounded-xl bg-[#1b1b22] p-2 shadow-xs'>
-                          <div className='size-4 rounded-full bg-[#3a3a45]' />
-                          <div className='h-2 w-25 rounded-full bg-[#3a3a45]' />
+                        <div className='flex items-center space-x-2 rounded-xl bg-[#24242f] p-2 shadow-xs'>
+                          <div className='size-4 rounded-full bg-[#4a4a5a]' />
+                          <div className='h-2 w-25 rounded-full bg-[#4a4a5a]' />
                         </div>
-                        <div className='flex items-center space-x-2 rounded-xl bg-[#1b1b22] p-2 shadow-xs'>
-                          <div className='size-4 rounded-full bg-[#3a3a45]' />
-                          <div className='h-2 w-25 rounded-full bg-[#3a3a45]' />
+                        <div className='flex items-center space-x-2 rounded-xl bg-[#24242f] p-2 shadow-xs'>
+                          <div className='size-4 rounded-full bg-[#4a4a5a]' />
+                          <div className='h-2 w-25 rounded-full bg-[#4a4a5a]' />
                         </div>
                       </div>
                     </div>
                     <span className='block w-full p-2 text-center text-sm font-medium'>
                       Dark
+                    </span>
+                  </FormLabel>
+                </FormItem>
+                <FormItem>
+                  <FormLabel className='[&:has([data-state=checked])>div]:border-brand [&:has([data-state=checked])>div]:shadow-neon'>
+                    <FormControl>
+                      <RadioGroupItem value='system' className='sr-only' />
+                    </FormControl>
+                    <div className='items-center overflow-hidden rounded-[1.25rem] border-2 border-border/60 p-1.5 transition-colors hover:border-brand/40'>
+                      <div className='grid grid-cols-2 overflow-hidden rounded-2xl'>
+                        <div className='space-y-2 bg-[#efeae1] p-2'>
+                          <div className='h-2 w-10 rounded-full bg-[#e3ddd1]' />
+                          <div className='h-2 w-12 rounded-full bg-[#e3ddd1]' />
+                          <div className='size-4 rounded-full bg-[#e3ddd1]' />
+                        </div>
+                        <div className='space-y-2 bg-[#16161e] p-2'>
+                          <div className='h-2 w-10 rounded-full bg-[#4a4a5a]' />
+                          <div className='h-2 w-12 rounded-full bg-[#4a4a5a]' />
+                          <div className='size-4 rounded-full bg-[#4a4a5a]' />
+                        </div>
+                      </div>
+                    </div>
+                    <span className='block w-full p-2 text-center text-sm font-medium'>
+                      System
                     </span>
                   </FormLabel>
                 </FormItem>
