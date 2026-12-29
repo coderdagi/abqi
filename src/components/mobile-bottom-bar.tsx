@@ -68,7 +68,9 @@ export function MobileBottomBar() {
   const threads = useThreadsStore((s) => s.threads)
   const unreadMessages = unreadFor(threads, role ?? undefined)
 
-  if (!role) return null
+  // Welcome is a full-screen flow with its own actions — the bottom bar
+  // would cover its main button on phones.
+  if (!role || location.pathname.startsWith('/welcome')) return null
   const items = ITEMS[role] ?? ITEMS.learner
 
   return (
