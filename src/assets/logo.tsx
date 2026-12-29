@@ -35,17 +35,12 @@ export function LogoMark({
   className?: string
   alt?: string
 }) {
+  const cls = cn('size-9 shrink-0 object-contain select-none', className)
   return (
-    <img
-      src='/images/brand/logo-mark.webp'
-      alt={alt}
-      aria-hidden={alt === '' ? true : undefined}
-      draggable={false}
-      className={cn(
-        'size-9 shrink-0 rounded-[28%] object-cover shadow-soft ring-1 ring-black/5 select-none dark:brightness-[0.93] dark:saturate-[0.88] dark:ring-white/15',
-        className
-      )}
-    />
+    <>
+      <img src='/brand/abqi-icon.svg' alt={alt} aria-hidden={alt === '' ? true : undefined} draggable={false} className={cn(cls, 'dark:hidden')} />
+      <img src='/brand/abqi-icon-dark.svg' alt='' aria-hidden draggable={false} className={cn(cls, 'hidden dark:block')} />
+    </>
   )
 }
 
