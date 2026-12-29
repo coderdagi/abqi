@@ -82,6 +82,10 @@ export function PrivacyPage() {
           'Teacher profile details you publish are visible to signed-in users. Bookings are visible to the parent, the assigned teacher, and Abqi admin/owner. Child profiles are visible to their parent and Abqi admin/owner.',
         ],
         [
+          'Location (only if you share it)',
+          'Abqi never tracks your location in the background. For a confirmed in-person lesson you may tap "Share my location": only the other person in that lesson can see it, it stops by itself after the time shown (1 hour), you can stop it any time, and stopping clears the coordinates. The exact meeting address a teacher sets is visible only to that lesson\'s student/parent, teacher, and Abqi admin/owner — never on the public teacher profile.',
+        ],
+        [
           'Providers',
           'Abqi runs on Vercel (hosting) and Supabase (database and sign-in). Telegram is used only to confirm your identity when you choose Telegram sign-in.',
         ],

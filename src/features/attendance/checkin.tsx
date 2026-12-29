@@ -5,6 +5,8 @@ import {
   fetchCheckinSession,
   type CheckinSession,
 } from '@/lib/supabase'
+import { checkInWithCode } from '@/lib/attendance'
+import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -21,6 +23,9 @@ export function LessonCheckin({ sessionId }: { sessionId: string }) {
   const [session, setSession] = useState<CheckinSession | null>(null)
   const [state, setState] = useState<State>('loading')
   const [message, setMessage] = useState<string | null>(null)
+  const [code, setCode] = useState(
+    () => new URLSearchParams(window.location.search).get('code') ?? ''
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -36,7 +41,14 @@ export function LessonCheckin({ sessionId }: { sessionId: string }) {
 
   async function handleCheckIn() {
     setState('checking')
-    const result = await checkInToSession(sessionId)
+    // Booking lessons need the teacher's 6-digit code (in the QR link or
+    // typed below); legacy generic sessions check in by link alone.
+    const result = code.trim()
+      ? await checkInWithCode(code, sessionId).then((r) => ({
+          ok: !r.error,
+          message: r.error ?? 'Waiting for your teacher to confirm.',
+        }))
+      : await checkInToSession(sessionId)
     if (result.ok) {
       setMessage(result.message ?? null)
       setState('done')
@@ -57,7 +69,7 @@ export function LessonCheckin({ sessionId }: { sessionId: string }) {
             Scan and go
           </h1>
           <p className='mt-1 text-sm text-muted-foreground'>
-            Confirm you're here and your teacher marks you present instantly.
+            Confirm you're here — your teacher then confirms your attendance.
           </p>
         </div>
       </PageHero>
@@ -108,6 +120,16 @@ export function LessonCheckin({ sessionId }: { sessionId: string }) {
                       </strong>
                       .
                     </p>
+                    <Input
+                      value={code}
+                      onChange={(e) =>
+                        setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                      }
+                      inputMode='numeric'
+                      placeholder='6-digit code from your teacher'
+                      aria-label='6-digit check-in code'
+                      className='text-center font-mono text-lg tracking-[0.3em]'
+                    />
                     <Button
                       size='lg'
                       variant='brand'
