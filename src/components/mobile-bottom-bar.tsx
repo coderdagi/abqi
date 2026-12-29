@@ -100,7 +100,7 @@ export function MobileBottomBar() {
                   <span className='relative'>
                     <Icon className='size-5' />
                     {item.url === '/notifications' && unread > 0 && (
-                      <span aria-hidden className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white shadow-sm'>
+                      <span aria-hidden className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground shadow-sm'>
                         {unread > 9 ? '9+' : unread}
                       </span>
                     )}

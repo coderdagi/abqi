@@ -26,7 +26,7 @@ export function MessagesButton() {
       >
         <MessagesSquare className='size-[1.15rem]' />
         {unread > 0 && (
-          <span className='absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white shadow-sm'>
+          <span className='absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground shadow-sm'>
             {unread > 9 ? '9+' : unread}
           </span>
         )}

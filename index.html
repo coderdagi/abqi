@@ -21,6 +21,25 @@
       })()
     </script>
 
+    <script>
+      // Pre-paint theme: apply the saved choice (or system) before first
+      // paint so dark users never see a light flash. Mirrors theme-provider.
+      ;(function () {
+        try {
+          var m = document.cookie.match(/(?:^|; )vite-ui-theme=([^;]*)/)
+          var saved = m ? decodeURIComponent(m[1]) : 'system'
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.add(dark ? 'dark' : 'light')
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+          document.documentElement.style.backgroundColor = dark
+            ? '#121218'
+            : '#f4f1ea'
+        } catch (e) {}
+      })()
+    </script>
     <!-- SEO: canonical host is the apex domain -->
     <title>Abqi | Find Teachers &amp; Tutors in Ethiopia — አብቂ መምህራን ይፈልጉ</title>
     <meta name="description" content="Abqi connects students and parents with teachers and trainers in Ethiopia. Book lessons, learn online or in person. አብቂ ተማሪዎችን ከመምህራን ጋር ያገናኛል። Call 0995270894." />
@@ -121,7 +140,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Noto+Sans+Ethiopic:wght@100..900&family=Noto+Sans+Arabic:wght@100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet" />
 
     <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#08080b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#121218" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/brand/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />

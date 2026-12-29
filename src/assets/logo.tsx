@@ -42,7 +42,7 @@ export function LogoMark({
       aria-hidden={alt === '' ? true : undefined}
       draggable={false}
       className={cn(
-        'size-9 shrink-0 rounded-[28%] object-cover shadow-soft select-none',
+        'size-9 shrink-0 rounded-[28%] object-cover shadow-soft ring-1 ring-black/5 select-none dark:brightness-[0.93] dark:saturate-[0.88] dark:ring-white/15',
         className
       )}
     />
