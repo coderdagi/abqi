@@ -23,6 +23,7 @@ Disallow: /schedule
 Disallow: /requests
 Disallow: /reviews
 Disallow: /attendance
+Disallow: /in-person
 Disallow: /children
 Disallow: /progress
 Disallow: /earnings

@@ -39,7 +39,7 @@ function StatusPill({ status }: { status: AttendanceRow['status'] }) {
   )
 }
 
-export function AttendancePage() {
+export function AttendanceSections() {
   const role = useAuthStore((s) => s.auth.user?.role[0])
   const isTeacher = role === 'teacher' || role === 'admin' || role === 'owner'
   const [bookings, setBookings] = useState<Booking[]>([])
@@ -103,17 +103,6 @@ export function AttendancePage() {
 
   return (
     <>
-      <Header />
-      <Main className='space-y-4'>
-        <div>
-          <h1 className='text-2xl font-semibold'>Attendance</h1>
-          <p className='text-sm text-muted-foreground'>
-            In-person lessons: teacher shows a QR code, student scans it or
-            enters the 6-digit code, teacher confirms. Parents see the result
-            here. Location sharing is separate and always optional — see
-            Lessons.
-          </p>
-        </div>
 
         {isTeacher && (
           <Card>
@@ -257,6 +246,25 @@ export function AttendancePage() {
             <HelpContact className='justify-start' />
           </CardContent>
         </Card>
+    </>
+  )
+}
+
+export function AttendancePage() {
+  return (
+    <>
+      <Header />
+      <Main className='space-y-4'>
+        <div>
+          <h1 className='text-2xl font-semibold'>Attendance</h1>
+          <p className='text-sm text-muted-foreground'>
+            In-person lessons: teacher shows a QR code, student scans it or
+            enters the 6-digit code, teacher confirms. Parents see the result
+            here. Meeting address and location sharing are on the In-person
+            page.
+          </p>
+        </div>
+        <AttendanceSections />
       </Main>
     </>
   )

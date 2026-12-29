@@ -82,6 +82,7 @@ export const am: Record<string, string> = {
   'nav.teachers': 'መምህራን',
   'nav.overview': 'አጠቃላይ እይታ',
   'nav.attendance': 'ክትትል',
+  'nav.in_person': 'በአካል',
   'nav.apps': 'መተግበሪያዎች',
   'nav.chats': 'ውይይቶች',
   'nav.menu': 'ዝርዝር',

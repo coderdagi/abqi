@@ -82,6 +82,7 @@ export const om: Record<string, string> = {
   'nav.teachers': 'Barsiisota',
   'nav.overview': 'Ilaalcha waliigalaa',
   'nav.attendance': 'Argannoo',
+  'nav.in_person': 'Fuulduraan',
   'nav.apps': 'Appilikeeshinii',
   'nav.chats': 'Chatoota',
   'nav.menu': 'Tarreeffama',
