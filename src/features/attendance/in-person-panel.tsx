@@ -12,6 +12,7 @@ import {
   type LocationShare,
 } from '@/lib/attendance'
 import { useAuthStore } from '@/stores/auth-store'
+import { fetchOwnProfile } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -29,14 +30,18 @@ export function InPersonPanel({ booking }: { booking: Booking }) {
   const [savedAddress, setSavedAddress] = useState(booking.meetingAddress)
   const [shares, setShares] = useState<LocationShare[]>([])
   const [busy, setBusy] = useState(false)
+  const [myId, setMyId] = useState<string | null>(null)
 
   function loadShares() {
     fetchLocationShares(booking.id).then(setShares)
   }
   useEffect(loadShares, [booking.id])
+  useEffect(() => {
+    fetchOwnProfile().then((profile) => setMyId(profile?.id ?? null))
+  }, [])
 
-  const myShare = shares.find((s) => s.sharerId === user?.id)
-  const otherShares = shares.filter((s) => s.sharerId !== user?.id)
+  const myShare = shares.find((s) => s.sharerId === myId)
+  const otherShares = shares.filter((s) => s.sharerId !== myId)
 
   async function saveAddress() {
     setBusy(true)
