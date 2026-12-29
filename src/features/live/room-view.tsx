@@ -1,78 +1,137 @@
 import { useEffect, useRef, useState } from 'react'
-import { Mic, MicOff, MonitorUp, PhoneOff, RefreshCw, Users, Video, VideoOff } from 'lucide-react'
+import { ExternalLink, PhoneOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useWebrtcRoom, type UseWebrtcRoomOptions } from './use-webrtc-room'
 
-function VideoTile({ stream, name, muted = false, mirrored = false, placeholder }: {
-  stream: MediaStream | null; name: string; muted?: boolean; mirrored?: boolean; placeholder?: string
-}) {
-  const ref = useRef<HTMLVideoElement>(null)
-  const [, setTick] = useState(0)
-  useEffect(() => { if (ref.current) ref.current.srcObject = stream }, [stream])
-  useEffect(() => {
-    if (!stream) return
-    const bump = () => setTick((t) => t + 1)
-    stream.getTracks().forEach((t) => { t.addEventListener('mute', bump); t.addEventListener('unmute', bump); t.addEventListener('ended', bump) })
-    return () => stream.getTracks().forEach((t) => { t.removeEventListener('mute', bump); t.removeEventListener('unmute', bump); t.removeEventListener('ended', bump) })
-  }, [stream])
-  const video = stream?.getVideoTracks()[0]
-  const showVideo = !!video && video.enabled && video.readyState === 'live' && !video.muted
-  return (
-    <div className='relative aspect-video overflow-hidden rounded-xl bg-neutral-900'>
-      {stream && <video ref={ref} autoPlay playsInline muted={muted} className={`h-full w-full object-cover ${mirrored ? 'scale-x-[-1]' : ''} ${showVideo ? '' : 'invisible'}`} />}
-      {!showVideo && <div className='absolute inset-0 grid place-items-center px-3 text-center text-sm text-white/70'>{placeholder ?? (stream?.getAudioTracks().length ? 'Audio only — camera off' : 'Connecting…')}</div>}
-      <span className='absolute bottom-2 left-2 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium text-white'>{name}</span>
-    </div>
-  )
+/**
+ * Third-party video call: Jitsi Meet (meet.jit.si) via its iframe API.
+ * No API key, no custom WebRTC/camera handling — Jitsi owns mute, camera,
+ * screen share, chat and permission prompts.
+ *
+ * The room name is derived from the live_rooms row id (a UUID only the
+ * booking's teacher/student or broadcast host can read under RLS), so the
+ * room is unique per booking and unguessable.
+ */
+
+type JitsiApi = {
+  dispose: () => void
+  addEventListener: (event: string, cb: () => void) => void
 }
 
-export function LiveRoomView({ roomId, userId, name, mode, onLeave }: {
-  roomId: string; userId: string; name: string; mode: UseWebrtcRoomOptions['mode']; onLeave: () => void
+declare global {
+  interface Window {
+    JitsiMeetExternalAPI?: new (domain: string, options: Record<string, unknown>) => JitsiApi
+  }
+}
+
+let scriptPromise: Promise<void> | null = null
+function loadJitsiScript(): Promise<void> {
+  if (window.JitsiMeetExternalAPI) return Promise.resolve()
+  if (!scriptPromise) {
+    scriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = 'https://meet.jit.si/external_api.js'
+      script.async = true
+      script.onload = () => resolve()
+      script.onerror = () => { scriptPromise = null; reject(new Error('load failed')) }
+      document.head.appendChild(script)
+    })
+  }
+  return scriptPromise
+}
+
+export function jitsiRoomName(roomId: string): string {
+  return `abqi-${roomId.replace(/[^a-zA-Z0-9]/g, '')}`
+}
+
+export function LiveRoomView({ roomId, name, mode, onLeave }: {
+  roomId: string; userId: string; name: string; mode: 'send-recv' | 'send-only' | 'recv-only'; onLeave: () => void
 }) {
-  const { localStream, peers, micOn, camOn, toggleMic, toggleCam, status, error, mediaMode, mediaError, retryMedia, sharing, toggleShare } =
-    useWebrtcRoom({ roomId, userId, name, mode, enabled: true })
-  const canShare = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia
+  const containerRef = useRef<HTMLDivElement>(null)
+  const apiRef = useRef<JitsiApi | null>(null)
+  const leaveRef = useRef(onLeave)
+  leaveRef.current = onLeave
+  const [failed, setFailed] = useState(false)
+
+  const roomName = jitsiRoomName(roomId)
+  const fallbackUrl = `https://meet.jit.si/${roomName}#userInfo.displayName=${encodeURIComponent(name)}`
+
+  useEffect(() => {
+    let cancelled = false
+    loadJitsiScript()
+      .then(() => {
+        if (cancelled || !containerRef.current || !window.JitsiMeetExternalAPI) return
+        const api = new window.JitsiMeetExternalAPI('meet.jit.si', {
+          roomName,
+          parentNode: containerRef.current,
+          width: '100%',
+          height: '100%',
+          userInfo: { displayName: name },
+          configOverwrite: {
+            prejoinConfig: { enabled: false },
+            startWithAudioMuted: mode === 'recv-only',
+            startWithVideoMuted: mode === 'recv-only',
+            disableDeepLinking: true,
+            subject: 'Abqi lesson',
+          },
+          interfaceConfigOverwrite: {
+            SHOW_JITSI_WATERMARK: false,
+            SHOW_WATERMARK_FOR_GUESTS: false,
+            TOOLBAR_BUTTONS: [
+              'microphone', 'camera', 'desktop', 'chat', 'raisehand',
+              'tileview', 'fullscreen', 'hangup',
+            ],
+          },
+        })
+        apiRef.current = api
+        api.addEventListener('readyToClose', () => leaveRef.current())
+      })
+      .catch(() => { if (!cancelled) setFailed(true) })
+    return () => {
+      cancelled = true
+      apiRef.current?.dispose()
+      apiRef.current = null
+    }
+    // Room identity is fixed for the dialog's lifetime.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomName])
+
   return (
-    <div className='space-y-4'>
-      {status === 'connecting' && <p className='text-sm text-muted-foreground'>Connecting to the live room…</p>}
-      {status === 'error' && (
-        <div className='rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-sm'>
-          <p className='text-destructive'>{error}</p>
-          <Button size='sm' className='mt-2' onClick={retryMedia}><RefreshCw className='me-1 size-4' /> Retry connection</Button>
+    <div className='space-y-3'>
+      {failed ? (
+        <div className='grid aspect-video place-items-center rounded-xl border border-dashed p-4 text-center text-sm'>
+          <div className='space-y-3'>
+            <p>Video could not load here. Open the class in a new tab instead:</p>
+            <Button asChild>
+              <a href={fallbackUrl} target='_blank' rel='noreferrer'>
+                <ExternalLink className='me-1 size-4' /> Open video class
+              </a>
+            </Button>
+          </div>
         </div>
+      ) : (
+        <div
+          ref={containerRef}
+          className='h-[65vh] min-h-[420px] w-full overflow-hidden rounded-xl bg-neutral-900 [&>iframe]:h-full [&>iframe]:w-full [&>iframe]:border-0'
+          aria-label='Abqi video class'
+        />
       )}
-      {mediaError && status !== 'error' && (
-        <div className='rounded-xl border bg-muted/40 p-3 text-sm space-y-2'>
-          <p>{mediaError}</p>
-          <p className='text-muted-foreground'>Chrome on computer: click the tune/lock icon left of the address → Site settings → Camera and Microphone → Allow → tap Retry. Android Chrome: ⋮ → Settings → Site settings → Camera/Microphone → allow abqi.org.et. Also close other apps using the camera.</p>
-          <Button size='sm' variant='outline' onClick={retryMedia}><RefreshCw className='me-1 size-4' /> Retry camera/mic</Button>
-        </div>
-      )}
-      <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
-        {mode !== 'recv-only' && (
-          <VideoTile stream={localStream} name={`${name} (you)`} muted mirrored
-            placeholder={status === 'connecting' ? 'Starting camera…' : mediaMode === 'audio-only' ? 'Audio only — camera off' : mediaMode === 'none' ? 'No camera/mic — you can still see and hear' : 'Camera off'} />
-        )}
-        {peers.map((peer) => (
-          <VideoTile key={peer.userId} stream={peer.stream} name={peer.name}
-            placeholder={peer.connectionState === 'failed' || peer.connectionState === 'disconnected' ? 'Reconnecting…' : peer.stream ? 'Audio only — camera off' : 'Connecting…'} />
-        ))}
-        {mode === 'recv-only' && peers.length === 0 && (
-          <div className='grid aspect-video place-items-center rounded-xl border border-dashed text-sm text-muted-foreground sm:col-span-2 lg:col-span-3'>Waiting for the host to go live…</div>
-        )}
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <a
+          href={fallbackUrl}
+          target='_blank'
+          rel='noreferrer'
+          className='inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:underline'
+        >
+          <ExternalLink className='size-4' /> Open in new tab
+        </a>
+        <Button size='sm' variant='destructive' onClick={onLeave}>
+          <PhoneOff className='me-1 size-4' /> Leave
+        </Button>
       </div>
-      <div className='flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-3'>
-        <span className='flex items-center gap-1.5 text-sm text-muted-foreground'><Users className='size-4' />{peers.length + 1} in the room</span>
-        <div className='flex flex-wrap gap-2'>
-          {mode !== 'recv-only' && (<>
-            <Button size='sm' variant={micOn ? 'outline' : 'secondary'} onClick={toggleMic} aria-label={micOn ? 'Mute microphone' : 'Unmute microphone'} title='Microphone'>{micOn ? <Mic className='size-4' /> : <MicOff className='size-4' />}</Button>
-            <Button size='sm' variant={camOn ? 'outline' : 'secondary'} onClick={toggleCam} aria-label={camOn ? 'Turn camera off' : 'Turn camera on'} title='Camera'>{camOn ? <Video className='size-4' /> : <VideoOff className='size-4' />}</Button>
-            {canShare && <Button size='sm' variant={sharing ? 'secondary' : 'outline'} onClick={() => void toggleShare()} aria-label={sharing ? 'Stop sharing screen' : 'Share screen'} title='Share screen'><MonitorUp className='size-4' /></Button>}
-          </>)}
-          <Button size='sm' variant='destructive' onClick={onLeave}><PhoneOff className='me-1 size-4' /> Leave</Button>
-        </div>
-      </div>
-      <p className='text-xs text-muted-foreground'>Left by mistake? Tap Join class again to rejoin.</p>
+      <p className='text-xs text-muted-foreground'>
+        Video by Jitsi Meet. Use its buttons for microphone, camera, screen share and chat.
+        Left by mistake? Tap Join class again to rejoin.
+      </p>
     </div>
   )
 }

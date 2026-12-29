@@ -7,12 +7,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { LiveRoomView } from './room-view'
-import type { UseWebrtcRoomOptions } from './use-webrtc-room'
 
 /**
- * Drops a native Abqi video room into a dialog, resolving the signed-in
- * user's real id + display name first (needed for WebRTC presence/signaling
- * identity) — no extra sign-in, no external account, ever.
+ * Drops the Jitsi Meet video class into a dialog, resolving the signed-in
+ * user's real id + display name first — no extra sign-in or account.
  */
 export function LiveRoomDialog({
   open,
@@ -25,7 +23,7 @@ export function LiveRoomDialog({
   onOpenChange: (open: boolean) => void
   roomId: string | null
   title: string
-  mode: UseWebrtcRoomOptions['mode']
+  mode: 'send-recv' | 'send-only' | 'recv-only'
 }) {
   const [identity, setIdentity] = useState<{ userId: string; name: string } | null>(null)
 
