@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Copy,
-  MapPin,
   Star,
   Video,
 } from 'lucide-react'
@@ -21,6 +20,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState, LoadingState } from '@/components/empty-state'
 import { PageHero } from '@/components/dashboard/page-hero'
 import { LiveRoomDialog } from '@/features/live/room-dialog'
+import { InPersonPanel } from '@/features/attendance/in-person-panel'
 
 function StarPicker({
   value,
@@ -278,10 +278,7 @@ export function LessonsPage() {
                     )}
                   </div>
                 ) : (
-                  <div className='flex items-center gap-2 rounded-xl bg-primary-foreground/10 p-3 text-sm'>
-                    <MapPin className='size-4 shrink-0' />
-                    {lesson.area || t('lessons.place_tbc')}
-                  </div>
+                  <InPersonPanel booking={lesson} />
                 )}
               </CardContent>
             </Card>

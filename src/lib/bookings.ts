@@ -53,6 +53,7 @@ export interface Booking {
   paymentStatus: 'unpaid' | 'pending' | 'approved' | 'rejected'
   paymentSubmittedAt: string | null
   paymentRejectReason: string
+  meetingAddress: string
 }
 
 export interface BookingInput {
@@ -98,6 +99,7 @@ interface BookingRow {
   payment_status: 'unpaid' | 'pending' | 'approved' | 'rejected' | null
   payment_submitted_at: string | null
   payment_reject_reason: string | null
+  meeting_address: string | null
 }
 
 function fromRow(row: BookingRow): Booking {
@@ -129,6 +131,7 @@ function fromRow(row: BookingRow): Booking {
     paymentStatus: row.payment_status ?? 'unpaid',
     paymentSubmittedAt: row.payment_submitted_at,
     paymentRejectReason: row.payment_reject_reason ?? '',
+    meetingAddress: row.meeting_address ?? '',
   }
 }
 

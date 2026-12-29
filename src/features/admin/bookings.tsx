@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { AdminHeader, PageMain, StatusBadge } from './components'
+import { listAttendance, type AttendanceRow } from '@/lib/attendance'
 
 const statusTone: Record<
   BookingStatus,
@@ -50,6 +51,7 @@ export function AdminBookings() {
   )
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
+  const [attendance, setAttendance] = useState<AttendanceRow[]>([])
   const [statusFilter, setStatusFilter] = useState<BookingStatus | 'all'>(
     'all'
   )
@@ -61,6 +63,7 @@ export function AdminBookings() {
       setError(result.error)
       setStatus(result.error ? 'error' : 'ready')
     })
+    listAttendance().then((result) => setAttendance(result.rows))
   }
 
   // Initial load: state already starts as 'loading', so the effect only
@@ -68,6 +71,9 @@ export function AdminBookings() {
   // Staff RLS lets admin/owner read every booking through this same query.
   useEffect(() => {
     let cancelled = false
+    listAttendance().then((result) => {
+      if (!cancelled) setAttendance(result.rows)
+    })
     fetchMyBookings().then((result) => {
       if (cancelled) return
       setBookings(result.bookings)
@@ -196,6 +202,58 @@ export function AdminBookings() {
             </Table>
           </div>
         )}
+        <section className='space-y-2 pt-4'>
+          <h2 className='text-lg font-semibold'>In-person attendance</h2>
+          <p className='text-sm text-muted-foreground'>
+            QR/code check-ins with teacher confirmation, newest first.
+          </p>
+          <div className='overflow-x-auto rounded-2xl border bg-card'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Learner</TableHead>
+                  <TableHead>Teacher</TableHead>
+                  <TableHead>Subject</TableHead>
+                  <TableHead>Checked in</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {attendance.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className='py-8 text-center text-muted-foreground'>
+                      No attendance check-ins yet.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  attendance.map((row) => (
+                    <TableRow key={row.checkinId}>
+                      <TableCell className='font-medium'>{row.childName}</TableCell>
+                      <TableCell className='text-muted-foreground'>{row.teacherName}</TableCell>
+                      <TableCell className='text-muted-foreground'>{row.subject}</TableCell>
+                      <TableCell className='text-muted-foreground'>
+                        {new Date(row.checkedInAt).toLocaleString()}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          tone={
+                            row.status === 'confirmed'
+                              ? 'success'
+                              : row.status === 'rejected'
+                                ? 'danger'
+                                : 'warning'
+                          }
+                        >
+                          {row.status === 'pending' ? 'waiting for teacher' : row.status}
+                        </StatusBadge>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
       </PageMain>
     </>
   )

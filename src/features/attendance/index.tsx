@@ -1,151 +1,263 @@
-import { useEffect, useRef, useState } from 'react'
-import { QrCode, Users, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { CheckCircle2, ClipboardCheck, QrCode, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
-import { closeCheckinSession, createCheckinSession, listSessionCheckins, type CheckinSession } from '@/lib/supabase'
+import { fetchMyBookings, type Booking } from '@/lib/bookings'
+import {
+  checkInWithCode,
+  confirmAttendance,
+  createLessonCheckin,
+  listAttendance,
+  type AttendanceRow,
+  type LessonCheckin,
+} from '@/lib/attendance'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { useI18n } from '@/lib/i18n'
 import { HelpContact } from '@/components/help-contact'
 import { QrCard } from '@/components/qr-card'
 
-export function AttendancePage(){
- const { t } = useI18n()
- const role=useAuthStore().auth.user?.role[0]
- const [date,setDate]=useState(new Date().toISOString().slice(0,10))
- return (<><Header/><Main className='space-y-4'>
-  <h1 className='text-2xl font-semibold'>{t('attendance.title')}</h1>
-  <Card><CardHeader><CardTitle>{t('attendance.qr_title')}</CardTitle></CardHeader>
-  <CardContent className='space-y-3 text-sm text-muted-foreground'>
-   <p>{t('attendance.sub')}</p>
-   {role==='teacher'||role==='admin'||role==='owner' ? (<div className='flex flex-wrap items-end gap-3'>
-     <label className='text-sm'>{t('attendance.date')} <input type='date' className='ml-2 rounded-xl border bg-background px-3 py-2' value={date} onChange={e=>setDate(e.target.value)} /></label>
-     <CheckinQrPanel courseName={t('attendance.lesson_name')} date={date} /></div>)
-   : <p>{t('attendance.student_note')}</p>}
-   <HelpContact className='justify-start' />
-  </CardContent></Card></Main></>)
-}
-
-function CheckinQrPanel({
-  courseName,
-  date,
-}: {
-  courseName: string
-  date: string
-}) {
-  const { t } = useI18n()
-  const [open, setOpen] = useState(false)
-  const [session, setSession] = useState<CheckinSession | null>(null)
-  const [creating, setCreating] = useState(false)
-  const [checkedInCount, setCheckedInCount] = useState(0)
-  // Tracks whether the dialog is still open across the async create call —
-  // state alone isn't enough since a stale closure would still see `open`
-  // as true even after the teacher dismissed the dialog mid-creation.
-  const openRef = useRef(false)
-
-  useEffect(() => {
-    if (!open || !session) return
-    let cancelled = false
-    const refresh = () =>
-      listSessionCheckins(session.id).then((rows) => {
-        if (!cancelled) setCheckedInCount(rows.length)
-      })
-    refresh()
-    const interval = setInterval(refresh, 4000)
-    return () => {
-      cancelled = true
-      clearInterval(interval)
-    }
-  }, [open, session])
-
-  async function handleOpen() {
-    setOpen(true)
-    openRef.current = true
-    if (session) return
-    setCreating(true)
-    const created = await createCheckinSession(courseName, date)
-    setCreating(false)
-    if (!created) {
-      toast.error(t('attendance.create_error'))
-      setOpen(false)
-      return
-    }
-    if (!openRef.current) {
-      // The teacher dismissed the dialog before this finished — there's no
-      // UI left to close it later, so close the session immediately instead
-      // of leaving an orphaned open check-in session nobody can reach.
-      void closeCheckinSession(created.id)
-      return
-    }
-    setSession(created)
-  }
-
-  async function handleClose() {
-    openRef.current = false
-    if (session) await closeCheckinSession(session.id)
-    setOpen(false)
-    setSession(null)
-    setCheckedInCount(0)
-  }
-
-  const checkinUrl = session
-    ? `${window.location.origin}/checkin/${session.id}`
-    : ''
-
+function StatusPill({ status }: { status: AttendanceRow['status'] }) {
+  const label =
+    status === 'confirmed'
+      ? 'Present — confirmed'
+      : status === 'rejected'
+        ? 'Not confirmed'
+        : 'Waiting for teacher'
+  const cls =
+    status === 'confirmed'
+      ? 'bg-tint-mint text-success'
+      : status === 'rejected'
+        ? 'bg-destructive/10 text-destructive'
+        : 'bg-tint-butter text-warning'
   return (
-    <>
-      <Button type='button' variant='outline' onClick={handleOpen}>
-        <QrCode className='size-4' /> {t('attendance.checkin_qr')}
-      </Button>
-
-      <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
-        <DialogContent className='sm:max-w-md'>
-          <DialogHeader>
-            <DialogTitle>{t('attendance.dialog_title')}</DialogTitle>
-            <DialogDescription>
-              {t('attendance.dialog_desc', {
-                course: courseName,
-                date,
-              })}
-            </DialogDescription>
-          </DialogHeader>
-
-          {creating || !session ? (
-            <div className='py-8 text-center text-sm text-muted-foreground'>
-              {t('attendance.creating')}
-            </div>
-          ) : (
-            <div className='space-y-4'>
-              <QrCard
-                title={t('attendance.scan_title')}
-                description={t('attendance.scan_desc')}
-                url={checkinUrl}
-                fileName={`checkin-${courseName}-${date}.png`}
-              />
-              <div className='flex items-center justify-between rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm'>
-                <span className='inline-flex items-center gap-1.5 font-medium'>
-                  <Users className='size-4 text-brand' />{' '}
-                  {t('attendance.checked_in_count', {
-                    count: checkedInCount,
-                  })}
-                </span>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='sm'
-                  onClick={handleClose}
-                >
-                  <X className='size-3.5' /> {t('attendance.close_session')}
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
+    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${cls}`}>
+      {label}
+    </span>
   )
 }
 
+export function AttendancePage() {
+  const role = useAuthStore((s) => s.auth.user?.role[0])
+  const isTeacher = role === 'teacher' || role === 'admin' || role === 'owner'
+  const [bookings, setBookings] = useState<Booking[]>([])
+  const [rows, setRows] = useState<AttendanceRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [openCheckin, setOpenCheckin] = useState<{
+    booking: Booking
+    checkin: LessonCheckin
+  } | null>(null)
+
+  function load() {
+    Promise.all([fetchMyBookings(), listAttendance()]).then(([b, a]) => {
+      setBookings(b.bookings)
+      setRows(a.rows)
+      setLoading(false)
+    })
+  }
+  useEffect(load, [])
+
+  const inPersonLessons = bookings.filter(
+    (b) => b.format === 'In person' && b.status === 'confirmed'
+  )
+  const pending = rows.filter((r) => r.status === 'pending')
+
+  async function openQr(booking: Booking) {
+    setBusy(true)
+    const { checkin, error } = await createLessonCheckin(booking.id)
+    setBusy(false)
+    if (error || !checkin) toast.error(error ?? 'Could not open check-in.')
+    else setOpenCheckin({ booking, checkin })
+  }
+
+  async function submitCode() {
+    if (code.trim().length !== 6) {
+      toast.error('Enter the 6-digit code your teacher shows you.')
+      return
+    }
+    setBusy(true)
+    const { error } = await checkInWithCode(code)
+    setBusy(false)
+    if (error) toast.error(error)
+    else {
+      toast.success('Checked in. Your teacher will confirm your attendance.')
+      setCode('')
+      load()
+    }
+  }
+
+  async function decide(row: AttendanceRow, confirm: boolean) {
+    setBusy(true)
+    const { error } = await confirmAttendance(row.checkinId, confirm)
+    setBusy(false)
+    if (error) toast.error(error)
+    else {
+      toast.success(confirm ? 'Attendance confirmed.' : 'Attendance not confirmed.')
+      load()
+    }
+  }
+
+  return (
+    <>
+      <Header />
+      <Main className='space-y-4'>
+        <div>
+          <h1 className='text-2xl font-semibold'>Attendance</h1>
+          <p className='text-sm text-muted-foreground'>
+            In-person lessons: teacher shows a QR code, student scans it or
+            enters the 6-digit code, teacher confirms. Parents see the result
+            here. Location sharing is separate and always optional — see
+            Lessons.
+          </p>
+        </div>
+
+        {isTeacher && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Teacher: open check-in for a lesson</CardTitle>
+            </CardHeader>
+            <CardContent className='space-y-3'>
+              {loading ? (
+                <p className='text-sm text-muted-foreground'>Loading…</p>
+              ) : inPersonLessons.length === 0 ? (
+                <p className='text-sm text-muted-foreground'>
+                  No confirmed in-person lessons yet. When a student books and
+                  payment is approved, the lesson appears here.
+                </p>
+              ) : (
+                inPersonLessons.map((b) => (
+                  <div
+                    key={b.id}
+                    className='flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm'
+                  >
+                    <span>
+                      <strong>{b.subject}</strong> · {b.childName} · {b.date}{' '}
+                      {b.time}
+                    </span>
+                    <Button size='sm' disabled={busy} onClick={() => openQr(b)}>
+                      <QrCode className='me-1 size-4' /> Show QR + code
+                    </Button>
+                  </div>
+                ))
+              )}
+
+              {openCheckin && (
+                <div className='space-y-3'>
+                  <QrCard
+                    title='Scan to check in'
+                    description={`${openCheckin.booking.subject} · ${openCheckin.booking.childName}. Code works for 3 hours; opening again makes a new code.`}
+                    url={`${window.location.origin}/checkin/${openCheckin.checkin.sessionId}?code=${openCheckin.checkin.code}`}
+                    fileName={`checkin-${openCheckin.booking.subject}.png`}
+                  />
+                  <p className='text-center text-sm'>
+                    Or enter this code:{' '}
+                    <strong className='font-mono text-2xl tracking-[0.3em]'>
+                      {openCheckin.checkin.code}
+                    </strong>
+                  </p>
+                </div>
+              )}
+
+              {pending.length > 0 && (
+                <div className='space-y-2'>
+                  <h2 className='font-medium'>Waiting for your confirmation</h2>
+                  {pending.map((r) => (
+                    <div
+                      key={r.checkinId}
+                      className='flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm'
+                    >
+                      <span>
+                        {r.childName} · {r.subject} · checked in{' '}
+                        {new Date(r.checkedInAt).toLocaleTimeString()}
+                      </span>
+                      <span className='flex gap-2'>
+                        <Button size='sm' disabled={busy} onClick={() => decide(r, true)}>
+                          <CheckCircle2 className='me-1 size-4' /> Present
+                        </Button>
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          disabled={busy}
+                          onClick={() => decide(r, false)}
+                        >
+                          <XCircle className='me-1 size-4' /> Not present
+                        </Button>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {!isTeacher && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Student / parent: check in with code</CardTitle>
+            </CardHeader>
+            <CardContent className='space-y-3'>
+              <p className='text-sm text-muted-foreground'>
+                Scan your teacher's QR code, or type the 6-digit code here.
+                Your teacher then confirms you are present.
+              </p>
+              <div className='flex flex-col gap-2 sm:flex-row'>
+                <Input
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  inputMode='numeric'
+                  placeholder='6-digit code'
+                  aria-label='6-digit check-in code'
+                  className='font-mono text-lg tracking-[0.3em]'
+                />
+                <Button disabled={busy} onClick={submitCode}>
+                  <ClipboardCheck className='me-1 size-4' /> I'm here — check me in
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              {role === 'parent'
+                ? "Your child's attendance"
+                : isTeacher
+                  ? 'Attendance history'
+                  : 'My attendance'}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-2'>
+            {loading ? (
+              <p className='text-sm text-muted-foreground'>Loading…</p>
+            ) : rows.length === 0 ? (
+              <p className='text-sm text-muted-foreground'>
+                No attendance yet. It appears here after check-in.
+              </p>
+            ) : (
+              rows.map((r) => (
+                <div
+                  key={r.checkinId}
+                  className='flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm'
+                >
+                  <span>
+                    <strong>{r.childName}</strong> · {r.subject} ·{' '}
+                    {r.bookingDate} · checked in{' '}
+                    {new Date(r.checkedInAt).toLocaleString()}
+                  </span>
+                  <StatusPill status={r.status} />
+                </div>
+              ))
+            )}
+            <HelpContact className='justify-start' />
+          </CardContent>
+        </Card>
+      </Main>
+    </>
+  )
+}
