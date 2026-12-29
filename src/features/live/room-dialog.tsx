@@ -9,7 +9,7 @@ import {
 import { LiveRoomView } from './room-view'
 
 /**
- * Drops the Jitsi Meet video class into a dialog, resolving the signed-in
+ * Shows the Jitsi Meet video class launcher in a dialog (opens in a new tab; meet.ffmuc.net blocks embedding), resolving the signed-in
  * user's real id + display name first — no extra sign-in or account.
  */
 export function LiveRoomDialog({
@@ -47,7 +47,7 @@ export function LiveRoomDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='sm:max-w-3xl'>
+      <DialogContent className='sm:max-w-lg'>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
