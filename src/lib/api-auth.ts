@@ -220,7 +220,8 @@ export async function changeOwnPassword(newPassword: string): Promise<void> {
   if (newPassword.length < 8) throw new ApiAuthError(400, 'Password must be at least 8 characters')
   const { data, error } = await supabase.auth.updateUser({ password: newPassword })
   if (error || !data.user) throw new ApiAuthError(400, error?.message || 'Could not change password')
-  await supabase.from('profiles').update({ must_change_password: false }).eq('id', data.user.id)
+  const { error: clearError } = await supabase.rpc('complete_password_change')
+  if (clearError) throw new ApiAuthError(400, clearError.message)
 }
 
 // --- Retired email paths ---------------------------------------------------

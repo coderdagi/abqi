@@ -233,9 +233,12 @@ Deno.serve(async (req: Request) => {
   let isNewUser = false
   const { data: linkedProfile } = await admin
     .from('profiles')
-    .select('id')
+    .select('id, is_disabled')
     .eq('telegram_id', telegramId)
     .maybeSingle()
+  if (linkedProfile?.id && linkedProfile.is_disabled) {
+    return json(origin, 403, { error: 'This account is disabled. Call 0995270894.' })
+  }
   if (linkedProfile?.id) userId = linkedProfile.id as string
 
   // New users must choose Teacher or Student (Parent also accepted)
@@ -311,6 +314,11 @@ Deno.serve(async (req: Request) => {
       profileFields.role = role
       isNewUser = true
     }
+  }
+  const { data: disabledCheck } = await admin
+    .from('profiles').select('is_disabled').eq('id', userId).maybeSingle()
+  if (disabledCheck?.is_disabled) {
+    return json(origin, 403, { error: 'This account is disabled. Call 0995270894.' })
   }
   const { error: profileError } = await admin
     .from('profiles')
