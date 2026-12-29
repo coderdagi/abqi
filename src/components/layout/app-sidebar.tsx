@@ -47,7 +47,7 @@ export function AppSidebar() {
   const role = signedIn?.role[0] as Role | undefined
   const navUser = signedIn
     ? {
-        name: signedIn.name || signedIn.email.split('@')[0],
+        name: signedIn.name || (signedIn.email ? signedIn.email.split('@')[0] : 'Abqi user'),
         email: signedIn.email,
         avatar: sidebarData.user.avatar,
       }

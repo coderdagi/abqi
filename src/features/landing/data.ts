@@ -97,8 +97,8 @@ export const featuredTeachers: FeaturedTeacher[] = []
 export const stats = [
   ['Pilot', 'landing.stat.rating'],
   ['New', 'landing.stat.teachers'],
-  ['12h', 'landing.stat.receipt'],
-  ['24h', 'landing.stat.reply'],
+  ['Manual', 'landing.stat.receipt'],
+  ['Real', 'landing.stat.reply'],
 ] as const
 
 export const proofPoints = [
@@ -228,7 +228,6 @@ export const footerColumns = [
     titleKey: 'landing.footer.product',
     links: [
       { labelKey: 'landing.footer.find_teachers', to: '/teachers' as const },
-      { labelKey: 'landing.footer.requests', to: '/needs' as const },
       { labelKey: 'landing.footer.signin', to: '/sign-in' as const },
       { labelKey: 'landing.footer.teach', to: '/sign-up' as const },
     ],
@@ -237,7 +236,6 @@ export const footerColumns = [
     titleKey: 'landing.footer.help',
     links: [
       { labelKey: 'landing.footer.help_center', to: '/help-center' as const },
-      { labelKey: 'landing.footer.report', to: '/help-center' as const },
     ],
   },
 ] as const

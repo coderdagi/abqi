@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { fetchMe } from '@/lib/me'
 import {
   fetchMyNotifications,
   markAllNotificationsRead,
@@ -43,9 +44,17 @@ export const useNotificationsStore = create<NotificationsState>()(
       if (get().status === 'loading') return
       set({ status: 'loading' })
       const result = await fetchMyNotifications()
+      const prefs = await fetchMe()
+        .then((me) => me.prefs.notifications as { booking_updates?: boolean; payment_updates?: boolean } | undefined)
+        .catch(() => undefined)
+      const visible = result.notifications.filter(
+        (n) =>
+          !(n.kind === 'booking' && prefs?.booking_updates === false) &&
+          !(n.kind === 'payment' && prefs?.payment_updates === false)
+      )
       set({
-        notifications: result.notifications,
-        unreadCount: unread(result.notifications),
+        notifications: visible,
+        unreadCount: unread(visible),
         status: result.error ? 'error' : 'ready',
         error: result.error,
       })

@@ -72,8 +72,7 @@ export async function fetchBroadcastRooms(): Promise<{
     .eq('kind', 'broadcast')
     .order('scheduled_at', { ascending: false })
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load live classes:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load live classes:', error.message)
     return { rooms: [], error: error.message }
   }
   return { rooms: (data as LiveRoomRow[]).map(fromRow), error: null }

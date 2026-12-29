@@ -145,8 +145,7 @@ export async function fetchMyBookings(): Promise<{
     .select('*')
     .order('created_at', { ascending: false })
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load bookings:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load bookings:', error.message)
     return { bookings: [], error: error.message }
   }
   return { bookings: (data as BookingRow[]).map(fromRow), error: null }

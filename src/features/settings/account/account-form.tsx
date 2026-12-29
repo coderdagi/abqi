@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { CaretSortIcon, CheckIcon } from '@radix-ui/react-icons'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { useAuthStore } from '@/stores/auth-store'
+import { LANGS, isLang, useI18n } from '@/lib/i18n'
 import { fetchMe, patchMe } from '@/lib/me'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -33,18 +33,7 @@ import {
 } from '@/components/ui/popover'
 import { DatePicker } from '@/components/date-picker'
 
-const languages = [
-  { label: 'English', value: 'en' },
-  { label: 'Amharic', value: 'am' },
-  { label: 'French', value: 'fr' },
-  { label: 'German', value: 'de' },
-  { label: 'Spanish', value: 'es' },
-  { label: 'Portuguese', value: 'pt' },
-  { label: 'Russian', value: 'ru' },
-  { label: 'Japanese', value: 'ja' },
-  { label: 'Korean', value: 'ko' },
-  { label: 'Chinese', value: 'zh' },
-] as const
+const languages = LANGS.map((l) => ({ label: `${l.native} (${l.name})`, value: l.code }))
 
 const accountFormSchema = z.object({
   name: z
@@ -52,7 +41,7 @@ const accountFormSchema = z.object({
     .min(1, 'Please enter your name.')
     .min(2, 'Name must be at least 2 characters.')
     .max(80, 'Name must not be longer than 80 characters.'),
-  dob: z.date('Please select your date of birth.'),
+  dob: z.date().optional(),
   language: z.string('Please select a language.'),
 })
 
@@ -64,16 +53,15 @@ const defaultValues: Partial<AccountFormValues> = {
 }
 
 export function AccountForm() {
-  const authEmail = useAuthStore((s) => s.auth.user?.email)
+  const { setLang } = useI18n()
   const form = useForm<AccountFormValues>({
     resolver: zodResolver(accountFormSchema),
     defaultValues,
   })
 
   useEffect(() => {
-    if (!authEmail) return
     let cancelled = false
-    fetchMe(authEmail)
+    fetchMe()
       .then((me) => {
         if (cancelled) return
         const account = (me.prefs.account ?? {}) as {
@@ -96,21 +84,20 @@ export function AccountForm() {
     return () => {
       cancelled = true
     }
-  }, [authEmail, form])
+  }, [form])
 
   function onSubmit(data: AccountFormValues) {
-    patchMe(
-      {
-        name: data.name,
-        prefs: {
-          account: {
-            dob: data.dob.toISOString(),
-            language: data.language,
-          },
+    if (isLang(data.language)) setLang(data.language)
+    patchMe({
+      name: data.name,
+      prefs: {
+        account: {
+          dob: data.dob ? data.dob.toISOString() : null,
+          language: data.language,
         },
+        language: data.language,
       },
-      authEmail
-    )
+    })
       .then(() => toast.success('Account updated'))
       .catch(() => toast.error('Could not update your account'))
   }
@@ -128,8 +115,7 @@ export function AccountForm() {
                 <Input placeholder='Your name' {...field} />
               </FormControl>
               <FormDescription>
-                This is the name that will be displayed on your profile and in
-                emails.
+                This is the name shown on your Abqi profile.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -140,10 +126,10 @@ export function AccountForm() {
           name='dob'
           render={({ field }) => (
             <FormItem className='flex flex-col'>
-              <FormLabel>Date of birth</FormLabel>
+              <FormLabel>Date of birth (optional)</FormLabel>
               <DatePicker selected={field.value} onSelect={field.onChange} />
               <FormDescription>
-                Your date of birth is used to calculate your age.
+                Optional. Leave it empty if you do not want to save it.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -206,7 +192,7 @@ export function AccountForm() {
                 </PopoverContent>
               </Popover>
               <FormDescription>
-                This is the language that will be used in the dashboard.
+                One of the 6 languages Abqi supports. It applies right away.
               </FormDescription>
               <FormMessage />
             </FormItem>

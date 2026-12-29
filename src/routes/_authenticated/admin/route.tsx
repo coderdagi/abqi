@@ -12,11 +12,7 @@ const sections = [
   { to: '/admin/teachers', label: 'Teachers' },
   { to: '/admin/payments', label: 'Payments' },
   { to: '/admin/bookings', label: 'Bookings' },
-  { to: '/admin/rides', label: 'Rides' },
-  { to: '/admin/payouts', label: 'Payouts' },
   { to: '/users', label: 'Users' },
-  { to: '/admin/subjects', label: 'Subjects & exams' },
-  { to: '/admin/reports', label: 'Reports' },
   { to: '/admin/audit', label: 'Audit' },
 ]
 

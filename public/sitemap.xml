@@ -6,6 +6,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://abqi.org.et/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="am" href="https://abqi.org.et/?lang=am"/>
     <xhtml:link rel="alternate" hreflang="om" href="https://abqi.org.et/?lang=om"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://abqi.org.et/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abqi.org.et/?lang=es"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://abqi.org.et/?lang=ar"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://abqi.org.et/"/>
     <changefreq>weekly</changefreq>

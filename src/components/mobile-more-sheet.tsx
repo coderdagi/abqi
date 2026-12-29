@@ -56,9 +56,11 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
   const { t } = useI18n()
   const groups = filterGroups(navGroups, role)
 
-  const displayName = user?.email
-    ? user.email.split('@')[0].replace(/[._-]/g, ' ')
-    : 'Abqi user'
+  const displayName =
+    user?.name ||
+    (user?.email
+      ? user.email.split('@')[0].replace(/[._-]/g, ' ')
+      : 'Abqi user')
   const initials = displayName
     .split(' ')
     .map((p: string) => p[0])
@@ -94,7 +96,7 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
             <div className='min-w-0'>
               <p className='truncate text-sm font-semibold'>{displayName}</p>
               <p className='truncate text-xs text-muted-foreground capitalize'>
-                {role ?? 'user'} · {user?.email}
+                {role ?? 'user'}{user?.email ? ` · ${user.email}` : ''}
               </p>
             </div>
           </div>

@@ -32,14 +32,14 @@ function ProfileSkeleton() {
  *  - owner → super profile with organization details and all role powers
  */
 export function ProfileForm() {
-  const authEmail = useAuthStore((s) => s.auth.user?.email)
+  const accountNo = useAuthStore((s) => s.auth.user?.accountNo)
   const storeRole = useAuthStore((s) => s.auth.user?.role[0])
   const storeName = useAuthStore((s) => s.auth.user?.name)
 
   return (
     <ProfileLoader
-      key={authEmail ?? 'signed-out'}
-      authEmail={authEmail}
+      key={accountNo ?? 'signed-in'}
+      accountNo={accountNo}
       storeRole={storeRole}
       storeName={storeName}
     />
@@ -47,22 +47,21 @@ export function ProfileForm() {
 }
 
 function ProfileLoader({
-  authEmail,
+  accountNo,
   storeRole,
   storeName,
 }: {
-  authEmail?: string
+  accountNo?: string
   storeRole?: string
   storeName?: string
 }) {
   const [me, setMe] = useState<Me | null>(null)
   const [offline, setOffline] = useState(false)
-  const [loading, setLoading] = useState(Boolean(authEmail))
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!authEmail) return
     let cancelled = false
-    fetchMe(authEmail)
+    fetchMe()
       .then((data) => {
         if (cancelled) return
         setMe(data)
@@ -77,11 +76,11 @@ function ProfileLoader({
     return () => {
       cancelled = true
     }
-  }, [authEmail])
+  }, [accountNo])
 
   if (loading) return <ProfileSkeleton />
 
-  const email = me?.email || authEmail || ''
+  const email = me?.email || ''
   const role = storeRole || me?.role || 'learner'
 
   const fallback: Me = {

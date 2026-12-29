@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Bell, Settings as SettingsIcon, UserRound } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import useDialogState from '@/hooks/use-dialog-state'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -20,7 +20,7 @@ export function ProfileDropdown() {
   const [open, setOpen] = useDialogState()
   const user = useAuthStore((s) => s.auth.user)
   const email = user?.email ?? ''
-  const name = email ? email.split('@')[0].replace(/[._-]/g, ' ') : 'Abqi user'
+  const name = user?.name || (email ? email.split('@')[0].replace(/[._-]/g, ' ') : 'Abqi user')
   const role = user?.role?.[0] ?? ''
   const initials =
     name
@@ -39,7 +39,6 @@ export function ProfileDropdown() {
             className='relative size-10 rounded-full sm:size-8'
           >
             <Avatar className='size-9 sm:size-8'>
-              <AvatarImage src='/avatars/01.png' alt={name} />
               <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
           </Button>
@@ -51,8 +50,7 @@ export function ProfileDropdown() {
                 {name}
               </p>
               <p className='text-xs leading-none text-muted-foreground'>
-                {email || 'Abqi account'}
-                {role ? ` · ${role}` : ''}
+                {email ? `${email}${role ? ` · ${role}` : ''}` : role || 'Abqi account'}
               </p>
             </div>
           </DropdownMenuLabel>

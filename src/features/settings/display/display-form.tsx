@@ -9,7 +9,6 @@ import {
   type ComfortLevel,
 } from '@/config/comfort-levels'
 import { toast } from 'sonner'
-import { useAuthStore } from '@/stores/auth-store'
 import { useI18n } from '@/lib/i18n'
 import { fetchMe, savePrefsPatch } from '@/lib/me'
 import { useComfortLevel } from '@/context/comfort-provider'
@@ -35,7 +34,6 @@ type DisplayFormValues = z.infer<typeof displayFormSchema>
 export function DisplayForm() {
   const { comfort, setComfort } = useComfortLevel()
   const { lang, t } = useI18n()
-  const authEmail = useAuthStore((s) => s.auth.user?.email)
   const lastLang = useRef(lang)
 
   function tr(key: string, fallback: string) {
@@ -51,9 +49,8 @@ export function DisplayForm() {
   })
 
   useEffect(() => {
-    if (!authEmail) return
     let cancelled = false
-    fetchMe(authEmail)
+    fetchMe()
       .then((me) => {
         if (cancelled) return
         const display = me.prefs.display as { comfort?: string } | undefined
@@ -70,21 +67,20 @@ export function DisplayForm() {
     return () => {
       cancelled = true
     }
-  }, [authEmail, form])
+  }, [form])
 
   // Persist language switches immediately (the switcher updates the UI).
   useEffect(() => {
     if (lastLang.current === lang) return
     lastLang.current = lang
-    if (!authEmail) return
-    savePrefsPatch({ language: lang }, authEmail).catch(() => {
+    savePrefsPatch({ language: lang }).catch(() => {
       // Offline preview — the language still applies locally.
     })
-  }, [lang, authEmail])
+  }, [lang])
 
   function onSubmit(data: DisplayFormValues) {
     if (data.comfort !== comfort) setComfort(data.comfort)
-    savePrefsPatch({ display: data, language: lang }, authEmail)
+    savePrefsPatch({ display: data, language: lang })
       .then(() => toast.success('Display updated'))
       .catch(() => toast.error('Could not save display settings'))
   }

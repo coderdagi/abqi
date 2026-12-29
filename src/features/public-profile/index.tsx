@@ -30,6 +30,12 @@ export function PublicTeacherProfile({ slug }: { slug: string }) {
   )
 
   useEffect(() => {
+    if (profile) {
+      document.title = `${profile.name} — Teacher | Abqi`
+    }
+  }, [profile])
+
+  useEffect(() => {
     let cancelled = false
     fetchTeacherBySlug(slug).then((p) => {
       if (cancelled) return

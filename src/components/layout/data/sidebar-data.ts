@@ -1,6 +1,5 @@
 import {
   Baby,
-  BookOpenCheck,
   CalendarDays,
   Car,
   ChartNoAxesCombined,
@@ -9,7 +8,6 @@ import {
   Coins,
   Command,
   CreditCard,
-  Flag,
   History,
   Inbox,
   LayoutDashboard,
@@ -21,7 +19,6 @@ import {
   UserRound,
   UsersRound,
   Video,
-  Wallet,
 } from 'lucide-react'
 import {
   type SidebarData,
@@ -103,15 +100,7 @@ export const sidebarData: SidebarData = {
         { title: 'Teachers', url: '/admin/teachers', icon: UserCheck },
         { title: 'Payments', url: '/admin/payments', icon: CreditCard },
         { title: 'Bookings', url: '/admin/bookings', icon: CalendarDays },
-        { title: 'Rides', url: '/admin/rides', icon: Car },
-        { title: 'Payouts', url: '/admin/payouts', icon: Wallet },
         { title: 'Users', url: '/users', icon: UsersRound },
-        {
-          title: 'Subjects & exams',
-          url: '/admin/subjects',
-          icon: BookOpenCheck,
-        },
-        { title: 'Reports', url: '/admin/reports', icon: Flag },
         { title: 'Audit', url: '/admin/audit', icon: History },
         {
           title: 'Settings',

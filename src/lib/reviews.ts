@@ -93,8 +93,7 @@ export async function fetchTeacherReviews(teacherId: string): Promise<{
     .eq('teacher_id', teacherId)
     .order('created_at', { ascending: false })
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load teacher reviews:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load teacher reviews:', error.message)
     return { reviews: [], error: error.message }
   }
   return { reviews: (data as ReviewRow[]).map(fromRow), error: null }

@@ -3,19 +3,18 @@ import { Link, useLocation } from '@tanstack/react-router'
 import {
   Baby,
   Bell,
-  FileText,
+  CalendarDays,
+  CreditCard,
   Flag,
   Inbox,
   LayoutDashboard,
-  Megaphone,
-  MessagesSquare,
   MoreHorizontal,
   Search,
   UsersRound,
+  Video,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useNotificationsStore } from '@/stores/notifications-store'
-import { unreadFor, useThreadsStore } from '@/stores/threads-store'
 import { useI18n } from '@/lib/i18n'
 import { navKeyFor } from '@/lib/nav-keys'
 import { cn } from '@/lib/utils'
@@ -28,30 +27,31 @@ const ITEMS: Record<
   learner: [
     { label: 'Home', url: '/dashboard', icon: LayoutDashboard },
     { label: 'Teachers', url: '/teachers', icon: Search },
-    { label: 'Needs', url: '/needs', icon: Megaphone },
-    { label: 'Messages', url: '/messages', icon: MessagesSquare },
+    { label: 'Bookings', url: '/bookings', icon: CalendarDays },
+    { label: 'Lessons', url: '/lessons', icon: Video },
   ],
   teacher: [
     { label: 'Home', url: '/dashboard', icon: LayoutDashboard },
-    { label: 'Needs', url: '/needs', icon: Megaphone },
     { label: 'Requests', url: '/requests', icon: Inbox },
-    { label: 'Messages', url: '/messages', icon: MessagesSquare },
+    { label: 'Bookings', url: '/bookings', icon: CalendarDays },
+    { label: 'Lessons', url: '/lessons', icon: Video },
   ],
   parent: [
     { label: 'Home', url: '/dashboard', icon: LayoutDashboard },
     { label: 'Children', url: '/children', icon: Baby },
-    { label: 'Needs', url: '/needs', icon: Megaphone },
-    { label: 'Messages', url: '/messages', icon: MessagesSquare },
+    { label: 'Teachers', url: '/teachers', icon: Search },
+    { label: 'Payments', url: '/payments', icon: CreditCard },
   ],
   admin: [
     { label: 'Overview', url: '/admin', icon: LayoutDashboard },
-    { label: 'Needs', url: '/needs', icon: Megaphone },
-    { label: 'Messages', url: '/messages', icon: MessagesSquare },
+    { label: 'Teachers', url: '/admin/teachers', icon: Search },
+    { label: 'Bookings', url: '/admin/bookings', icon: CalendarDays },
+    { label: 'Payments', url: '/admin/payments', icon: CreditCard },
   ],
   owner: [
     { label: 'Overview', url: '/admin', icon: Flag },
     { label: 'Users', url: '/users', icon: UsersRound },
-    { label: 'Documents', url: '/documents', icon: FileText },
+    { label: 'Payments', url: '/admin/payments', icon: CreditCard },
     { label: 'Alerts', url: '/notifications', icon: Bell },
   ],
 }
@@ -65,8 +65,6 @@ export function MobileBottomBar() {
     return raw === 'user' ? 'learner' : raw
   })
   const unread = useNotificationsStore((s) => s.unreadCount)
-  const threads = useThreadsStore((s) => s.threads)
-  const unreadMessages = unreadFor(threads, role ?? undefined)
 
   // Welcome is a full-screen flow with its own actions — the bottom bar
   // would cover its main button on phones.
@@ -80,7 +78,7 @@ export function MobileBottomBar() {
         data-mobile-bar
         className='fixed inset-x-0 bottom-0 z-50 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-[transform,opacity] duration-200 ease-out sm:hidden'
       >
-        <ul className='mx-3 grid grid-cols-5 gap-1 rounded-[1.5rem] border border-border/70 bg-card/90 p-1.5 shadow-float backdrop-blur-xl'>
+        <ul style={{ gridTemplateColumns: `repeat(${items.length + 1}, minmax(0, 1fr))` }} className='mx-3 grid gap-1 rounded-[1.5rem] border border-border/70 bg-card/90 p-1.5 shadow-float backdrop-blur-xl'>
           {items.map((item) => {
             const active =
               item.url === '/dashboard'
@@ -104,11 +102,6 @@ export function MobileBottomBar() {
                     {item.url === '/notifications' && unread > 0 && (
                       <span aria-hidden className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white shadow-sm'>
                         {unread > 9 ? '9+' : unread}
-                      </span>
-                    )}
-                    {item.url === '/messages' && unreadMessages > 0 && (
-                      <span aria-hidden className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white shadow-sm'>
-                        {unreadMessages > 9 ? '9+' : unreadMessages}
                       </span>
                     )}
                   </span>
