@@ -127,14 +127,14 @@ function InfoPage({
       ))}
       <ContactBlock />
       <p className='mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground'>
-        <Link to='/about' className='inline-flex min-h-11 items-center hover:underline'>About</Link>
-        <Link to='/faq' className='inline-flex min-h-11 items-center hover:underline'>FAQ</Link>
-        <Link to='/student-guide' className='inline-flex min-h-11 items-center hover:underline'>Student guide</Link>
-        <Link to='/teacher-guide' className='inline-flex min-h-11 items-center hover:underline'>Teacher guide</Link>
-        <Link to='/refund-policy' className='inline-flex min-h-11 items-center hover:underline'>Refunds &amp; cancelling</Link>
-        <Link to='/contact' className='inline-flex min-h-11 items-center hover:underline'>Contact</Link>
-        <Link to='/terms' className='inline-flex min-h-11 items-center hover:underline'>Terms</Link>
-        <Link to='/privacy' className='inline-flex min-h-11 items-center hover:underline'>Privacy</Link>
+        <a href='/about' className='inline-flex min-h-11 items-center hover:underline'>About</a>
+        <a href='/faq' className='inline-flex min-h-11 items-center hover:underline'>FAQ</a>
+        <a href='/student-guide' className='inline-flex min-h-11 items-center hover:underline'>Student guide</a>
+        <a href='/teacher-guide' className='inline-flex min-h-11 items-center hover:underline'>Teacher guide</a>
+        <a href='/refund-policy' className='inline-flex min-h-11 items-center hover:underline'>Refunds &amp; cancelling</a>
+        <a href='/contact' className='inline-flex min-h-11 items-center hover:underline'>Contact</a>
+        <a href='/terms' className='inline-flex min-h-11 items-center hover:underline'>Terms</a>
+        <a href='/privacy' className='inline-flex min-h-11 items-center hover:underline'>Privacy</a>
       </p>
     </main>
   )
