@@ -49,7 +49,7 @@ export function Settings() {
         <ProfileDropdown />
       </Header>
 
-      <Main fixed>
+      <Main>
         <div className='flex flex-wrap items-start justify-between gap-4'>
           <div>
             <p className='inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase shadow-soft'>
@@ -70,11 +70,11 @@ export function Settings() {
           </Button>
         </div>
         <Separator className='my-4 opacity-70 lg:my-6' />
-        <div className='flex flex-1 flex-col space-y-2 overflow-hidden md:space-y-2 lg:flex-row lg:space-y-0 lg:space-x-12'>
+        <div className='flex flex-col space-y-2 md:space-y-2 lg:flex-row lg:space-y-0 lg:space-x-12'>
           <aside className='top-0 lg:sticky lg:w-1/5'>
             <SidebarNav items={sidebarNavItems} />
           </aside>
-          <div className='flex w-full overflow-y-hidden p-1'>
+          <div className='w-full min-w-0 p-1'>
             <Outlet />
           </div>
         </div>

@@ -17,6 +17,7 @@ export interface Me {
   email: string
   role: string
   phone: string
+  avatarUrl: string
   status: string
   createdAt: string | null
   prefs: Record<string, unknown>
@@ -28,6 +29,7 @@ interface ProfileRow {
   name: string
   role: string
   phone: string | null
+  avatar_url?: string | null
   created_at: string
   prefs: Record<string, unknown> | null
 }
@@ -39,6 +41,7 @@ function fromRow(row: ProfileRow): Me {
     email: row.email,
     role: row.role,
     phone: row.phone ?? '',
+    avatarUrl: row.avatar_url ?? '',
     status: 'active',
     createdAt: row.created_at,
     prefs: row.prefs ?? {},

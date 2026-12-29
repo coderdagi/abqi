@@ -89,6 +89,7 @@ function ProfileLoader({
     email,
     role,
     phone: me?.phone ?? '',
+    avatarUrl: me?.avatarUrl ?? '',
     status: me?.status ?? 'active',
     createdAt: me?.createdAt ?? null,
     prefs: me?.prefs ?? {},
