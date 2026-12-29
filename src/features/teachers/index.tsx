@@ -16,7 +16,12 @@ import { createBooking } from '@/lib/bookings'
 import { loadBookingPrefs, saveBookingPrefs } from '@/lib/booking-prefs'
 import { useI18n } from '@/lib/i18n'
 import { fetchMyChildren, type Child } from '@/lib/children'
-import { areas, subjects } from '@/lib/reference-data'
+import {
+  areas,
+  curriculumSubjects,
+  extraSkills,
+  subjects,
+} from '@/lib/reference-data'
 import { fetchTeacherReviews, type Review } from '@/lib/reviews'
 import type { Teacher } from '@/lib/teachers'
 import { cn } from '@/lib/utils'
@@ -34,7 +39,9 @@ import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
@@ -256,11 +263,36 @@ function TeacherProfile({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {teacher.subjects.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
+                  {teacher.subjects.length > 0 && (
+                    <SelectGroup>
+                      <SelectLabel>This teacher teaches</SelectLabel>
+                      {teacher.subjects.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  )}
+                  <SelectGroup>
+                    <SelectLabel>Ethiopian curriculum</SelectLabel>
+                    {curriculumSubjects
+                      .filter((s) => !teacher.subjects.includes(s))
+                      .map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
+                  </SelectGroup>
+                  <SelectGroup>
+                    <SelectLabel>Extra skills</SelectLabel>
+                    {extraSkills
+                      .filter((s) => !teacher.subjects.includes(s))
+                      .map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             </div>
@@ -566,11 +598,20 @@ export function TeachersPage() {
         aria-label='Filter by subject'
       >
         <option value='all'>All subjects</option>
-        {subjects.map((item) => (
-          <option key={item} value={item}>
-            {item}
-          </option>
-        ))}
+        <optgroup label='Ethiopian curriculum'>
+          {curriculumSubjects.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label='Extra skills'>
+          {extraSkills.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </optgroup>
       </select>
       <select
         className={selectClass}

@@ -1,3 +1,9 @@
+import {
+  curriculumSubjects,
+  extraSkills,
+  subjectLabelsAmharic,
+} from '@/lib/reference-data'
+import { Badge } from '@/components/ui/badge'
 import { AdminHeader, PageMain, SectionCard } from './components'
 
 export function AdminSubjects() {
@@ -5,19 +11,40 @@ export function AdminSubjects() {
     <>
       <AdminHeader
         title='Subjects & exams'
-        subtitle='Categories, subjects, questions and answer keys.'
+        subtitle='Ethiopian curriculum subjects and extra skills used across Abqi.'
       />
       <PageMain>
-        <div className='rounded-2xl border bg-card p-4 text-sm text-muted-foreground'>
-          Pass mark is 70% and a retry is allowed after 30 days. Answer keys
-          will live in a separate table — applicants can never read them.
-        </div>
+        <SectionCard title={`Ethiopian curriculum (${curriculumSubjects.length})`}>
+          <div className='flex flex-wrap gap-1.5'>
+            {curriculumSubjects.map((subject) => (
+              <Badge key={subject} variant='secondary'>
+                {subject}
+                {subjectLabelsAmharic[subject]
+                  ? ` · ${subjectLabelsAmharic[subject]}`
+                  : ''}
+              </Badge>
+            ))}
+          </div>
+          <p className='mt-3 text-sm text-muted-foreground'>
+            These subjects appear in teacher profiles, the teacher search
+            filter, and the booking request form.
+          </p>
+        </SectionCard>
 
-        <SectionCard title='No subjects connected yet'>
+        <SectionCard title={`Extra skills (${extraSkills.length})`}>
+          <div className='flex flex-wrap gap-1.5'>
+            {extraSkills.map((subject) => (
+              <Badge key={subject} variant='outline'>
+                {subject}
+              </Badge>
+            ))}
+          </div>
+        </SectionCard>
+
+        <SectionCard title='Exams not connected yet'>
           <p className='text-sm text-muted-foreground'>
-            There is no subjects or exams table in the database yet, so no
-            subject list is shown here. Teachers currently type their own
-            subjects on their directory row (see Teachers). Once subjects and
+            There is no exams table in the database yet. The subject list
+            above is the shared reference list in code; once subjects and
             exams tables exist, they will be managed on this page.
           </p>
         </SectionCard>
