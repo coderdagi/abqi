@@ -343,12 +343,14 @@ export function OwnerEditor({ me, email, onSaved }: EditorProps) {
               </p>
             </div>
             <div className='space-y-2 text-xs text-muted-foreground'>
-              <p className='flex items-center gap-2'>
-                <Mail className='size-3.5 shrink-0' />
-                <span className='truncate'>
-                  {form.supportEmail || me.email}
-                </span>
-              </p>
+              {(form.supportEmail || me.email) && (
+                <p className='flex items-center gap-2'>
+                  <Mail className='size-3.5 shrink-0' />
+                  <span className='truncate'>
+                    {form.supportEmail || me.email}
+                  </span>
+                </p>
+              )}
               <p className='flex items-center gap-2'>
                 <MapPin className='size-3.5 shrink-0' />
                 <span className='truncate'>{form.city.split(',')[0]}</span>

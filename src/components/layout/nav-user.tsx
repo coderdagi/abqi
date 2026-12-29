@@ -4,7 +4,6 @@ import {
   Bell,
   ChevronsUpDown,
   LogOut,
-  MessagesSquare,
   Settings,
   Sparkles,
 } from 'lucide-react'
@@ -26,7 +25,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { MessagesButton } from '@/components/messages-button'
 import { NotificationBell } from '@/components/notification-bell'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
@@ -55,14 +53,14 @@ export function NavUser({ user }: NavUserProps) {
                   className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
                 >
                   <Avatar className='size-9 rounded-full'>
-                    <AvatarImage src={user.avatar} alt={user.name} />
+                    {user.avatar ? <AvatarImage src={user.avatar} alt={user.name} /> : null}
                     <AvatarFallback className='rounded-full bg-tint-lilac text-brand'>
-                      SN
+                      {user.name.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div className='grid flex-1 text-start text-sm leading-tight'>
                     <span className='truncate font-semibold'>{user.name}</span>
-                    <span className='truncate text-xs'>{user.email}</span>
+                    {user.email ? <span className='truncate text-xs'>{user.email}</span> : null}
                   </div>
                   <ChevronsUpDown className='ms-auto size-4' />
                 </SidebarMenuButton>
@@ -76,16 +74,16 @@ export function NavUser({ user }: NavUserProps) {
                 <DropdownMenuLabel className='p-0 font-normal'>
                   <div className='flex items-center gap-2 px-1 py-1.5 text-start text-sm'>
                     <Avatar className='size-9 rounded-full'>
-                      <AvatarImage src={user.avatar} alt={user.name} />
+                      {user.avatar ? <AvatarImage src={user.avatar} alt={user.name} /> : null}
                       <AvatarFallback className='rounded-full bg-tint-lilac text-brand'>
-                        SN
+                        {user.name.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div className='grid flex-1 text-start text-sm leading-tight'>
                       <span className='truncate font-semibold'>
                         {user.name}
                       </span>
-                      <span className='truncate text-xs'>{user.email}</span>
+                      {user.email ? <span className='truncate text-xs'>{user.email}</span> : null}
                     </div>
                   </div>
                 </DropdownMenuLabel>
@@ -113,12 +111,6 @@ export function NavUser({ user }: NavUserProps) {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link to='/messages'>
-                      <MessagesSquare />
-                      {t('nav.messages')}
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
                     <Link to='/settings/notifications'>
                       <Bell />
                       {t('nav.notifications')}
@@ -137,7 +129,6 @@ export function NavUser({ user }: NavUserProps) {
             </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
-        <MessagesButton />
         <NotificationBell />
       </div>
 

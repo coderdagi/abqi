@@ -307,9 +307,9 @@ export function AdminOverview() {
             </div>
 
             <p className='text-sm text-muted-foreground'>
-              Payouts, rides, reports, subjects and audit have no database
-              table yet, so they are not counted here — each of those pages
-              says so instead of showing sample numbers.
+              Audit entries are real (see Audit). Payouts, rides, reports
+              and subjects are not built yet, so they are hidden from the
+              admin menu and not counted here.
             </p>
           </>
         ) : null}

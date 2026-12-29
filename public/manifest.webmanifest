@@ -1,7 +1,7 @@
 {
-  "name": "Abqi — Tutoring & training in Ethiopia",
+  "name": "Abqi \u2014 Tutoring & training in Ethiopia",
   "short_name": "Abqi",
-  "description": "Find verified teachers, book lessons and track progress — online and in-person across Addis Ababa.",
+  "description": "Find teachers and trainers in Ethiopia, check each profile's verification status, and book lessons online or in person. Abqi is in pilot.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -64,9 +64,9 @@
       ]
     },
     {
-      "name": "Post a learning request",
-      "short_name": "Requests",
-      "url": "/needs",
+      "name": "My bookings",
+      "short_name": "Bookings",
+      "url": "/bookings",
       "icons": [
         {
           "src": "/images/brand/icon-192.png",
@@ -76,8 +76,8 @@
     },
     {
       "name": "My lessons",
-      "short_name": "Dashboard",
-      "url": "/dashboard",
+      "short_name": "Lessons",
+      "url": "/lessons",
       "icons": [
         {
           "src": "/images/brand/icon-192.png",

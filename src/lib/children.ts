@@ -55,8 +55,7 @@ export async function fetchMyChildren(): Promise<{
     .select('*')
     .order('name', { ascending: true })
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load children:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load children:', error.message)
     return { children: [], error: error.message }
   }
   return { children: (data as ChildRow[]).map(fromRow), error: null }

@@ -5,7 +5,6 @@ import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { fonts } from '@/config/fonts'
 import { toast } from 'sonner'
-import { useAuthStore } from '@/stores/auth-store'
 import { fetchMe, savePrefs } from '@/lib/me'
 import { cn } from '@/lib/utils'
 import { useFont } from '@/context/font-provider'
@@ -32,7 +31,6 @@ type AppearanceFormValues = z.infer<typeof appearanceFormSchema>
 export function AppearanceForm() {
   const { font, setFont } = useFont()
   const { theme, setTheme } = useTheme()
-  const authEmail = useAuthStore((s) => s.auth.user?.email)
 
   // This can come from your database or API.
   const defaultValues: Partial<AppearanceFormValues> = {
@@ -46,9 +44,8 @@ export function AppearanceForm() {
   })
 
   useEffect(() => {
-    if (!authEmail) return
     let cancelled = false
-    fetchMe(authEmail)
+    fetchMe()
       .then((me) => {
         if (cancelled) return
         const appearance = me.prefs.appearance as
@@ -75,13 +72,13 @@ export function AppearanceForm() {
     return () => {
       cancelled = true
     }
-  }, [authEmail, form])
+  }, [form])
 
   function onSubmit(data: AppearanceFormValues) {
     if (data.font != font) setFont(data.font)
     if (data.theme != theme) setTheme(data.theme)
 
-    savePrefs('appearance', data, authEmail)
+    savePrefs('appearance', data)
       .then(() => toast.success('Appearance updated'))
       .catch(() => toast.error('Could not save appearance settings'))
   }

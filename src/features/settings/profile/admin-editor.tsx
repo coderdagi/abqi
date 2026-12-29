@@ -326,10 +326,12 @@ export function AdminEditor({ me, email, onSaved }: EditorProps) {
                 <Clock className='size-3.5 shrink-0' />
                 <span className='truncate'>{form.timezone.split(' (')[0]}</span>
               </p>
-              <p className='flex items-center gap-2'>
-                <Mail className='size-3.5 shrink-0' />
-                <span className='truncate'>{me.email}</span>
-              </p>
+              {me.email && (
+                <p className='flex items-center gap-2'>
+                  <Mail className='size-3.5 shrink-0' />
+                  <span className='truncate'>{me.email}</span>
+                </p>
+              )}
               {form.phone && (
                 <p className='flex items-center gap-2'>
                   <Phone className='size-3.5 shrink-0' />
@@ -344,8 +346,8 @@ export function AdminEditor({ me, email, onSaved }: EditorProps) {
               )}
             </div>
             <div className='rounded-xl border border-border bg-muted/30 px-3 py-2 text-[11px] leading-4 text-muted-foreground'>
-              Admins can manage teachers, payments, bookings, rides, payouts and
-              users. Owner-only settings stay locked.
+              Admins can manage teachers, payments, bookings and users.
+              Owner-only settings stay locked.
             </div>
           </section>
         </aside>

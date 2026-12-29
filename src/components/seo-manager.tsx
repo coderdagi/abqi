@@ -46,10 +46,13 @@ export function SeoManager() {
     const page = PUBLIC_PAGES[pathname]
     const isTeacherProfile = pathname.startsWith('/t/')
     const indexable = Boolean(page) || isTeacherProfile
-    const title = page?.title ?? 'Abqi'
+    const title =
+      page?.title ?? (isTeacherProfile ? 'Teacher profile | Abqi' : 'Abqi')
     const description =
       page?.description ??
-      'Abqi connects students and parents with teachers and trainers in Ethiopia.'
+      (isTeacherProfile
+        ? 'View this teacher on Abqi — subjects, format and verification status. Create an account to request a lesson.'
+        : 'Abqi connects students and parents with teachers and trainers in Ethiopia.')
     const canonical = `${SITE}${pathname === '/' ? '/' : pathname}`
 
     document.title = title

@@ -22,6 +22,7 @@ import {
 import {
   useI18n,
 } from '@/lib/i18n'
+import { useAuthStore } from '@/stores/auth-store'
 import {
   openInstallSteps,
 } from '@/lib/pwa'
@@ -88,6 +89,11 @@ const ticker = [
 
 export function LandingPage() {
   const { t } = useI18n()
+  const signedIn = useAuthStore((s) => Boolean(s.auth.user))
+  // Teacher/help pages need an account: guests go to sign-up (choose
+  // Teacher or Student) instead of bouncing off an authenticated route.
+  const teachersTo = signedIn ? '/teachers' : '/sign-up'
+  const helpTo = signedIn ? '/help-center' : '/sign-up'
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   // The sticky bar would cover the footer links, so it steps aside there.
@@ -167,7 +173,7 @@ export function LandingPage() {
               <Link to='/sign-in'>{t('landing.signin')}</Link>
             </Button>
             <Button asChild size='sm' className='hidden px-4 sm:inline-flex'>
-              <Link to='/teachers'>
+              <Link to={teachersTo}>
                 {t('landing.find_teacher')} <ArrowRight className='size-3.5' />
               </Link>
             </Button>
@@ -228,7 +234,7 @@ export function LandingPage() {
 
             <div className='mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:gap-3'>
               <Button asChild size='lg' variant='brand'>
-                <Link to='/teachers'>
+                <Link to={teachersTo}>
                   {t('landing.find_teacher')} <ArrowRight className='size-4' />
                 </Link>
               </Button>
@@ -240,7 +246,7 @@ export function LandingPage() {
             <p className='mt-4 rounded-2xl border border-border/60 bg-card/60 px-3.5 py-2.5 text-[0.8rem] leading-5 text-muted-foreground sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-sm'>
               {t('landing.not_sure')}{' '}
               <Link
-                to='/teachers'
+                to={teachersTo}
                 className='font-semibold text-brand underline-offset-4 hover:underline'
               >
                 {t('landing.post_request')}
@@ -372,7 +378,7 @@ export function LandingPage() {
           description={t('landing.sec_subjects_desc')}
           actions={
             <Button asChild variant='outline'>
-              <Link to='/teachers'>
+              <Link to={teachersTo}>
                 {t('landing.sec_subjects_cta')}{' '}
                 <ArrowRight className='size-4' />
               </Link>
@@ -388,7 +394,7 @@ export function LandingPage() {
               className='w-[44%] shrink-0 snap-start sm:w-auto'
             >
               <Link
-                to='/teachers'
+                to={teachersTo as '/teachers'}
                 search={{
                   subject: card.name.replace(
                     'Science & homework',
@@ -414,7 +420,7 @@ export function LandingPage() {
                     <p className='font-display text-[0.8rem] leading-tight font-semibold tracking-tight sm:text-sm'>
                       {subjectLabel(card.name, t)}
                     </p>
-                    <p className='mt-0.5 text-[0.68rem] text-muted-foreground sm:text-xs'>Teachers joining</p>
+                    <p className='mt-0.5 text-[0.68rem] text-muted-foreground sm:text-xs'>{t('landing.stat.teachers')}</p>
                   </div>
                   <span className='grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground'>
                     <ArrowUpRight className='size-3.5' />
@@ -429,7 +435,7 @@ export function LandingPage() {
       {/* ── Teachers ─ */}
       <section id='teachers' className='scroll-mt-28 bg-muted/30 py-10 sm:py-14'>
         <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
-          <SectionHeading eyebrow='Teachers' title='Real teachers, real profiles' description='Abqi is in pilot. Sign in to see the real teacher directory, each profile verification status, subjects and prices set by teachers. No sample teachers are shown.' actions={<Button asChild><Link to='/teachers'>{t('landing.sec_teachers_cta')} <ArrowRight className='size-4' /></Link></Button>} />
+          <SectionHeading eyebrow={t('landing.sec_teachers_eyebrow')} title={t('landing.sec_teachers_title')} description={t('landing.sec_teachers_desc')} actions={<Button asChild><Link to={teachersTo}>{t('landing.sec_teachers_cta')} <ArrowRight className='size-4' /></Link></Button>} />
         </div>
       </section>
 
@@ -577,7 +583,7 @@ export function LandingPage() {
           title={t('landing.sec_faq_title')}
           actions={
             <Button asChild variant='outline'>
-              <Link to='/help-center'>
+              <Link to={helpTo}>
                 {t('landing.sec_faq_cta')} <ArrowRight className='size-4' />
               </Link>
             </Button>
@@ -618,7 +624,7 @@ export function LandingPage() {
                 size='lg'
                 className='bg-background text-foreground hover:bg-background/90'
               >
-                <Link to='/teachers'>
+                <Link to={teachersTo}>
                   {t('landing.find_teacher')} <ArrowRight className='size-4' />
                 </Link>
               </Button>
@@ -683,7 +689,7 @@ export function LandingPage() {
               </Link>
             </Button>
             <Button asChild variant='brand' className='h-12'>
-              <Link to='/teachers' onClick={() => setMenuOpen(false)}>
+              <Link to={teachersTo} onClick={() => setMenuOpen(false)}>
                 {t('landing.find_teacher')} <ArrowRight className='size-4' />
               </Link>
             </Button>
@@ -714,7 +720,7 @@ export function LandingPage() {
             variant='brand'
             className='ms-auto px-4 text-[0.8rem]'
           >
-            <Link to='/teachers'>
+            <Link to={teachersTo}>
               {t('landing.find_teacher')} <ArrowRight className='size-3.5' />
             </Link>
           </Button>
@@ -772,7 +778,13 @@ export function LandingPage() {
                 {column.links.map((link) => (
                   <li key={link.labelKey}>
                     <Link
-                      to={link.to}
+                      to={
+                        !signedIn &&
+                        (link.to === '/teachers' ||
+                          link.to === '/help-center')
+                          ? '/sign-up'
+                          : link.to
+                      }
                       className='inline-flex min-h-11 items-center transition-colors hover:text-foreground active:text-foreground'
                     >
                       {t(link.labelKey)}

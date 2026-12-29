@@ -11,8 +11,7 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 if (!url || !anonKey) {
-  // eslint-disable-next-line no-console
-  console.warn(
+  if (import.meta.env.DEV) console.warn(
     '[supabase] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not set — sign-in and data features will not work.'
   )
 }
@@ -62,8 +61,7 @@ export async function fetchOwnProfile(): Promise<Profile | null> {
     .eq('id', auth.user.id)
     .maybeSingle()
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load profile:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load profile:', error.message)
     return null
   }
   return data as Profile | null
@@ -86,8 +84,7 @@ export async function fetchTeacherBySlug(
     .eq('role', 'teacher')
     .maybeSingle()
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load teacher profile:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load teacher profile:', error.message)
     return null
   }
   return data as Profile | null
@@ -115,8 +112,7 @@ export async function createCheckinSession(
     .select('*')
     .single()
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to create check-in session:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to create check-in session:', error.message)
     return null
   }
   return data as CheckinSession
@@ -141,8 +137,7 @@ export async function fetchCheckinSession(
     .eq('id', id)
     .maybeSingle()
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load check-in session:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load check-in session:', error.message)
     return null
   }
   return data as CheckinSession | null
@@ -183,8 +178,7 @@ export async function listSessionCheckins(
     .eq('session_id', sessionId)
     .order('checked_in_at', { ascending: true })
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load check-ins:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load check-ins:', error.message)
     return []
   }
   return (data as AttendanceCheckin[]) ?? []

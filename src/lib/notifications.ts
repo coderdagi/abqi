@@ -79,8 +79,7 @@ export async function fetchMyNotifications(): Promise<{
     .order('created_at', { ascending: false })
     .limit(100)
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load notifications:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load notifications:', error.message)
     return { notifications: [], error: error.message }
   }
   return {

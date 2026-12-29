@@ -110,8 +110,7 @@ export async function fetchTeachers(): Promise<{
     .order('reviews', { ascending: false })
 
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to load teacher directory:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to load teacher directory:', error.message)
     return { teachers: [], error: error.message }
   }
   return { teachers: (data as TeacherRow[]).map(fromRow), error: null }
@@ -125,8 +124,7 @@ export async function fetchTeacherRowById(id: string): Promise<Teacher | null> {
     .maybeSingle()
   if (error || !data) {
     if (error) {
-      // eslint-disable-next-line no-console
-      console.error('[supabase] failed to load teacher:', error.message)
+      if (import.meta.env.DEV) console.error('[supabase] failed to load teacher:', error.message)
     }
     return null
   }
@@ -144,8 +142,7 @@ export async function fetchOwnTeacherRow(): Promise<Teacher | null> {
     .maybeSingle()
   if (error || !data) {
     if (error) {
-      // eslint-disable-next-line no-console
-      console.error('[supabase] failed to load own teacher row:', error.message)
+      if (import.meta.env.DEV) console.error('[supabase] failed to load own teacher row:', error.message)
     }
     return null
   }
@@ -194,8 +191,7 @@ export async function saveOwnTeacherProfile(
     .single()
 
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to save teacher profile:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to save teacher profile:', error.message)
     return { teacher: null, error: error.message }
   }
   return { teacher: fromRow(data as TeacherRow), error: null }
@@ -207,8 +203,7 @@ export async function deleteOwnTeacherProfile(): Promise<{ error: string | null 
   if (!auth.user) return { error: 'You must be signed in.' }
   const { error } = await supabase.from('teachers').delete().eq('user_id', auth.user.id)
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('[supabase] failed to delete teacher profile:', error.message)
+    if (import.meta.env.DEV) console.error('[supabase] failed to delete teacher profile:', error.message)
     return { error: error.message }
   }
   return { error: null }
