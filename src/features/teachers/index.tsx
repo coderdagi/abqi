@@ -25,6 +25,7 @@ import {
 } from '@/lib/reference-data'
 import { fetchTeacherReviews, type Review } from '@/lib/reviews'
 import type { Teacher } from '@/lib/teachers'
+import { formatPrice, priceTypes, priceUnit, quantityMax, quantityStep } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -137,6 +138,8 @@ function TeacherProfile({
         : areas[0]
   )
   const [note, setNote] = useState('')
+  const [quantity, setQuantity] = useState(1)
+  const totalEtb = Math.round(teacher.priceEtb * quantity)
   const [error, setError] = useState<string | null>(null)
   const [children, setChildren] = useState<Child[]>([])
   const [childrenStatus, setChildrenStatus] = useState<
@@ -182,7 +185,10 @@ function TeacherProfile({
       time: `${startTime}–${endTime}`,
       format: format === 'online' ? 'Online' : 'In person',
       area: format === 'online' ? 'Online' : area,
-      priceEtb: teacher.priceEtb,
+      priceEtb: totalEtb,
+      unitPriceEtb: teacher.priceEtb,
+      priceType: teacher.priceType,
+      priceQuantity: quantity,
       note: note || undefined,
     })
     setSubmitting(false)
@@ -219,14 +225,17 @@ function TeacherProfile({
               {t('phase2.request_teacher_named', { name: teacher.name })}
             </p>
             <div className='rounded-xl border bg-muted/40 p-3'>
-              <p className='text-xs text-muted-foreground'>
-                {t('phase2.price_per_lesson')}
-              </p>
+              <p className='text-xs text-muted-foreground'>Price</p>
               <p className='text-2xl font-semibold'>
-                {teacher.priceEtb > 0
-                  ? `ETB ${teacher.priceEtb.toLocaleString()}`
-                  : t('phase2.price_not_set')}
+                {teacher.priceEtb > 0 ? formatPrice(teacher.priceEtb, teacher.priceType) : t('phase2.price_not_set')}
               </p>
+              {teacher.priceEtb > 0 && (
+                <div className='mt-3 space-y-1.5'>
+                  <Label htmlFor='req-qty'>How many {priceUnit(teacher.priceType, 2)}?</Label>
+                  <Input id='req-qty' type='number' min={quantityStep(teacher.priceType)} max={quantityMax(teacher.priceType)} step={quantityStep(teacher.priceType)} value={quantity} onChange={(e) => setQuantity(Math.min(quantityMax(teacher.priceType), Math.max(quantityStep(teacher.priceType), Number(e.target.value) || quantityStep(teacher.priceType))))} />
+                  <p className='font-semibold'>Total to pay: ETB {totalEtb.toLocaleString()}</p>
+                </div>
+              )}
               <p className='mt-1 text-xs text-muted-foreground'>
                 {t('phase2.booking_defaults_note')}
               </p>
@@ -414,7 +423,7 @@ function TeacherProfile({
                 {reviews.length} review{reviews.length === 1 ? '' : 's'}
               </span>
               <span className='font-semibold'>
-                {teacher.priceEtb > 0 ? `ETB ${teacher.priceEtb} / lesson` : 'Price not set'}
+                {formatPrice(teacher.priceEtb, teacher.priceType)}
               </span>
             </div>
             <p className='leading-6 text-muted-foreground'>{teacher.bio}</p>
@@ -611,16 +620,7 @@ function TeacherCard({
       <div className='mt-auto space-y-2 border-t pt-3'>
         <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2'>
           <span className='shrink-0 font-semibold whitespace-nowrap'>
-            {teacher.priceEtb > 0 ? (
-              <>
-                ETB {teacher.priceEtb}{' '}
-                <span className='text-xs font-normal text-muted-foreground'>
-                  / lesson
-                </span>
-              </>
-            ) : (
-              'Price not set'
-            )}
+{formatPrice(teacher.priceEtb, teacher.priceType)}
           </span>
           {hasMore && (
             <Button
@@ -664,6 +664,7 @@ export function TeachersPage() {
   )
   const [area, setArea] = useState('all')
   const [format, setFormat] = useState('all')
+  const [priceType, setPriceType] = useState('all')
   const [sort, setSort] = useState<SortKey>('rating')
   // ?teacher=t1 (from the landing page) opens that profile straight away.
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -710,6 +711,7 @@ export function TeachersPage() {
       if (area !== 'all' && teacher.area !== area) return false
       if (format === 'online' && !teacher.online) return false
       if (format === 'in_person' && !teacher.inPerson) return false
+      if (priceType !== 'all' && teacher.priceType !== priceType) return false
       return true
     })
 
@@ -718,12 +720,12 @@ export function TeachersPage() {
       if (sort === 'price_high') return b.priceEtb - a.priceEtb
       return b.rating - a.rating
     })
-  }, [teachers, query, subject, area, format, sort])
+  }, [teachers, query, subject, area, format, priceType, sort])
 
   const hasFilters =
-    query !== '' || subject !== 'all' || area !== 'all' || format !== 'all'
+    query !== '' || subject !== 'all' || area !== 'all' || format !== 'all' || priceType !== 'all'
 
-  const activeFilters = [subject, area, format].filter(
+  const activeFilters = [subject, area, format, priceType].filter(
     (v) => v !== 'all'
   ).length
 
@@ -732,6 +734,7 @@ export function TeachersPage() {
     setSubject('all')
     setArea('all')
     setFormat('all')
+    setPriceType('all')
     navigate({ search: {}, replace: true })
   }
 
@@ -798,6 +801,10 @@ export function TeachersPage() {
         <option value='online'>Online only</option>
         <option value='in_person'>In person only</option>
       </select>
+      <select className={selectClass} value={priceType} onChange={(e) => setPriceType(e.target.value)} aria-label='Filter by price type'>
+        <option value='all'>All price types</option>
+        {priceTypes.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+      </select>
       <select
         className={selectClass}
         value={sort}
@@ -839,7 +846,7 @@ export function TeachersPage() {
               autoComplete='off'
             />
           </div>
-          <div className='hidden grid-cols-1 gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-4'>
+          <div className='hidden grid-cols-1 gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-5'>
             {filterFields}
           </div>
 

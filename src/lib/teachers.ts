@@ -6,6 +6,8 @@
  * the "Advanced teacher profile" editor — there is no sample/seed data.
  */
 import { supabase } from './supabase'
+import { normalizePriceType, type PriceType } from './pricing'
+export type { PriceType }
 
 export interface Teacher {
   id: string
@@ -15,6 +17,7 @@ export interface Teacher {
   rating: number
   reviews: number
   priceEtb: number
+  priceType: PriceType
   area: string
   online: boolean
   inPerson: boolean
@@ -37,6 +40,7 @@ export interface TeacherProfileInput {
   subjects: string[]
   grades: string
   priceEtb: number
+  priceType: PriceType
   area: string
   online: boolean
   inPerson: boolean
@@ -59,6 +63,7 @@ interface TeacherRow {
   rating: number | string | null
   reviews: number | null
   price_etb: number | null
+  price_type: string | null
   area: string | null
   online: boolean | null
   in_person: boolean | null
@@ -83,6 +88,7 @@ function fromRow(row: TeacherRow): Teacher {
     rating: Number(row.rating ?? 0),
     reviews: row.reviews ?? 0,
     priceEtb: row.price_etb ?? 0,
+    priceType: normalizePriceType(row.price_type),
     area: row.area ?? '',
     online: Boolean(row.online),
     inPerson: Boolean(row.in_person),
@@ -182,6 +188,7 @@ export async function saveOwnTeacherProfile(
         subjects: input.subjects,
         grades: input.grades,
         price_etb: input.priceEtb,
+        price_type: input.priceType,
         area: input.area,
         online: input.online,
         in_person: input.inPerson,

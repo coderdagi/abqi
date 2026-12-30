@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { createChild } from '@/lib/children'
 import { patchMe } from '@/lib/me'
 import { saveOwnTeacherProfile } from '@/lib/teachers'
+import { priceTypes, type PriceType } from '@/lib/pricing'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -199,6 +200,7 @@ export function TeacherStep({
   const [subjects, setSubjects] = useState<string[]>([])
   const [area, setArea] = useState(AREA_OPTIONS[0])
   const [priceEtb, setPriceEtb] = useState('350')
+  const [priceType, setPriceType] = useState<PriceType>('lesson')
   const [bio, setBio] = useState('')
   const [online, setOnline] = useState(true)
   const [inPerson, setInPerson] = useState(false)
@@ -227,6 +229,7 @@ export function TeacherStep({
       subjects,
       grades: '',
       priceEtb: Math.max(0, Math.round(Number(priceEtb) || 0)),
+      priceType,
       area,
       online,
       inPerson,
@@ -285,7 +288,7 @@ export function TeacherStep({
           onValueChange={setArea}
           options={AREA_OPTIONS}
         />
-        <Field label='Hourly rate (ETB)'>
+        <Field label='Price (ETB)'>
           <div className='relative'>
             <Wallet className='pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
             <Input
@@ -295,6 +298,11 @@ export function TeacherStep({
               onChange={(e) => setPriceEtb(e.target.value)}
             />
           </div>
+        </Field>
+        <Field label='Price type'>
+          <select className='h-10 w-full rounded-md border bg-background px-3' value={priceType} onChange={(e) => setPriceType(e.target.value as PriceType)}>
+            {priceTypes.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          </select>
         </Field>
       </div>
       <div className='flex flex-wrap gap-4'>

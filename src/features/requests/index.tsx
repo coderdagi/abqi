@@ -6,6 +6,7 @@ import {
   updateBookingStatus,
   type Booking,
 } from '@/lib/bookings'
+import { formatBookingTotal } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -91,7 +92,7 @@ function RequestCard({
             <Video className='size-4' /> {booking.format}
           </span>
           <span className='font-medium text-foreground'>
-            ETB {booking.priceEtb}
+            {formatBookingTotal(booking.priceEtb, booking.unitPriceEtb, booking.priceType, booking.priceQuantity)}
           </span>
         </div>
 

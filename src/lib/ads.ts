@@ -1,4 +1,6 @@
 import { supabase } from './supabase'
+import { normalizePriceType, type PriceType } from './pricing'
+export type { PriceType }
 
 export type AdFormat = 'online' | 'in-person' | 'both'
 export type AdStatus = 'active' | 'paused' | 'hidden'
@@ -12,6 +14,7 @@ export interface TeacherAd {
   subject: string
   description: string
   priceEtb: number
+  priceType: PriceType
   format: AdFormat
   area: string
   level: string
@@ -26,6 +29,7 @@ export interface AdInput {
   subject: string
   description: string
   priceEtb: number
+  priceType: PriceType
   format: AdFormat
   area: string
   level: string
@@ -41,6 +45,7 @@ interface AdRow {
   subject: string
   description: string
   price_etb: number
+  price_type: string | null
   format: AdFormat
   area: string
   level: string
@@ -61,6 +66,7 @@ function fromRow(row: AdRow, names: Map<string, { name: string; avatar: string }
     subject: row.subject,
     description: row.description,
     priceEtb: row.price_etb,
+    priceType: normalizePriceType(row.price_type),
     format: row.format,
     area: row.area,
     level: row.level,
@@ -145,6 +151,7 @@ function toRow(input: AdInput) {
     subject: input.subject,
     description: input.description.trim(),
     price_etb: input.priceEtb,
+    price_type: input.priceType,
     format: input.format,
     area: input.area.trim(),
     level: input.level.trim(),
