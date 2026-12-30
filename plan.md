@@ -176,3 +176,11 @@ account; no demo or sample data anywhere — real data or an honest
   @Abqibot is a support inbox or sign-in only; refund time limits/amounts
   beyond manual agreement; chat/messages, courses, documents, payouts
   remain not connected until built.
+- [x] Teacher verification documents (2026-12-30): teachers complete
+  profile info (subjects, grades, bio, area, format, price + price type),
+  upload ID front/back, selfie holding ID and CV (certificates optional)
+  on `/teacher-verification`, then submit. Documents are private
+  (staff-only signed links, never public). Admin reviews in
+  `/admin/teachers`, verifies or rejects with a reason; only verified
+  teachers/ads are public. Changing documents or main profile details
+  after verification returns the teacher to pending re-review.

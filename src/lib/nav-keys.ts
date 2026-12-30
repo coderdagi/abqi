@@ -60,6 +60,7 @@ const NAV_KEYS: Record<string, string> = {
   'My Lessons': 'nav.my_lessons',
   'Course ads': 'nav.course_ads',
   'My ads': 'nav.my_ads',
+  Verification: 'nav.verification',
 }
 
 export function navKeyFor(title: string) {

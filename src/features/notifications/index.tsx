@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
+  BadgeCheck,
   Bell,
   BookOpen,
   CalendarCheck,
@@ -32,6 +33,7 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   need: Megaphone,
   support: Users,
   system: Info,
+  verification: BadgeCheck,
 }
 
 /** Only in-app paths the database triggers write; anything else is ignored. */
@@ -42,6 +44,10 @@ const KNOWN_LINKS = [
   '/teachers',
   '/admin/payments',
   '/notifications',
+  '/teacher-verification',
+  '/admin/teachers',
+  '/ads',
+  '/my-lessons',
 ] as const
 
 function NotificationCard({ item }: { item: Notification }) {

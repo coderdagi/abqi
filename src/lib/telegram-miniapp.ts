@@ -67,6 +67,7 @@ const START_PARAM_PATHS: Record<string, string> = {
   reviews: '/reviews',
   in_person: '/in-person',
   sign_in: '/sign-in',
+  verification: '/teacher-verification',
   settings_notifications: '/settings/notifications',
 }
 

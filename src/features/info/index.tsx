@@ -236,7 +236,7 @@ export function FaqPage() {
         [
           'I am a teacher. How do I join?',
           [
-            'Create an account and choose Teacher, complete your profile with subjects, area, format, and price, then wait for Abqi verification. Only verified teachers are listed for booking.',
+            'Create an account and choose Teacher, complete your profile with subjects, area, format, and price, upload ID front/back, a selfie holding your ID and your CV on the Verification page, then submit. Only verified teachers are listed for booking.',
           ],
         ],
         [
@@ -295,7 +295,7 @@ export function TeacherGuidePage() {
             'Create your account and choose Teacher, then sign in with Telegram — or use the username and password an admin gave you.',
             'Complete your profile: subjects, grades or levels, area, online or in person, and your price (per hour, lesson, week, month or course).',
             'Use a clear photo and a short, honest description of your experience. Do not claim qualifications you do not have.',
-            'Wait for Abqi verification. Your profile shows “Verification pending” until an admin verifies you; only verified teachers are listed for booking.',
+            'Open Verification in the app and upload your ID front, ID back, a selfie holding your ID and your CV (certificates optional), then submit for review. Documents are private — only Abqi admin can see them. Only verified teachers are listed for booking and can show course ads.',
             'Answer lesson requests quickly: accept only times you can really teach.',
             'Teach the confirmed lesson, then mark it complete so the student can review you.',
           ],
