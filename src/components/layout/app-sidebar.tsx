@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/stores/auth-store'
 import { useI18n } from '@/lib/i18n'
-// import { AppTitle } from './app-title'
+import { AppTitle } from './app-title'
 import { useSidebarData } from '@/lib/nav-keys'
 import { visibleForRole, type Role } from '@/lib/permissions'
 import { useLayout } from '@/context/layout-provider'
@@ -17,7 +17,6 @@ import { sidebarData } from './data/sidebar-data'
 import { NavGroup } from './nav-group'
 import { NavUser } from './nav-user'
 import { SidebarSponsors } from './sidebar-sponsors'
-import { TeamSwitcher } from './team-switcher'
 import { type NavItem } from './types'
 
 function itemVisible(item: NavItem, role: Role | undefined) {
@@ -61,11 +60,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible={collapsible} variant={variant}>
       <SidebarHeader>
-        <TeamSwitcher teams={sidebarData.teams} />
-
-        {/* Replace <TeamSwitch /> with the following <AppTitle />
-         /* if you want to use the normal app title instead of TeamSwitch dropdown */}
-        {/* <AppTitle /> */}
+        <AppTitle />
       </SidebarHeader>
       <SidebarContent>
         {navGroups.map((props) => (
