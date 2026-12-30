@@ -1,5 +1,6 @@
 import {
   Baby,
+  BadgeCheck,
   CalendarDays,
   ChartNoAxesCombined,
   CircleHelp,
@@ -91,6 +92,7 @@ export const sidebarData: SidebarData = {
         { title: 'Attendance', url: '/attendance', icon: ClipboardList },
         { title: 'Reviews', url: '/reviews', icon: Star },
         { title: 'Earnings', url: '/earnings', icon: Coins },
+        { title: 'Verification', url: '/teacher-verification', icon: BadgeCheck },
         { title: 'Profile', url: '/settings', icon: UserRound },
       ],
     },

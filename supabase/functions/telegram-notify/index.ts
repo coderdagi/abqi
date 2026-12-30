@@ -45,6 +45,7 @@ const STARTAPP_SLUGS: Record<string, string> = {
   '/reviews': 'reviews',
   '/in-person': 'in_person',
   '/sign-in': 'sign_in',
+  '/teacher-verification': 'verification',
   '/settings/notifications': 'settings_notifications',
 }
 export function startAppParam(path: string): string {
@@ -233,19 +234,36 @@ async function processGroupPosts(admin: Admin, token: string | undefined) {
       typeof row.link_path === 'string' && row.link_path.startsWith('/')
         ? row.link_path
         : '/ads'
-    const replyMarkup = {
-      inline_keyboard: [
-        [
-          { text: 'Open Abqi', url: miniAppLink(path) },
-          { text: 'Course ads', url: miniAppLink('/ads') },
-          { text: 'Teachers', url: miniAppLink('/teachers') },
-        ],
-        [
-          { text: 'Join group', url: `https://t.me/${s.group_username}` },
-          { text: 'Open Mini App', url: miniAppLink('/') },
-        ],
-      ],
-    }
+    const replyMarkup =
+      row.kind === 'teacher_verification_announcement'
+        ? {
+            inline_keyboard: [
+              [
+                { text: 'Register as Teacher', url: miniAppLink('/sign-in') },
+                {
+                  text: 'Verify documents',
+                  url: miniAppLink('/teacher-verification'),
+                },
+              ],
+              [
+                { text: 'Course ads', url: miniAppLink('/ads') },
+                { text: 'Teachers', url: miniAppLink('/teachers') },
+              ],
+            ],
+          }
+        : {
+            inline_keyboard: [
+              [
+                { text: 'Open Abqi', url: miniAppLink(path) },
+                { text: 'Course ads', url: miniAppLink('/ads') },
+                { text: 'Teachers', url: miniAppLink('/teachers') },
+              ],
+              [
+                { text: 'Join group', url: `https://t.me/${s.group_username}` },
+                { text: 'Open Mini App', url: miniAppLink('/') },
+              ],
+            ],
+          }
     let status: number
     let data: Record<string, unknown>
     const photoData =

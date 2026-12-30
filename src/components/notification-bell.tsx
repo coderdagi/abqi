@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
+  BadgeCheck,
   Bell,
   BookOpen,
   CalendarCheck,
@@ -33,6 +34,7 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   need: Megaphone,
   support: Users,
   system: Info,
+  verification: BadgeCheck,
 }
 
 function NotificationRow({ item }: { item: Notification }) {

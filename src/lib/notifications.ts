@@ -17,6 +17,7 @@ export type NotificationKind =
   | 'need'
   | 'support'
   | 'system'
+  | 'verification'
 
 export interface AppNotification {
   id: string
@@ -49,6 +50,7 @@ const KINDS: readonly NotificationKind[] = [
   'need',
   'support',
   'system',
+  'verification',
 ]
 
 function fromRow(row: NotificationRow): AppNotification {

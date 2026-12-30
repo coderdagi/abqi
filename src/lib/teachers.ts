@@ -32,7 +32,14 @@ export interface Teacher {
   cvUrl: string
   introVideoUrl: string
   avatarUrl: string
+  userId: string
+  verificationStatus: VerificationStatus
+  verificationRejectionReason: string
+  verificationSubmittedAt: string | null
+  verificationReviewedAt: string | null
 }
+
+export type VerificationStatus = 'missing' | 'pending' | 'verified' | 'rejected'
 
 /** Everything a teacher can set about themselves from their own editor. */
 export interface TeacherProfileInput {
@@ -77,6 +84,11 @@ interface TeacherRow {
   certifications: string | null
   cv_url: string | null
   intro_video_url: string | null
+  user_id: string | null
+  verification_status: string | null
+  verification_rejection_reason: string | null
+  verification_submitted_at: string | null
+  verification_reviewed_at: string | null
 }
 
 function fromRow(row: TeacherRow): Teacher {
@@ -103,6 +115,17 @@ function fromRow(row: TeacherRow): Teacher {
     cvUrl: row.cv_url ?? '',
     introVideoUrl: row.intro_video_url ?? '',
     avatarUrl: '',
+    userId: row.user_id ?? row.id,
+    verificationStatus: (['missing','pending','verified','rejected'].includes(
+      row.verification_status ?? ''
+    )
+      ? row.verification_status
+      : row.verified
+        ? 'verified'
+        : 'missing') as VerificationStatus,
+    verificationRejectionReason: row.verification_rejection_reason ?? '',
+    verificationSubmittedAt: row.verification_submitted_at,
+    verificationReviewedAt: row.verification_reviewed_at,
   }
 }
 

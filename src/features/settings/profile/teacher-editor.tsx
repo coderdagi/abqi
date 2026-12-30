@@ -18,6 +18,7 @@ import {
   Video,
   Wallet,
 } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useOwnProfile } from '@/hooks/use-own-profile'
 import {
@@ -534,6 +535,19 @@ function TeacherEditorForm({
                 </span>
               </div>
             </SectionCard>
+
+            <div className='flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm'>
+              <span>
+                Upload ID front/back, a selfie holding your ID and your CV
+                to get verified. Documents are private — admin only.
+              </span>
+              <Link
+                to='/teacher-verification'
+                className='font-medium text-primary underline'
+              >
+                Open verification
+              </Link>
+            </div>
 
             <SectionCard
               icon={Video}

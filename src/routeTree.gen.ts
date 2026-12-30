@@ -81,6 +81,7 @@ import { Route as AuthenticatedTasksIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedTeachersIndexRouteImport } from './routes/_authenticated/teachers/index'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
 import { Route as AuthenticatedMyLessonsIndexRouteImport } from './routes/_authenticated/my-lessons/index'
+import { Route as AuthenticatedTeacherVerificationIndexRouteImport } from './routes/_authenticated/teacher-verification/index'
 import { Route as AuthenticatedVideoClassIndexRouteImport } from './routes/_authenticated/video-class/index'
 import { Route as AuthenticatedVideoClassBookingIdRouteImport } from './routes/_authenticated/video-class/$bookingId'
 
@@ -476,6 +477,11 @@ const AuthenticatedMyLessonsIndexRoute = AuthenticatedMyLessonsIndexRouteImport.
   path: '/my-lessons/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTeacherVerificationIndexRoute = AuthenticatedTeacherVerificationIndexRouteImport.update({
+  id: '/teacher-verification/',
+  path: '/teacher-verification/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVideoClassIndexRoute = AuthenticatedVideoClassIndexRouteImport.update({
   id: '/video-class/',
   path: '/video-class/',
@@ -557,6 +563,7 @@ export interface FileRoutesByFullPath {
   '/teachers/': typeof AuthenticatedTeachersIndexRoute
   '/users/': typeof AuthenticatedUsersIndexRoute
   '/my-lessons/': typeof AuthenticatedMyLessonsIndexRoute
+  '/teacher-verification/': typeof AuthenticatedTeacherVerificationIndexRoute
   '/video-class/': typeof AuthenticatedVideoClassIndexRoute
   '/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
 }
@@ -628,6 +635,7 @@ export interface FileRoutesByTo {
   '/teachers': typeof AuthenticatedTeachersIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
   '/my-lessons': typeof AuthenticatedMyLessonsIndexRoute
+  '/teacher-verification': typeof AuthenticatedTeacherVerificationIndexRoute
   '/video-class': typeof AuthenticatedVideoClassIndexRoute
   '/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
 }
@@ -697,6 +705,7 @@ export interface FileRoutesById {
   '/_authenticated/teachers/': typeof AuthenticatedTeachersIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/my-lessons/': typeof AuthenticatedMyLessonsIndexRoute
+  '/_authenticated/teacher-verification/': typeof AuthenticatedTeacherVerificationIndexRoute
   '/_authenticated/video-class/': typeof AuthenticatedVideoClassIndexRoute
   '/_authenticated/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
 }
@@ -766,6 +775,7 @@ export interface FileRouteTypes {
     | '/teachers/'
     | '/users/'
     | '/my-lessons/'
+    | '/teacher-verification/'
     | '/video-class/'
     | '/video-class/$bookingId'
   fileRoutesByTo: FileRoutesByTo
@@ -831,6 +841,7 @@ export interface FileRouteTypes {
     | '/teachers'
     | '/users'
     | '/my-lessons'
+    | '/teacher-verification'
     | '/video-class'
     | '/video-class/$bookingId'
   id:
@@ -899,6 +910,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teachers/'
     | '/_authenticated/users/'
     | '/_authenticated/my-lessons/'
+    | '/_authenticated/teacher-verification/'
     | '/_authenticated/video-class/'
     | '/_authenticated/video-class/$bookingId'
   fileRoutesById: FileRoutesById
@@ -1435,6 +1447,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMyLessonsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/teacher-verification/': {
+      id: '/_authenticated/teacher-verification/'
+      path: '/teacher-verification'
+      fullPath: '/teacher-verification/'
+      preLoaderRoute: typeof AuthenticatedTeacherVerificationIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/video-class/': {
       id: '/_authenticated/video-class/'
       path: '/video-class'
@@ -1542,6 +1561,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTeachersIndexRoute: typeof AuthenticatedTeachersIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedMyLessonsIndexRoute: typeof AuthenticatedMyLessonsIndexRoute
+  AuthenticatedTeacherVerificationIndexRoute: typeof AuthenticatedTeacherVerificationIndexRoute
   AuthenticatedVideoClassIndexRoute: typeof AuthenticatedVideoClassIndexRoute
   AuthenticatedVideoClassBookingIdRoute: typeof AuthenticatedVideoClassBookingIdRoute
 }
@@ -1581,6 +1601,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTeachersIndexRoute: AuthenticatedTeachersIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
   AuthenticatedMyLessonsIndexRoute: AuthenticatedMyLessonsIndexRoute,
+  AuthenticatedTeacherVerificationIndexRoute: AuthenticatedTeacherVerificationIndexRoute,
   AuthenticatedVideoClassIndexRoute: AuthenticatedVideoClassIndexRoute,
   AuthenticatedVideoClassBookingIdRoute: AuthenticatedVideoClassBookingIdRoute,
 }
