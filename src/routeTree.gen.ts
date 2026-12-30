@@ -40,6 +40,7 @@ import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticate
 import { Route as TSlugRouteImport } from './routes/t.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin/audit'
+import { Route as AuthenticatedAdminTelegramRouteImport } from './routes/_authenticated/admin/telegram'
 import { Route as AuthenticatedAdminBookingsRouteImport } from './routes/_authenticated/admin/bookings'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin/payments'
 import { Route as AuthenticatedAdminPayoutsRouteImport } from './routes/_authenticated/admin/payouts'
@@ -236,6 +237,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
 const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const AuthenticatedAdminTelegramRoute = AuthenticatedAdminTelegramRouteImport.update({
+  id: '/telegram',
+  path: '/telegram',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
 const AuthenticatedAdminBookingsRoute =
@@ -509,6 +515,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/t/$slug': typeof TSlugRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/telegram': typeof AuthenticatedAdminTelegramRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/payouts': typeof AuthenticatedAdminPayoutsRoute
@@ -579,6 +586,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/t/$slug': typeof TSlugRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/telegram': typeof AuthenticatedAdminTelegramRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/payouts': typeof AuthenticatedAdminPayoutsRoute
@@ -647,6 +655,7 @@ export interface FileRoutesById {
   '/ads': typeof AdsRoute
   '/ad/$adId': typeof AdAdIdRoute
   '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/_authenticated/admin/telegram': typeof AuthenticatedAdminTelegramRoute
   '/_authenticated/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/payouts': typeof AuthenticatedAdminPayoutsRoute
@@ -715,6 +724,7 @@ export interface FileRouteTypes {
     | '/ads'
     | '/ad/$adId'
     | '/admin/audit'
+    | '/admin/telegram'
     | '/admin/bookings'
     | '/admin/payments'
     | '/admin/payouts'
@@ -779,6 +789,7 @@ export interface FileRouteTypes {
     | '/ads'
     | '/ad/$adId'
     | '/admin/audit'
+    | '/admin/telegram'
     | '/admin/bookings'
     | '/admin/payments'
     | '/admin/payouts'
@@ -846,6 +857,7 @@ export interface FileRouteTypes {
     | '/ads'
     | '/ad/$adId'
     | '/_authenticated/admin/audit'
+    | '/_authenticated/admin/telegram'
     | '/_authenticated/admin/bookings'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/payouts'
@@ -1134,6 +1146,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/admin/audit'
       preLoaderRoute: typeof AuthenticatedAdminAuditRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/telegram': {
+      id: '/_authenticated/admin/telegram'
+      path: '/telegram'
+      fullPath: '/admin/telegram'
+      preLoaderRoute: typeof AuthenticatedAdminTelegramRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/bookings': {
@@ -1435,6 +1454,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAuditRoute: typeof AuthenticatedAdminAuditRoute
+  AuthenticatedAdminTelegramRoute: typeof AuthenticatedAdminTelegramRoute
   AuthenticatedAdminBookingsRoute: typeof AuthenticatedAdminBookingsRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
   AuthenticatedAdminPayoutsRoute: typeof AuthenticatedAdminPayoutsRoute
@@ -1448,6 +1468,7 @@ interface AuthenticatedAdminRouteRouteChildren {
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminAuditRoute: AuthenticatedAdminAuditRoute,
+    AuthenticatedAdminTelegramRoute: AuthenticatedAdminTelegramRoute,
     AuthenticatedAdminBookingsRoute: AuthenticatedAdminBookingsRoute,
     AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
     AuthenticatedAdminPayoutsRoute: AuthenticatedAdminPayoutsRoute,

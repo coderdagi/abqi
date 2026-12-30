@@ -10,3 +10,12 @@ verify_jwt = false
 
 [functions.admin-create-user]
 verify_jwt = true
+
+[functions.telegram-notify]
+# Cron calls carry x-telegram-notify-secret; admin actions carry a staff
+# JWT verified inside the function. No platform JWT gate.
+verify_jwt = false
+
+[functions.telegram-bot-webhook]
+# Telegram calls carry the webhook secret_token header, checked inside.
+verify_jwt = false

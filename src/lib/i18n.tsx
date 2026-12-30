@@ -227,6 +227,18 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // storage unavailable — the switch still works for this session
     }
+    // Remember the language server-side so Telegram DMs use it too.
+    import('./supabase')
+      .then(async ({ supabase }) => {
+        const { data } = await supabase.auth.getUser()
+        if (data.user) {
+          await supabase
+            .from('profiles')
+            .update({ preferred_locale: next })
+            .eq('id', data.user.id)
+        }
+      })
+      .catch(() => {})
   }, [])
 
   const t = useCallback(

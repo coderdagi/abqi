@@ -13,6 +13,7 @@ import {
   Megaphone,
   Radio,
   Search,
+  Send,
   Settings,
   Star,
   UserCheck,
@@ -107,6 +108,7 @@ export const sidebarData: SidebarData = {
         { title: 'In-person', url: '/in-person', icon: MapPin },
         { title: 'Users', url: '/users', icon: UsersRound },
         { title: 'Audit', url: '/admin/audit', icon: History },
+        { title: 'Telegram bot', url: '/admin/telegram', icon: Send },
         {
           title: 'Settings',
           url: '/settings',
