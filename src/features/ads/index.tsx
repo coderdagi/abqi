@@ -17,6 +17,7 @@ import { createBooking } from '@/lib/bookings'
 import { fetchMyChildren, type Child } from '@/lib/children'
 import { uploadOwnImage } from '@/lib/image-upload'
 import { areas, subjects } from '@/lib/reference-data'
+import { formatPrice, priceTypes, priceUnit, quantityMax, quantityStep, type PriceType } from '@/lib/pricing'
 import { useAuthStore } from '@/stores/auth-store'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -32,7 +33,7 @@ const formatLabel: Record<AdFormat, string> = {
 }
 
 function price(ad: TeacherAd) {
-  return ad.priceEtb > 0 ? `ETB ${ad.priceEtb.toLocaleString()}` : 'Price on request'
+  return ad.priceEtb > 0 ? formatPrice(ad.priceEtb, ad.priceType) : 'Price on request'
 }
 
 function AdCard({ ad }: { ad: TeacherAd }) {
@@ -84,6 +85,7 @@ const emptyForm: AdInput = {
   subject: 'Mathematics',
   description: '',
   priceEtb: 0,
+  priceType: 'lesson',
   format: 'online',
   area: '',
   level: '',
@@ -106,6 +108,7 @@ function AdForm({
           subject: initial.subject,
           description: initial.description,
           priceEtb: initial.priceEtb,
+          priceType: initial.priceType,
           format: initial.format,
           area: initial.area,
           level: initial.level,
@@ -177,13 +180,19 @@ function AdForm({
           />
         </div>
         <div className='space-y-1.5'>
-          <Label>Price (ETB per lesson)</Label>
+          <Label>Price (ETB)</Label>
           <Input
             type='number'
             min={0}
             value={form.priceEtb}
             onChange={(e) => set({ priceEtb: Number(e.target.value) || 0 })}
           />
+        </div>
+        <div className='space-y-1.5'>
+          <Label>Price type</Label>
+          <select className='h-10 w-full rounded-md border bg-background px-3' value={form.priceType} onChange={(e) => set({ priceType: e.target.value as PriceType })}>
+            {priceTypes.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          </select>
         </div>
         <div className='space-y-1.5'>
           <Label>Lesson length (minutes)</Label>
@@ -396,6 +405,7 @@ export function AdsPage() {
   const [format, setFormat] = useState('')
   const [area, setArea] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
+  const [priceType, setPriceType] = useState('')
 
   useEffect(() => {
     fetchAds().then(({ ads: rows }) => {
@@ -419,9 +429,10 @@ export function AdsPage() {
         if (format && ad.format !== format && ad.format !== 'both') return false
         if (area && ad.area !== area) return false
         if (maxPrice && ad.priceEtb > Number(maxPrice)) return false
+        if (priceType && ad.priceType !== priceType) return false
         return true
       }),
-    [ads, query, subject, format, area, maxPrice]
+    [ads, query, subject, format, area, maxPrice, priceType]
   )
 
   return (
@@ -432,7 +443,7 @@ export function AdsPage() {
           Courses and study help posted by verified Abqi teachers.
         </p>
       </header>
-      <div className='grid gap-2 sm:grid-cols-2 lg:grid-cols-5'>
+      <div className='grid gap-2 sm:grid-cols-2 lg:grid-cols-6'>
         <label className='relative lg:col-span-2'>
           <Search className='absolute top-3 left-3 size-4 text-muted-foreground' />
           <Input
@@ -473,6 +484,10 @@ export function AdsPage() {
           {areas.map((a) => (
             <option key={a}>{a}</option>
           ))}
+        </select>
+        <select aria-label='Price type' className='h-10 rounded-md border bg-background px-3' value={priceType} onChange={(e) => setPriceType(e.target.value)}>
+          <option value=''>All price types</option>
+          {priceTypes.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
         </select>
         <Input
           type='number'
@@ -523,6 +538,7 @@ export function AdDetailPage({ adId }: { adId: string }) {
   const [children, setChildren] = useState<Child[]>([])
   const [childId, setChildId] = useState('')
   const [busy, setBusy] = useState(false)
+  const [quantity, setQuantity] = useState(1)
 
   useEffect(() => {
     fetchAd(adId).then((row) => {
@@ -571,7 +587,11 @@ export function AdDetailPage({ adId }: { adId: string }) {
       time: `${startTime}–${endTime}`,
       format: ad.format === 'in-person' ? 'In person' : 'Online',
       area: ad.format === 'in-person' ? ad.area : 'Online',
-      priceEtb: ad.priceEtb,
+      priceEtb: Math.round(ad.priceEtb * quantity),
+      unitPriceEtb: ad.priceEtb,
+      priceType: ad.priceType,
+      priceQuantity: quantity,
+      adId: ad.id,
       note: `From course ad: ${ad.title}`,
     })
     setBusy(false)
@@ -668,6 +688,11 @@ export function AdDetailPage({ adId }: { adId: string }) {
                   <Label>End</Label>
                   <Input type='time' value={endTime} onChange={(e) => setEndTime(e.target.value)} />
                 </div>
+              </div>
+              <div className='space-y-1.5'>
+                <Label>How many {priceUnit(ad.priceType, 2)}?</Label>
+                <Input type='number' min={quantityStep(ad.priceType)} max={quantityMax(ad.priceType)} step={quantityStep(ad.priceType)} value={quantity} onChange={(e) => setQuantity(Math.min(quantityMax(ad.priceType), Math.max(quantityStep(ad.priceType), Number(e.target.value) || quantityStep(ad.priceType))))} />
+                <p className='font-semibold'>Total to pay: ETB {Math.round(ad.priceEtb * quantity).toLocaleString()}</p>
               </div>
               <Button className='w-full' disabled={busy} onClick={book}>
                 {busy ? 'Sending…' : 'Request this lesson'}

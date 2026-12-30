@@ -12,6 +12,8 @@
  * these two columns from the client any more.
  */
 import { supabase } from './supabase'
+import { normalizePriceType, type PriceType } from './pricing'
+export type { PriceType }
 
 export type BookingFormat = 'Online' | 'In person'
 
@@ -38,6 +40,10 @@ export interface Booking {
   format: BookingFormat
   area: string
   priceEtb: number
+  unitPriceEtb: number
+  priceType: PriceType
+  priceQuantity: number
+  adId: string | null
   status: BookingStatus
   note: string
   rejectReason: string
@@ -68,6 +74,10 @@ export interface BookingInput {
   format: BookingFormat
   area: string
   priceEtb: number
+  unitPriceEtb?: number
+  priceType?: PriceType
+  priceQuantity?: number
+  adId?: string | null
   note?: string
 }
 
@@ -84,6 +94,10 @@ interface BookingRow {
   format: BookingFormat
   area: string | null
   price_etb: number
+  unit_price_etb: number | null
+  price_type: string | null
+  price_quantity: number | string | null
+  ad_id: string | null
   status: BookingStatus
   note: string | null
   reject_reason: string | null
@@ -116,6 +130,10 @@ function fromRow(row: BookingRow): Booking {
     format: row.format,
     area: row.area ?? '',
     priceEtb: row.price_etb,
+    unitPriceEtb: row.unit_price_etb ?? row.price_etb,
+    priceType: normalizePriceType(row.price_type),
+    priceQuantity: Number(row.price_quantity ?? 1),
+    adId: row.ad_id ?? null,
     status: row.status,
     note: row.note ?? '',
     rejectReason: row.reject_reason ?? '',
@@ -174,6 +192,10 @@ export async function createBooking(
       format: input.format,
       area: input.area,
       price_etb: input.priceEtb,
+      unit_price_etb: input.unitPriceEtb ?? input.priceEtb,
+      price_type: input.priceType ?? 'lesson',
+      price_quantity: input.priceQuantity ?? 1,
+      ad_id: input.adId ?? null,
       note: input.note ?? null,
     })
     .select('*')

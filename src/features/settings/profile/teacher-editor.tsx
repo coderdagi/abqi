@@ -25,6 +25,7 @@ import {
   saveOwnTeacherProfile,
   type Teacher,
 } from '@/lib/teachers'
+import { formatPrice, priceTypes, type PriceType } from '@/lib/pricing'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -111,6 +112,7 @@ function TeacherEditorForm({
       ? ownTeacher.languages
       : ['Amharic', 'English'],
     priceEtb: String(ownTeacher?.priceEtb ?? 350),
+    priceType: (ownTeacher?.priceType ?? 'lesson') as PriceType,
     area: AREA_OPTIONS.includes(ownTeacher?.area ?? '')
       ? (ownTeacher?.area ?? AREA_OPTIONS[0])
       : AREA_OPTIONS[0],
@@ -186,7 +188,7 @@ function TeacherEditorForm({
     }
     const price = Number(form.priceEtb)
     if (!Number.isFinite(price) || price < 0 || form.priceEtb.trim() === '') {
-      return 'Enter an hourly rate in ETB (0 or more).'
+      return 'Enter your price in ETB (0 or more).'
     }
     if (form.experienceYears.trim()) {
       const years = Number(form.experienceYears)
@@ -229,6 +231,7 @@ function TeacherEditorForm({
       subjects: form.subjects,
       grades: form.grades.join(', '),
       priceEtb: Math.round(Number(form.priceEtb) || 0),
+      priceType: form.priceType,
       area: form.area,
       online: form.online,
       inPerson: form.inPerson,
@@ -416,7 +419,7 @@ function TeacherEditorForm({
             >
               <div className='grid gap-3 sm:grid-cols-2'>
                 <Field
-                  label='Hourly rate (ETB)'
+                  label='Price (ETB)'
                   hint='Set 0 for free trial lessons only.'
                 >
                   <Input
@@ -427,6 +430,17 @@ function TeacherEditorForm({
                     onChange={(e) => update('priceEtb', e.target.value)}
                     placeholder='350'
                   />
+                </Field>
+                <Field label='Price type' hint='How students are charged.'>
+                  <select
+                    className='h-10 w-full rounded-md border bg-background px-3'
+                    value={form.priceType}
+                    onChange={(e) => update('priceType', e.target.value as PriceType)}
+                  >
+                    {priceTypes.map((p) => (
+                      <option key={p.value} value={p.value}>{p.label}</option>
+                    ))}
+                  </select>
                 </Field>
                 <Field
                   label='Years of experience'
@@ -628,7 +642,7 @@ function TeacherEditorForm({
               <div className='grid grid-cols-2 gap-2'>
                 <MiniStat
                   label='Rate'
-                  value={`${form.priceEtb || '0'} ETB/hr`}
+                  value={formatPrice(Number(form.priceEtb) || 0, form.priceType)}
                 />
                 <MiniStat
                   label='Experience'

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { fetchTeachers, type Teacher } from '@/lib/teachers'
+import { formatPrice } from '@/lib/pricing'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -137,9 +138,7 @@ export function AdminTeachers() {
                         {teacher.area || '—'}
                       </TableCell>
                       <TableCell>
-                        {teacher.priceEtb > 0
-                          ? `ETB ${teacher.priceEtb.toLocaleString('en-US')}`
-                          : '—'}
+{teacher.priceEtb > 0 ? formatPrice(teacher.priceEtb, teacher.priceType) : '—'}
                       </TableCell>
                       <TableCell className='text-muted-foreground'>
                         {teacher.reviews > 0

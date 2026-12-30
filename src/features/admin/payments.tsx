@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { decidePayment, fetchMyBookings, type Booking } from '@/lib/bookings'
+import { formatBookingTotal } from '@/lib/pricing'
 import { paymentReferenceFromNote } from '@/lib/payment-config'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
@@ -146,7 +147,7 @@ export function AdminPayments() {
                           )}
                         </TableCell>
                         <TableCell className='text-muted-foreground'>{row.subject} · {row.teacherName}</TableCell>
-                        <TableCell>ETB {row.priceEtb}</TableCell>
+                        <TableCell>{formatBookingTotal(row.priceEtb, row.unitPriceEtb, row.priceType, row.priceQuantity)}</TableCell>
                         <TableCell className='font-mono text-xs'>
                           {row.paymentMethod ? `${row.paymentMethod === 'cbe' ? 'CBE' : 'Telebirr'} · ` : ''}{reference}
                         </TableCell>

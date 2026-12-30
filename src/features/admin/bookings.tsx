@@ -4,6 +4,7 @@ import {
   type Booking,
   type BookingStatus,
 } from '@/lib/bookings'
+import { formatBookingTotal } from '@/lib/pricing'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -183,7 +184,7 @@ export function AdminBookings() {
                         {booking.date} · {booking.time}
                       </TableCell>
                       <TableCell>
-                        ETB {booking.priceEtb.toLocaleString('en-US')}
+                        {formatBookingTotal(booking.priceEtb, booking.unitPriceEtb, booking.priceType, booking.priceQuantity)}
                       </TableCell>
                       <TableCell>
                         <div className='flex flex-wrap gap-1.5'>

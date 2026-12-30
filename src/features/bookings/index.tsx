@@ -20,6 +20,7 @@ import {
 } from '@/lib/bookings'
 import { useI18n } from '@/lib/i18n'
 import { paymentMethods, paymentsConfigured } from '@/lib/payment-config'
+import { formatBookingTotal } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -41,6 +42,7 @@ type Booking = {
   format: 'Online' | 'In person'
   area?: string
   priceEtb: number
+  priceLabel: string
   status: Status
   note?: string
   rejectReason?: string
@@ -60,6 +62,7 @@ function fromReal(booking: RealBooking): Booking {
     format: booking.format,
     area: booking.area || undefined,
     priceEtb: booking.priceEtb,
+    priceLabel: formatBookingTotal(booking.priceEtb, booking.unitPriceEtb, booking.priceType, booking.priceQuantity),
     status: booking.status,
     note: booking.note || undefined,
     rejectReason: booking.rejectReason || undefined,
@@ -242,7 +245,7 @@ function BookingCard({
             {booking.area ? ` · ${booking.area}` : ''}
           </span>
           <span className='font-medium text-foreground'>
-            ETB {booking.priceEtb}
+            {booking.priceLabel}
           </span>
         </div>
 

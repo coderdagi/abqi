@@ -293,7 +293,7 @@ export function TeacherGuidePage() {
           'Teacher checklist',
           [
             'Create your account and choose Teacher, then sign in with Telegram — or use the username and password an admin gave you.',
-            'Complete your profile: subjects, grades or levels, area, online or in person, and your price per lesson.',
+            'Complete your profile: subjects, grades or levels, area, online or in person, and your price (per hour, lesson, week, month or course).',
             'Use a clear photo and a short, honest description of your experience. Do not claim qualifications you do not have.',
             'Wait for Abqi verification. Your profile shows “Verification pending” until an admin verifies you; only verified teachers are listed for booking.',
             'Answer lesson requests quickly: accept only times you can really teach.',

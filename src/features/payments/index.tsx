@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { CheckCircle2, Clock3, Info } from 'lucide-react'
 import { fetchMyBookings, type Booking, type BookingStatus } from '@/lib/bookings'
+import { formatBookingTotal } from '@/lib/pricing'
 import { useI18n } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -208,7 +209,7 @@ export function PaymentsPage() {
                             {booking.date}
                           </TableCell>
                           <TableCell className='text-base font-semibold whitespace-nowrap'>
-                            ETB {booking.priceEtb.toLocaleString()}
+                            {formatBookingTotal(booking.priceEtb, booking.unitPriceEtb, booking.priceType, booking.priceQuantity)}
                           </TableCell>
                           <TableCell>
                             <span className={`text-sm font-medium ${p.className}`}>
