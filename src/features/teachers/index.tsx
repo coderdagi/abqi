@@ -495,8 +495,162 @@ function TeacherProfile({
   )
 }
 
-export function TeachersPage() {
+function TeacherCard({
+  teacher,
+  index,
+  onOpenProfile,
+  onRequest,
+}: {
+  teacher: Teacher
+  index: number
+  onOpenProfile: () => void
+  onRequest: () => void
+}) {
   const { t } = useI18n()
+  const [expanded, setExpanded] = useState(false)
+  const visibleSubjects = expanded
+    ? teacher.subjects
+    : teacher.subjects.slice(0, 3)
+  const hiddenCount = teacher.subjects.length - visibleSubjects.length
+  const hasMore =
+    teacher.subjects.length > 3 || Boolean(teacher.grades) || Boolean(teacher.bio)
+
+  return (
+    <article
+      className={cn(
+        'flex flex-col gap-3 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card',
+        index % 3 === 1 && 'sm:mt-4',
+        index % 3 === 2 && 'sm:mt-8'
+      )}
+    >
+      <div className='flex items-start gap-3'>
+        <span
+          className={cn(
+            'grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold',
+            [
+              'bg-tint-lilac text-brand',
+              'bg-tint-peach text-on-tint',
+              'bg-tint-mint text-success',
+              'bg-tint-butter text-warning',
+            ][index % 4]
+          )}
+        >
+          {teacher.avatarUrl ? (
+            <img
+              src={teacher.avatarUrl}
+              alt={teacher.name}
+              className='size-11 rounded-full object-cover'
+            />
+          ) : (
+            initials(teacher.name)
+          )}
+        </span>
+        <div className='min-w-0 flex-1'>
+          <div className='flex flex-wrap items-center gap-1.5'>
+            <h2 className='truncate font-semibold'>
+              <button
+                type='button'
+                className='truncate text-start hover:underline'
+                onClick={onOpenProfile}
+              >
+                {teacher.name}
+              </button>
+            </h2>
+            {teacher.verified ? (
+              <Badge variant='secondary' className='shrink-0 gap-1 text-teal'>
+                <ShieldCheck className='size-3.5' aria-hidden />
+                Verified
+              </Badge>
+            ) : (
+              <Badge variant='outline' className='shrink-0'>
+                Verification pending
+              </Badge>
+            )}
+          </div>
+          {expanded && teacher.grades && (
+            <p className='text-sm text-muted-foreground'>{teacher.grades}</p>
+          )}
+        </div>
+        <Stars value={teacher.rating} />
+      </div>
+
+      <div className='flex flex-wrap gap-1.5'>
+        {visibleSubjects.map((item) => (
+          <Badge key={item} variant='secondary'>
+            {item}
+          </Badge>
+        ))}
+        {!expanded && hiddenCount > 0 && (
+          <button
+            type='button'
+            onClick={() => setExpanded(true)}
+            aria-expanded={expanded}
+            className='rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          >
+            <Badge variant='outline'>+{hiddenCount} more</Badge>
+          </button>
+        )}
+      </div>
+
+      {expanded && teacher.bio && (
+        <p className='text-sm leading-6 text-muted-foreground'>{teacher.bio}</p>
+      )}
+
+      <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground'>
+        <span className='flex items-center gap-1'>
+          <MapPin className='size-4' /> {teacher.area}
+        </span>
+        {teacher.online && (
+          <span className='flex items-center gap-1'>
+            <Video className='size-4' /> Online
+          </span>
+        )}
+        {teacher.inPerson && <span>In person</span>}
+      </div>
+
+      <div className='mt-auto space-y-2 border-t pt-3'>
+        <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2'>
+          <span className='shrink-0 font-semibold whitespace-nowrap'>
+            {teacher.priceEtb > 0 ? (
+              <>
+                ETB {teacher.priceEtb}{' '}
+                <span className='text-xs font-normal text-muted-foreground'>
+                  / lesson
+                </span>
+              </>
+            ) : (
+              'Price not set'
+            )}
+          </span>
+          {hasMore && (
+            <Button
+              type='button'
+              variant='ghost'
+              size='sm'
+              className='min-h-11 px-3'
+              aria-expanded={expanded}
+              onClick={() => setExpanded((value) => !value)}
+            >
+              {expanded ? 'See less' : 'See more'}
+              <ChevronDown
+                className={cn(
+                  'size-4 transition-transform',
+                  expanded && 'rotate-180'
+                )}
+                aria-hidden
+              />
+            </Button>
+          )}
+        </div>
+        <Button className='min-h-11 w-full' onClick={onRequest}>
+          {t('phase2.request_teacher')}
+        </Button>
+      </div>
+    </article>
+  )
+}
+
+export function TeachersPage() {
   const route = getRouteApi('/_authenticated/teachers/')
   const navigate = route.useNavigate()
   // Landing subject cards link in as /teachers?subject=Physics.
@@ -765,109 +919,19 @@ export function TeachersPage() {
         ) : (
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
             {results.map((teacher, index) => (
-              <article
+              <TeacherCard
                 key={teacher.id}
-                className={cn(
-                  'flex flex-col gap-3 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card',
-                  index % 3 === 1 && 'sm:mt-4',
-                  index % 3 === 2 && 'sm:mt-8'
-                )}
-              >
-                <div className='flex items-start gap-3'>
-                  <span
-                    className={cn(
-                      'grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold',
-                      [
-                        'bg-tint-lilac text-brand',
-                        'bg-tint-peach text-on-tint',
-                        'bg-tint-mint text-success',
-                        'bg-tint-butter text-warning',
-                      ][index % 4]
-                    )}
-                  >
-                    {teacher.avatarUrl ? (
-                      <img
-                        src={teacher.avatarUrl}
-                        alt={teacher.name}
-                        className='size-11 rounded-full object-cover'
-                      />
-                    ) : (
-                      initials(teacher.name)
-                    )}
-                  </span>
-                  <div className='min-w-0 flex-1'>
-                    <div className='flex flex-wrap items-center gap-1.5'>
-                      <h2 className='truncate font-semibold'>
-                        <button
-                          type='button'
-                          className='truncate text-start hover:underline'
-                          onClick={() => {
-                            setRequestOnOpen(false)
-                            setSelected(teacher)
-                          }}
-                        >
-                          {teacher.name}
-                        </button>
-                      </h2>
-                      {teacher.verified ? (
-                        <Badge
-                          variant='secondary'
-                          className='shrink-0 gap-1 text-teal'
-                        >
-                          <ShieldCheck className='size-3.5' aria-hidden />
-                          Verified
-                        </Badge>
-                      ) : (
-                        <Badge variant='outline' className='shrink-0'>
-                          Verification pending
-                        </Badge>
-                      )}
-                    </div>
-                    <p className='text-sm text-muted-foreground'>
-                      {teacher.grades}
-                    </p>
-                  </div>
-                  <Stars value={teacher.rating} />
-                </div>
-
-                <div className='flex flex-wrap gap-1.5'>
-                  {teacher.subjects.map((item) => (
-                    <Badge key={item} variant='secondary'>
-                      {item}
-                    </Badge>
-                  ))}
-                </div>
-
-                <p className='line-clamp-2 text-sm leading-6 text-muted-foreground'>
-                  {teacher.bio}
-                </p>
-
-                <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground'>
-                  <span className='flex items-center gap-1'>
-                    <MapPin className='size-4' /> {teacher.area}
-                  </span>
-                  {teacher.online && (
-                    <span className='flex items-center gap-1'>
-                      <Video className='size-4' /> Online
-                    </span>
-                  )}
-                </div>
-
-                <div className='mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3'>
-                  <span className='shrink-0 font-semibold whitespace-nowrap'>
-                    {teacher.priceEtb > 0 ? <>ETB {teacher.priceEtb}{' '}<span className='text-xs font-normal text-muted-foreground'>/ lesson</span></> : 'Price not set'}
-                  </span>
-                  <Button
-                    className='min-h-11 w-full sm:w-auto sm:min-w-44'
-                    onClick={() => {
-                      setRequestOnOpen(true)
-                      setSelected(teacher)
-                    }}
-                  >
-                    {t('phase2.request_teacher')}
-                  </Button>
-                </div>
-              </article>
+                teacher={teacher}
+                index={index}
+                onOpenProfile={() => {
+                  setRequestOnOpen(false)
+                  setSelected(teacher)
+                }}
+                onRequest={() => {
+                  setRequestOnOpen(true)
+                  setSelected(teacher)
+                }}
+              />
             ))}
           </div>
         )}
