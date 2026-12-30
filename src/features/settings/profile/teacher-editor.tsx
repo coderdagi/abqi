@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import {
   BadgeCheck,
   BookOpen,
@@ -18,19 +19,27 @@ import {
   Video,
   Wallet,
 } from 'lucide-react'
-import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { useOwnProfile } from '@/hooks/use-own-profile'
+import {
+  CUSTOM_AREA_VALUE,
+  areaSelectionFor,
+  resolveAreaSelection,
+  validateCustomAddress,
+  type CustomAddress,
+} from '@/lib/custom-address'
+import { useI18n } from '@/lib/i18n'
+import { formatPrice, priceTypes, type PriceType } from '@/lib/pricing'
 import {
   fetchOwnTeacherRow,
   saveOwnTeacherProfile,
   type Teacher,
 } from '@/lib/teachers'
-import { formatPrice, priceTypes, type PriceType } from '@/lib/pricing'
+import { useOwnProfile } from '@/hooks/use-own-profile'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AreaPicker } from '@/components/area-picker'
 import { QrCard } from '@/components/qr-card'
 import {
   AREA_OPTIONS,
@@ -47,7 +56,6 @@ import {
   SUBJECT_OPTIONS,
   SaveBar,
   SectionCard,
-  SelectField,
   ToggleRow,
   asString,
   asStringArray,
@@ -81,7 +89,11 @@ export function TeacherEditor(props: EditorProps) {
 
   if (ownTeacher === undefined) {
     return (
-      <div className='space-y-4' aria-busy='true' aria-label='Loading teacher profile'>
+      <div
+        className='space-y-4'
+        aria-busy='true'
+        aria-label='Loading teacher profile'
+      >
         <Skeleton className='h-28 w-full rounded-2xl' />
         <Skeleton className='h-96 w-full rounded-2xl' />
       </div>
@@ -105,22 +117,34 @@ function TeacherEditorForm({
     username: asString(profile.username, me.email.split('@')[0]),
     headline: ownTeacher?.headline ?? '',
     bio: asString(profile.bio, ownTeacher?.bio ?? ''),
-    subjects: ownTeacher?.subjects.length ? ownTeacher.subjects : ['Mathematics'],
+    subjects: ownTeacher?.subjects.length
+      ? ownTeacher.subjects
+      : ['Mathematics'],
     grades: ownTeacher?.grades
-      ? ownTeacher.grades.split(',').map((g) => g.trim()).filter(Boolean)
+      ? ownTeacher.grades
+          .split(',')
+          .map((g) => g.trim())
+          .filter(Boolean)
       : ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
     languages: ownTeacher?.languages.length
       ? ownTeacher.languages
       : ['Amharic', 'English'],
     priceEtb: String(ownTeacher?.priceEtb ?? 350),
     priceType: (ownTeacher?.priceType ?? 'lesson') as PriceType,
-    area: AREA_OPTIONS.includes(ownTeacher?.area ?? '')
-      ? (ownTeacher?.area ?? AREA_OPTIONS[0])
-      : AREA_OPTIONS[0],
+    ...(() => {
+      const initialArea = areaSelectionFor(
+        ownTeacher?.area,
+        ownTeacher?.customAddress,
+        AREA_OPTIONS[0]
+      )
+      return { area: initialArea.selection, customAddress: initialArea.custom }
+    })(),
     online: ownTeacher?.online ?? true,
     inPerson: ownTeacher?.inPerson ?? false,
     experienceYears:
-      ownTeacher?.experienceYears != null ? String(ownTeacher.experienceYears) : '',
+      ownTeacher?.experienceYears != null
+        ? String(ownTeacher.experienceYears)
+        : '',
     qualifications: ownTeacher?.qualifications ?? '',
     certifications: ownTeacher?.certifications ?? '',
     cvUrl: ownTeacher?.cvUrl ?? '',
@@ -133,6 +157,7 @@ function TeacherEditorForm({
   const [tab, setTab] = useState('basics')
   const [error, setError] = useState('')
   const { saving, save } = useSaver(email, onSaved)
+  const { t } = useI18n()
 
   function update<K extends keyof typeof form>(
     key: K,
@@ -200,6 +225,10 @@ function TeacherEditorForm({
     if (!form.online && !form.inPerson) {
       return 'Choose at least one teaching mode: online or in-person.'
     }
+    if (form.area === CUSTOM_AREA_VALUE) {
+      const issue = validateCustomAddress(form.customAddress)
+      if (issue) return t(issue)
+    }
     if (form.cvUrl.trim() && !isValidLink(form.cvUrl)) {
       return 'CV link must be a valid http(s) URL or /path.'
     }
@@ -233,7 +262,9 @@ function TeacherEditorForm({
       grades: form.grades.join(', '),
       priceEtb: Math.round(Number(form.priceEtb) || 0),
       priceType: form.priceType,
-      area: form.area,
+      area: resolveAreaSelection(form.area, form.customAddress).area,
+      customAddress: resolveAreaSelection(form.area, form.customAddress)
+        .customAddress,
       online: form.online,
       inPerson: form.inPerson,
       bio: form.bio.trim(),
@@ -436,10 +467,14 @@ function TeacherEditorForm({
                   <select
                     className='h-10 w-full rounded-md border bg-background px-3'
                     value={form.priceType}
-                    onChange={(e) => update('priceType', e.target.value as PriceType)}
+                    onChange={(e) =>
+                      update('priceType', e.target.value as PriceType)
+                    }
                   >
                     {priceTypes.map((p) => (
-                      <option key={p.value} value={p.value}>{p.label}</option>
+                      <option key={p.value} value={p.value}>
+                        {p.label}
+                      </option>
                     ))}
                   </select>
                 </Field>
@@ -457,11 +492,14 @@ function TeacherEditorForm({
                     placeholder='5'
                   />
                 </Field>
-                <SelectField
+                <AreaPicker
                   label='Primary area'
-                  value={form.area}
-                  onValueChange={(value) => update('area', value)}
-                  options={AREA_OPTIONS}
+                  selection={form.area}
+                  onSelectionChange={(value) => update('area', value)}
+                  custom={form.customAddress}
+                  onCustomChange={(custom: CustomAddress) =>
+                    update('customAddress', custom)
+                  }
                   className='sm:col-span-2'
                 />
               </div>
@@ -538,8 +576,8 @@ function TeacherEditorForm({
 
             <div className='flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm'>
               <span>
-                Upload ID front/back, a selfie holding your ID and your CV
-                to get verified. Documents are private — admin only.
+                Upload ID front/back, a selfie holding your ID and your CV to
+                get verified. Documents are private — admin only.
               </span>
               <Link
                 to='/teacher-verification'
@@ -656,7 +694,10 @@ function TeacherEditorForm({
               <div className='grid grid-cols-2 gap-2'>
                 <MiniStat
                   label='Rate'
-                  value={formatPrice(Number(form.priceEtb) || 0, form.priceType)}
+                  value={formatPrice(
+                    Number(form.priceEtb) || 0,
+                    form.priceType
+                  )}
                 />
                 <MiniStat
                   label='Experience'
@@ -666,7 +707,11 @@ function TeacherEditorForm({
                 />
                 <MiniStat
                   label='Area'
-                  value={form.area.split(',')[0] || 'Not set'}
+                  value={
+                    (form.area === CUSTOM_AREA_VALUE
+                      ? form.customAddress.subCity || form.customAddress.city
+                      : form.area.split(',')[0]) || 'Not set'
+                  }
                 />
                 <MiniStat label='Mode' value={modeLabel} />
               </div>

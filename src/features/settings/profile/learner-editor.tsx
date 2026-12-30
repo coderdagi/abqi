@@ -10,8 +10,18 @@ import {
   UserRound,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import {
+  CUSTOM_AREA_VALUE,
+  areaSelectionFor,
+  customAddressFromPrefs,
+  resolveAreaSelection,
+  validateCustomAddress,
+  type CustomAddress,
+} from '@/lib/custom-address'
+import { useI18n } from '@/lib/i18n'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { AreaPicker } from '@/components/area-picker'
 import {
   AREA_OPTIONS,
   ChipPicker,
@@ -56,9 +66,14 @@ export function LearnerEditor({ me, email, onSaved }: EditorProps) {
       ? asString(learner.grade)
       : 'Grade 10',
     school: asString(learner.school),
-    city: AREA_OPTIONS.includes(asString(learner.city))
-      ? asString(learner.city)
-      : AREA_OPTIONS[0],
+    ...(() => {
+      const initialArea = areaSelectionFor(
+        asString(learner.city),
+        customAddressFromPrefs(learner.customAddress),
+        AREA_OPTIONS[0]
+      )
+      return { city: initialArea.selection, customAddress: initialArea.custom }
+    })(),
     subjects: asStringArray(learner.subjects),
     format: FORMAT_OPTIONS.includes(asString(learner.format))
       ? asString(learner.format)
@@ -73,6 +88,7 @@ export function LearnerEditor({ me, email, onSaved }: EditorProps) {
   const [form, setForm] = useState(initial)
   const [error, setError] = useState('')
   const { saving, save } = useSaver(email, onSaved)
+  const { t } = useI18n()
 
   function update<K extends keyof typeof form>(
     key: K,
@@ -106,6 +122,14 @@ export function LearnerEditor({ me, email, onSaved }: EditorProps) {
       toast.error(issue)
       return
     }
+    if (form.city === CUSTOM_AREA_VALUE) {
+      const issue = validateCustomAddress(form.customAddress)
+      if (issue) {
+        setError(t(issue))
+        toast.error(t(issue))
+        return
+      }
+    }
     if (form.urls.some((url) => url.trim() && !isValidLink(url))) {
       const issue = 'One of your profile links is not a valid URL.'
       setError(issue)
@@ -126,7 +150,9 @@ export function LearnerEditor({ me, email, onSaved }: EditorProps) {
           learner: {
             grade: form.grade,
             school: form.school.trim(),
-            city: form.city,
+            city: resolveAreaSelection(form.city, form.customAddress).area,
+            customAddress: resolveAreaSelection(form.city, form.customAddress)
+              .customAddress,
             subjects: form.subjects,
             format: form.format,
             weeklyGoal: form.weeklyGoal,
@@ -205,11 +231,14 @@ export function LearnerEditor({ me, email, onSaved }: EditorProps) {
                   placeholder='e.g. Addis Ketema Secondary'
                 />
               </Field>
-              <SelectField
+              <AreaPicker
                 label='City / area'
-                value={form.city}
-                onValueChange={(value) => update('city', value)}
-                options={AREA_OPTIONS}
+                selection={form.city}
+                onSelectionChange={(value) => update('city', value)}
+                custom={form.customAddress}
+                onCustomChange={(custom: CustomAddress) =>
+                  update('customAddress', custom)
+                }
                 className='sm:col-span-2'
               />
             </div>
@@ -295,7 +324,11 @@ export function LearnerEditor({ me, email, onSaved }: EditorProps) {
               </div>
               <div className='flex items-center gap-2 text-xs text-muted-foreground'>
                 <MapPin className='size-3.5 shrink-0' />
-                <span className='truncate'>{form.city.split(',')[0]}</span>
+                <span className='truncate'>
+                  {form.city === CUSTOM_AREA_VALUE
+                    ? form.customAddress.subCity || form.customAddress.city
+                    : form.city.split(',')[0]}
+                </span>
               </div>
               <div className='flex flex-wrap gap-1.5'>
                 {form.subjects.length > 0 ? (

@@ -9,14 +9,23 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { createChild } from '@/lib/children'
+import {
+  CUSTOM_AREA_VALUE,
+  emptyCustomAddress,
+  resolveAreaSelection,
+  validateCustomAddress,
+  type CustomAddress,
+} from '@/lib/custom-address'
+import { useI18n } from '@/lib/i18n'
 import { patchMe } from '@/lib/me'
-import { saveOwnTeacherProfile } from '@/lib/teachers'
 import { priceTypes, type PriceType } from '@/lib/pricing'
+import { saveOwnTeacherProfile } from '@/lib/teachers'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { AreaPicker } from '@/components/area-picker'
 import {
   AREA_OPTIONS,
   ChipPicker,
@@ -46,8 +55,12 @@ type StepProps = {
  * shape the full Settings → Profile learner editor reads and writes. */
 export function LearnerStep({ onDone, onSkip }: StepProps) {
   const [subjects, setSubjects] = useState<string[]>([])
+  const { t } = useI18n()
   const [grade, setGrade] = useState(GRADE_OPTIONS[4])
   const [city, setCity] = useState(AREA_OPTIONS[0])
+  const [customAddress, setCustomAddress] = useState<CustomAddress>({
+    ...emptyCustomAddress,
+  })
   const [saving, setSaving] = useState(false)
 
   async function handleContinue() {
@@ -55,9 +68,26 @@ export function LearnerStep({ onDone, onSkip }: StepProps) {
       toast.error('Pick at least one subject you want to learn')
       return
     }
+    if (city === CUSTOM_AREA_VALUE) {
+      const issue = validateCustomAddress(customAddress)
+      if (issue) {
+        toast.error(t(issue))
+        return
+      }
+    }
+    const resolved = resolveAreaSelection(city, customAddress)
     setSaving(true)
     try {
-      await patchMe({ prefs: { learner: { subjects, grade, city } } })
+      await patchMe({
+        prefs: {
+          learner: {
+            subjects,
+            grade,
+            city: resolved.area,
+            customAddress: resolved.customAddress,
+          },
+        },
+      })
       toast.success('Learning preferences saved')
       onDone()
     } catch (err) {
@@ -91,11 +121,12 @@ export function LearnerStep({ onDone, onSkip }: StepProps) {
           onValueChange={setGrade}
           options={GRADE_OPTIONS}
         />
-        <SelectField
+        <AreaPicker
           label='City / area'
-          value={city}
-          onValueChange={setCity}
-          options={AREA_OPTIONS}
+          selection={city}
+          onSelectionChange={setCity}
+          custom={customAddress}
+          onCustomChange={setCustomAddress}
         />
       </div>
       <div className='flex flex-wrap gap-2 pt-1'>
@@ -197,8 +228,12 @@ export function TeacherStep({
   onSkip,
 }: StepProps & { name: string }) {
   const [headline, setHeadline] = useState('')
+  const { t } = useI18n()
   const [subjects, setSubjects] = useState<string[]>([])
   const [area, setArea] = useState(AREA_OPTIONS[0])
+  const [customAddress, setCustomAddress] = useState<CustomAddress>({
+    ...emptyCustomAddress,
+  })
   const [priceEtb, setPriceEtb] = useState('350')
   const [priceType, setPriceType] = useState<PriceType>('lesson')
   const [bio, setBio] = useState('')
@@ -223,6 +258,14 @@ export function TeacherStep({
       toast.error('Choose at least one teaching mode')
       return
     }
+    if (area === CUSTOM_AREA_VALUE) {
+      const issue = validateCustomAddress(customAddress)
+      if (issue) {
+        toast.error(t(issue))
+        return
+      }
+    }
+    const resolvedArea = resolveAreaSelection(area, customAddress)
     setSaving(true)
     const { error } = await saveOwnTeacherProfile({
       name: teacherName,
@@ -230,7 +273,8 @@ export function TeacherStep({
       grades: '',
       priceEtb: Math.max(0, Math.round(Number(priceEtb) || 0)),
       priceType,
-      area,
+      area: resolvedArea.area,
+      customAddress: resolvedArea.customAddress,
       online,
       inPerson,
       bio: bio.trim(),
@@ -260,8 +304,8 @@ export function TeacherStep({
           profile
         </p>
         <p className='text-sm text-muted-foreground'>
-          This is what parents and learners see in the directory. You can
-          refine every detail later from Settings.
+          This is what parents and learners see in the directory. You can refine
+          every detail later from Settings.
         </p>
       </div>
       <Field label='Headline'>
@@ -282,11 +326,12 @@ export function TeacherStep({
         />
       </div>
       <div className='grid gap-3 sm:grid-cols-2'>
-        <SelectField
+        <AreaPicker
           label='Area'
-          value={area}
-          onValueChange={setArea}
-          options={AREA_OPTIONS}
+          selection={area}
+          onSelectionChange={setArea}
+          custom={customAddress}
+          onCustomChange={setCustomAddress}
         />
         <Field label='Price (ETB)'>
           <div className='relative'>
@@ -300,8 +345,16 @@ export function TeacherStep({
           </div>
         </Field>
         <Field label='Price type'>
-          <select className='h-10 w-full rounded-md border bg-background px-3' value={priceType} onChange={(e) => setPriceType(e.target.value as PriceType)}>
-            {priceTypes.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          <select
+            className='h-10 w-full rounded-md border bg-background px-3'
+            value={priceType}
+            onChange={(e) => setPriceType(e.target.value as PriceType)}
+          >
+            {priceTypes.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
           </select>
         </Field>
       </div>
@@ -320,7 +373,7 @@ export function TeacherStep({
           />
           In person
         </label>
-        {area && (
+        {area && area !== CUSTOM_AREA_VALUE && (
           <Badge variant='secondary' className='gap-1'>
             <MapPin className='size-3' /> {area}
           </Badge>

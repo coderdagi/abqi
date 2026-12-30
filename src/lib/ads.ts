@@ -1,5 +1,12 @@
-import { supabase } from './supabase'
+import {
+  customAddressFromRow,
+  customAddressToRow,
+  type CustomAddress,
+} from './custom-address'
 import { normalizePriceType, type PriceType } from './pricing'
+import { supabase } from './supabase'
+
+export type { CustomAddress }
 export type { PriceType }
 
 export type AdFormat = 'online' | 'in-person' | 'both'
@@ -22,6 +29,8 @@ export interface TeacherAd {
   imageUrls: string[]
   status: AdStatus
   createdAt: string
+  /** Exact custom address — only on own/staff (manageable) views. */
+  customAddress: CustomAddress | null
 }
 
 export interface AdInput {
@@ -36,6 +45,8 @@ export interface AdInput {
   durationMinutes: number
   imageUrls: string[]
   status: 'active' | 'paused'
+  /** Exact custom address when area is "Other"; null clears it. */
+  customAddress?: CustomAddress | null
 }
 
 interface AdRow {
@@ -55,7 +66,10 @@ interface AdRow {
   created_at: string
 }
 
-function fromRow(row: AdRow, names: Map<string, { name: string; avatar: string }>): TeacherAd {
+function fromRow(
+  row: AdRow,
+  names: Map<string, { name: string; avatar: string }>
+): TeacherAd {
   const teacher = names.get(row.user_id)
   return {
     id: row.id,
@@ -74,6 +88,7 @@ function fromRow(row: AdRow, names: Map<string, { name: string; avatar: string }
     imageUrls: row.image_urls ?? [],
     status: row.status,
     createdAt: row.created_at,
+    customAddress: null,
   }
 }
 
@@ -99,7 +114,10 @@ async function teacherNames(rows: AdRow[]) {
       .select('user_id,name')
       .in('user_id', missing)
     for (const t of teachers ?? []) {
-      map.set(t.user_id as string, { name: (t.name as string) || 'Abqi teacher', avatar: '' })
+      map.set(t.user_id as string, {
+        name: (t.name as string) || 'Abqi teacher',
+        avatar: '',
+      })
     }
   }
   return map
@@ -112,7 +130,10 @@ async function toAds(rows: AdRow[] | null): Promise<TeacherAd[]> {
 }
 
 /** Public ads (RLS: active + verified teacher only), newest first. */
-export async function fetchAds(): Promise<{ ads: TeacherAd[]; error: string | null }> {
+export async function fetchAds(): Promise<{
+  ads: TeacherAd[]
+  error: string | null
+}> {
   const { data, error } = await supabase
     .from('teacher_ads')
     .select('*')
@@ -142,7 +163,47 @@ export async function fetchManageableAds(): Promise<TeacherAd[]> {
     .order('created_at', { ascending: false })
     .limit(200)
   if (error) return []
-  return toAds(data as AdRow[])
+  const ads = await toAds(data as AdRow[])
+  // Attach exact custom addresses the viewer may see (own ads / staff).
+  // Public fetchAds/fetchAd never do this: listings show sub-city + city.
+  if (ads.length) {
+    const { data: privateRows } = await supabase
+      .from('ad_private_addresses')
+      .select('ad_id,city,sub_city,kebele,landmark')
+      .in(
+        'ad_id',
+        ads.map((ad) => ad.id)
+      )
+    const byAd = new Map(
+      (privateRows ?? []).map((row) => [
+        row.ad_id as string,
+        customAddressFromRow(row),
+      ])
+    )
+    for (const ad of ads) ad.customAddress = byAd.get(ad.id) ?? null
+  }
+  return ads
+}
+
+async function saveAdCustomAddress(
+  adId: string,
+  customAddress: CustomAddress | null | undefined
+): Promise<string | null> {
+  if (customAddress === undefined) return null
+  const { data: auth } = await supabase.auth.getUser()
+  if (!auth.user) return 'Sign in as a teacher first.'
+  const { error } = customAddress
+    ? await supabase.from('ad_private_addresses').upsert(
+        {
+          ad_id: adId,
+          user_id: auth.user.id,
+          ...customAddressToRow(customAddress),
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'ad_id' }
+      )
+    : await supabase.from('ad_private_addresses').delete().eq('ad_id', adId)
+  return error?.message ?? null
 }
 
 function toRow(input: AdInput) {
@@ -161,28 +222,43 @@ function toRow(input: AdInput) {
   }
 }
 
-export async function createAd(input: AdInput): Promise<{ error: string | null }> {
+export async function createAd(
+  input: AdInput
+): Promise<{ error: string | null }> {
   const { data: auth } = await supabase.auth.getUser()
   if (!auth.user) return { error: 'Sign in as a teacher first.' }
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('teacher_ads')
     .insert({ ...toRow(input), user_id: auth.user.id })
-  return { error: error?.message ?? null }
+    .select('id')
+    .single()
+  if (error || !data)
+    return { error: error?.message ?? 'Could not post the ad.' }
+  return {
+    error: await saveAdCustomAddress(data.id as string, input.customAddress),
+  }
 }
 
 export async function updateAd(
   id: string,
   input: AdInput
 ): Promise<{ error: string | null }> {
-  const { error } = await supabase.from('teacher_ads').update(toRow(input)).eq('id', id)
-  return { error: error?.message ?? null }
+  const { error } = await supabase
+    .from('teacher_ads')
+    .update(toRow(input))
+    .eq('id', id)
+  if (error) return { error: error.message }
+  return { error: await saveAdCustomAddress(id, input.customAddress) }
 }
 
 export async function setAdStatus(
   id: string,
   status: AdStatus
 ): Promise<{ error: string | null }> {
-  const { error } = await supabase.from('teacher_ads').update({ status }).eq('id', id)
+  const { error } = await supabase
+    .from('teacher_ads')
+    .update({ status })
+    .eq('id', id)
   return { error: error?.message ?? null }
 }
 

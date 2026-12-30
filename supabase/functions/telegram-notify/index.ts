@@ -857,6 +857,9 @@ Deno.serve(async (req: Request) => {
         { command: 'bookings', description: 'My bookings' },
         { command: 'lessons', description: 'My lessons' },
         { command: 'help', description: 'Help and contact' },
+        { command: 'verify', description: 'Teacher verification in the bot' },
+        { command: 'status', description: 'My verification status' },
+        { command: 'cancel', description: 'Cancel current bot flow' },
       ],
     })
     results.commands = !!commands.data?.ok

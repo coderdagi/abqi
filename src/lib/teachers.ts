@@ -5,8 +5,15 @@
  * row here is a real database row, written by the teacher themselves via
  * the "Advanced teacher profile" editor — there is no sample/seed data.
  */
-import { supabase } from './supabase'
+import {
+  customAddressFromRow,
+  customAddressToRow,
+  type CustomAddress,
+} from './custom-address'
 import { normalizePriceType, type PriceType } from './pricing'
+import { supabase } from './supabase'
+
+export type { CustomAddress }
 export type { PriceType }
 
 export interface Teacher {
@@ -37,6 +44,8 @@ export interface Teacher {
   verificationRejectionReason: string
   verificationSubmittedAt: string | null
   verificationReviewedAt: string | null
+  /** Exact custom address — only populated on the owner's own row. */
+  customAddress: CustomAddress | null
 }
 
 export type VerificationStatus = 'missing' | 'pending' | 'verified' | 'rejected'
@@ -60,6 +69,8 @@ export interface TeacherProfileInput {
   certifications: string
   cvUrl: string
   introVideoUrl: string
+  /** Exact custom address when area is "Other"; null clears it. */
+  customAddress?: CustomAddress | null
 }
 
 interface TeacherRow {
@@ -116,9 +127,12 @@ function fromRow(row: TeacherRow): Teacher {
     introVideoUrl: row.intro_video_url ?? '',
     avatarUrl: '',
     userId: row.user_id ?? row.id,
-    verificationStatus: (['missing','pending','verified','rejected'].includes(
-      row.verification_status ?? ''
-    )
+    verificationStatus: ([
+      'missing',
+      'pending',
+      'verified',
+      'rejected',
+    ].includes(row.verification_status ?? '')
       ? row.verification_status
       : row.verified
         ? 'verified'
@@ -126,6 +140,7 @@ function fromRow(row: TeacherRow): Teacher {
     verificationRejectionReason: row.verification_rejection_reason ?? '',
     verificationSubmittedAt: row.verification_submitted_at,
     verificationReviewedAt: row.verification_reviewed_at,
+    customAddress: null,
   }
 }
 
@@ -141,7 +156,11 @@ export async function fetchTeachers(): Promise<{
     .order('reviews', { ascending: false })
 
   if (error) {
-    if (import.meta.env.DEV) console.error('[supabase] failed to load teacher directory:', error.message)
+    if (import.meta.env.DEV)
+      console.error(
+        '[supabase] failed to load teacher directory:',
+        error.message
+      )
     return { teachers: [], error: error.message }
   }
   const teachers = (data as TeacherRow[]).map(fromRow)
@@ -149,9 +168,13 @@ export async function fetchTeachers(): Promise<{
     .from('public_teacher_profiles')
     .select('id,avatar_url')
   const avatars = new Map(
-    (profiles ?? []).map((p) => [p.id as string, (p.avatar_url as string) || ''])
+    (profiles ?? []).map((p) => [
+      p.id as string,
+      (p.avatar_url as string) || '',
+    ])
   )
-  for (const teacher of teachers) teacher.avatarUrl = avatars.get(teacher.id) ?? ''
+  for (const teacher of teachers)
+    teacher.avatarUrl = avatars.get(teacher.id) ?? ''
   return { teachers, error: null }
 }
 
@@ -163,7 +186,8 @@ export async function fetchTeacherRowById(id: string): Promise<Teacher | null> {
     .maybeSingle()
   if (error || !data) {
     if (error) {
-      if (import.meta.env.DEV) console.error('[supabase] failed to load teacher:', error.message)
+      if (import.meta.env.DEV)
+        console.error('[supabase] failed to load teacher:', error.message)
     }
     return null
   }
@@ -181,11 +205,22 @@ export async function fetchOwnTeacherRow(): Promise<Teacher | null> {
     .maybeSingle()
   if (error || !data) {
     if (error) {
-      if (import.meta.env.DEV) console.error('[supabase] failed to load own teacher row:', error.message)
+      if (import.meta.env.DEV)
+        console.error(
+          '[supabase] failed to load own teacher row:',
+          error.message
+        )
     }
     return null
   }
-  return fromRow(data as TeacherRow)
+  const teacher = fromRow(data as TeacherRow)
+  const { data: privateAddress } = await supabase
+    .from('teacher_private_addresses')
+    .select('city,sub_city,kebele,landmark')
+    .eq('user_id', auth.user.id)
+    .maybeSingle()
+  teacher.customAddress = customAddressFromRow(privateAddress)
+  return teacher
 }
 
 /**
@@ -198,7 +233,10 @@ export async function saveOwnTeacherProfile(
 ): Promise<{ teacher: Teacher | null; error: string | null }> {
   const { data: auth } = await supabase.auth.getUser()
   if (!auth.user) {
-    return { teacher: null, error: 'You must be signed in to save a teacher profile.' }
+    return {
+      teacher: null,
+      error: 'You must be signed in to save a teacher profile.',
+    }
   }
 
   const { data, error } = await supabase
@@ -231,19 +269,51 @@ export async function saveOwnTeacherProfile(
     .single()
 
   if (error) {
-    if (import.meta.env.DEV) console.error('[supabase] failed to save teacher profile:', error.message)
+    if (import.meta.env.DEV)
+      console.error('[supabase] failed to save teacher profile:', error.message)
     return { teacher: null, error: error.message }
   }
-  return { teacher: fromRow(data as TeacherRow), error: null }
+  // Exact custom address lives in its own private table (RLS: owner,
+  // staff, confirmed booking parties) — never in the public teachers row,
+  // whose `area` holds only "Sub-city, City". Switching back to a preset
+  // area clears the private row.
+  if (input.customAddress !== undefined) {
+    const { error: addressError } = input.customAddress
+      ? await supabase.from('teacher_private_addresses').upsert(
+          {
+            user_id: auth.user.id,
+            ...customAddressToRow(input.customAddress),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id' }
+        )
+      : await supabase
+          .from('teacher_private_addresses')
+          .delete()
+          .eq('user_id', auth.user.id)
+    if (addressError) return { teacher: null, error: addressError.message }
+  }
+  const teacher = fromRow(data as TeacherRow)
+  teacher.customAddress = input.customAddress ?? null
+  return { teacher, error: null }
 }
 
 /** Removes the signed-in user's own directory row (un-lists them). */
-export async function deleteOwnTeacherProfile(): Promise<{ error: string | null }> {
+export async function deleteOwnTeacherProfile(): Promise<{
+  error: string | null
+}> {
   const { data: auth } = await supabase.auth.getUser()
   if (!auth.user) return { error: 'You must be signed in.' }
-  const { error } = await supabase.from('teachers').delete().eq('user_id', auth.user.id)
+  const { error } = await supabase
+    .from('teachers')
+    .delete()
+    .eq('user_id', auth.user.id)
   if (error) {
-    if (import.meta.env.DEV) console.error('[supabase] failed to delete teacher profile:', error.message)
+    if (import.meta.env.DEV)
+      console.error(
+        '[supabase] failed to delete teacher profile:',
+        error.message
+      )
     return { error: error.message }
   }
   return { error: null }
