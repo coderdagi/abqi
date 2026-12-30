@@ -321,7 +321,7 @@ export function AdminTeachers() {
                   Still missing:{' '}
                   {verificationChecklist(selected, docsFor(selected))
                     .filter((item) => !item.done)
-                    .map((item) => item.key.replaceAll('_', ' '))
+                    .map((item) => item.key.replace(/_/g, ' '))
                     .join(', ')}
                 </p>
               )}
