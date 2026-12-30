@@ -651,7 +651,6 @@ function TeacherCard({
 }
 
 export function TeachersPage() {
-  const { t } = useI18n()
   const route = getRouteApi('/_authenticated/teachers/')
   const navigate = route.useNavigate()
   // Landing subject cards link in as /teachers?subject=Physics.
