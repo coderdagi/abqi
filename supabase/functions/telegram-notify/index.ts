@@ -20,6 +20,44 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
 const SITE = 'https://abqi.org.et'
+
+const BOT_USERNAME = 'Abqibot'
+/** All Abqi links from Telegram open the Mini App on @Abqibot.
+ * Group chats cannot use web_app buttons, so group buttons use
+ * https://t.me/Abqibot?startapp=<slug>; the app routes start_param.
+ * Requires BotFather Configure Mini App URL = https://abqi.org.et
+ * (owner step, see docs/telegram-push.md). Private chats keep web_app
+ * buttons, which open the same Mini App directly at the exact page. */
+const STARTAPP_SLUGS: Record<string, string> = {
+  '/': 'home',
+  '/teachers': 'teachers',
+  '/ads': 'ads',
+  '/bookings': 'bookings',
+  '/my-lessons': 'lessons',
+  '/lessons': 'lessons',
+  '/help-center': 'help',
+  '/dashboard': 'dashboard',
+  '/payments': 'payments',
+  '/admin/payments': 'admin_payments',
+  '/admin': 'admin',
+  '/admin/telegram': 'admin_telegram',
+  '/notifications': 'notifications',
+  '/reviews': 'reviews',
+  '/in-person': 'in_person',
+  '/sign-in': 'sign_in',
+  '/settings/notifications': 'settings_notifications',
+}
+export function startAppParam(path: string): string {
+  const clean = path.startsWith('/') ? path : '/' + path
+  if (STARTAPP_SLUGS[clean]) return STARTAPP_SLUGS[clean]
+  // Detail paths (e.g. /ad/<uuid>, /video-class/<uuid>): base64url,
+  // only [A-Za-z0-9_-] as Telegram startapp requires. App decodes p-*.
+  const b64 = btoa(clean).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  return 'p-' + b64
+}
+export function miniAppLink(path: string): string {
+  return `https://t.me/${BOT_USERNAME}?startapp=${startAppParam(path)}`
+}
 const ALLOWED_ORIGINS = new Set([
   SITE,
   'https://www.abqi.org.et',
@@ -162,7 +200,7 @@ async function checkGroupMembership(
 async function processGroupPosts(admin: Admin, token: string | undefined) {
   const { data: due } = await admin
     .from('telegram_group_posts')
-    .select('id,kind,text,link_path,pin,attempts')
+    .select('id,kind,text,link_path,pin,attempts,photo_url,photo_data')
     .eq('status', 'pending')
     .lte('next_attempt_at', new Date().toISOString())
     .order('created_at', { ascending: true })
@@ -195,21 +233,62 @@ async function processGroupPosts(admin: Admin, token: string | undefined) {
       typeof row.link_path === 'string' && row.link_path.startsWith('/')
         ? row.link_path
         : '/ads'
-    const url = SITE + path
-    const { status, data } = await tg(token, 'sendMessage', {
-      chat_id: groupChatRef(s),
-      text: escapeHtml(String(row.text)),
-      parse_mode: 'HTML',
-      reply_markup: {
-        inline_keyboard: [
-          [
-            { text: 'Open Abqi', url },
-            { text: 'Course ads', url: SITE + '/ads' },
-            { text: 'Teachers', url: SITE + '/teachers' },
-          ],
+    const replyMarkup = {
+      inline_keyboard: [
+        [
+          { text: 'Open Abqi', url: miniAppLink(path) },
+          { text: 'Course ads', url: miniAppLink('/ads') },
+          { text: 'Teachers', url: miniAppLink('/teachers') },
         ],
-      },
-    })
+        [
+          { text: 'Join group', url: `https://t.me/${s.group_username}` },
+          { text: 'Open Mini App', url: miniAppLink('/') },
+        ],
+      ],
+    }
+    let status: number
+    let data: Record<string, unknown>
+    const photoData =
+      typeof row.photo_data === 'string' && row.photo_data ? row.photo_data : null
+    const photoUrl =
+      typeof row.photo_url === 'string' && row.photo_url.startsWith('https://')
+        ? row.photo_url
+        : null
+    if (photoData) {
+      // Direct multipart upload (no public URL needed).
+      const bytes = Uint8Array.from(atob(photoData), (c) => c.charCodeAt(0))
+      const form = new FormData()
+      form.append('chat_id', String(groupChatRef(s)))
+      form.append(
+        'photo',
+        new Blob([bytes], { type: 'image/jpeg' }),
+        'abqi-announcement.jpg'
+      )
+      form.append('caption', escapeHtml(String(row.text)).slice(0, 1024))
+      form.append('parse_mode', 'HTML')
+      form.append('reply_markup', JSON.stringify(replyMarkup))
+      const res = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+        method: 'POST',
+        body: form,
+      })
+      status = res.status
+      data = await res.json().catch(() => ({}))
+    } else if (photoUrl) {
+      ;({ status, data } = await tg(token, 'sendPhoto', {
+        chat_id: groupChatRef(s),
+        photo: photoUrl,
+        caption: escapeHtml(String(row.text)).slice(0, 1024),
+        parse_mode: 'HTML',
+        reply_markup: replyMarkup,
+      }))
+    } else {
+      ;({ status, data } = await tg(token, 'sendMessage', {
+        chat_id: groupChatRef(s),
+        text: escapeHtml(String(row.text)),
+        parse_mode: 'HTML',
+        reply_markup: replyMarkup,
+      }))
+    }
     const finish = (patch: Record<string, unknown>) =>
       admin
         .from('telegram_group_posts')
@@ -230,6 +309,7 @@ async function processGroupPosts(admin: Admin, token: string | undefined) {
         last_error: null,
         telegram_message_id: messageId,
         sent_at: new Date().toISOString(),
+        photo_data: null,
       })
     } else if (status === 401 || status === 404) {
       await finish({
@@ -350,7 +430,6 @@ async function processQueue(admin: Admin, token: string | undefined) {
         inline_keyboard: [
           [
             { text: am ? 'በአብቂ ክፈት' : 'Open in Abqi', web_app: { url } },
-            { text: am ? 'ድረ ገጽ' : 'Website', url },
           ],
         ],
       },
@@ -590,7 +669,6 @@ Deno.serve(async (req: Request) => {
         inline_keyboard: [
           [
             { text: 'Open in Abqi', web_app: { url: SITE + '/dashboard' } },
-            { text: 'Website', url: SITE },
           ],
         ],
       },
@@ -632,7 +710,7 @@ Deno.serve(async (req: Request) => {
       group_pin_welcome: {
         kind: 'welcome_pin',
         pin: true,
-        text: '📌 Welcome to Abqi Platform!\n1) Open abqi.org.et or @Abqibot\n2) Choose Teacher or Student\n3) Stay in this group — new course ads are posted here\nTeachers post ads free. Students book and pay with Telebirr or CBE; admin checks every payment by hand.\nHelp: call 0995270894',
+        text: '📌 Welcome to Abqi Platform!\n1) Tap Open Abqi below (Mini App in @Abqibot)\n2) Choose Teacher or Student\n3) Stay in this group — new course ads are posted here\nTeachers post ads free. Students book and pay with Telebirr or CBE; admin checks every payment by hand.\nHelp: call 0995270894',
       },
     }
     const item = texts[action]
@@ -657,6 +735,44 @@ Deno.serve(async (req: Request) => {
         res.groupSent > 0
           ? `Posted to @${gs.group_username}.`
           : `Could not post to @${gs.group_username} yet — check the bot is admin in the group and the token is fresh. It stays queued and retries.`,
+    })
+  }
+
+  if (action === 'group_announcement') {
+    const gs = await groupSettings(admin)
+    const text = typeof body.text === 'string' ? body.text.trim() : ''
+    const photoUrl =
+      typeof body.photo_url === 'string' && body.photo_url.startsWith('https://')
+        ? body.photo_url
+        : null
+    if (!text || text.length > 1024) {
+      return json(origin, 400, {
+        ok: false,
+        message: 'Announcement text is required (max 1024 characters with a photo).',
+      })
+    }
+    const { error } = await admin.from('telegram_group_posts').insert({
+      kind: 'announcement',
+      text,
+      link_path: '/',
+      pin: body.pin === true,
+      photo_url: photoUrl,
+    })
+    if (error) return json(origin, 500, { ok: false, message: error.message })
+    if (!token) {
+      return json(origin, 200, {
+        ok: false,
+        reason: 'token_not_configured',
+        message: `Queued for @${gs.group_username}.`,
+      })
+    }
+    const res = await processGroupPosts(admin, token)
+    return json(origin, 200, {
+      ok: res.groupSent > 0,
+      message:
+        res.groupSent > 0
+          ? `Announcement posted to @${gs.group_username}.`
+          : 'Announcement queued; it will retry automatically.',
     })
   }
 
@@ -737,7 +853,7 @@ Deno.serve(async (req: Request) => {
     results.groupCommands = !!groupCommands.data?.ok
     const desc = await tg(token, 'setMyDescription', {
       description:
-        'Abqi connects students with teachers in Ethiopia. Tap Open Abqi to find teachers, book lessons and pay with Telebirr or CBE. Help: 0995270894',
+        'Abqi connects students with teachers in Ethiopia. Tap Open Abqi (Mini App) to find teachers, book lessons and pay with Telebirr or CBE. Help: 0995270894',
     })
     results.description = !!desc.data?.ok
     return json(origin, 200, {

@@ -3,13 +3,53 @@
  * Telegram calls this after the owner adds TELEGRAM_BOT_TOKEN and an admin
  * taps "Set up bot" on /admin/telegram (setWebhook with secret_token).
  * Commands: /start /teachers /ads /bookings /lessons /help
- * Private chat: Mini App (web_app) buttons. Group chat: plain URL buttons
- * (web_app buttons do not work in groups), welcome for new members, and
+ * All links open the Mini App on @Abqibot: private chat uses web_app
+ * buttons; group chat cannot, so group buttons use
+ * https://t.me/Abqibot?startapp=<slug> (app routes start_param; needs
+ * BotFather Configure Mini App URL https://abqi.org.et). Welcome and
  * join/leave updates cached on profiles.telegram_group_member.
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
 const SITE = 'https://abqi.org.et'
+
+const BOT_USERNAME = 'Abqibot'
+/** All Abqi links from Telegram open the Mini App on @Abqibot.
+ * Group chats cannot use web_app buttons, so group buttons use
+ * https://t.me/Abqibot?startapp=<slug>; the app routes start_param.
+ * Requires BotFather Configure Mini App URL = https://abqi.org.et
+ * (owner step, see docs/telegram-push.md). Private chats keep web_app
+ * buttons, which open the same Mini App directly at the exact page. */
+const STARTAPP_SLUGS: Record<string, string> = {
+  '/': 'home',
+  '/teachers': 'teachers',
+  '/ads': 'ads',
+  '/bookings': 'bookings',
+  '/my-lessons': 'lessons',
+  '/lessons': 'lessons',
+  '/help-center': 'help',
+  '/dashboard': 'dashboard',
+  '/payments': 'payments',
+  '/admin/payments': 'admin_payments',
+  '/admin': 'admin',
+  '/admin/telegram': 'admin_telegram',
+  '/notifications': 'notifications',
+  '/reviews': 'reviews',
+  '/in-person': 'in_person',
+  '/sign-in': 'sign_in',
+  '/settings/notifications': 'settings_notifications',
+}
+function startAppParam(path: string): string {
+  const clean = path.startsWith('/') ? path : '/' + path
+  if (STARTAPP_SLUGS[clean]) return STARTAPP_SLUGS[clean]
+  // Detail paths (e.g. /ad/<uuid>, /video-class/<uuid>): base64url,
+  // only [A-Za-z0-9_-] as Telegram startapp requires. App decodes p-*.
+  const b64 = btoa(clean).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  return 'p-' + b64
+}
+function miniAppLink(path: string): string {
+  return `https://t.me/${BOT_USERNAME}?startapp=${startAppParam(path)}`
+}
 
 const PAGES: Record<string, { en: string; am: string; path: string }> = {
   start: {
@@ -39,19 +79,17 @@ async function send(token: string, payload: Rec) {
 }
 
 function buttons(path: string, am: boolean, isPrivate: boolean) {
-  const open = isPrivate
-    ? { text: am ? 'አብቂን ክፈት' : 'Open Abqi', web_app: { url: SITE + path } }
-    : { text: am ? 'አብቂን ክፈት' : 'Open Abqi', url: SITE + path }
-  const teachers = isPrivate
-    ? { text: am ? 'መምህራን' : 'Teachers', web_app: { url: SITE + '/teachers' } }
-    : { text: am ? 'መምህራን' : 'Teachers', url: SITE + '/teachers' }
-  const ads = isPrivate
-    ? { text: am ? 'ማስታወቂያዎች' : 'Course ads', web_app: { url: SITE + '/ads' } }
-    : { text: am ? 'ማስታወቂያዎች' : 'Course ads', url: SITE + '/ads' }
+  const btn = (text: string, p: string) =>
+    isPrivate
+      ? { text, web_app: { url: SITE + p } }
+      : { text, url: miniAppLink(p) }
   return {
     inline_keyboard: [
-      [open, { text: am ? 'ድረ ገጽ' : 'Website', url: SITE + path }],
-      [teachers, ads],
+      [btn(am ? 'አብቂን ክፈት' : 'Open Abqi', path)],
+      [
+        btn(am ? 'መምህራን' : 'Teachers', '/teachers'),
+        btn(am ? 'ማስታወቂያዎች' : 'Course ads', '/ads'),
+      ],
     ],
   }
 }

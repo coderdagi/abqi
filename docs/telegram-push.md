@@ -11,8 +11,8 @@ Last updated: 2026-12-30.
   refunded, lesson reminders 24h + 1h, attendance check-in/confirmed/not
   confirmed, ad hidden/approved (incl. teacher verified), new review.
   Amharic when `profiles.preferred_locale = 'am'` (synced on language
-  switch), else English. Buttons: **Open in Abqi** (Mini App web_app deep
-  link to the exact page) + **Website**. Retry with backoff, max 5 tries;
+  switch), else English. Button: **Open in Abqi** (Mini App web_app deep
+  link to the exact page; no website button). Retry with backoff, max 5;
   403 = blocked/not started; 429 respects retry_after.
 - **Dispatch:** pg_cron every 5 minutes enqueues reminders and pokes the
   `telegram-notify` Edge Function via pg_net (Vault secret
@@ -24,6 +24,11 @@ Last updated: 2026-12-30.
   Website unchanged.
 - **Bot commands:** `telegram-bot-webhook` answers /start /teachers /ads
   /bookings /lessons /help with Mini App buttons (Amharic by language).
+- **All links open the Mini App (2026-12-30):** private DMs/commands use
+  web_app buttons; group posts/welcome/promo/announcements (web_app
+  buttons do not work in groups) use t.me/Abqibot?startapp=<slug> URL
+  buttons. No abqi.org.et website buttons in Telegram. The only plain
+  t.me link left is Join group (@abqiet), which is the group itself.
 
 ## Until the owner adds the token
 
@@ -42,9 +47,12 @@ login needs no token.
 3. Open @Abqibot -> Start (every user once; bots cannot DM first).
 4. Owner sign-in -> Admin -> Telegram bot -> Set up bot (webhook, Open
    Abqi menu button, commands) -> Send test to me.
-5. Optional: BotFather -> Bot Settings -> Configure Mini App -> URL
-   https://abqi.org.et for a t.me/Abqibot/abqi direct link; Menu Button
-   is set automatically in step 4.
+5. REQUIRED for group links: BotFather -> /mybots -> @Abqibot -> Bot
+   Settings -> Configure Mini App -> URL https://abqi.org.et. This makes
+   https://t.me/Abqibot?startapp=<slug> open the Mini App at that page
+   (teachers/ads/bookings/lessons/help/admin...; detail pages use an
+   encoded p-<base64url> slug the app decodes). Menu Button is set
+   automatically in step 4.
 
 ## Security
 

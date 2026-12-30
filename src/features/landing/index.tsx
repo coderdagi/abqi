@@ -771,7 +771,7 @@ export function LandingPage() {
                 help@abqi.et
               </a>
               <a
-                href='https://t.me/Abqibot'
+                href='https://t.me/Abqibot?startapp=home'
                 target='_blank'
                 rel='noreferrer'
                 className='inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline'
