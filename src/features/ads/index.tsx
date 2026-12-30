@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Clock, MapPin, Megaphone, Search, ShieldCheck, Video } from 'lucide-react'
+import {
+  Clock,
+  MapPin,
+  Megaphone,
+  Search,
+  ShieldCheck,
+  Video,
+} from 'lucide-react'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
 import {
   createAd,
   deleteAd,
@@ -15,16 +23,33 @@ import {
 } from '@/lib/ads'
 import { createBooking } from '@/lib/bookings'
 import { fetchMyChildren, type Child } from '@/lib/children'
+import {
+  CUSTOM_AREA_VALUE,
+  areaSelectionFor,
+  customAreaOptions,
+  emptyCustomAddress,
+  resolveAreaSelection,
+  validateCustomAddress,
+  type CustomAddress,
+} from '@/lib/custom-address'
+import { useI18n } from '@/lib/i18n'
 import { uploadOwnImage } from '@/lib/image-upload'
+import {
+  formatPrice,
+  priceTypes,
+  priceUnit,
+  quantityMax,
+  quantityStep,
+  type PriceType,
+} from '@/lib/pricing'
 import { areas, subjects } from '@/lib/reference-data'
-import { formatPrice, priceTypes, priceUnit, quantityMax, quantityStep, type PriceType } from '@/lib/pricing'
-import { useAuthStore } from '@/stores/auth-store'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { AreaPicker } from '@/components/area-picker'
 
 const formatLabel: Record<AdFormat, string> = {
   online: 'Online',
@@ -33,7 +58,9 @@ const formatLabel: Record<AdFormat, string> = {
 }
 
 function price(ad: TeacherAd) {
-  return ad.priceEtb > 0 ? formatPrice(ad.priceEtb, ad.priceType) : 'Price on request'
+  return ad.priceEtb > 0
+    ? formatPrice(ad.priceEtb, ad.priceType)
+    : 'Price on request'
 }
 
 function AdCard({ ad }: { ad: TeacherAd }) {
@@ -43,7 +70,11 @@ function AdCard({ ad }: { ad: TeacherAd }) {
       className='overflow-hidden rounded-2xl border bg-card transition hover:shadow-md'
     >
       {ad.imageUrls[0] ? (
-        <img src={ad.imageUrls[0]} alt={ad.title} className='h-44 w-full object-cover' />
+        <img
+          src={ad.imageUrls[0]}
+          alt={ad.title}
+          className='h-44 w-full object-cover'
+        />
       ) : (
         <div className='grid h-44 place-items-center bg-muted text-muted-foreground'>
           <Megaphone className='size-10' />
@@ -69,11 +100,18 @@ function AdCard({ ad }: { ad: TeacherAd }) {
         </p>
         <p className='flex items-center gap-2 text-sm'>
           <Avatar className='size-7'>
-            {ad.teacherAvatar ? <AvatarImage src={ad.teacherAvatar} alt={ad.teacherName} /> : null}
-            <AvatarFallback>{ad.teacherName.slice(0, 2).toUpperCase()}</AvatarFallback>
+            {ad.teacherAvatar ? (
+              <AvatarImage src={ad.teacherAvatar} alt={ad.teacherName} />
+            ) : null}
+            <AvatarFallback>
+              {ad.teacherName.slice(0, 2).toUpperCase()}
+            </AvatarFallback>
           </Avatar>
           {ad.teacherName}
-          <ShieldCheck className='size-4 text-teal' aria-label='Verified teacher' />
+          <ShieldCheck
+            className='size-4 text-teal'
+            aria-label='Verified teacher'
+          />
         </p>
       </div>
     </a>
@@ -118,8 +156,16 @@ function AdForm({
         }
       : emptyForm
   )
+  const { t } = useI18n()
   const [busy, setBusy] = useState(false)
   const set = (patch: Partial<AdInput>) => setForm((f) => ({ ...f, ...patch }))
+  const [initialArea] = useState(() =>
+    areaSelectionFor(initial?.area, initial?.customAddress, '')
+  )
+  const [areaSelection, setAreaSelection] = useState(initialArea.selection)
+  const [customAddress, setCustomAddress] = useState<CustomAddress>(
+    initialArea.custom
+  )
 
   async function addImages(files: FileList | null) {
     if (!files?.length) return
@@ -138,9 +184,22 @@ function AdForm({
   }
 
   async function submit() {
-    if (form.title.trim().length < 5) return toast.error('Give your ad a clear title.')
+    if (form.title.trim().length < 5)
+      return toast.error('Give your ad a clear title.')
+    if (areaSelection === CUSTOM_AREA_VALUE) {
+      const issue = validateCustomAddress(customAddress)
+      if (issue) return toast.error(t(issue))
+    }
+    const resolved = resolveAreaSelection(areaSelection, customAddress)
+    const payload: AdInput = {
+      ...form,
+      area: resolved.area,
+      customAddress: resolved.customAddress,
+    }
     setBusy(true)
-    const { error } = initial ? await updateAd(initial.id, form) : await createAd(form)
+    const { error } = initial
+      ? await updateAd(initial.id, payload)
+      : await createAd(payload)
     setBusy(false)
     if (error) return toast.error(error)
     toast.success(initial ? 'Ad updated' : 'Ad posted')
@@ -149,7 +208,9 @@ function AdForm({
 
   return (
     <div className='space-y-3 rounded-2xl border bg-card p-4'>
-      <h3 className='font-semibold'>{initial ? 'Edit ad' : 'Post a course ad'}</h3>
+      <h3 className='font-semibold'>
+        {initial ? 'Edit ad' : 'Post a course ad'}
+      </h3>
       <div className='space-y-1.5'>
         <Label>Title</Label>
         <Input
@@ -190,8 +251,16 @@ function AdForm({
         </div>
         <div className='space-y-1.5'>
           <Label>Price type</Label>
-          <select className='h-10 w-full rounded-md border bg-background px-3' value={form.priceType} onChange={(e) => set({ priceType: e.target.value as PriceType })}>
-            {priceTypes.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          <select
+            className='h-10 w-full rounded-md border bg-background px-3'
+            value={form.priceType}
+            onChange={(e) => set({ priceType: e.target.value as PriceType })}
+          >
+            {priceTypes.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
           </select>
         </div>
         <div className='space-y-1.5'>
@@ -201,7 +270,9 @@ function AdForm({
             min={15}
             max={600}
             value={form.durationMinutes}
-            onChange={(e) => set({ durationMinutes: Number(e.target.value) || 60 })}
+            onChange={(e) =>
+              set({ durationMinutes: Number(e.target.value) || 60 })
+            }
           />
         </div>
         <div className='space-y-1.5'>
@@ -216,19 +287,15 @@ function AdForm({
             <option value='both'>Online or in person</option>
           </select>
         </div>
-        <div className='space-y-1.5'>
-          <Label>Area</Label>
-          <select
-            className='h-10 w-full rounded-md border bg-background px-3'
-            value={form.area}
-            onChange={(e) => set({ area: e.target.value })}
-          >
-            <option value=''>Online / not set</option>
-            {areas.map((a) => (
-              <option key={a}>{a}</option>
-            ))}
-          </select>
-        </div>
+        <AreaPicker
+          label='Area'
+          selection={areaSelection}
+          onSelectionChange={setAreaSelection}
+          custom={customAddress}
+          onCustomChange={setCustomAddress}
+          emptyLabel='Online / not set'
+          className='sm:col-span-2'
+        />
       </div>
       <div className='space-y-1.5'>
         <Label>Description</Label>
@@ -244,7 +311,11 @@ function AdForm({
         <div className='flex flex-wrap gap-2'>
           {form.imageUrls.map((url) => (
             <span key={url} className='relative'>
-              <img src={url} alt='' className='h-20 w-28 rounded-lg object-cover' />
+              <img
+                src={url}
+                alt=''
+                className='h-20 w-28 rounded-lg object-cover'
+              />
               <button
                 type='button'
                 aria-label='Remove photo'
@@ -294,7 +365,9 @@ function ManageAds({ role }: { role: string }) {
   return (
     <section className='space-y-3'>
       <div className='flex items-center justify-between'>
-        <h2 className='text-xl font-semibold'>{staff ? 'Moderate ads' : 'My ads'}</h2>
+        <h2 className='text-xl font-semibold'>
+          {staff ? 'Moderate ads' : 'My ads'}
+        </h2>
         {role === 'teacher' && !editing && (
           <Button onClick={() => setEditing('new')}>Post an ad</Button>
         )}
@@ -332,7 +405,11 @@ function ManageAds({ role }: { role: string }) {
             </Badge>
             {role === 'teacher' && (
               <>
-                <Button size='sm' variant='outline' onClick={() => setEditing(ad)}>
+                <Button
+                  size='sm'
+                  variant='outline'
+                  onClick={() => setEditing(ad)}
+                >
                   Edit
                 </Button>
                 <Button
@@ -484,10 +561,22 @@ export function AdsPage() {
           {areas.map((a) => (
             <option key={a}>{a}</option>
           ))}
+          {customAreaOptions(ads.map((ad) => ad.area)).map((a) => (
+            <option key={a}>{a}</option>
+          ))}
         </select>
-        <select aria-label='Price type' className='h-10 rounded-md border bg-background px-3' value={priceType} onChange={(e) => setPriceType(e.target.value)}>
+        <select
+          aria-label='Price type'
+          className='h-10 rounded-md border bg-background px-3'
+          value={priceType}
+          onChange={(e) => setPriceType(e.target.value)}
+        >
           <option value=''>All price types</option>
-          {priceTypes.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          {priceTypes.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
         </select>
         <Input
           type='number'
@@ -537,12 +626,22 @@ export function AdDetailPage({ adId }: { adId: string }) {
   const [endTime, setEndTime] = useState('17:00')
   const [children, setChildren] = useState<Child[]>([])
   const [childId, setChildId] = useState('')
+  const { t } = useI18n()
   const [busy, setBusy] = useState(false)
   const [quantity, setQuantity] = useState(1)
+  const [areaSelection, setAreaSelection] = useState<string>(areas[0])
+  const [customAddress, setCustomAddress] = useState<CustomAddress>({
+    ...emptyCustomAddress,
+  })
 
   useEffect(() => {
     fetchAd(adId).then((row) => {
       setAd(row)
+      if (row) {
+        const initial = areaSelectionFor(row.area, null, areas[0])
+        setAreaSelection(initial.selection)
+        setCustomAddress(initial.custom)
+      }
       setLoading(false)
     })
   }, [adId])
@@ -555,7 +654,11 @@ export function AdDetailPage({ adId }: { adId: string }) {
   }, [role])
 
   if (loading)
-    return <main className='mx-auto max-w-4xl p-6 text-muted-foreground'>Loading ad…</main>
+    return (
+      <main className='mx-auto max-w-4xl p-6 text-muted-foreground'>
+        Loading ad…
+      </main>
+    )
   if (!ad)
     return (
       <main className='mx-auto max-w-4xl space-y-3 p-6'>
@@ -574,7 +677,12 @@ export function AdDetailPage({ adId }: { adId: string }) {
     if (!ad) return
     if (role === 'parent' && !childId)
       return toast.error('Add a child profile first, then book.')
-    if (endTime <= startTime) return toast.error('End time must be after start time.')
+    if (endTime <= startTime)
+      return toast.error('End time must be after start time.')
+    if (ad.format === 'in-person' && areaSelection === CUSTOM_AREA_VALUE) {
+      const issue = validateCustomAddress(customAddress)
+      if (issue) return toast.error(t(issue))
+    }
     const child = children.find((c) => c.id === childId)
     setBusy(true)
     const { error } = await createBooking({
@@ -586,7 +694,14 @@ export function AdDetailPage({ adId }: { adId: string }) {
       date,
       time: `${startTime}–${endTime}`,
       format: ad.format === 'in-person' ? 'In person' : 'Online',
-      area: ad.format === 'in-person' ? ad.area : 'Online',
+      area:
+        ad.format === 'in-person'
+          ? resolveAreaSelection(areaSelection, customAddress).area
+          : 'Online',
+      customAddress:
+        ad.format === 'in-person'
+          ? resolveAreaSelection(areaSelection, customAddress).customAddress
+          : null,
       priceEtb: Math.round(ad.priceEtb * quantity),
       unitPriceEtb: ad.priceEtb,
       priceType: ad.priceType,
@@ -608,7 +723,12 @@ export function AdDetailPage({ adId }: { adId: string }) {
       {ad.imageUrls.length > 0 && (
         <div className='grid gap-2 sm:grid-cols-2'>
           {ad.imageUrls.map((url) => (
-            <img key={url} src={url} alt={ad.title} className='h-64 w-full rounded-2xl object-cover' />
+            <img
+              key={url}
+              src={url}
+              alt={ad.title}
+              className='h-64 w-full rounded-2xl object-cover'
+            />
           ))}
         </div>
       )}
@@ -628,10 +748,15 @@ export function AdDetailPage({ adId }: { adId: string }) {
               {ad.teacherAvatar ? (
                 <AvatarImage src={ad.teacherAvatar} alt={ad.teacherName} />
               ) : null}
-              <AvatarFallback>{ad.teacherName.slice(0, 2).toUpperCase()}</AvatarFallback>
+              <AvatarFallback>
+                {ad.teacherName.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
             </Avatar>
             <span className='font-medium'>{ad.teacherName}</span>
-            <ShieldCheck className='size-4 text-teal' aria-label='Verified teacher' />
+            <ShieldCheck
+              className='size-4 text-teal'
+              aria-label='Verified teacher'
+            />
           </p>
           <p className='whitespace-pre-wrap text-muted-foreground'>
             {ad.description || 'No description yet.'}
@@ -677,22 +802,63 @@ export function AdDetailPage({ adId }: { adId: string }) {
               )}
               <div className='space-y-1.5'>
                 <Label>Date</Label>
-                <Input type='date' value={date} onChange={(e) => setDate(e.target.value)} />
+                <Input
+                  type='date'
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
               </div>
               <div className='grid grid-cols-2 gap-2'>
                 <div className='space-y-1.5'>
                   <Label>Start</Label>
-                  <Input type='time' value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+                  <Input
+                    type='time'
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                  />
                 </div>
                 <div className='space-y-1.5'>
                   <Label>End</Label>
-                  <Input type='time' value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+                  <Input
+                    type='time'
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                  />
                 </div>
               </div>
+              {ad.format === 'in-person' && (
+                <AreaPicker
+                  label={t('phase2.area')}
+                  selection={areaSelection}
+                  onSelectionChange={setAreaSelection}
+                  custom={customAddress}
+                  onCustomChange={setCustomAddress}
+                />
+              )}
               <div className='space-y-1.5'>
                 <Label>How many {priceUnit(ad.priceType, 2)}?</Label>
-                <Input type='number' min={quantityStep(ad.priceType)} max={quantityMax(ad.priceType)} step={quantityStep(ad.priceType)} value={quantity} onChange={(e) => setQuantity(Math.min(quantityMax(ad.priceType), Math.max(quantityStep(ad.priceType), Number(e.target.value) || quantityStep(ad.priceType))))} />
-                <p className='font-semibold'>Total to pay: ETB {Math.round(ad.priceEtb * quantity).toLocaleString()}</p>
+                <Input
+                  type='number'
+                  min={quantityStep(ad.priceType)}
+                  max={quantityMax(ad.priceType)}
+                  step={quantityStep(ad.priceType)}
+                  value={quantity}
+                  onChange={(e) =>
+                    setQuantity(
+                      Math.min(
+                        quantityMax(ad.priceType),
+                        Math.max(
+                          quantityStep(ad.priceType),
+                          Number(e.target.value) || quantityStep(ad.priceType)
+                        )
+                      )
+                    )
+                  }
+                />
+                <p className='font-semibold'>
+                  Total to pay: ETB{' '}
+                  {Math.round(ad.priceEtb * quantity).toLocaleString()}
+                </p>
               </div>
               <Button className='w-full' disabled={busy} onClick={book}>
                 {busy ? 'Sending…' : 'Request this lesson'}

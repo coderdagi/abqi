@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ClipboardCheck, MapPin, Navigation, Square } from 'lucide-react'
 import { toast } from 'sonner'
-import type { Booking } from '@/lib/bookings'
+import { useAuthStore } from '@/stores/auth-store'
 import {
   fetchLocationShares,
   mapsLink,
@@ -11,7 +11,8 @@ import {
   stopSharingLocation,
   type LocationShare,
 } from '@/lib/attendance'
-import { useAuthStore } from '@/stores/auth-store'
+import type { Booking } from '@/lib/bookings'
+import { exactAddressLabel } from '@/lib/custom-address'
 import { fetchOwnProfile } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -50,7 +51,9 @@ export function InPersonPanel({ booking }: { booking: Booking }) {
     if (error) toast.error(error)
     else {
       setSavedAddress(address.trim())
-      toast.success('Meeting address saved. Only this lesson\'s people can see it.')
+      toast.success(
+        "Meeting address saved. Only this lesson's people can see it."
+      )
     }
   }
 
@@ -83,9 +86,11 @@ export function InPersonPanel({ booking }: { booking: Booking }) {
         <span>
           {savedAddress
             ? savedAddress
-            : booking.area
-              ? `${booking.area} — exact address not set yet`
-              : 'Exact address not set yet'}
+            : booking.customAddress
+              ? exactAddressLabel(booking.customAddress)
+              : booking.area
+                ? `${booking.area} — exact address not set yet`
+                : 'Exact address not set yet'}
         </span>
       </p>
 
@@ -98,7 +103,12 @@ export function InPersonPanel({ booking }: { booking: Booking }) {
             aria-label='Exact meeting address'
             className='bg-background text-foreground'
           />
-          <Button size='sm' variant='secondary' disabled={busy} onClick={saveAddress}>
+          <Button
+            size='sm'
+            variant='secondary'
+            disabled={busy}
+            onClick={saveAddress}
+          >
             Save address
           </Button>
         </div>
@@ -110,7 +120,12 @@ export function InPersonPanel({ booking }: { booking: Booking }) {
             <Navigation className='me-1 size-4' /> Share my location (1 hour)
           </Button>
         ) : (
-          <Button size='sm' variant='destructive' disabled={busy} onClick={stop}>
+          <Button
+            size='sm'
+            variant='destructive'
+            disabled={busy}
+            onClick={stop}
+          >
             <Square className='me-1 size-4' /> Stop sharing my location
           </Button>
         )}
@@ -122,8 +137,8 @@ export function InPersonPanel({ booking }: { booking: Booking }) {
       </div>
       <p className='text-xs opacity-80'>
         Location is optional. It is shared only when you tap, only with the
-        other person in this lesson, and it stops by itself after 1 hour.
-        Abqi does not track you in the background.
+        other person in this lesson, and it stops by itself after 1 hour. Abqi
+        does not track you in the background.
       </p>
 
       {otherShares.map((s) => (

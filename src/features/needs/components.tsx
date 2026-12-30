@@ -26,6 +26,14 @@ import {
 } from '@/stores/needs-store'
 import { useNotificationsStore } from '@/stores/notifications-store'
 import { useThreadsStore } from '@/stores/threads-store'
+import {
+  CUSTOM_AREA_VALUE,
+  emptyCustomAddress,
+  resolveAreaSelection,
+  validateCustomAddress,
+  type CustomAddress,
+} from '@/lib/custom-address'
+import { useI18n } from '@/lib/i18n'
 import type { Teacher } from '@/lib/teachers'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -41,6 +49,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { AreaPicker } from '@/components/area-picker'
 import {
   FORMAT_LABEL,
   LEVEL_LABEL,
@@ -924,7 +933,11 @@ export function PostNeedDialog({
   const [title, setTitle] = useState('')
   const [level, setLevel] = useState<LearningNeed['level']>('beginner')
   const [format, setFormat] = useState<LearningNeed['format']>('both')
+  const { t } = useI18n()
   const [area, setArea] = useState(areas[0] ?? 'Bole, Addis Ababa')
+  const [customAddress, setCustomAddress] = useState<CustomAddress>({
+    ...emptyCustomAddress,
+  })
   const [budget, setBudget] = useState('400')
   const [frequency, setFrequency] = useState(POST_FREQUENCY[0])
   const [schedule, setSchedule] = useState(POST_SCHEDULES[0])
@@ -937,6 +950,10 @@ export function PostNeedDialog({
       return setError(
         'Describe what you want to learn in at least one sentence.'
       )
+    if (area === CUSTOM_AREA_VALUE) {
+      const issue = validateCustomAddress(customAddress)
+      if (issue) return setError(t(issue))
+    }
     const budgetEtb = Number(budget)
     if (!Number.isFinite(budgetEtb) || budgetEtb <= 0)
       return setError('Set a budget per lesson in ETB.')
@@ -949,7 +966,8 @@ export function PostNeedDialog({
       level,
       goal: goal.trim(),
       format,
-      area,
+      // Public board: only the sub-city + city label is posted.
+      area: resolveAreaSelection(area, customAddress).area,
       budgetEtb,
       frequency,
       schedule,
@@ -964,7 +982,9 @@ export function PostNeedDialog({
       kind: 'need',
       createdAt: new Date().toISOString(),
     })
-    toast.success('Request posted — it is live on the board for teachers to approach')
+    toast.success(
+      'Request posted — it is live on the board for teachers to approach'
+    )
     onPosted(need)
     onOpenChange(false)
   }
@@ -977,9 +997,9 @@ export function PostNeedDialog({
             What do you want to learn?
           </DialogTitle>
           <DialogDescription>
-            Post it once. Teachers who teach it can approach you with a
-            price, a slot and a plan — you choose. Check each profile's
-            verification status before booking. Free to post.
+            Post it once. Teachers who teach it can approach you with a price, a
+            slot and a plan — you choose. Check each profile's verification
+            status before booking. Free to post.
           </DialogDescription>
         </DialogHeader>
 
@@ -1067,21 +1087,14 @@ export function PostNeedDialog({
                 ))}
               </select>
             </div>
-            <div className='space-y-1.5'>
-              <Label htmlFor='need-area'>Area</Label>
-              <select
-                id='need-area'
-                value={area}
-                onChange={(event) => setArea(event.target.value)}
-                className='flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm sm:h-10'
-              >
-                {areas.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <AreaPicker
+              label='Area'
+              selection={area}
+              onSelectionChange={setArea}
+              custom={customAddress}
+              onCustomChange={setCustomAddress}
+              exactFields={false}
+            />
             <div className='space-y-1.5'>
               <Label htmlFor='need-budget'>Budget per lesson (ETB)</Label>
               <Input

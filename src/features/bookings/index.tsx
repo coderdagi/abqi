@@ -18,6 +18,7 @@ import {
   type Booking as RealBooking,
   type BookingStatus as RealBookingStatus,
 } from '@/lib/bookings'
+import { exactAddressLabel } from '@/lib/custom-address'
 import { useI18n } from '@/lib/i18n'
 import { paymentMethods, paymentsConfigured } from '@/lib/payment-config'
 import { formatBookingTotal } from '@/lib/pricing'
@@ -41,6 +42,7 @@ type Booking = {
   time: string
   format: 'Online' | 'In person'
   area?: string
+  exactAddress?: string
   priceEtb: number
   priceLabel: string
   status: Status
@@ -61,8 +63,16 @@ function fromReal(booking: RealBooking): Booking {
     time: booking.time,
     format: booking.format,
     area: booking.area || undefined,
+    exactAddress: booking.customAddress
+      ? exactAddressLabel(booking.customAddress)
+      : undefined,
     priceEtb: booking.priceEtb,
-    priceLabel: formatBookingTotal(booking.priceEtb, booking.unitPriceEtb, booking.priceType, booking.priceQuantity),
+    priceLabel: formatBookingTotal(
+      booking.priceEtb,
+      booking.unitPriceEtb,
+      booking.priceType,
+      booking.priceQuantity
+    ),
     status: booking.status,
     note: booking.note || undefined,
     rejectReason: booking.rejectReason || undefined,
@@ -244,6 +254,12 @@ function BookingCard({
             {booking.format}
             {booking.area ? ` · ${booking.area}` : ''}
           </span>
+          {booking.exactAddress && (
+            <span className='flex items-center gap-1'>
+              <MapPin className='size-4' />
+              {t('address.exact')}: {booking.exactAddress}
+            </span>
+          )}
           <span className='font-medium text-foreground'>
             {booking.priceLabel}
           </span>
@@ -254,12 +270,18 @@ function BookingCard({
         {booking.status === 'accepted' && (
           <div className='space-y-2 rounded-xl border bg-tint-butter/40 p-3 text-sm'>
             <p className='flex items-center gap-1.5 font-medium'>
-              <Clock3 className='size-4 text-warning' /> Teacher accepted — now pay
+              <Clock3 className='size-4 text-warning' /> Teacher accepted — now
+              pay
             </p>
             <ol className='list-decimal space-y-0.5 ps-5 text-muted-foreground'>
               <li>Pay the amount below to the account shown.</li>
-              <li>Paste the payment reference (the code in your confirmation).</li>
-              <li>Admin checks it by hand. Your booking is confirmed only after admin approves.</li>
+              <li>
+                Paste the payment reference (the code in your confirmation).
+              </li>
+              <li>
+                Admin checks it by hand. Your booking is confirmed only after
+                admin approves.
+              </li>
             </ol>
             {booking.rejectReason && (
               <p className='text-destructive'>
@@ -285,9 +307,7 @@ function BookingCard({
                       <div className='min-w-0'>
                         <p className='text-xs text-muted-foreground'>
                           {method.label}
-                          {method.accountName
-                            ? ` · ${method.accountName}`
-                            : ''}
+                          {method.accountName ? ` · ${method.accountName}` : ''}
                         </p>
                         <p className='truncate text-lg font-semibold tracking-wide'>
                           {method.account}
@@ -312,8 +332,8 @@ function BookingCard({
                   ))}
                   <p className='text-muted-foreground'>
                     Before you confirm, check the account name shown by your
-                    payment app matches exactly. If it does not match, stop
-                    and contact the Abqi team — do not pay.
+                    payment app matches exactly. If it does not match, stop and
+                    contact the Abqi team — do not pay.
                   </p>
                 </div>
                 <div className='space-y-1.5 pt-1'>
@@ -366,15 +386,20 @@ function BookingCard({
               </>
             ) : (
               <p className='text-muted-foreground'>
-                Payments are not set up yet, so there is no account to pay
-                into. Do not pay anyone for this booking. Call{' '}
+                Payments are not set up yet, so there is no account to pay into.
+                Do not pay anyone for this booking. Call{' '}
                 <a
                   href='tel:+251995270894'
                   className='font-semibold text-brand underline-offset-4 hover:underline'
                 >
                   0995270894
                 </a>
-                          <Link to='/help-center' className='inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline'>{t('phase3.help_answers')}</Link>{' '}
+                <Link
+                  to='/help-center'
+                  className='inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline'
+                >
+                  {t('phase3.help_answers')}
+                </Link>{' '}
                 or email help@abqi.et and we will help you.
               </p>
             )}
@@ -403,11 +428,16 @@ function BookingCard({
             </span>
             {booking.classLink ? (
               <Button size='sm' asChild>
-                <a href={booking.classLink} target='_blank' rel='noreferrer'>Join class</a>
+                <a href={booking.classLink} target='_blank' rel='noreferrer'>
+                  Join class
+                </a>
               </Button>
             ) : (
               <Button size='sm' asChild>
-                <Link to='/video-class/$bookingId' params={{ bookingId: booking.id }}>
+                <Link
+                  to='/video-class/$bookingId'
+                  params={{ bookingId: booking.id }}
+                >
                   Join video class
                 </Link>
               </Button>
@@ -416,7 +446,12 @@ function BookingCard({
         )}
 
         {booking.note && booking.status !== 'accepted' && (
-          <p className='text-sm text-muted-foreground'>{booking.note.split('\n').filter((l) => !l.startsWith('Payment reference:')).join(' ')}</p>
+          <p className='text-sm text-muted-foreground'>
+            {booking.note
+              .split('\n')
+              .filter((l) => !l.startsWith('Payment reference:'))
+              .join(' ')}
+          </p>
         )}
 
         <div className='flex flex-wrap gap-2 border-t pt-3'>
@@ -471,9 +506,7 @@ export function BookingsPage() {
   const { t } = useI18n()
   const [tab, setTab] = useState<string>('waiting')
   const [apiBookings, setApiBookings] = useState<Booking[]>([])
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
-    'loading'
-  )
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [loadError, setLoadError] = useState<string | null>(null)
 
   function load() {
@@ -523,8 +556,8 @@ export function BookingsPage() {
           Your lesson bookings
         </h1>
         <p className='mt-1 text-sm text-muted-foreground'>
-          How it works: 1 Request → 2 Teacher accepts → 3 Pay → 4 Admin
-          checks payment → 5 Confirmed.
+          How it works: 1 Request → 2 Teacher accepts → 3 Pay → 4 Admin checks
+          payment → 5 Confirmed.
         </p>
       </PageHero>
 

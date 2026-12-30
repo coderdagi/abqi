@@ -11,8 +11,15 @@
  * rating + comment submission flow. There is no direct write path for
  * these two columns from the client any more.
  */
-import { supabase } from './supabase'
+import {
+  customAddressFromRow,
+  customAddressToRow,
+  type CustomAddress,
+} from './custom-address'
 import { normalizePriceType, type PriceType } from './pricing'
+import { supabase } from './supabase'
+
+export type { CustomAddress }
 export type { PriceType }
 
 export type BookingFormat = 'Online' | 'In person'
@@ -60,6 +67,8 @@ export interface Booking {
   paymentSubmittedAt: string | null
   paymentRejectReason: string
   meetingAddress: string
+  /** Exact custom address (parties + staff only via bookings RLS). */
+  customAddress: CustomAddress | null
 }
 
 export interface BookingInput {
@@ -79,6 +88,8 @@ export interface BookingInput {
   priceQuantity?: number
   adId?: string | null
   note?: string
+  /** Set when the student/parent chose "Other / custom address". */
+  customAddress?: CustomAddress | null
 }
 
 interface BookingRow {
@@ -114,6 +125,10 @@ interface BookingRow {
   payment_submitted_at: string | null
   payment_reject_reason: string | null
   meeting_address: string | null
+  custom_city: string | null
+  custom_sub_city: string | null
+  custom_kebele: string | null
+  custom_landmark: string | null
 }
 
 function fromRow(row: BookingRow): Booking {
@@ -150,6 +165,12 @@ function fromRow(row: BookingRow): Booking {
     paymentSubmittedAt: row.payment_submitted_at,
     paymentRejectReason: row.payment_reject_reason ?? '',
     meetingAddress: row.meeting_address ?? '',
+    customAddress: customAddressFromRow({
+      city: row.custom_city,
+      sub_city: row.custom_sub_city,
+      kebele: row.custom_kebele,
+      landmark: row.custom_landmark,
+    }),
   }
 }
 
@@ -167,7 +188,8 @@ export async function fetchMyBookings(): Promise<{
     .select('*')
     .order('created_at', { ascending: false })
   if (error) {
-    if (import.meta.env.DEV) console.error('[supabase] failed to load bookings:', error.message)
+    if (import.meta.env.DEV)
+      console.error('[supabase] failed to load bookings:', error.message)
     return { bookings: [], error: error.message }
   }
   return { bookings: (data as BookingRow[]).map(fromRow), error: null }
@@ -197,6 +219,17 @@ export async function createBooking(
       price_quantity: input.priceQuantity ?? 1,
       ad_id: input.adId ?? null,
       note: input.note ?? null,
+      ...(input.customAddress
+        ? (() => {
+            const row = customAddressToRow(input.customAddress)
+            return {
+              custom_city: row.city,
+              custom_sub_city: row.sub_city,
+              custom_kebele: row.kebele,
+              custom_landmark: row.landmark,
+            }
+          })()
+        : {}),
     })
     .select('*')
     .single()

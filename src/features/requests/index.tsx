@@ -6,15 +6,16 @@ import {
   updateBookingStatus,
   type Booking,
 } from '@/lib/bookings'
+import { exactAddressLabel } from '@/lib/custom-address'
+import { useI18n } from '@/lib/i18n'
 import { formatBookingTotal } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useI18n } from '@/lib/i18n'
-import { EmptyState, LoadingState } from '@/components/empty-state'
 import { PageHero } from '@/components/dashboard/page-hero'
+import { EmptyState, LoadingState } from '@/components/empty-state'
 
 type RequestStatus = 'pending' | 'accepted' | 'declined'
 
@@ -41,7 +42,9 @@ function timeLeft(
 ) {
   const created = new Date(booking.createdAt).getTime()
   const hrs = Math.max(0, 24 - Math.round((Date.now() - created) / 3_600_000))
-  return hrs > 0 ? t('requests.hours_left', { count: hrs }) : t('requests.due_now')
+  return hrs > 0
+    ? t('requests.hours_left', { count: hrs })
+    : t('requests.due_now')
 }
 
 function RequestCard({
@@ -88,11 +91,22 @@ function RequestCard({
           <span className='flex items-center gap-1'>
             <MapPin className='size-4' /> {booking.area || t('requests.online')}
           </span>
+          {booking.customAddress && (
+            <span className='flex items-center gap-1'>
+              <MapPin className='size-4' /> {t('address.exact')}:{' '}
+              {exactAddressLabel(booking.customAddress)}
+            </span>
+          )}
           <span className='flex items-center gap-1'>
             <Video className='size-4' /> {booking.format}
           </span>
           <span className='font-medium text-foreground'>
-            {formatBookingTotal(booking.priceEtb, booking.unitPriceEtb, booking.priceType, booking.priceQuantity)}
+            {formatBookingTotal(
+              booking.priceEtb,
+              booking.unitPriceEtb,
+              booking.priceType,
+              booking.priceQuantity
+            )}
           </span>
         </div>
 
@@ -131,9 +145,7 @@ function RequestCard({
 export function RequestsPage() {
   const { t } = useI18n()
   const [bookings, setBookings] = useState<Booking[]>([])
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
-    'loading'
-  )
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [loadError, setLoadError] = useState<string | null>(null)
   const [tab, setTab] = useState('pending')
 
@@ -163,8 +175,7 @@ export function RequestsPage() {
   // (or a parent's own bookings, or admin's full view) — a teacher account
   // only ever sees bookings where `teacher_id = auth.uid()`.
   const requests = useMemo(
-    () =>
-      bookings.filter((b) => toRequestStatus(b.status) !== null),
+    () => bookings.filter((b) => toRequestStatus(b.status) !== null),
     [bookings]
   )
 
@@ -172,12 +183,10 @@ export function RequestsPage() {
     () => ({
       pending: requests.filter((r) => toRequestStatus(r.status) === 'pending')
         .length,
-      accepted: requests.filter(
-        (r) => toRequestStatus(r.status) === 'accepted'
-      ).length,
-      declined: requests.filter(
-        (r) => toRequestStatus(r.status) === 'declined'
-      ).length,
+      accepted: requests.filter((r) => toRequestStatus(r.status) === 'accepted')
+        .length,
+      declined: requests.filter((r) => toRequestStatus(r.status) === 'declined')
+        .length,
       all: requests.length,
     }),
     [requests]

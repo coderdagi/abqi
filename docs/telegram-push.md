@@ -24,6 +24,21 @@ Last updated: 2026-12-30.
   Website unchanged.
 - **Bot commands:** `telegram-bot-webhook` answers /start /teachers /ads
   /bookings /lessons /help with Mini App buttons (Amharic by language).
+- **Group gate first (2026-12-30):** in private chat every command first
+  checks @abqiet membership via `getChatMember`. Non-members get a
+  Join @abqiet button + "I joined — Recheck" callback; Mini App buttons
+  are sent only after membership verifies (owner/admin bypass). If
+  membership cannot be verified, no Mini App button is sent.
+- **Teacher verification in the bot (2026-12-30):** `/verify` runs a
+  conversation (state in `telegram_bot_sessions`, service-role only,
+  60-minute expiry, `/cancel`): linked teacher account only, profile
+  prompts (name, subjects, grades, area incl. custom address, format,
+  price + price type, bio), then ID front/back, selfie holding ID and CV
+  as photos/files (PDF/JPG/PNG/WebP, max 10 MB) into the private
+  `teacher-documents` bucket + `teacher_documents` (same as web).
+  Submitting reaches pending only; admin approves in Admin → Teachers.
+  `/status` shows missing/pending/verified/rejected + reason. No document
+  URLs are sent in chat.
 - **All links open the Mini App (2026-12-30):** private DMs/commands use
   web_app buttons; group posts/welcome/promo/announcements (web_app
   buttons do not work in groups) use t.me/Abqibot?startapp=<slug> URL

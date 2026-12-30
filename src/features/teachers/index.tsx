@@ -11,12 +11,28 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { useTeachersStore } from '@/stores/teachers-store'
 import { useAuthStore } from '@/stores/auth-store'
-import { createBooking } from '@/lib/bookings'
+import { useTeachersStore } from '@/stores/teachers-store'
 import { loadBookingPrefs, saveBookingPrefs } from '@/lib/booking-prefs'
-import { useI18n } from '@/lib/i18n'
+import { createBooking } from '@/lib/bookings'
 import { fetchMyChildren, type Child } from '@/lib/children'
+import {
+  CUSTOM_AREA_VALUE,
+  areaSelectionFor,
+  customAreaOptions,
+  emptyCustomAddress,
+  resolveAreaSelection,
+  validateCustomAddress,
+  type CustomAddress,
+} from '@/lib/custom-address'
+import { useI18n } from '@/lib/i18n'
+import {
+  formatPrice,
+  priceTypes,
+  priceUnit,
+  quantityMax,
+  quantityStep,
+} from '@/lib/pricing'
 import {
   areas,
   curriculumSubjects,
@@ -25,7 +41,6 @@ import {
 } from '@/lib/reference-data'
 import { fetchTeacherReviews, type Review } from '@/lib/reviews'
 import type { Teacher } from '@/lib/teachers'
-import { formatPrice, priceTypes, priceUnit, quantityMax, quantityStep } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -55,6 +70,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
+import { AreaPicker } from '@/components/area-picker'
 import { PageHeader } from '@/components/dashboard/page-header'
 
 type SortKey = 'rating' | 'price_low' | 'price_high'
@@ -68,7 +84,12 @@ function initials(name: string) {
 }
 
 function Stars({ value }: { value: number }) {
-  if (!value) return <span className='text-sm text-muted-foreground'>New · no reviews yet</span>
+  if (!value)
+    return (
+      <span className='text-sm text-muted-foreground'>
+        New · no reviews yet
+      </span>
+    )
   return (
     <span className='flex items-center gap-1 text-sm font-medium'>
       <Star className='size-4 fill-warning text-warning' />
@@ -130,12 +151,16 @@ function TeacherProfile({
           ? 'online'
           : 'in-person'
   )
-  const [area, setArea] = useState(
-    prefs.area && (areas as readonly string[]).includes(prefs.area)
-      ? prefs.area
-      : (areas as readonly string[]).includes(teacher.area)
-        ? teacher.area
-        : areas[0]
+  const [initialArea] = useState(() =>
+    prefs.area === CUSTOM_AREA_VALUE
+      ? { selection: CUSTOM_AREA_VALUE, custom: { ...emptyCustomAddress } }
+      : prefs.area && (areas as readonly string[]).includes(prefs.area)
+        ? { selection: prefs.area, custom: { ...emptyCustomAddress } }
+        : areaSelectionFor(teacher.area, null, areas[0])
+  )
+  const [area, setArea] = useState(initialArea.selection)
+  const [customAddress, setCustomAddress] = useState<CustomAddress>(
+    initialArea.custom
   )
   const [note, setNote] = useState('')
   const [quantity, setQuantity] = useState(1)
@@ -170,6 +195,10 @@ function TeacherProfile({
     if (!date) return setError('Pick a date for the lesson.')
     if (endTime <= startTime)
       return setError('End time must be after start time.')
+    if (format === 'in-person' && area === CUSTOM_AREA_VALUE) {
+      const issue = validateCustomAddress(customAddress)
+      if (issue) return setError(t(issue))
+    }
     setError(null)
     const child = isParent ? children.find((c) => c.id === childId) : null
     if (isParent && !child)
@@ -184,7 +213,14 @@ function TeacherProfile({
       date,
       time: `${startTime}–${endTime}`,
       format: format === 'online' ? 'Online' : 'In person',
-      area: format === 'online' ? 'Online' : area,
+      area:
+        format === 'online'
+          ? 'Online'
+          : resolveAreaSelection(area, customAddress).area,
+      customAddress:
+        format === 'in-person'
+          ? resolveAreaSelection(area, customAddress).customAddress
+          : null,
       priceEtb: totalEtb,
       unitPriceEtb: teacher.priceEtb,
       priceType: teacher.priceType,
@@ -196,7 +232,7 @@ function TeacherProfile({
       setError(bookingError)
       return
     }
-    saveBookingPrefs({ subject, area, format })
+    saveBookingPrefs({ subject, area, format }) // selection only, never the exact address
     toast.success(t('phase2.request_sent', { name: teacher.name }))
     onOpenChange(false)
   }
@@ -227,13 +263,38 @@ function TeacherProfile({
             <div className='rounded-xl border bg-muted/40 p-3'>
               <p className='text-xs text-muted-foreground'>Price</p>
               <p className='text-2xl font-semibold'>
-                {teacher.priceEtb > 0 ? formatPrice(teacher.priceEtb, teacher.priceType) : t('phase2.price_not_set')}
+                {teacher.priceEtb > 0
+                  ? formatPrice(teacher.priceEtb, teacher.priceType)
+                  : t('phase2.price_not_set')}
               </p>
               {teacher.priceEtb > 0 && (
                 <div className='mt-3 space-y-1.5'>
-                  <Label htmlFor='req-qty'>How many {priceUnit(teacher.priceType, 2)}?</Label>
-                  <Input id='req-qty' type='number' min={quantityStep(teacher.priceType)} max={quantityMax(teacher.priceType)} step={quantityStep(teacher.priceType)} value={quantity} onChange={(e) => setQuantity(Math.min(quantityMax(teacher.priceType), Math.max(quantityStep(teacher.priceType), Number(e.target.value) || quantityStep(teacher.priceType))))} />
-                  <p className='font-semibold'>Total to pay: ETB {totalEtb.toLocaleString()}</p>
+                  <Label htmlFor='req-qty'>
+                    How many {priceUnit(teacher.priceType, 2)}?
+                  </Label>
+                  <Input
+                    id='req-qty'
+                    type='number'
+                    min={quantityStep(teacher.priceType)}
+                    max={quantityMax(teacher.priceType)}
+                    step={quantityStep(teacher.priceType)}
+                    value={quantity}
+                    onChange={(e) =>
+                      setQuantity(
+                        Math.min(
+                          quantityMax(teacher.priceType),
+                          Math.max(
+                            quantityStep(teacher.priceType),
+                            Number(e.target.value) ||
+                              quantityStep(teacher.priceType)
+                          )
+                        )
+                      )
+                    }
+                  />
+                  <p className='font-semibold'>
+                    Total to pay: ETB {totalEtb.toLocaleString()}
+                  </p>
                 </div>
               )}
               <p className='mt-1 text-xs text-muted-foreground'>
@@ -241,37 +302,40 @@ function TeacherProfile({
               </p>
             </div>
             {isParent && (
-            <div className='space-y-1.5'>
-              <Label>Child</Label>
-              {childrenStatus === 'loading' && (
-                <p className='text-sm text-muted-foreground'>
-                  Loading your children…
-                </p>
-              )}
-              {childrenStatus !== 'loading' && children.length === 0 && (
-                <p className='text-sm text-muted-foreground'>
-                  You need to add a child profile before requesting a lesson.{' '}
-                  <Link to='/children' className='font-medium text-primary underline'>
-                    Add a child
-                  </Link>
-                </p>
-              )}
-              {children.length > 0 && (
-                <Select value={childId} onValueChange={setChildId}>
-                  <SelectTrigger>
-                    <SelectValue placeholder='Choose a child' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {children.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                        {c.grade ? ` · ${c.grade}` : ''}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
+              <div className='space-y-1.5'>
+                <Label>Child</Label>
+                {childrenStatus === 'loading' && (
+                  <p className='text-sm text-muted-foreground'>
+                    Loading your children…
+                  </p>
+                )}
+                {childrenStatus !== 'loading' && children.length === 0 && (
+                  <p className='text-sm text-muted-foreground'>
+                    You need to add a child profile before requesting a lesson.{' '}
+                    <Link
+                      to='/children'
+                      className='font-medium text-primary underline'
+                    >
+                      Add a child
+                    </Link>
+                  </p>
+                )}
+                {children.length > 0 && (
+                  <Select value={childId} onValueChange={setChildId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder='Choose a child' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {children.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.name}
+                          {c.grade ? ` · ${c.grade}` : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
             )}
             <div className='space-y-1.5'>
               <Label>Subject</Label>
@@ -365,21 +429,13 @@ function TeacherProfile({
               </div>
             </div>
             {format === 'in-person' && (
-              <div className='space-y-1.5'>
-                <Label>{t('phase2.area')}</Label>
-                <Select value={area} onValueChange={setArea}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {areas.map((item) => (
-                      <SelectItem key={item} value={item}>
-                        {item}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <AreaPicker
+                label={t('phase2.area')}
+                selection={area}
+                onSelectionChange={setArea}
+                custom={customAddress}
+                onCustomChange={setCustomAddress}
+              />
             )}
             <div className='space-y-1.5'>
               <Label htmlFor='req-note'>Note (optional)</Label>
@@ -394,10 +450,10 @@ function TeacherProfile({
               <p className='text-xs text-muted-foreground'>{note.length}/300</p>
             </div>
             {error && (
-                <p role='alert' className='text-sm text-destructive'>
-                  {error}
-                </p>
-              )}
+              <p role='alert' className='text-sm text-destructive'>
+                {error}
+              </p>
+            )}
             <div className='flex flex-col gap-2 sm:flex-row'>
               <Button
                 className='flex-1'
@@ -465,9 +521,7 @@ function TeacherProfile({
                     </span>
                   </div>
                   {review.body && (
-                    <p className='mt-1 text-muted-foreground'>
-                      {review.body}
-                    </p>
+                    <p className='mt-1 text-muted-foreground'>{review.body}</p>
                   )}
                   {review.reply && (
                     <div className='mt-2 rounded-lg border-s-2 border-brand/40 bg-card/70 p-2.5'>
@@ -522,7 +576,9 @@ function TeacherCard({
     : teacher.subjects.slice(0, 3)
   const hiddenCount = teacher.subjects.length - visibleSubjects.length
   const hasMore =
-    teacher.subjects.length > 3 || Boolean(teacher.grades) || Boolean(teacher.bio)
+    teacher.subjects.length > 3 ||
+    Boolean(teacher.grades) ||
+    Boolean(teacher.bio)
 
   return (
     <article
@@ -594,7 +650,7 @@ function TeacherCard({
             type='button'
             onClick={() => setExpanded(true)}
             aria-expanded={expanded}
-            className='rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            className='rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
           >
             <Badge variant='outline'>+{hiddenCount} more</Badge>
           </button>
@@ -620,7 +676,7 @@ function TeacherCard({
       <div className='mt-auto space-y-2 border-t pt-3'>
         <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2'>
           <span className='shrink-0 font-semibold whitespace-nowrap'>
-{formatPrice(teacher.priceEtb, teacher.priceType)}
+            {formatPrice(teacher.priceEtb, teacher.priceType)}
           </span>
           {hasMore && (
             <Button
@@ -723,7 +779,11 @@ export function TeachersPage() {
   }, [teachers, query, subject, area, format, priceType, sort])
 
   const hasFilters =
-    query !== '' || subject !== 'all' || area !== 'all' || format !== 'all' || priceType !== 'all'
+    query !== '' ||
+    subject !== 'all' ||
+    area !== 'all' ||
+    format !== 'all' ||
+    priceType !== 'all'
 
   const activeFilters = [subject, area, format, priceType].filter(
     (v) => v !== 'all'
@@ -790,6 +850,13 @@ export function TeachersPage() {
             {item}
           </option>
         ))}
+        {customAreaOptions(teachers.map((teacher) => teacher.area)).map(
+          (item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          )
+        )}
       </select>
       <select
         className={selectClass}
@@ -801,9 +868,18 @@ export function TeachersPage() {
         <option value='online'>Online only</option>
         <option value='in_person'>In person only</option>
       </select>
-      <select className={selectClass} value={priceType} onChange={(e) => setPriceType(e.target.value)} aria-label='Filter by price type'>
+      <select
+        className={selectClass}
+        value={priceType}
+        onChange={(e) => setPriceType(e.target.value)}
+        aria-label='Filter by price type'
+      >
         <option value='all'>All price types</option>
-        {priceTypes.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+        {priceTypes.map((p) => (
+          <option key={p.value} value={p.value}>
+            {p.label}
+          </option>
+        ))}
       </select>
       <select
         className={selectClass}
@@ -835,7 +911,10 @@ export function TeachersPage() {
         {/* Search + filters */}
         <div className='space-y-3 rounded-[1.75rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur sm:p-4'>
           <div className='relative'>
-            <Search aria-hidden className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+            <Search
+              aria-hidden
+              className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground'
+            />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -944,7 +1023,8 @@ export function TeachersPage() {
         )}
 
         <p className='pb-2 text-center text-xs text-muted-foreground'>
-          Teacher profiles are listed by teachers themselves — check each profile's verification status before booking.
+          Teacher profiles are listed by teachers themselves — check each
+          profile's verification status before booking.
         </p>
       </main>
 

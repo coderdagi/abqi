@@ -184,3 +184,20 @@ account; no demo or sample data anywhere — real data or an honest
   `/admin/teachers`, verifies or rejects with a reason; only verified
   teachers/ads are public. Changing documents or main profile details
   after verification returns the teacher to pending re-review.
+- [x] Custom address input (2026-12-30): every area dropdown (booking,
+  teacher profile + welcome, course ad post/edit, learner/parent profile,
+  learning-need post) keeps the preset areas and adds "Other / custom
+  address" with city, sub-city, kebele and landmark fields. Public
+  listings and filters show sub-city + city only; the exact address is
+  private (booking parties + staff, and for teacher/ad addresses only
+  after a confirmed booking). Area filters also list custom areas that
+  teachers/ads actually use.
+- [x] Bot group gate + teacher verification in the bot (2026-12-30):
+  /start and every bot command first check @abqiet membership
+  (getChatMember); non-members get Join group + "I joined — Recheck",
+  and Mini App buttons appear only after membership verifies
+  (owner/admin bypass). Teachers can /verify inside @Abqibot: profile
+  questions (including custom address), then ID front/back, selfie
+  holding ID and CV uploaded privately in the bot; /status shows
+  missing/pending/verified/rejected. Admin still approves in
+  Admin → Teachers — the bot never auto-verifies.

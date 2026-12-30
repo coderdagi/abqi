@@ -11,8 +11,18 @@ import {
   Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import {
+  CUSTOM_AREA_VALUE,
+  areaSelectionFor,
+  customAddressFromPrefs,
+  resolveAreaSelection,
+  validateCustomAddress,
+  type CustomAddress,
+} from '@/lib/custom-address'
+import { useI18n } from '@/lib/i18n'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { AreaPicker } from '@/components/area-picker'
 import {
   AREA_OPTIONS,
   EditorBanner,
@@ -50,9 +60,14 @@ export function ParentEditor({ me, email, onSaved }: EditorProps) {
       ? asString(parent.relationship)
       : RELATIONSHIP_OPTIONS[0],
     occupation: asString(parent.occupation),
-    city: AREA_OPTIONS.includes(asString(parent.city))
-      ? asString(parent.city)
-      : AREA_OPTIONS[0],
+    ...(() => {
+      const initialArea = areaSelectionFor(
+        asString(parent.city),
+        customAddressFromPrefs(parent.customAddress),
+        AREA_OPTIONS[0]
+      )
+      return { city: initialArea.selection, customAddress: initialArea.custom }
+    })(),
     contactMethod: CONTACT_OPTIONS.includes(asString(parent.contactMethod))
       ? asString(parent.contactMethod)
       : CONTACT_OPTIONS[0],
@@ -63,6 +78,7 @@ export function ParentEditor({ me, email, onSaved }: EditorProps) {
   const [form, setForm] = useState(initial)
   const [error, setError] = useState('')
   const { saving, save } = useSaver(email, onSaved)
+  const { t } = useI18n()
 
   function update<K extends keyof typeof form>(
     key: K,
@@ -100,6 +116,14 @@ export function ParentEditor({ me, email, onSaved }: EditorProps) {
       toast.error(issue)
       return
     }
+    if (form.city === CUSTOM_AREA_VALUE) {
+      const issue = validateCustomAddress(form.customAddress)
+      if (issue) {
+        setError(t(issue))
+        toast.error(t(issue))
+        return
+      }
+    }
     setError('')
     await save(
       {
@@ -113,7 +137,9 @@ export function ParentEditor({ me, email, onSaved }: EditorProps) {
           parent: {
             relationship: form.relationship,
             occupation: form.occupation.trim(),
-            city: form.city,
+            city: resolveAreaSelection(form.city, form.customAddress).area,
+            customAddress: resolveAreaSelection(form.city, form.customAddress)
+              .customAddress,
             contactMethod: form.contactMethod,
             contactDetail: form.contactDetail.trim(),
             childrenNotes: form.childrenNotes.trim(),
@@ -218,11 +244,14 @@ export function ParentEditor({ me, email, onSaved }: EditorProps) {
                   }
                 />
               </Field>
-              <SelectField
+              <AreaPicker
                 label='City / area'
-                value={form.city}
-                onValueChange={(value) => update('city', value)}
-                options={AREA_OPTIONS}
+                selection={form.city}
+                onSelectionChange={(value) => update('city', value)}
+                custom={form.customAddress}
+                onCustomChange={(custom: CustomAddress) =>
+                  update('customAddress', custom)
+                }
                 className='sm:col-span-2'
               />
             </div>
@@ -274,7 +303,11 @@ export function ParentEditor({ me, email, onSaved }: EditorProps) {
             <div className='space-y-2 text-xs text-muted-foreground'>
               <p className='flex items-center gap-2'>
                 <MapPin className='size-3.5 shrink-0' />
-                <span className='truncate'>{form.city.split(',')[0]}</span>
+                <span className='truncate'>
+                  {form.city === CUSTOM_AREA_VALUE
+                    ? form.customAddress.subCity || form.customAddress.city
+                    : form.city.split(',')[0]}
+                </span>
               </p>
               <p className='flex items-center gap-2'>
                 <MessageCircle className='size-3.5 shrink-0' />
