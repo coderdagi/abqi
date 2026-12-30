@@ -51,3 +51,23 @@ login needs no token.
 Token only in Edge secrets, never VITE_*/repo/chat. DM text has no
 payment references, phones, addresses, location or class links. Opt out:
 Settings -> Notifications -> Telegram messages.
+
+## Telegram group @abqiet (added 2026-12-30)
+
+- Bot is a group admin. Users must join https://t.me/abqiet to use
+  Abqi: gate default ON, admin toggle in Admin -> Telegram bot,
+  owner/admin bypass. Membership verified server-side with
+  getChatMember (telegram-auth sign-in, in-app Recheck button, webhook
+  join/leave) and cached on profiles. Verified non-members are blocked
+  from booking and posting ads (DB guard + blocking join prompt).
+  Manual accounts (no Telegram linked) see a join prompt. Until
+  TELEGRAM_BOT_TOKEN is added, membership is unknown: join banner only,
+  nobody locked out, group posts queue.
+- Bot posts to the group automatically: new ad from a verified teacher,
+  newly verified teacher (+ their waiting ads), welcome for new group
+  members, weekly promo/help. Admin buttons: Test post, Post promo,
+  Post + pin welcome, gate/announcement toggles, group status
+  (members, bot-is-admin) on /admin/telegram.
+- Owner steps: add fresh TELEGRAM_BOT_TOKEN in Supabase Edge secrets
+  (never chat) -> Admin -> Telegram bot -> Set up bot -> Test post to
+  group. Keep @Abqibot as group admin with Pin Messages allowed.

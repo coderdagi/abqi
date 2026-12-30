@@ -27,12 +27,35 @@ interface TelegramStatus {
     created_at: string
     sent_at: string | null
   }>
+  group?: {
+    username: string
+    url: string
+    title?: string | null
+    gateEnabled: boolean
+    announceAds: boolean
+    welcomeEnabled: boolean
+    promoEnabled: boolean
+    reachable: boolean | null
+    memberCount: number | null
+    botIsAdmin: boolean | null
+    counts: Record<string, number>
+    recent: Array<{
+      kind: string
+      status: string
+      last_error: string | null
+      created_at: string
+      sent_at: string | null
+    }>
+  }
 }
 
-async function callNotify<T>(action: string): Promise<T> {
+async function callNotify<T>(
+  action: string,
+  extra: Record<string, unknown> = {}
+): Promise<T> {
   const { data, error } = await supabase.functions.invoke<T>(
     'telegram-notify',
-    { body: { action } }
+    { body: { action, ...extra } }
   )
   if (error) throw error
   return data as T
@@ -65,11 +88,16 @@ export function AdminTelegram() {
 
   useEffect(load, [])
 
-  async function run(action: string, label: string) {
+  async function run(
+    action: string,
+    label: string,
+    extra: Record<string, unknown> = {}
+  ) {
     setBusy(action)
     try {
       const res = await callNotify<{ ok?: boolean; message?: string; sent?: number }>(
-        action
+        action,
+        extra
       )
       toast[res.ok === false ? 'error' : 'success'](
         res.message ??
@@ -185,6 +213,132 @@ export function AdminTelegram() {
               </Button>
             </div>
           </section>
+
+          {status.group && (
+            <section className='rounded-lg border p-4'>
+              <h2 className='font-semibold'>
+                Telegram group @{status.group.username}
+              </h2>
+              <ul className='mt-2 grid gap-1 text-sm'>
+                <li>
+                  Group:{' '}
+                  <a
+                    className='underline'
+                    href={status.group.url}
+                    target='_blank'
+                    rel='noreferrer'
+                  >
+                    {status.group.url}
+                  </a>
+                  {status.group.title ? ` — ${status.group.title}` : ''}
+                  {status.group.memberCount !== null
+                    ? ` · ${status.group.memberCount} members`
+                    : ''}
+                </li>
+                <li>
+                  Bot in group:{' '}
+                  <strong>
+                    {status.group.reachable === null
+                      ? 'unknown until token is added'
+                      : status.group.reachable
+                        ? status.group.botIsAdmin
+                          ? 'admin ✅'
+                          : 'present but NOT admin — make @Abqibot admin in the group'
+                        : 'cannot reach group — check bot is added to the group'}
+                  </strong>
+                </li>
+                <li>
+                  Join gate (users must join group):{' '}
+                  <strong>{status.group.gateEnabled ? 'ON' : 'OFF'}</strong>
+                  {' · '}Ad announcements:{' '}
+                  {status.group.announceAds ? 'on' : 'off'}
+                  {' · '}Welcome new members:{' '}
+                  {status.group.welcomeEnabled ? 'on' : 'off'}
+                  {' · '}Weekly promo: {status.group.promoEnabled ? 'on' : 'off'}
+                </li>
+                <li>
+                  Group posts queue:{' '}
+                  {Object.entries(status.group.counts)
+                    .map(([k, v]) => `${k} ${v}`)
+                    .join(' · ')}
+                </li>
+              </ul>
+              <p className='mt-2 text-sm text-muted-foreground'>
+                New verified-teacher ads and newly verified teachers are
+                announced in the group automatically. Until the bot token
+                secret is added, posts wait in the queue and nobody is
+                locked out by the join gate.
+              </p>
+              <div className='mt-4 flex flex-wrap gap-2'>
+                <Button
+                  className='min-h-11'
+                  disabled={busy !== null}
+                  onClick={() => void run('group_test_post', 'Group test post')}
+                >
+                  {busy === 'group_test_post'
+                    ? 'Posting…'
+                    : 'Test post to group'}
+                </Button>
+                <Button
+                  variant='outline'
+                  className='min-h-11'
+                  disabled={busy !== null}
+                  onClick={() => void run('group_promo', 'Promo post')}
+                >
+                  Post promo / help
+                </Button>
+                <Button
+                  variant='outline'
+                  className='min-h-11'
+                  disabled={busy !== null}
+                  onClick={() =>
+                    void run('group_pin_welcome', 'Pinned welcome')
+                  }
+                >
+                  Post + pin welcome
+                </Button>
+                <Button
+                  variant='outline'
+                  className='min-h-11'
+                  disabled={busy !== null}
+                  onClick={() =>
+                    void run('update_group_settings', 'Gate toggle', {
+                      gate_enabled: !status.group?.gateEnabled,
+                    })
+                  }
+                >
+                  {status.group.gateEnabled
+                    ? 'Turn join gate OFF'
+                    : 'Turn join gate ON'}
+                </Button>
+                <Button
+                  variant='ghost'
+                  className='min-h-11'
+                  disabled={busy !== null}
+                  onClick={() =>
+                    void run('update_group_settings', 'Announcements toggle', {
+                      announce_ads: !status.group?.announceAds,
+                    })
+                  }
+                >
+                  {status.group.announceAds
+                    ? 'Stop ad announcements'
+                    : 'Start ad announcements'}
+                </Button>
+              </div>
+              {status.group.recent.length > 0 && (
+                <ul className='mt-3 grid gap-1 text-sm text-muted-foreground'>
+                  {status.group.recent.map((r, i) => (
+                    <li key={i}>
+                      {r.kind} — {r.status}
+                      {r.last_error ? ` (${r.last_error})` : ''} ·{' '}
+                      {new Date(r.created_at).toLocaleString()}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
           <section className='rounded-lg border p-4'>
             <h2 className='font-semibold'>Recent notifications</h2>

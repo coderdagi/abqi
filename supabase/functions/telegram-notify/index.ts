@@ -58,7 +58,7 @@ async function tg(token: string, method: string, payload: unknown) {
   return { status: res.status, data }
 }
 
-async function callerStaff(req: Request, admin: Admin) {
+async function callerProfile(req: Request, admin: Admin) {
   const auth = req.headers.get('authorization') ?? ''
   const jwt = auth.replace(/^Bearer\s+/i, '')
   if (!jwt) return null
@@ -66,13 +66,192 @@ async function callerStaff(req: Request, admin: Admin) {
   if (error || !data.user) return null
   const { data: profile } = await admin
     .from('profiles')
-    .select('id, name, role, telegram_id')
+    .select('id, name, role, telegram_id, telegram_group_member')
     .eq('id', data.user.id)
     .maybeSingle()
+  return profile ?? null
+}
+
+async function callerStaff(req: Request, admin: Admin) {
+  const profile = await callerProfile(req, admin)
   if (!profile || !['admin', 'owner'].includes(profile.role as string)) {
     return null
   }
   return profile
+}
+
+// ---- Telegram group @abqiet -------------------------------------------
+interface GroupSettings {
+  group_username: string
+  group_chat_id: number | null
+  gate_enabled: boolean
+  announce_ads: boolean
+  welcome_enabled: boolean
+  promo_enabled: boolean
+}
+
+async function groupSettings(admin: Admin): Promise<GroupSettings> {
+  const { data } = await admin
+    .from('telegram_group_settings')
+    .select(
+      'group_username,group_chat_id,gate_enabled,announce_ads,welcome_enabled,promo_enabled'
+    )
+    .eq('id', 1)
+    .maybeSingle()
+  return (
+    (data as GroupSettings | null) ?? {
+      group_username:
+        Deno.env.get('TELEGRAM_GROUP_USERNAME')?.replace(/^@/, '') || 'abqiet',
+      group_chat_id: null,
+      gate_enabled: true,
+      announce_ads: true,
+      welcome_enabled: true,
+      promo_enabled: true,
+    }
+  )
+}
+
+function groupChatRef(s: GroupSettings): string | number {
+  return s.group_chat_id ?? `@${s.group_username}`
+}
+
+const MEMBER_STATUSES = new Set(['creator', 'administrator', 'member'])
+
+/** getChatMember + cache on profile. Returns member true/false/null(unknown). */
+async function checkGroupMembership(
+  admin: Admin,
+  token: string | undefined,
+  profile: { id: string; telegram_id: number | null; role: string }
+): Promise<{ member: boolean | null; reason: string; group: string }> {
+  const s = await groupSettings(admin)
+  const group = `@${s.group_username}`
+  if (['admin', 'owner'].includes(profile.role)) {
+    return { member: true, reason: 'staff_bypass', group }
+  }
+  if (!s.gate_enabled) return { member: true, reason: 'gate_off', group }
+  if (!profile.telegram_id) {
+    return { member: null, reason: 'no_telegram_id', group }
+  }
+  if (!token) return { member: null, reason: 'token_not_configured', group }
+  const { status, data } = await tg(token, 'getChatMember', {
+    chat_id: groupChatRef(s),
+    user_id: profile.telegram_id,
+  })
+  if (!data?.ok) {
+    return {
+      member: null,
+      reason:
+        status === 401 || status === 404 ? 'invalid_token' : `telegram_${status}`,
+      group,
+    }
+  }
+  const st = String(data.result?.status ?? '')
+  const member =
+    MEMBER_STATUSES.has(st) ||
+    (st === 'restricted' && data.result?.is_member === true)
+  await admin
+    .from('profiles')
+    .update({
+      telegram_group_member: member,
+      telegram_group_checked_at: new Date().toISOString(),
+    })
+    .eq('id', profile.id)
+  return { member, reason: member ? 'member' : 'not_member', group }
+}
+
+async function processGroupPosts(admin: Admin, token: string | undefined) {
+  const { data: due } = await admin
+    .from('telegram_group_posts')
+    .select('id,kind,text,link_path,pin,attempts')
+    .eq('status', 'pending')
+    .lte('next_attempt_at', new Date().toISOString())
+    .order('created_at', { ascending: true })
+    .limit(20)
+  const rows = (due ?? []) as Array<Record<string, unknown>>
+  if (!token) {
+    for (const row of rows) {
+      await admin
+        .from('telegram_group_posts')
+        .update({
+          last_error: 'token_not_configured',
+          next_attempt_at: new Date(Date.now() + 3600_000).toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', row.id as string)
+    }
+    return { groupDue: rows.length, groupSent: 0 }
+  }
+  const s = await groupSettings(admin)
+  let groupSent = 0
+  for (const row of rows) {
+    const { data: claimed } = await admin
+      .from('telegram_group_posts')
+      .update({ status: 'sending', updated_at: new Date().toISOString() })
+      .eq('id', row.id as string)
+      .eq('status', 'pending')
+      .select('id')
+    if (!claimed?.length) continue
+    const path =
+      typeof row.link_path === 'string' && row.link_path.startsWith('/')
+        ? row.link_path
+        : '/ads'
+    const url = SITE + path
+    const { status, data } = await tg(token, 'sendMessage', {
+      chat_id: groupChatRef(s),
+      text: escapeHtml(String(row.text)),
+      parse_mode: 'HTML',
+      reply_markup: {
+        inline_keyboard: [
+          [
+            { text: 'Open Abqi', url },
+            { text: 'Course ads', url: SITE + '/ads' },
+            { text: 'Teachers', url: SITE + '/teachers' },
+          ],
+        ],
+      },
+    })
+    const finish = (patch: Record<string, unknown>) =>
+      admin
+        .from('telegram_group_posts')
+        .update({ ...patch, updated_at: new Date().toISOString() })
+        .eq('id', row.id as string)
+    if (data?.ok) {
+      groupSent++
+      const messageId = data.result?.message_id ?? null
+      if (row.pin && messageId) {
+        await tg(token, 'pinChatMessage', {
+          chat_id: groupChatRef(s),
+          message_id: messageId,
+          disable_notification: true,
+        })
+      }
+      await finish({
+        status: 'sent',
+        last_error: null,
+        telegram_message_id: messageId,
+        sent_at: new Date().toISOString(),
+      })
+    } else if (status === 401 || status === 404) {
+      await finish({
+        status: 'pending',
+        last_error: 'invalid_token',
+        next_attempt_at: new Date(Date.now() + 3600_000).toISOString(),
+      })
+      break
+    } else {
+      const attempts = Number(row.attempts ?? 0) + 1
+      const retryAfter =
+        Number(data?.parameters?.retry_after) ||
+        Math.min(2 ** attempts, 60) * 60
+      await finish({
+        status: attempts >= 5 ? 'failed' : 'pending',
+        attempts,
+        last_error: `telegram_${status}: ${String(data?.description ?? '').slice(0, 120)}`,
+        next_attempt_at: new Date(Date.now() + retryAfter * 1000).toISOString(),
+      })
+    }
+  }
+  return { groupDue: rows.length, groupSent }
 }
 
 interface QueueRow {
@@ -249,7 +428,33 @@ Deno.serve(async (req: Request) => {
 
   if (action === 'process') {
     if (!isCron && !staff) return json(origin, 403, { error: 'Staff only.' })
-    return json(origin, 200, await processQueue(admin, token))
+    const dm = await processQueue(admin, token)
+    const group = await processGroupPosts(admin, token)
+    return json(origin, 200, { ...dm, ...group })
+  }
+
+  if (action === 'check_group_membership') {
+    const profile = await callerProfile(req, admin)
+    if (!profile) return json(origin, 403, { error: 'Sign in first.' })
+    const s = await groupSettings(admin)
+    const result = await checkGroupMembership(admin, token, {
+      id: profile.id as string,
+      telegram_id: (profile.telegram_id as number | null) ?? null,
+      role: profile.role as string,
+    })
+    return json(origin, 200, {
+      ...result,
+      gateEnabled: s.gate_enabled,
+      groupUrl: `https://t.me/${s.group_username}`,
+      message:
+        result.member === true
+          ? 'You are in the Abqi group. Welcome!'
+          : result.member === false
+            ? `Join ${result.group} on Telegram, then tap Recheck.`
+            : result.reason === 'no_telegram_id'
+              ? `Join ${result.group} on Telegram. Your account has no Telegram linked, so we cannot verify automatically — sign in with Telegram to verify.`
+              : 'Group check is not configured yet (bot token). Please join the group; nothing is blocked until it is.',
+    })
   }
 
   if (!staff) return json(origin, 403, { error: 'Staff only.' })
@@ -286,6 +491,70 @@ Deno.serve(async (req: Request) => {
       .select('event_type,status,attempts,last_error,created_at,sent_at')
       .order('created_at', { ascending: false })
       .limit(20)
+    const gs = await groupSettings(admin)
+    let groupInfo: Record<string, unknown> = {
+      username: gs.group_username,
+      url: `https://t.me/${gs.group_username}`,
+      chatId: gs.group_chat_id,
+      gateEnabled: gs.gate_enabled,
+      announceAds: gs.announce_ads,
+      welcomeEnabled: gs.welcome_enabled,
+      promoEnabled: gs.promo_enabled,
+      reachable: null,
+      memberCount: null,
+      botIsAdmin: null,
+    }
+    if (token && bot?.valid) {
+      const chat = await tg(token, 'getChat', { chat_id: groupChatRef(gs) })
+      if (chat.data?.ok) {
+        const chatId = chat.data.result?.id as number
+        if (chatId && chatId !== gs.group_chat_id) {
+          await admin
+            .from('telegram_group_settings')
+            .update({ group_chat_id: chatId, updated_at: new Date().toISOString() })
+            .eq('id', 1)
+        }
+        const count = await tg(token, 'getChatMemberCount', {
+          chat_id: groupChatRef(gs),
+        })
+        const me = await tg(token, 'getMe', {})
+        let botIsAdmin: boolean | null = null
+        if (me.data?.result?.id) {
+          const mine = await tg(token, 'getChatMember', {
+            chat_id: groupChatRef(gs),
+            user_id: me.data.result.id,
+          })
+          botIsAdmin = mine.data?.ok
+            ? ['administrator', 'creator'].includes(
+                String(mine.data.result?.status ?? '')
+              )
+            : null
+        }
+        groupInfo = {
+          ...groupInfo,
+          chatId: chatId ?? gs.group_chat_id,
+          title: chat.data.result?.title ?? null,
+          reachable: true,
+          memberCount: count.data?.ok ? count.data.result : null,
+          botIsAdmin,
+        }
+      } else {
+        groupInfo = { ...groupInfo, reachable: false }
+      }
+    }
+    const groupCounts: Record<string, number> = {}
+    for (const st of ['pending', 'sent', 'failed']) {
+      const { count } = await admin
+        .from('telegram_group_posts')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', st)
+      groupCounts[st] = count ?? 0
+    }
+    const { data: groupRecent } = await admin
+      .from('telegram_group_posts')
+      .select('kind,status,last_error,created_at,sent_at')
+      .order('created_at', { ascending: false })
+      .limit(10)
     return json(origin, 200, {
       tokenConfigured: !!token,
       bot,
@@ -293,6 +562,7 @@ Deno.serve(async (req: Request) => {
       counts,
       telegramUsers: telegramUsers ?? 0,
       recent: recent ?? [],
+      group: { ...groupInfo, counts: groupCounts, recent: groupRecent ?? [] },
     })
   }
 
@@ -342,6 +612,83 @@ Deno.serve(async (req: Request) => {
     })
   }
 
+  if (
+    action === 'group_test_post' ||
+    action === 'group_promo' ||
+    action === 'group_pin_welcome'
+  ) {
+    const gs = await groupSettings(admin)
+    const texts: Record<string, { kind: string; text: string; pin: boolean }> = {
+      group_test_post: {
+        kind: 'test',
+        pin: false,
+        text: '✅ Abqi bot test — group announcements are working.\nNew teacher ads and verified teachers will be posted here.',
+      },
+      group_promo: {
+        kind: 'promo',
+        pin: false,
+        text: '🎓 Abqi — find teachers, book lessons, pay with Telebirr or CBE.\nTeachers: post your course ad free. Students: choose Teacher or Student, join this group, and book.\nHelp: call 0995270894 · Bot: @Abqibot',
+      },
+      group_pin_welcome: {
+        kind: 'welcome_pin',
+        pin: true,
+        text: '📌 Welcome to Abqi Platform!\n1) Open abqi.org.et or @Abqibot\n2) Choose Teacher or Student\n3) Stay in this group — new course ads are posted here\nTeachers post ads free. Students book and pay with Telebirr or CBE; admin checks every payment by hand.\nHelp: call 0995270894',
+      },
+    }
+    const item = texts[action]
+    const { error } = await admin.from('telegram_group_posts').insert({
+      kind: item.kind,
+      text: item.text,
+      link_path: '/ads',
+      pin: item.pin,
+    })
+    if (error) return json(origin, 500, { ok: false, message: error.message })
+    if (!token) {
+      return json(origin, 200, {
+        ok: false,
+        reason: 'token_not_configured',
+        message: `Queued for @${gs.group_username}. It will post automatically once TELEGRAM_BOT_TOKEN is added in Supabase secrets.`,
+      })
+    }
+    const res = await processGroupPosts(admin, token)
+    return json(origin, 200, {
+      ok: res.groupSent > 0,
+      message:
+        res.groupSent > 0
+          ? `Posted to @${gs.group_username}.`
+          : `Could not post to @${gs.group_username} yet — check the bot is admin in the group and the token is fresh. It stays queued and retries.`,
+    })
+  }
+
+  if (action === 'update_group_settings') {
+    const patch: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    }
+    for (const key of [
+      'gate_enabled',
+      'announce_ads',
+      'welcome_enabled',
+      'promo_enabled',
+    ]) {
+      if (typeof body[key] === 'boolean') patch[key] = body[key]
+    }
+    if (
+      typeof body.group_username === 'string' &&
+      /^[A-Za-z0-9_]{5,32}$/.test(body.group_username.replace(/^@/, ''))
+    ) {
+      patch.group_username = body.group_username.replace(/^@/, '')
+      patch.group_chat_id = null
+    }
+    const { error } = await admin
+      .from('telegram_group_settings')
+      .update(patch)
+      .eq('id', 1)
+    return json(origin, error ? 500 : 200, {
+      ok: !error,
+      message: error ? error.message : 'Group settings saved.',
+    })
+  }
+
   if (action === 'setup_bot') {
     if (!token) {
       return json(origin, 200, {
@@ -356,7 +703,7 @@ Deno.serve(async (req: Request) => {
     const wh = await tg(token, 'setWebhook', {
       url: `${supabaseUrl}/functions/v1/telegram-bot-webhook`,
       ...(webhookSecret ? { secret_token: webhookSecret } : {}),
-      allowed_updates: ['message'],
+      allowed_updates: ['message', 'chat_member'],
       drop_pending_updates: true,
     })
     results.webhook = !!wh.data?.ok
@@ -379,6 +726,15 @@ Deno.serve(async (req: Request) => {
       ],
     })
     results.commands = !!commands.data?.ok
+    const groupCommands = await tg(token, 'setMyCommands', {
+      scope: { type: 'all_group_chats' },
+      commands: [
+        { command: 'teachers', description: 'Find teachers' },
+        { command: 'ads', description: 'Course ads' },
+        { command: 'help', description: 'Help and contact' },
+      ],
+    })
+    results.groupCommands = !!groupCommands.data?.ok
     const desc = await tg(token, 'setMyDescription', {
       description:
         'Abqi connects students with teachers in Ethiopia. Tap Open Abqi to find teachers, book lessons and pay with Telebirr or CBE. Help: 0995270894',

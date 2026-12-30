@@ -254,7 +254,7 @@ Deno.serve(async (req: Request) => {
   let isNewUser = false
   const { data: linkedProfile } = await admin
     .from('profiles')
-    .select('id, is_disabled')
+    .select('id, is_disabled, role')
     .eq('telegram_id', telegramId)
     .maybeSingle()
   if (linkedProfile?.id && linkedProfile.is_disabled) {
@@ -369,9 +369,60 @@ Deno.serve(async (req: Request) => {
     .eq('id', userId)
     .maybeSingle()
 
+  // Group gate: verify @abqiet membership server-side (getChatMember)
+  // and cache it. Sign-in itself is never blocked — the app shows a
+  // join prompt + Recheck, and booking/ad creation is blocked in the
+  // DB for verified non-members. Staff bypass. No token = unknown.
+  let groupMember: boolean | null = null
+  const effectiveRole = (profile?.role as string) || role || 'learner'
+  if (['admin', 'owner'].includes(effectiveRole)) {
+    groupMember = true
+  } else if (botToken) {
+    try {
+      const { data: gs } = await admin
+        .from('telegram_group_settings')
+        .select('group_username,group_chat_id,gate_enabled')
+        .eq('id', 1)
+        .maybeSingle()
+      if (gs && gs.gate_enabled === false) {
+        groupMember = true
+      } else {
+        const chatRef =
+          (gs?.group_chat_id as number | null) ??
+          `@${(gs?.group_username as string) || 'abqiet'}`
+        const res = await fetch(
+          `https://api.telegram.org/bot${botToken}/getChatMember`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatRef, user_id: telegramId }),
+          }
+        )
+        const data = await res.json().catch(() => null)
+        if (data?.ok) {
+          const st = String(data.result?.status ?? '')
+          groupMember =
+            ['creator', 'administrator', 'member'].includes(st) ||
+            (st === 'restricted' && data.result?.is_member === true)
+          await admin
+            .from('profiles')
+            .update({
+              telegram_group_member: groupMember,
+              telegram_group_checked_at: new Date().toISOString(),
+            })
+            .eq('id', userId)
+        }
+      }
+    } catch {
+      groupMember = null // unknown: prompt in app, never lock out here
+    }
+  }
+
   return json(origin, 200, {
     token_hash: tokenHash,
     is_new_user: isNewUser,
+    group_member: groupMember,
+    group_url: 'https://t.me/abqiet',
     user: {
       name: (profile?.name as string) || displayName,
       role: (profile?.role as string) || role || 'learner',
