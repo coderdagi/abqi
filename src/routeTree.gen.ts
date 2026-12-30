@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdsRouteImport } from './routes/ads'
+import { Route as AdAdIdRouteImport } from './routes/ad.$adId'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as StudentGuideRouteImport } from './routes/student-guide'
@@ -99,6 +101,16 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdsRoute = AdsRouteImport.update({
+  id: '/ads',
+  path: '/ads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdAdIdRoute = AdAdIdRouteImport.update({
+  id: '/ad/$adId',
+  path: '/ad/$adId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -479,6 +491,8 @@ export interface FileRoutesByFullPath {
   '/sign-in-2': typeof authSignIn2Route
   '/sign-up': typeof authSignUpRoute
   '/about': typeof AboutRoute
+  '/ads': typeof AdsRoute
+  '/ad/$adId': typeof AdAdIdRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/student-guide': typeof StudentGuideRoute
@@ -547,6 +561,8 @@ export interface FileRoutesByTo {
   '/sign-in-2': typeof authSignIn2Route
   '/sign-up': typeof authSignUpRoute
   '/about': typeof AboutRoute
+  '/ads': typeof AdsRoute
+  '/ad/$adId': typeof AdAdIdRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/student-guide': typeof StudentGuideRoute
@@ -628,6 +644,8 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/t/$slug': typeof TSlugRoute
+  '/ads': typeof AdsRoute
+  '/ad/$adId': typeof AdAdIdRoute
   '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/_authenticated/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
@@ -694,6 +712,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/welcome'
     | '/t/$slug'
+    | '/ads'
+    | '/ad/$adId'
     | '/admin/audit'
     | '/admin/bookings'
     | '/admin/payments'
@@ -756,6 +776,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/welcome'
     | '/t/$slug'
+    | '/ads'
+    | '/ad/$adId'
     | '/admin/audit'
     | '/admin/bookings'
     | '/admin/payments'
@@ -821,6 +843,8 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/welcome'
     | '/t/$slug'
+    | '/ads'
+    | '/ad/$adId'
     | '/_authenticated/admin/audit'
     | '/_authenticated/admin/bookings'
     | '/_authenticated/admin/payments'
@@ -872,6 +896,8 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   PrivacyRoute: typeof PrivacyRoute
   AboutRoute: typeof AboutRoute
+  AdsRoute: typeof AdsRoute
+  AdAdIdRoute: typeof AdAdIdRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   StudentGuideRoute: typeof StudentGuideRoute
@@ -919,6 +945,20 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ads': {
+      id: '/ads'
+      path: '/ads'
+      fullPath: '/ads'
+      preLoaderRoute: typeof AdsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ad/$adId': {
+      id: '/ad/$adId'
+      path: '/ad/$adId'
+      fullPath: '/ad/$adId'
+      preLoaderRoute: typeof AdAdIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1532,6 +1572,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   PrivacyRoute: PrivacyRoute,
   AboutRoute: AboutRoute,
+  AdsRoute: AdsRoute,
+  AdAdIdRoute: AdAdIdRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   StudentGuideRoute: StudentGuideRoute,

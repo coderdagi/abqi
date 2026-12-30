@@ -837,6 +837,7 @@ export function LandingPage() {
               </li>
               {[
                 ['/about', 'About'],
+                ['/ads', 'Course ads'],
                 ['/contact', 'Contact'],
                 ['/faq', 'FAQ'],
                 ['/student-guide', 'Student guide'],

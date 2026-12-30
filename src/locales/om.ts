@@ -83,6 +83,8 @@ export const om: Record<string, string> = {
   'nav.overview': 'Ilaalcha waliigalaa',
   'nav.attendance': 'Argannoo',
   'nav.in_person': 'Fuulduraan',
+  'nav.course_ads': 'Beeksisa koorsii',
+  'nav.my_ads': 'Beeksisa koo',
   'nav.my_lessons': 'Barnoota koo',
   'nav.apps': 'Appilikeeshinii',
   'nav.chats': 'Chatoota',

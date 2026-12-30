@@ -83,6 +83,8 @@ export const es: Record<string, string> = {
   'nav.overview': 'Resumen',
   'nav.attendance': 'Asistencia',
   'nav.in_person': 'Presencial',
+  'nav.course_ads': 'Anuncios de cursos',
+  'nav.my_ads': 'Mis anuncios',
   'nav.my_lessons': 'Mis clases',
   'nav.apps': 'Aplicaciones',
   'nav.chats': 'Chats',
