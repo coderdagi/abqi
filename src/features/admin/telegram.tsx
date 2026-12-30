@@ -155,6 +155,13 @@ export function AdminTelegram() {
                   .join(' · ')}
               </li>
             </ul>
+            <p className='mt-3 text-sm text-muted-foreground'>
+              All Telegram links open the Mini App on @Abqibot
+              (t.me/Abqibot?startapp=…). One-time owner step in
+              @BotFather: /mybots → @Abqibot → Bot Settings → Configure
+              Mini App → URL <code>https://abqi.org.et</code>. Without
+              it, startapp links only open the bot chat.
+            </p>
             {!status.tokenConfigured && (
               <div className='mt-3 rounded-md bg-muted p-3 text-sm'>
                 <p className='font-medium'>Owner setup (2 minutes, token never in chat):</p>

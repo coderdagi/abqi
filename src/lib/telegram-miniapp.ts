@@ -8,6 +8,7 @@
  */
 interface TelegramWebApp {
   initData: string
+  initDataUnsafe?: { start_param?: string }
   colorScheme?: 'light' | 'dark'
   ready: () => void
   expand: () => void
@@ -45,8 +46,72 @@ export function miniAppInitData(): string | null {
   return telegramWebApp()?.initData ?? null
 }
 
+/**
+ * All Telegram links open this Mini App on @Abqibot. Group buttons use
+ * https://t.me/Abqibot?startapp=<slug>; Telegram passes the slug as
+ * start_param. Map it back to an app path (detail paths are p-<base64url>).
+ */
+const START_PARAM_PATHS: Record<string, string> = {
+  home: '/',
+  teachers: '/teachers',
+  ads: '/ads',
+  bookings: '/bookings',
+  lessons: '/my-lessons',
+  help: '/help-center',
+  dashboard: '/dashboard',
+  payments: '/payments',
+  admin_payments: '/admin/payments',
+  admin: '/admin',
+  admin_telegram: '/admin/telegram',
+  notifications: '/notifications',
+  reviews: '/reviews',
+  in_person: '/in-person',
+  sign_in: '/sign-in',
+  settings_notifications: '/settings/notifications',
+}
+
+export function startParamToPath(param: string | null | undefined): string | null {
+  if (!param || !/^[A-Za-z0-9_-]{1,512}$/.test(param)) return null
+  if (START_PARAM_PATHS[param]) return START_PARAM_PATHS[param]
+  if (param.startsWith('p-')) {
+    try {
+      const b64 = param.slice(2).replace(/-/g, '+').replace(/_/g, '/')
+      const path = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))
+      // Only same-app paths, never an external/open-redirect target.
+      if (/^\/[A-Za-z0-9/_-]*$/.test(path) && !path.startsWith('//')) return path
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+function currentStartParam(): string | null {
+  const wa = telegramWebApp()
+  if (wa?.initDataUnsafe?.start_param) return wa.initDataUnsafe.start_param
+  if (wa?.initData) {
+    const fromInit = new URLSearchParams(wa.initData).get('start_param')
+    if (fromInit) return fromInit
+  }
+  const url = new URL(window.location.href)
+  return (
+    url.searchParams.get('tgWebAppStartParam') ??
+    new URLSearchParams(url.hash.replace(/^#/, '')).get('tgWebAppStartParam')
+  )
+}
+
+/** Route a startapp deep link before the router is created. */
+export function applyStartParamRoute() {
+  const target = startParamToPath(currentStartParam())
+  if (!target || target === window.location.pathname) return
+  // Only steer the entry page; never yank a user off a page they opened.
+  if (window.location.pathname !== '/' && window.location.pathname !== '/dashboard') return
+  window.history.replaceState(null, '', target)
+}
+
 /** Expand to full height, match Telegram theme, wire the back button. */
 export function initTelegramMiniApp() {
+  applyStartParamRoute()
   const wa = telegramWebApp()
   if (!wa) return
   try {

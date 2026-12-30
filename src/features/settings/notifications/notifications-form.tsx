@@ -113,7 +113,7 @@ export function NotificationsForm() {
           </Link>{' '}
           in Abqi, and — if you signed in with Telegram and tapped Start on{' '}
           <a
-            href='https://t.me/Abqibot'
+            href='https://t.me/Abqibot?startapp=settings_notifications'
             target='_blank'
             rel='noreferrer'
             className='font-medium text-brand underline-offset-4 hover:underline'

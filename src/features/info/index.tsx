@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 export const ABQI_PHONE_DISPLAY = '0995270894'
 export const ABQI_PHONE_HREF = 'tel:+251995270894'
 export const ABQI_EMAIL = 'help@abqi.et'
-export const ABQI_TELEGRAM_URL = 'https://t.me/Abqibot'
+export const ABQI_TELEGRAM_URL = 'https://t.me/Abqibot?startapp=home'
 export const ABQI_SITE = 'https://abqi.org.et'
 
 /** Share Abqi (or the current page) — native share sheet, copy fallback. */

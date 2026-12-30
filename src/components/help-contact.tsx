@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 export const HELP_PHONE_DISPLAY = '0995270894'
 export const HELP_PHONE_HREF = 'tel:+251995270894'
 export const HELP_EMAIL = 'help@abqi.et'
-export const HELP_TELEGRAM_URL = 'https://t.me/Abqibot'
+export const HELP_TELEGRAM_URL = 'https://t.me/Abqibot?startapp=help'
 
 /**
  * Shared help row: "Need help? Call 0995270894" (tap to call), with an
