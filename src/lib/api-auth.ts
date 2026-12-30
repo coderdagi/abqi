@@ -128,7 +128,7 @@ interface TelegramAuthResponse {
  * `role` is honoured by the server only for brand-new profiles.
  */
 export async function telegramLogin(
-  payload: TelegramAuthPayload | { id_token: string },
+  payload: TelegramAuthPayload | { id_token: string } | { init_data: string },
   role?: SignupRole
 ): Promise<{ user: ApiUser; isNewUser: boolean }> {
   const { data, error } = await supabase.functions.invoke<TelegramAuthResponse>(

@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import {
-  toAuthUser, usernameLogin, changeOwnPassword, type ApiUser,
+  toAuthUser, usernameLogin, changeOwnPassword, telegramLogin,
+  ApiAuthError, type ApiUser, type SignupRole,
 } from '@/lib/api-auth'
+import { miniAppInitData } from '@/lib/telegram-miniapp'
 import { cn } from '@/lib/utils'
 import { TelegramLoginButton } from '@/components/telegram-login-button'
 import { useI18n } from '@/lib/i18n'
@@ -33,6 +35,10 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [pendingUser, setPendingUser] = useState<ApiUser | null>(null)
+  const [miniAppState, setMiniAppState] = useState<
+    'idle' | 'signing-in' | 'choose-role' | 'unavailable'
+  >('idle')
+  const miniAppTried = useRef(false)
   const [newPassword, setNewPassword] = useState('')
 
   function finish(user: ApiUser, isNewUser = false) {
@@ -41,6 +47,40 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
     toast.success(`Welcome${isNewUser ? '' : ' back'}, ${user.name}!`)
     navigate({ to: isNewUser ? '/welcome' : safeRedirect(redirectTo), replace: true })
   }
+
+  async function miniAppLogin(role?: SignupRole) {
+    const initData = miniAppInitData()
+    if (!initData) return
+    setMiniAppState('signing-in')
+    try {
+      const { user, isNewUser } = await telegramLogin(
+        { init_data: initData },
+        role
+      )
+      finish(user, isNewUser)
+    } catch (err) {
+      if (err instanceof ApiAuthError && err.code === 'role_required') {
+        setMiniAppState('choose-role')
+      } else if (
+        err instanceof ApiAuthError &&
+        err.code === 'token_not_configured'
+      ) {
+        setMiniAppState('unavailable')
+      } else {
+        setMiniAppState('idle')
+        toast.error(
+          err instanceof Error ? err.message : 'Telegram sign-in failed'
+        )
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (miniAppTried.current) return
+    miniAppTried.current = true
+    if (miniAppInitData()) void miniAppLogin()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   async function onUsernameLogin(e: React.FormEvent) {
     e.preventDefault(); setBusy(true)
@@ -92,6 +132,48 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
 
   return (
     <div className={cn('grid gap-4', className)} {...props}>
+      {miniAppState === 'signing-in' && (
+        <p className='rounded-lg border p-4 text-center text-sm'>
+          Signing you in with Telegram…
+        </p>
+      )}
+      {miniAppState === 'unavailable' && (
+        <p className='rounded-lg border p-4 text-center text-sm text-muted-foreground'>
+          Telegram Mini App sign-in is not switched on yet. Use the Telegram
+          button below, or open abqi.org.et in your browser.
+        </p>
+      )}
+      {miniAppState === 'choose-role' && (
+        <div className='grid gap-3 rounded-lg border p-4'>
+          <p className='text-center text-sm font-medium'>
+            New to Abqi — are you a teacher or a student?
+          </p>
+          <div className='grid grid-cols-2 gap-3'>
+            <Button
+              type='button'
+              className='min-h-11'
+              onClick={() => void miniAppLogin('teacher')}
+            >
+              Teacher
+            </Button>
+            <Button
+              type='button'
+              className='min-h-11'
+              onClick={() => void miniAppLogin('learner')}
+            >
+              Student
+            </Button>
+          </div>
+          <Button
+            type='button'
+            variant='ghost'
+            className='min-h-11'
+            onClick={() => void miniAppLogin('parent')}
+          >
+            I am a parent
+          </Button>
+        </div>
+      )}
       <TelegramLoginButton
         onSuccess={({ user, isNewUser }) => finish(user, isNewUser)}
         onError={(message) => toast.error(message)}

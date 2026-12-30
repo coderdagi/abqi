@@ -15,10 +15,13 @@ import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
 import { ThemeProvider } from './context/theme-provider'
 import { I18nProvider } from './lib/i18n'
+import { initTelegramMiniApp } from './lib/telegram-miniapp'
 // Generated Routes
 import { routeTree } from './routeTree.gen'
 // Styles
 import './styles/index.css'
+
+initTelegramMiniApp()
 
 const queryClient = new QueryClient({
   defaultOptions: {

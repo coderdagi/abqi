@@ -30,6 +30,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { verifyTelegramAuth, type TelegramAuthPayload } from './verify.ts'
 import { verifyTelegramIdToken } from './verify-oidc.ts'
+import { verifyMiniAppInitData } from './verify-miniapp.ts'
 
 const ALLOWED_ORIGINS = new Set([
   'https://abqi.org.et',
@@ -184,7 +185,27 @@ Deno.serve(async (req: Request) => {
   // JWKS — no bot-token secret. Legacy widget HMAC kept as fallback.
   let payload: TelegramAuthPayload
   let role: string | null
-  if (typeof body.id_token === 'string') {
+  if (typeof body.init_data === 'string') {
+    // Telegram Mini App: initData HMAC needs the bot token secret.
+    if (!botToken) {
+      return json(origin, 503, {
+        error: 'Telegram Mini App sign-in is not configured yet. Add TELEGRAM_BOT_TOKEN in Supabase secrets.',
+        code: 'token_not_configured',
+      })
+    }
+    role = typeof body.role === 'string' && ROLES.has(body.role) ? body.role : null
+    const verified = await verifyMiniAppInitData(body.init_data, botToken).catch(
+      () => ({ ok: false as const, reason: 'invalid' as const })
+    )
+    if (!verified.ok) {
+      return json(origin, 401, {
+        error: verified.reason === 'stale'
+          ? 'Telegram sign-in expired. Close and reopen Abqi in Telegram.'
+          : 'Telegram sign-in could not be verified.',
+      })
+    }
+    payload = verified.user
+  } else   if (typeof body.id_token === 'string') {
     if (!clientId) {
       return json(origin, 503, { error: 'Telegram login is not configured yet.' })
     }
