@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { useAuthStore } from '@/stores/auth-store'
+import { fetchOwnProfile } from '@/lib/supabase'
 import { useI18n } from '@/lib/i18n'
 import { AppTitle } from './app-title'
 import { useSidebarData } from '@/lib/nav-keys'
@@ -43,12 +45,23 @@ export function AppSidebar() {
   const { t } = useI18n()
 
   const signedIn = auth.user
+  const [avatar, setAvatar] = useState('')
+  useEffect(() => {
+    if (!signedIn) return
+    let cancelled = false
+    fetchOwnProfile().then((profile) => {
+      if (!cancelled) setAvatar(profile?.avatar_url ?? '')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [signedIn?.accountNo])
   const role = signedIn?.role[0] as Role | undefined
   const navUser = signedIn
     ? {
         name: signedIn.name || (signedIn.email ? signedIn.email.split('@')[0] : 'Abqi user'),
         email: signedIn.email,
-        avatar: sidebarData.user.avatar,
+        avatar,
       }
     : sidebarData.user
 

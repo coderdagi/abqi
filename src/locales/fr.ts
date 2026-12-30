@@ -83,6 +83,8 @@ export const fr: Record<string, string> = {
   'nav.overview': 'Vue d’ensemble',
   'nav.attendance': 'Présence',
   'nav.in_person': 'En personne',
+  'nav.course_ads': 'Annonces de cours',
+  'nav.my_ads': 'Mes annonces',
   'nav.my_lessons': 'Mes cours',
   'nav.apps': 'Applications',
   'nav.chats': 'Discussions',

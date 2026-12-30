@@ -785,7 +785,15 @@ export function TeachersPage() {
                       ][index % 4]
                     )}
                   >
-                    {initials(teacher.name)}
+                    {teacher.avatarUrl ? (
+                      <img
+                        src={teacher.avatarUrl}
+                        alt={teacher.name}
+                        className='size-11 rounded-full object-cover'
+                      />
+                    ) : (
+                      initials(teacher.name)
+                    )}
                   </span>
                   <div className='min-w-0 flex-1'>
                     <div className='flex flex-wrap items-center gap-1.5'>

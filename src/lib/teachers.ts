@@ -28,6 +28,7 @@ export interface Teacher {
   certifications: string
   cvUrl: string
   introVideoUrl: string
+  avatarUrl: string
 }
 
 /** Everything a teacher can set about themselves from their own editor. */
@@ -95,6 +96,7 @@ function fromRow(row: TeacherRow): Teacher {
     certifications: row.certifications ?? '',
     cvUrl: row.cv_url ?? '',
     introVideoUrl: row.intro_video_url ?? '',
+    avatarUrl: '',
   }
 }
 
@@ -113,7 +115,15 @@ export async function fetchTeachers(): Promise<{
     if (import.meta.env.DEV) console.error('[supabase] failed to load teacher directory:', error.message)
     return { teachers: [], error: error.message }
   }
-  return { teachers: (data as TeacherRow[]).map(fromRow), error: null }
+  const teachers = (data as TeacherRow[]).map(fromRow)
+  const { data: profiles } = await supabase
+    .from('public_teacher_profiles')
+    .select('id,avatar_url')
+  const avatars = new Map(
+    (profiles ?? []).map((p) => [p.id as string, (p.avatar_url as string) || ''])
+  )
+  for (const teacher of teachers) teacher.avatarUrl = avatars.get(teacher.id) ?? ''
+  return { teachers, error: null }
 }
 
 export async function fetchTeacherRowById(id: string): Promise<Teacher | null> {

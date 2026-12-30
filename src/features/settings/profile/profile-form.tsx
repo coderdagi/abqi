@@ -7,6 +7,7 @@ import { LearnerEditor } from './learner-editor'
 import { OwnerEditor } from './owner-editor'
 import { ParentEditor } from './parent-editor'
 import { TeacherEditor } from './teacher-editor'
+import { AvatarUpload } from './avatar-upload'
 
 function ProfileSkeleton() {
   return (
@@ -109,6 +110,13 @@ function ProfileLoader({
           signing in again.
         </p>
       )}
+      <AvatarUpload
+        name={fallback.name}
+        avatarUrl={fallback.avatarUrl}
+        onChange={(url) =>
+          setMe((prev) => (prev ? { ...prev, avatarUrl: url } : prev))
+        }
+      />
       {role === 'teacher' ? (
         <TeacherEditor {...editorProps} />
       ) : role === 'parent' ? (

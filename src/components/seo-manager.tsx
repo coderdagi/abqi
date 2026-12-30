@@ -32,6 +32,11 @@ const PUBLIC_PAGES: Record<string, { title: string; description: string }> = {
     description:
       'How Abqi connects students and parents with teachers and trainers in Ethiopia. Book lessons online or in person. Call 0995270894.',
   },
+  '/ads': {
+    title: 'Course Ads | Abqi — የኮርስ ማስታወቂያዎች',
+    description:
+      'Browse course ads from verified teachers in Ethiopia on Abqi. Mathematics, English, Physics, exam preparation and more. Call 0995270894.',
+  },
   '/contact': {
     title: 'Contact Abqi | Call 0995270894',
     description:
@@ -75,7 +80,7 @@ export function SeoManager() {
   useEffect(() => {
     const page = PUBLIC_PAGES[pathname]
     const isTeacherProfile = pathname.startsWith('/t/')
-    const indexable = Boolean(page) || isTeacherProfile
+    const indexable = Boolean(page) || isTeacherProfile || pathname.startsWith('/ad/')
     const title =
       page?.title ?? (isTeacherProfile ? 'Teacher profile | Abqi' : 'Abqi')
     const description =
