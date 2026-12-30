@@ -4,6 +4,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthSessionBridge } from '@/components/auth-session-bridge'
+import { GroupGate } from '@/components/group-gate'
 import { InstallPrompt } from '@/components/install-app'
 import { NavigationProgress } from '@/components/navigation-progress'
 import { SeoManager } from '@/components/seo-manager'
@@ -20,6 +21,7 @@ export const Route = createRootRouteWithContext<{
         <AuthSessionBridge />
         <NavigationProgress />
         <Outlet />
+        <GroupGate />
         <InstallPrompt />
         <Toaster duration={5000} />
         {import.meta.env.MODE === 'development' && (
