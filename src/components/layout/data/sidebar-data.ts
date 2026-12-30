@@ -5,7 +5,6 @@ import {
   CircleHelp,
   ClipboardList,
   Coins,
-  Command,
   CreditCard,
   History,
   Inbox,
@@ -42,13 +41,6 @@ export const sidebarData: SidebarData = {
     email: '',
     avatar: '',
   },
-  teams: [
-    {
-      name: 'Abqi',
-      logo: Command,
-      plan: 'Tutoring platform',
-    },
-  ],
   navGroups: [
     {
       title: 'Learning',
