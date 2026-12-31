@@ -8,6 +8,7 @@ import { AppSidebar } from '@/components/layout/app-sidebar'
 import { MobileBottomBar } from '@/components/mobile-bottom-bar'
 import { PrefsSync } from '@/components/prefs-sync'
 import { SkipToMain } from '@/components/skip-to-main'
+import { ImpersonationBanner } from '@/components/impersonation-banner'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -20,6 +21,7 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
       <LayoutProvider>
         <SidebarProvider defaultOpen={defaultOpen}>
           <SkipToMain />
+          <ImpersonationBanner />
           <PrefsSync />
           <AppSidebar />
           <SidebarInset

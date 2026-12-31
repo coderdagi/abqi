@@ -3139,6 +3139,25 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
     await send(token, chatId, am ? page.am : page.en, appButtons(page.path, am, true, showVerify))
   }
 
+
+  async function ownerAsList(chatId:number,telegramId:number,am:boolean){
+    const me=await profileFor(telegramId)
+    if(!me||String(me.role)!=='owner'){await send(token,chatId,'Owner only.');return}
+    const {data}=await admin.from('profiles').select('id,name,role,additional_roles').neq('role','owner').eq('is_disabled',false).order('created_at',{ascending:false}).limit(20)
+    const rows=(data??[]).map((u:Rec)=>[cb(`👁 ${esc(u.name)} (${esc(u.role)})`,`as:${u.id}`)])
+    rows.push([cb('⬅ Menu','m:menu')])
+    await send(token,chatId,'👑 Sign in as (owner only, audit logged):',kb(rows))
+  }
+  async function ownerAsPick(chatId:number,telegramId:number,targetId:string){
+    const me=await profileFor(telegramId)
+    if(!me||String(me.role)!=='owner'){await send(token,chatId,'Owner only.');return}
+    const {data:u}=await admin.from('profiles').select('id,name,role,additional_roles').eq('id',targetId).maybeSingle()
+    if(!u||String(u.role)==='owner'){await send(token,chatId,'Cannot sign in as owner.');return}
+    await admin.from('admin_audit_log').insert({actor_id:me.id,action:'impersonation_started',target_id:targetId,detail:{via:'bot'}})
+    await send(token,chatId,`👁 Viewing as ${esc(u.name)} (${esc(u.role)})\nOpen Mini App → Admin → Users → Sign in as for full account. Payment/verification decisions blocked while viewing.`,
+      kb([[{text:'🌐 Open Admin Users',web_app:{url:SITE+'/admin/users'}}],[cb('❌ Exit viewing','asexit')]]))
+  }
+
   async function runCommand(
     chatId: number,
     telegramId: number,
@@ -3151,7 +3170,7 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
       await send(token, chatId, L(am, 'Cancelled. Send /verify to start again, or /start for Abqi.', 'ተሰርዟል። እንደገና ለመጀመር /verify ይላኩ።'))
       return
     }
-    const gated = ['start','menu','teachers','ads','bookings','lessons','help','verify','status','postad','myads','requests','profile','attendance','admin','announce','register','roles','avatar']
+    const gated = ['start','menu','teachers','ads','bookings','lessons','help','verify','status','postad','myads','requests','profile','attendance','admin','announce','register','roles','avatar','as']
     if (!gated.includes(command)) command = 'menu'
     if (!(await gateOrPrompt(chatId, telegramId, am, command))) return
     const lang = await langFor(telegramId, am)
@@ -3165,6 +3184,7 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
         bottomKeyboard(lang))
     }
     if (command === 'avatar') return showAvatarPicker(chatId, telegramId, lang)
+    if (command === 'as') return ownerAsList(chatId, telegramId, lang)
     if (command === 'start') {
       const prof = await profileFor(telegramId)
       if (prof && (await ensureDefaultAvatar(prof))) {
@@ -3202,6 +3222,10 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
         } else {
           await sendGatePrompt(cbChat.id, am, command, gate === 'unknown')
         }
+      } else if (data.startsWith('as:')) {
+        await ownerAsPick(cbChat.id, from.id, data.slice(3))
+      } else if (data === 'asexit') {
+        const me=await profileFor(from.id); if(me&&String(me.role)==='owner') await admin.from('admin_audit_log').insert({actor_id:me.id,action:'impersonation_ended',target_id:me.id,detail:{via:'bot'}}); await mainMenu(cbChat.id, from.id, am)
       } else if (data === 'verify_start') {
         await runCommand(cbChat.id, from.id, am, 'verify', from)
       } else {
