@@ -29,6 +29,7 @@ import {
 import { useI18n } from '@/lib/i18n'
 import { HelpContact } from '@/components/help-contact'
 import { Textarea } from '@/components/ui/textarea'
+import { supabase } from '@/lib/supabase'
 import { reportKindLabels, reportKinds } from './data'
 
 function reportFormSchema(minMessage: string) {
@@ -47,10 +48,18 @@ export function ReportForm() {
     defaultValues: { kind: 'problem', message: '' },
   })
 
-  function onSubmit(data: ReportFormValues) {
-    // Interim path: there is no in-app reports queue yet, so the report is
-    // handed to the user's email app addressed to the monitored inbox.
-    // Nothing is received by Abqi until the user actually sends that email.
+  async function onSubmit(data: ReportFormValues) {
+    // Real in-app queue: admin/owner are notified (bot DM + in-app) at once.
+    const { error } = await supabase.rpc('submit_report', {
+      p_kind: data.kind,
+      p_message: data.message,
+    })
+    if (!error) {
+      toast.success(t('help.report_toast'))
+      form.reset({ kind: data.kind, message: '' })
+      return
+    }
+    // Fallback (e.g. signed out): pre-filled email to the monitored inbox.
     const subject =
       data.kind === 'safety'
         ? 'Abqi safety report'
