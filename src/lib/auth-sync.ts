@@ -44,7 +44,7 @@ export async function syncAuthFromApiSession(): Promise<boolean> {
   if (
     sameAccount &&
     current.name === user.name &&
-    current.role[0] === user.role
+    current.role.join(',') === (user.roles?.length ? user.roles : [user.role]).join(',')
   ) {
     // Snapshot already reflects this session (keeps onboardingCompleted).
     return true

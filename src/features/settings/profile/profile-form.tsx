@@ -8,6 +8,7 @@ import { OwnerEditor } from './owner-editor'
 import { ParentEditor } from './parent-editor'
 import { TeacherEditor } from './teacher-editor'
 import { AvatarUpload } from './avatar-upload'
+import { RoleSwitcherCard } from '@/components/role-switcher'
 
 function ProfileSkeleton() {
   return (
@@ -89,6 +90,7 @@ function ProfileLoader({
     name: me?.name || storeName || (email ? email.split('@')[0] : 'Abqi user'),
     email,
     role,
+    roles: me?.roles?.length ? me.roles : [role],
     phone: me?.phone ?? '',
     avatarUrl: me?.avatarUrl ?? '',
     status: me?.status ?? 'active',
@@ -110,6 +112,7 @@ function ProfileLoader({
           signing in again.
         </p>
       )}
+      <RoleSwitcherCard />
       <AvatarUpload
         name={fallback.name}
         avatarUrl={fallback.avatarUrl}

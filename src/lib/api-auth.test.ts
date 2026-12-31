@@ -61,7 +61,7 @@ describe('api-auth (Telegram-only)', () => {
     const result = await telegramLogin(payload, 'teacher')
 
     expect(functions.invoke).toHaveBeenCalledWith('telegram-auth', {
-      body: { ...payload, role: 'teacher' },
+      body: { ...payload, roles: ['teacher'], role: 'teacher' },
     })
     expect(auth.verifyOtp).toHaveBeenCalledWith({
       token_hash: 'one-time-hash',
@@ -74,7 +74,47 @@ describe('api-auth (Telegram-only)', () => {
       name: 'Hana',
       email: '',
       role: 'teacher',
+      roles: ['teacher'],
     })
+  })
+
+  it('sends multiple chosen roles and reads additional_roles', async () => {
+    functions.invoke.mockResolvedValue({
+      data: {
+        token_hash: 'one-time-hash',
+        is_new_user: false,
+        user: { roles: ['teacher', 'learner'] },
+      },
+      error: null,
+    })
+    auth.verifyOtp.mockResolvedValue({
+      data: { user: fakeUser },
+      error: null,
+    })
+    profileQuery.maybeSingle.mockResolvedValue({
+      data: {
+        name: 'Hana',
+        role: 'teacher',
+        additional_roles: ['learner'],
+        username: null,
+        must_change_password: false,
+      },
+    })
+
+    const result = await telegramLogin(
+      { init_data: 'signed-init-data' },
+      ['teacher', 'learner']
+    )
+
+    expect(functions.invoke).toHaveBeenCalledWith('telegram-auth', {
+      body: {
+        init_data: 'signed-init-data',
+        roles: ['teacher', 'learner'],
+        role: 'teacher',
+      },
+    })
+    expect(result.user.role).toBe('teacher')
+    expect(result.user.roles).toEqual(['teacher', 'learner'])
   })
 
   it('surfaces the Edge Function error honestly', async () => {

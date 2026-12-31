@@ -9,6 +9,7 @@ import {
 import { miniAppInitData } from '@/lib/telegram-miniapp'
 import { cn } from '@/lib/utils'
 import { TelegramLoginButton } from '@/components/telegram-login-button'
+import { RoleChoice } from '@/components/role-choice'
 import { useI18n } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -39,6 +40,8 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
     'idle' | 'signing-in' | 'choose-role' | 'unavailable'
   >('idle')
   const miniAppTried = useRef(false)
+  const [inMiniApp] = useState(() => Boolean(miniAppInitData()))
+  const [chosenRoles, setChosenRoles] = useState<SignupRole[]>([])
   const [newPassword, setNewPassword] = useState('')
 
   function finish(user: ApiUser, isNewUser = false) {
@@ -48,14 +51,14 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
     navigate({ to: isNewUser ? '/welcome' : safeRedirect(redirectTo), replace: true })
   }
 
-  async function miniAppLogin(role?: SignupRole) {
+  async function miniAppLogin(roles?: SignupRole[]) {
     const initData = miniAppInitData()
     if (!initData) return
     setMiniAppState('signing-in')
     try {
       const { user, isNewUser } = await telegramLogin(
         { init_data: initData },
-        role
+        roles
       )
       finish(user, isNewUser)
     } catch (err) {
@@ -139,45 +142,35 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
       )}
       {miniAppState === 'unavailable' && (
         <p className='rounded-lg border p-4 text-center text-sm text-muted-foreground'>
-          Telegram Mini App sign-in is not switched on yet. Use the Telegram
-          button below, or open abqi.org.et in your browser.
+          Telegram Mini App sign-in is not switched on yet. Open
+          abqi.org.et in your browser to sign in, or use the username
+          below.
         </p>
       )}
       {miniAppState === 'choose-role' && (
         <div className='grid gap-3 rounded-lg border p-4'>
           <p className='text-center text-sm font-medium'>
-            New to Abqi — are you a teacher or a student?
+            New to Abqi — choose your roles to create your account.
+            Already have an account? Chosen roles are added to it.
           </p>
-          <div className='grid grid-cols-2 gap-3'>
-            <Button
-              type='button'
-              className='min-h-11'
-              onClick={() => void miniAppLogin('teacher')}
-            >
-              Teacher
-            </Button>
-            <Button
-              type='button'
-              className='min-h-11'
-              onClick={() => void miniAppLogin('learner')}
-            >
-              Student
-            </Button>
-          </div>
+          <RoleChoice value={chosenRoles} onChange={setChosenRoles} />
           <Button
             type='button'
-            variant='ghost'
             className='min-h-11'
-            onClick={() => void miniAppLogin('parent')}
+            disabled={chosenRoles.length === 0}
+            onClick={() => void miniAppLogin(chosenRoles)}
           >
-            I am a parent
+            Create account with Telegram
           </Button>
         </div>
       )}
-      <TelegramLoginButton
-        onSuccess={({ user, isNewUser }) => finish(user, isNewUser)}
-        onError={(message) => toast.error(message)}
-      />
+      {/* Inside the Mini App initData sign-in above is the only Telegram
+          path — the OAuth popup fails there, so never render it. */}
+      {!inMiniApp && (
+        <TelegramLoginButton
+          onSuccess={({ user, isNewUser }) => finish(user, isNewUser)}
+        />
+      )}
       <p className='text-center text-sm text-muted-foreground'>
         One tap with your Telegram account — no password, no email code.
       </p>

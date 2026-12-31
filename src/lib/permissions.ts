@@ -79,47 +79,54 @@ export const ROLE_LABELS: Record<Role, string> = {
   owner: 'Owner',
 }
 
-export function can(
-  role: string | null | undefined,
-  permission: Permission
-): boolean {
-  if (!role) return false
-  if (role === 'owner') return true
-  return PERMISSION_MATRIX[permission].includes(role as Role)
+/** One role, or every role an account holds (multi-role accounts). */
+export type RoleInput = string | readonly string[] | null | undefined
+
+function normalizeRoles(role: RoleInput): string[] {
+  if (!role) return []
+  const list = Array.isArray(role) ? role : [role]
+  return list.filter(Boolean).map((r) => (r === 'user' ? 'learner' : r))
 }
 
-export function hasAnyRole(
-  role: string | null | undefined,
-  roles: readonly Role[]
-): boolean {
-  if (!role) return false
-  if (role === 'owner' && roles.length > 0) return true
-  return roles.includes(role as Role)
+/** True when any held role may do `permission`; owner may do everything. */
+export function can(role: RoleInput, permission: Permission): boolean {
+  const held = normalizeRoles(role)
+  if (held.length === 0) return false
+  if (held.includes('owner')) return true
+  return held.some((r) => PERMISSION_MATRIX[permission].includes(r as Role))
 }
 
-export function isAdminRole(role: string | null | undefined): boolean {
+export function hasAnyRole(role: RoleInput, roles: readonly Role[]): boolean {
+  const held = normalizeRoles(role)
+  if (held.length === 0) return false
+  if (held.includes('owner') && roles.length > 0) return true
+  return held.some((r) => roles.includes(r as Role))
+}
+
+export function isAdminRole(role: RoleInput): boolean {
   return hasAnyRole(role, ADMIN_ROLES)
 }
 
 /**
- * Navigation visibility: the owner sees every group/item from every role
- * (student, parent, teacher, admin and owner tools side by side).
+ * Navigation visibility: visible when ANY held role matches; the owner
+ * sees every group/item from every role (student, parent, teacher, admin
+ * and owner tools side by side). No role (signed out) keeps the previous
+ * behaviour of showing unrestricted groups only via empty `roles`.
  */
 export function visibleForRole(
-  role: string | null | undefined,
+  role: RoleInput,
   roles?: readonly Role[]
 ): boolean {
-  if (!role) return true
+  const held = normalizeRoles(role)
+  if (held.length === 0) return true
   if (!roles || roles.length === 0) return true
-  if (role === 'owner') return true
-  return roles.includes(role as Role)
+  if (held.includes('owner')) return true
+  return held.some((r) => roles.includes(r as Role))
 }
 
-export function permissionsForRole(
-  role: string | null | undefined
-): Permission[] {
+export function permissionsForRole(role: RoleInput): Permission[] {
   const all = Object.keys(PERMISSION_MATRIX) as Permission[]
-  if (role === 'owner') return all
+  if (normalizeRoles(role).includes('owner')) return all
   return all.filter((permission) => can(role, permission))
 }
 

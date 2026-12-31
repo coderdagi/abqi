@@ -16,6 +16,8 @@ export interface Me {
   name: string
   email: string
   role: string
+  /** Every held role, active first: [role, ...additional_roles]. */
+  roles: string[]
   phone: string
   avatarUrl: string
   status: string
@@ -28,6 +30,7 @@ interface ProfileRow {
   email: string
   name: string
   role: string
+  additional_roles?: string[] | null
   phone: string | null
   avatar_url?: string | null
   created_at: string
@@ -40,6 +43,12 @@ function fromRow(row: ProfileRow): Me {
     name: row.name,
     email: row.email,
     role: row.role,
+    roles: [
+      ...new Set([
+        row.role,
+        ...(Array.isArray(row.additional_roles) ? row.additional_roles : []),
+      ]),
+    ],
     phone: row.phone ?? '',
     avatarUrl: row.avatar_url ?? '',
     status: 'active',

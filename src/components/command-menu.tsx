@@ -2,7 +2,7 @@ import React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, ChevronRight, Laptop, Moon, Sun } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
-import { type Role, visibleForRole } from '@/lib/permissions'
+import { visibleForRole } from '@/lib/permissions'
 import { useSearch } from '@/context/search-provider'
 import { useTheme } from '@/context/theme-provider'
 import {
@@ -19,18 +19,19 @@ import { type NavGroup, type NavItem } from './layout/types'
 import { ScrollArea } from './ui/scroll-area'
 
 /** Same visibility rule as the sidebar (app-sidebar.tsx); owner sees all. */
-function itemVisible(item: NavItem, role: Role | undefined) {
-  return visibleForRole(role, item.roles)
+// Multi-role: an item shows when ANY held role may see it (owner: all).
+function itemVisible(item: NavItem, roles: string[] | undefined) {
+  return visibleForRole(roles, item.roles)
 }
 
-function filterItems(items: NavItem[], role: Role | undefined): NavItem[] {
+function filterItems(items: NavItem[], roles: string[] | undefined): NavItem[] {
   return items
-    .filter((item) => itemVisible(item, role))
+    .filter((item) => itemVisible(item, roles))
     .map((item) =>
       'items' in item && item.items
         ? {
             ...item,
-            items: item.items.filter((sub) => visibleForRole(role, sub.roles)),
+            items: item.items.filter((sub) => visibleForRole(roles, sub.roles)),
           }
         : item
     )
@@ -62,8 +63,7 @@ export function CommandMenu() {
   const { open, setOpen } = useSearch()
   const { auth } = useAuthStore()
 
-  const rawRole = auth.user?.role[0]
-  const role = (rawRole === 'user' ? 'learner' : rawRole) as Role | undefined
+  const roles = auth.user?.role
 
   const runCommand = React.useCallback(
     (command: () => unknown) => {
@@ -75,8 +75,8 @@ export function CommandMenu() {
 
   const navGroups = dedupeItems(
     sidebarData.navGroups
-      .filter((group) => visibleForRole(role, group.roles))
-      .map((group) => ({ ...group, items: filterItems(group.items, role) }))
+      .filter((group) => visibleForRole(roles, group.roles))
+      .map((group) => ({ ...group, items: filterItems(group.items, roles) }))
   ).filter((group) => group.items.length > 0)
 
   return (

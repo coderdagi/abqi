@@ -853,6 +853,8 @@ Deno.serve(async (req: Request) => {
       commands: [
         { command: 'start', description: 'Abqi menu in the bot' },
         { command: 'menu', description: 'Main menu' },
+        { command: 'register', description: 'Register: Teacher/Student/Parent (pick more than one)' },
+        { command: 'roles', description: 'My roles: add or switch Teacher/Student/Parent' },
         { command: 'teachers', description: 'Find and book teachers' },
         { command: 'ads', description: 'Course ads' },
         { command: 'bookings', description: 'My bookings and payment' },

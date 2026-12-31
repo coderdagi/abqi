@@ -1,6 +1,10 @@
+import { useState } from 'react'
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
-import { Trash2, UserPen } from 'lucide-react'
+import { ShieldCheck, ShieldOff, Trash2, UserPen } from 'lucide-react'
+import { toast } from 'sonner'
+import { currentUserIsOwner } from '@/lib/current-user'
+import { ownerSetAdmin } from '@/lib/roles'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -18,7 +22,33 @@ type DataTableRowActionsProps = {
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
-  const { setOpen, setCurrentRow } = useUsers()
+  const { setOpen, setCurrentRow, bumpRefresh } = useUsers()
+  const [busy, setBusy] = useState(false)
+  const target = row.original
+  const isAdmin =
+    target.role === 'admin' || (target.roles?.includes('admin') ?? false)
+  // Only the one fixed owner may grant/remove Admin, and never on the
+  // owner row itself (server enforces this too via owner_set_admin).
+  const canManageAdmin = currentUserIsOwner() && target.role !== 'owner'
+
+  async function toggleAdmin() {
+    setBusy(true)
+    try {
+      await ownerSetAdmin(target.id, !isAdmin)
+      toast.success(
+        isAdmin
+          ? `Admin removed from ${target.firstName || target.username}`
+          : `${target.firstName || target.username} is now an Admin`
+      )
+      bumpRefresh()
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Could not update Admin role'
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
     <>
       <DropdownMenu modal={false}>
@@ -43,6 +73,14 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               <UserPen size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
+          {canManageAdmin && (
+            <DropdownMenuItem disabled={busy} onClick={() => void toggleAdmin()}>
+              {isAdmin ? 'Remove Admin' : 'Grant Admin'}
+              <DropdownMenuShortcut>
+                {isAdmin ? <ShieldOff size={16} /> : <ShieldCheck size={16} />}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
           {row.original.role !== 'owner' && (<>
           <DropdownMenuSeparator />
           <DropdownMenuItem

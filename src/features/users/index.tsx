@@ -40,8 +40,12 @@ function buildStats(list: User[]) {
     },
     {
       label: 'Admins & owner',
-      value: list.filter((u) => u.role === 'admin' || u.role === 'owner')
-        .length,
+      value: list.filter(
+        (u) =>
+          u.role === 'admin' ||
+          u.role === 'owner' ||
+          u.roles?.includes('admin')
+      ).length,
       icon: UserCheck,
       tone: 'bg-tint-lilac text-primary',
     },
@@ -56,6 +60,7 @@ interface ProfileRow {
   email: string | null
   phone: string | null
   role: User['role']
+  additional_roles: string[] | null
   is_disabled: boolean | null
   created_at: string
   updated_at: string | null
@@ -72,6 +77,7 @@ function toUser(r: ProfileRow): User {
     phoneNumber: r.phone ?? '—',
     status: r.is_disabled ? 'suspended' : 'active',
     role: r.role,
+    roles: [...new Set([r.role, ...(r.additional_roles ?? [])])],
     createdAt: new Date(r.created_at),
     updatedAt: new Date(r.updated_at ?? r.created_at),
   }
@@ -96,7 +102,7 @@ function UsersInner() {
     let cancelled = false
     supabase
       .from('profiles')
-      .select('id,name,username,telegram_username,email,phone,role,is_disabled,created_at,updated_at')
+      .select('id,name,username,telegram_username,email,phone,role,additional_roles,is_disabled,created_at,updated_at')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (cancelled) return
