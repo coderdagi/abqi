@@ -9,6 +9,12 @@
  * membership is verified. Owner/admin profiles bypass. If membership
  * cannot be verified (Telegram error), no Mini App button is sent.
  *
+ * Every flow step (verify, booking, post ad, child, profile, pay,
+ * attendance, admin, announce) carries Skip / Keep current / Edit /
+ * Back / Cancel inline buttons; subjects and grades are tap-to-toggle
+ * multi-select pickers with Done, and current values are shown short
+ * (first 3 + "+N more"). Skip never wipes a saved value.
+ *
  * /verify: conversation state machine in telegram_bot_sessions
  * (service-role only, 60-minute expiry, /cancel). Only the Telegram
  * account linked to a teacher profile (profiles.telegram_id) can act on
@@ -49,6 +55,18 @@ const PRESET_AREAS = [
   'Approved area · online first',
 ]
 const PRICE_TYPES = ['hour', 'lesson', 'week', 'month', 'course']
+// Same selectable subjects as web src/lib/reference-data.ts (curriculum + extra skills).
+const SUBJECTS = [
+  'Amharic','Afaan Oromo','Tigrinya','Somali','English','Arabic','French','Mathematics',
+  'General Science','Environmental Science','Physics','Chemistry','Biology','Geography',
+  'History','Social Studies','Civics and Ethical Education','Moral Education','ICT / Computer',
+  'Economics','Business','Accounting','Entrepreneurship','Agriculture','Home Economics',
+  'Technical Drawing','Health Education','Physical Education','Art','Music',
+  'Psychology','Guitar','Vocal & singing','Music theory','Coding','Language conversation',
+  'Homework help','Exam preparation',
+]
+const GRADES = ['KG','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7',
+  'Grade 8','Grade 9','Grade 10','Grade 11','Grade 12','University']
 const DOC_STEPS = ['id_front', 'id_back', 'selfie_id', 'cv'] as const
 const DOC_LABELS: Record<string, { en: string; am: string }> = {
   id_front: { en: 'ID front (photo or PDF)', am: 'የመታወቂያ ፊት (ፎቶ ወይም PDF)' },
@@ -236,7 +254,7 @@ Deno.serve(async (req: Request) => {
     if (!admin) return null
     const { data } = await admin
       .from('profiles')
-      .select('id,name,role,is_disabled,telegram_id,telegram_username,preferred_locale')
+      .select('id,name,role,is_disabled,telegram_id,telegram_username,preferred_locale,phone')
       .eq('telegram_id', telegramId)
       .maybeSingle()
     return (data as Rec | null) ?? null
@@ -291,6 +309,76 @@ Deno.serve(async (req: Request) => {
 
   // ---------- teacher verification (/verify) ----------
   const L = (am: boolean, en: string, amText: string) => (am ? amText : en)
+
+  // ---- step navigation buttons (every flow step) ----
+  const btn = (text: string, data: string) => ({ text, callback_data: data.slice(0, 64) })
+  const kbOf = (rows: Rec[][]) => ({ inline_keyboard: rows.filter((r) => r.length) })
+  /** Short summary: first 3 items + "+N more" (never dump a long list). */
+  function shortList(value: unknown, max = 3): string {
+    const arr = (Array.isArray(value) ? value : String(value ?? '').split(','))
+      .map((v) => String(v).trim()).filter(Boolean)
+    if (!arr.length) return ''
+    return arr.slice(0, max).join(', ') + (arr.length > max ? ` +${arr.length - max} more` : '')
+  }
+  function shortText(value: unknown, max = 90): string {
+    const t = String(value ?? '').trim()
+    return t.length > max ? t.slice(0, max - 1) + '…' : t
+  }
+  function currentLine(am: boolean, value: unknown, isList = false): string {
+    const shown = isList ? shortList(value) : shortText(value)
+    return shown ? L(am, `\nCurrent: ${shown}`, `\nአሁን ያለው: ${shown}`) : ''
+  }
+  /**
+   * Skip / Keep current / Edit / Back / Cancel rows for a flow step.
+   * Keep = accept the value shown; Skip = move on without changing the
+   * saved value (or use the stated default); Edit = type a new value.
+   */
+  function navRows(am: boolean, opts: { keep?: boolean; skip?: boolean; back?: boolean } = {}): Rec[][] {
+    const rows: Rec[][] = []
+    const top: Rec[] = []
+    if (opts.keep !== false) top.push(btn(L(am, '✅ Keep current', '✅ አሁን ያለውን አቆይ'), 'f:keep'))
+    if (opts.skip !== false) top.push(btn(L(am, '⏭ Skip', '⏭ ዝለል'), 'f:skip'))
+    if (top.length) rows.push(top)
+    const bottom: Rec[] = [btn(L(am, '✏️ Edit', '✏️ ቀይር'), 'f:edit')]
+    if (opts.back !== false) bottom.push(btn(L(am, '⬅ Back', '⬅ ተመለስ'), 'f:back'))
+    bottom.push(btn(L(am, '❌ Cancel', '❌ ሰርዝ'), 'f:cancel'))
+    rows.push(bottom)
+    return rows
+  }
+  /** Toggle multi-select picker (subjects / grades), paginated, edited in place. */
+  function pickerRows(
+    am: boolean, items: string[], selected: string[], page: number, prefix: string, perPage = 12
+  ): Rec[][] {
+    const pages = Math.max(1, Math.ceil(items.length / perPage))
+    const pg = Math.min(Math.max(page, 0), pages - 1)
+    const slice = items.slice(pg * perPage, pg * perPage + perPage)
+    const rows: Rec[][] = []
+    for (let i = 0; i < slice.length; i += 2) {
+      rows.push(slice.slice(i, i + 2).map((item, j) =>
+        btn(`${selected.includes(item) ? '✅ ' : ''}${item}`, `pk:${prefix}:${pg * perPage + i + j}:${pg}`)))
+    }
+    if (pages > 1) {
+      rows.push([
+        btn('◀', `pk:${prefix}:page:${Math.max(0, pg - 1)}`),
+        btn(`${pg + 1}/${pages}`, `pk:${prefix}:page:${pg}`),
+        btn('▶', `pk:${prefix}:page:${Math.min(pages - 1, pg + 1)}`),
+      ])
+    }
+    rows.push([
+      btn(L(am, `✔ Done (${selected.length})`, `✔ ጨርሻለሁ (${selected.length})`), `pk:${prefix}:done`),
+      btn(L(am, '🧹 Clear', '🧹 አጽዳ'), `pk:${prefix}:clear:${pg}`),
+    ])
+    return rows
+  }
+  async function editOrSend(chatId: number, messageId: number | undefined, text: string, markup: Rec) {
+    if (messageId) {
+      const r = await tg(token, 'editMessageText', {
+        chat_id: chatId, message_id: messageId, text, reply_markup: markup,
+      })
+      if (r.ok) return
+    }
+    await send(token, chatId, text, markup)
+  }
 
   async function teacherRow(profileId: string) {
     if (!admin) return null
@@ -421,10 +509,17 @@ Deno.serve(async (req: Request) => {
   }
 
   function keepHint(am: boolean, current: unknown): string {
-    const value = Array.isArray(current) ? current.join(', ') : String(current ?? '')
-    return value.trim()
-      ? L(am, `\nCurrent: ${value}\nSend - to keep it.`, `\nአሁን ያለው: ${value}\nለማቆየት - ይላኩ።`)
-      : ''
+    return currentLine(am, current, Array.isArray(current))
+  }
+
+  /** Current verify value: entered this session first, else saved profile. */
+  function verifyCurrent(data: Rec, field: string): unknown {
+    const existing = (data.existing as Rec | undefined) ?? {}
+    return data[field] !== undefined && data[field] !== '' ? data[field] : existing[field]
+  }
+  function parseList(value: unknown): string[] {
+    if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean)
+    return String(value ?? '').split(',').map((v) => v.trim()).filter(Boolean)
   }
 
   async function promptStep(
@@ -432,31 +527,83 @@ Deno.serve(async (req: Request) => {
     am: boolean,
     step: string,
     data: Rec,
-    profileId: string
+    profileId: string,
+    messageId?: number
   ) {
     const existing = (data.existing as Rec | undefined) ?? {}
-    const cancelNote = L(am, '\nSend /cancel to stop.', '\nለማቆም /cancel ይላኩ።')
+    const typeHint = L(am, '\nOr type a new value below.', '\nወይም አዲስ እሴት ከታች ይጻፉ።')
+
+    if (step === 'subjects' || step === 'grades') {
+      const isSubjects = step === 'subjects'
+      const items = isSubjects ? SUBJECTS : GRADES
+      const draftKey = isSubjects ? 'subjectsDraft' : 'gradesDraft'
+      const pageKey = isSubjects ? 'subjectsPage' : 'gradesPage'
+      if (!Array.isArray(data[draftKey])) {
+        data[draftKey] = parseList(data[step] !== undefined ? data[step] : existing[step])
+      }
+      const selected = data[draftKey] as string[]
+      const page = Number(data[pageKey] ?? 0)
+      const text = isSubjects
+        ? L(am, `Step 2/9 — Subjects you teach. Tap to select, then Done.\nSelected (${selected.length}): ${shortList(selected) || 'none yet'}`,
+            `ደረጃ 2/9 — የሚያስተምሯቸው ትምህርቶች። ለመምረጥ ይጫኑ፣ ከዚያ ጨርሻለሁ።\nየተመረጡ (${selected.length}): ${shortList(selected) || 'ምንም የለም'}`)
+        : L(am, `Step 3/9 — Grades you teach. Tap to select, then Done.\nSelected (${selected.length}): ${shortList(selected) || 'none yet'}`,
+            `ደረጃ 3/9 — የሚያስተምሯቸው ክፍሎች። ለመምረጥ ይጫኑ፣ ከዚያ ጨርሻለሁ።\nየተመረጡ (${selected.length}): ${shortList(selected) || 'ምንም የለም'}`)
+      await editOrSend(chatId, messageId, text, kbOf([
+        ...pickerRows(am, items, selected, page, isSubjects ? 'vs' : 'vg'),
+        ...navRows(am),
+      ]))
+      return
+    }
+
+    if (step === 'area') {
+      const rows: Rec[][] = []
+      for (let i = 0; i < PRESET_AREAS.length; i += 2) {
+        rows.push(PRESET_AREAS.slice(i, i + 2).map((a, j) => btn(`📍 ${a}`, `va:${i + j}`)))
+      }
+      rows.push([btn(L(am, '✏️ Other / custom address', '✏️ ሌላ / የራስዎ አድራሻ'), 'va:custom')])
+      await send(token, chatId,
+        L(am, 'Step 4/9 — Your area. Tap one, or Other / custom address:', 'ደረጃ 4/9 — አካባቢዎ። አንዱን ይጫኑ፣ ወይም ሌላ አድራሻ:') +
+        currentLine(am, (data.custom as Rec | undefined)?.subCity
+          ? `${(data.custom as Rec).subCity}, ${(data.custom as Rec).city}` : verifyCurrent(data, 'area')),
+        kbOf([...rows, ...navRows(am)]))
+      return
+    }
+
+    if (step === 'format') {
+      const cur = data.online !== undefined || data.in_person !== undefined
+        ? (data.online && data.in_person ? 'both' : data.online ? 'online' : 'in-person')
+        : existing.online || existing.in_person
+          ? (existing.online && existing.in_person ? 'both' : existing.online ? 'online' : 'in-person') : ''
+      await send(token, chatId,
+        L(am, 'Step 5/9 — How do you teach?', 'ደረጃ 5/9 — እንዴት ያስተምራሉ?') + currentLine(am, cur),
+        kbOf([
+          [btn('💻 Online', 'vf:online'), btn(L(am, '📍 In person', '📍 በአካል'), 'vf:in-person'), btn(L(am, 'Both', 'ሁለቱም'), 'vf:both')],
+          ...navRows(am),
+        ]))
+      return
+    }
+
+    if (step === 'price_type') {
+      await send(token, chatId,
+        L(am, 'Step 7/9 — Price type:', 'ደረጃ 7/9 — የዋጋ አይነት:') + currentLine(am, verifyCurrent(data, 'price_type')),
+        kbOf([
+          PRICE_TYPES.map((t) => btn(t, `vpt:${t}`)),
+          ...navRows(am),
+        ]))
+      return
+    }
+
     const prompts: Record<string, string> = {
-      name: L(am, 'Step 1/9 — Your full name:', 'ደረጃ 1/9 — ሙሉ ስምዎ:') + keepHint(am, existing.name),
-      subjects: L(am, 'Step 2/9 — Subjects you teach, separated by commas (e.g. Mathematics, Physics):', 'ደረጃ 2/9 — የሚያስተምሯቸው ትምህርቶች በኮማ ለይተው (ለምሳሌ Mathematics, Physics):') + keepHint(am, existing.subjects),
-      grades: L(am, 'Step 3/9 — Grades you teach (e.g. Grade 9, Grade 10, Grade 11, Grade 12):', 'ደረጃ 3/9 — የሚያስተምሯቸው ክፍሎች (ለምሳሌ Grade 9, Grade 10):') + keepHint(am, existing.grades),
-      area:
-        L(am, 'Step 4/9 — Your area. Reply with a number, or 0 for Other / custom address:', 'ደረጃ 4/9 — አካባቢዎ። ቁጥር ይላኩ፣ ወይም ለሌላ/የራስዎ አድራሻ 0 ይላኩ:') +
-        '\n' +
-        PRESET_AREAS.map((a, i) => `${i + 1}. ${a}`).join('\n') +
-        `\n0. ${L(am, 'Other / custom address', 'ሌላ / የራስዎ አድራሻ')}` +
-        keepHint(am, existing.area),
-      custom_city: L(am, 'Your city (e.g. Hawassa):', 'ከተማዎ (ለምሳሌ ሀዋሳ):'),
-      custom_sub_city: L(am, 'Your sub-city / area (e.g. Tabor). Only sub-city + city are shown publicly:', 'ክፍለ ከተማዎ / አካባቢዎ። ክፍለ ከተማና ከተማ ብቻ ለህዝብ ይታያሉ:'),
-      custom_kebele: L(am, 'Kebele (optional — send - to skip). Exact address stays private:', 'ቀበሌ (አማራጭ — ለማለፍ - ይላኩ)። ትክክለኛው አድራሻ የግል ሆኖ ይቆያል:'),
-      custom_landmark: L(am, 'Landmark near you (optional — send - to skip):', 'አጠገብዎ ያለ ምልክት (አማራጭ — ለማለፍ - ይላኩ):'),
-      format: L(am, 'Step 5/9 — How do you teach? Reply: online, in-person, or both', 'ደረጃ 5/9 — እንዴት ያስተምራሉ? online፣ in-person ወይም both ይላኩ'),
-      price: L(am, 'Step 6/9 — Your price in ETB (number only, e.g. 350):', 'ደረጃ 6/9 — ዋጋዎ በብር (ቁጥር ብቻ፣ ለምሳሌ 350):') + keepHint(am, existing.price_etb),
-      price_type: L(am, 'Step 7/9 — Price type. Reply: hour, lesson, week, month, or course', 'ደረጃ 7/9 — የዋጋ አይነት። hour፣ lesson፣ week፣ month ወይም course ይላኩ'),
-      bio: L(am, 'Step 8/9 — Short bio about your teaching (at least 20 characters):', 'ደረጃ 8/9 — ስለ ትምህርትዎ አጭር መግለጫ (ቢያንስ 20 ፊደላት):') + keepHint(am, existing.bio),
+      name: L(am, 'Step 1/9 — Your full name:', 'ደረጃ 1/9 — ሙሉ ስምዎ:') + currentLine(am, verifyCurrent(data, 'name')) + typeHint,
+      custom_city: L(am, 'Your city (e.g. Hawassa):', 'ከተማዎ (ለምሳሌ ሀዋሳ):') + currentLine(am, (data.custom as Rec | undefined)?.city) + typeHint,
+      custom_sub_city: L(am, 'Your sub-city / area (e.g. Tabor). Only sub-city + city are shown publicly:', 'ክፍለ ከተማዎ / አካባቢዎ። ክፍለ ከተማና ከተማ ብቻ ለህዝብ ይታያሉ:') + currentLine(am, (data.custom as Rec | undefined)?.subCity) + typeHint,
+      custom_kebele: L(am, 'Kebele (optional). Exact address stays private:', 'ቀበሌ (አማራጭ)። ትክክለኛው አድራሻ የግል ሆኖ ይቆያል:') + currentLine(am, (data.custom as Rec | undefined)?.kebele) + typeHint,
+      custom_landmark: L(am, 'Landmark near you (optional):', 'አጠገብዎ ያለ ምልክት (አማራጭ):') + currentLine(am, (data.custom as Rec | undefined)?.landmark) + typeHint,
+      price: L(am, 'Step 6/9 — Your price in ETB (number only, e.g. 350):', 'ደረጃ 6/9 — ዋጋዎ በብር (ቁጥር ብቻ፣ ለምሳሌ 350):') + currentLine(am, verifyCurrent(data, 'price_etb')) + typeHint,
+      bio: L(am, 'Step 8/9 — Short bio about your teaching (at least 20 characters):', 'ደረጃ 8/9 — ስለ ትምህርትዎ አጭር መግለጫ (ቢያንስ 20 ፊደላት):') + currentLine(am, verifyCurrent(data, 'bio')) + typeHint,
     }
     if (prompts[step]) {
-      await send(token, chatId, prompts[step] + cancelNote)
+      await send(token, chatId, prompts[step], kbOf(navRows(am)))
       return
     }
     if ((DOC_STEPS as readonly string[]).includes(step)) {
@@ -468,9 +615,10 @@ Deno.serve(async (req: Request) => {
         chatId,
         L(
           am,
-          `Step 9/9 — Document ${index}/4: send your ${DOC_LABELS[step].en} as a photo or file (PDF/JPG/PNG/WebP, max 10 MB). It stays private — only Abqi admin can see it.${has ? '\nYou already uploaded this — send a new file to replace it, or send skip to keep it.' : ''}`,
-          `ደረጃ 9/9 — ሰነድ ${index}/4: ${DOC_LABELS[step].am} እንደ ፎቶ ወይም ፋይል ይላኩ (PDF/JPG/PNG/WebP፣ እስከ 10 MB)። የግል ሆኖ ይቆያል — የአብቂ አስተዳዳሪ ብቻ ያየዋል።${has ? '\nይህን አስቀድመው ስቅለዋል — ለመቀየር አዲስ ፋይል ይላኩ፣ ወይም ለማቆየት skip ይላኩ።' : ''}`
-        ) + cancelNote
+          `Step 9/9 — Document ${index}/4: send your ${DOC_LABELS[step].en} as a photo or file (PDF/JPG/PNG/WebP, max 10 MB). It stays private — only Abqi admin can see it.${has ? '\n✅ Already uploaded — Keep current / Skip to keep it, or send a new file to replace it (Edit).' : ''}`,
+          `ደረጃ 9/9 — ሰነድ ${index}/4: ${DOC_LABELS[step].am} እንደ ፎቶ ወይም ፋይል ይላኩ (PDF/JPG/PNG/WebP፣ እስከ 10 MB)። የግል ሆኖ ይቆያል — የአብቂ አስተዳዳሪ ብቻ ያየዋል።${has ? '\n✅ አስቀድሞ ተስቅሏል — ለማቆየት Keep current / Skip ይጫኑ፣ ወይም ለመቀየር አዲስ ፋይል ይላኩ።' : ''}`
+        ),
+        kbOf(navRows(am))
       )
     }
   }
@@ -522,8 +670,8 @@ Deno.serve(async (req: Request) => {
       return
     }
     const existingSession = await loadSession(telegramId)
-    if (existingSession && !existingSession.expired) {
-      await send(token, chatId, L(am, 'Continuing your verification where you left off. Send /cancel to start again.', 'ማረጋገጫዎን ከቆሙበት እንቀጥላለን። እንደገና ለመጀመር /cancel ይላኩ።'))
+    if (existingSession && !existingSession.expired && (!existingSession.flow || existingSession.flow === 'verify')) {
+      await send(token, chatId, L(am, 'Continuing your verification where you left off. Use Skip / Keep current / Edit / Back / Cancel buttons, or /cancel to start again.', 'ማረጋገጫዎን ከቆሙበት እንቀጥላለን።'))
       await promptStep(chatId, am, String(existingSession.step), (existingSession.data as Rec) ?? {}, String(profile.id))
       return
     }
@@ -558,22 +706,25 @@ Deno.serve(async (req: Request) => {
   async function saveProfileFromSession(profileId: string, data: Rec): Promise<string | null> {
     if (!admin) return 'unavailable'
     const existingRow = await teacherRow(profileId)
-    const custom = data.custom as Rec | undefined
+    const rawCustom = data.custom as Rec | undefined
+    const custom = rawCustom && String(rawCustom.city ?? '').trim() && String(rawCustom.subCity ?? '').trim()
+      ? rawCustom : undefined
     const area = custom
       ? `${String(custom.subCity)}, ${String(custom.city)}`
       : String(data.area ?? '')
     const payload: Rec = {
       id: profileId,
       user_id: profileId,
-      name: String(data.name ?? ''),
-      subjects: data.subjects ?? [],
-      grades: String(data.grades ?? ''),
-      price_etb: Number(data.price_etb ?? 0),
-      price_type: String(data.price_type ?? 'lesson'),
-      area,
-      online: Boolean(data.online),
-      in_person: Boolean(data.in_person),
-      bio: String(data.bio ?? ''),
+      // Skipped fields keep the saved value — never wipe a profile by skipping.
+      name: String(data.name ?? '').trim() || String(existingRow?.name ?? ''),
+      subjects: Array.isArray(data.subjects) && data.subjects.length ? data.subjects : (existingRow?.subjects ?? []),
+      grades: String(data.grades ?? '').trim() || String(existingRow?.grades ?? ''),
+      price_etb: data.price_etb !== undefined && data.price_etb !== '' ? Number(data.price_etb) : Number(existingRow?.price_etb ?? 0),
+      price_type: String(data.price_type ?? '').trim() || String(existingRow?.price_type ?? 'lesson'),
+      area: area.trim() || String(existingRow?.area ?? ''),
+      online: data.online !== undefined || data.in_person !== undefined ? Boolean(data.online) : Boolean(existingRow?.online),
+      in_person: data.online !== undefined || data.in_person !== undefined ? Boolean(data.in_person) : Boolean(existingRow?.in_person),
+      bio: String(data.bio ?? '').trim() || String(existingRow?.bio ?? ''),
       headline: existingRow?.headline ?? '',
       languages: existingRow?.languages ?? [],
       free_times: existingRow?.free_times ?? [],
@@ -604,31 +755,47 @@ Deno.serve(async (req: Request) => {
           { onConflict: 'user_id' }
         )
       if (addrError) return addrError.message
-    } else {
+    } else if (String(data.area ?? '').trim()) {
       await admin.from('teacher_private_addresses').delete().eq('user_id', profileId)
     }
     return null
   }
 
-  async function finishVerify(chatId: number, telegramId: number, profileId: string, am: boolean) {
+  async function finishVerify(chatId: number, telegramId: number, profileId: string, am: boolean, data: Rec = {}) {
     if (!admin) return
-    const { data, error } = await admin.rpc('submit_teacher_verification_bot', {
+    const { data: submitData, error } = await admin.rpc('submit_teacher_verification_bot', {
       p_teacher_id: profileId,
     })
     if (error) {
-      await send(
-        token,
-        chatId,
-        L(
-          am,
-          `Could not submit yet: ${error.message}\nSend /verify to continue, or /status to see what is missing.`,
-          `ገና መላክ አልተቻለም: ${error.message}\nለመቀጠል /verify ይላኩ።`
-        )
-      )
+      // Skipped required fields land here: go straight to the first missing step.
+      const row = await teacherRow(profileId)
+      const docs = await ownDocuments(profileId)
+      const missing = missingSummary(row, docs, am)
+      const stepFor: Record<string, string> = {
+        'full name': 'name', subjects: 'subjects', grades: 'grades', bio: 'bio',
+        area: 'area', 'online/in-person format': 'format', price: 'price',
+        'ID front (photo or PDF)': 'id_front', 'ID back (photo or PDF)': 'id_back',
+        'Selfie holding your ID (photo)': 'selfie_id', 'CV (PDF or photo)': 'cv',
+      }
+      const firstStep = missing.map((m) => stepFor[m]).find(Boolean)
+      await send(token, chatId, L(am,
+        `Almost there — still needed: ${missing.join(', ') || error.message}`,
+        `ገና የሚያስፈልግ: ${missing.join(', ')}`))
+      if (firstStep) {
+        const sessionData: Rec = { ...data, existing: row ? {
+          name: row.name ?? '', subjects: row.subjects ?? [], grades: row.grades ?? '',
+          area: row.area ?? '', price_etb: row.price_etb ?? '', price_type: row.price_type ?? '',
+          bio: row.bio ?? '', online: Boolean(row.online), in_person: Boolean(row.in_person),
+        } : {} }
+        delete sessionData.subjectsDraft
+        delete sessionData.gradesDraft
+        await saveSession(telegramId, profileId, firstStep, sessionData)
+        await promptStep(chatId, am, firstStep, sessionData, profileId)
+      }
       return
     }
     await clearSession(telegramId)
-    const result = (data as Rec | null) ?? {}
+    const result = (submitData as Rec | null) ?? {}
     if (result.status === 'verified') {
       await send(token, chatId, L(am, '✅ You are already verified on Abqi.', '✅ አስቀድመው ተረጋግጠዋል።'))
       return
@@ -761,7 +928,7 @@ Deno.serve(async (req: Request) => {
     const index = DOC_STEPS.indexOf(step as (typeof DOC_STEPS)[number])
     const next = DOC_STEPS[index + 1]
     if (!next) {
-      await finishVerify(chatId, telegramId, profileId, am)
+      await finishVerify(chatId, telegramId, profileId, am, data)
       return
     }
     await saveSession(telegramId, profileId, next, data)
@@ -781,6 +948,7 @@ Deno.serve(async (req: Request) => {
     const existing = (data.existing as Rec | undefined) ?? {}
     const text = typeof message.text === 'string' ? message.text.trim() : ''
     const keep = text === '-'
+    const skipText = text.toLowerCase() === 'skip'
 
     if ((DOC_STEPS as readonly string[]).includes(step)) {
       if (text.toLowerCase() === 'skip') {
@@ -816,35 +984,42 @@ Deno.serve(async (req: Request) => {
 
     switch (step) {
       case 'name': {
-        const value = keep ? String(existing.name ?? '') : text
+        if (skipText) { delete data.name; return next('subjects') }
+        const value = keep ? String(verifyCurrent(data, 'name') ?? '') : text
         if (value.trim().length < 2 || value.length > 80) {
-          return invalid('Enter your full name (at least 2 characters).', 'ሙሉ ስምዎን ያስገቡ።')
+          return invalid('Enter your full name (at least 2 characters), or tap Skip.', 'ሙሉ ስምዎን ያስገቡ፣ ወይም Skip ይጫኑ።')
         }
         data.name = value.trim()
         return next('subjects')
       }
       case 'subjects': {
+        if (skipText) { data.subjects = parseList(existing.subjects); data.subjectsDraft = data.subjects; return next('grades') }
         const value = keep
-          ? (Array.isArray(existing.subjects) ? existing.subjects : [])
+          ? parseList(data.subjectsDraft ?? verifyCurrent(data, 'subjects'))
           : text.split(',').map((s) => s.trim()).filter(Boolean)
-        if (!value.length || value.length > 10 || value.some((s: string) => s.length > 60)) {
-          return invalid('Send 1–10 subjects separated by commas, e.g. Mathematics, Physics.', '1–10 ትምህርቶች በኮማ ለይተው ይላኩ።')
+        if (!value.length || value.length > SUBJECTS.length || value.some((s: string) => s.length > 60)) {
+          return invalid('Tap subjects to select them, then Done — or type them separated by commas.', 'ትምህርቶችን ይጫኑ፣ ከዚያ Done ይጫኑ።')
         }
         data.subjects = value
+        data.subjectsDraft = value
         return next('grades')
       }
       case 'grades': {
-        const value = keep ? String(existing.grades ?? '') : text
-        if (!value.trim() || value.length > 120) {
-          return invalid('Send the grades you teach, e.g. Grade 9, Grade 10.', 'የሚያስተምሯቸውን ክፍሎች ይላኩ።')
+        if (skipText) { data.grades = String(existing.grades ?? ''); data.gradesDraft = parseList(data.grades); return next('area') }
+        const value = keep
+          ? parseList(data.gradesDraft ?? verifyCurrent(data, 'grades')).join(', ')
+          : text
+        if (!value.trim() || value.length > 200) {
+          return invalid('Tap grades to select them, then Done — or type them, e.g. Grade 9, Grade 10.', 'ክፍሎችን ይጫኑ፣ ከዚያ Done ይጫኑ።')
         }
         data.grades = value.trim()
+        data.gradesDraft = parseList(value)
         return next('area')
       }
       case 'area': {
-        if (keep && String(existing.area ?? '').trim()) {
-          data.area = String(existing.area)
-          delete data.custom
+        if (skipText) { delete data.area; delete data.custom; return next('format') }
+        if (keep && String(verifyCurrent(data, 'area') ?? '').trim()) {
+          if (!data.custom) data.area = String(verifyCurrent(data, 'area'))
           return next('format')
         }
         const num = Number(text)
@@ -864,6 +1039,7 @@ Deno.serve(async (req: Request) => {
         return next('format')
       }
       case 'custom_city': {
+        if (skipText || keep) return next('custom_sub_city')
         if (text.length < 2 || text.length > 60) {
           return invalid('Enter your city (e.g. Hawassa).', 'ከተማዎን ያስገቡ።')
         }
@@ -871,6 +1047,7 @@ Deno.serve(async (req: Request) => {
         return next('custom_sub_city')
       }
       case 'custom_sub_city': {
+        if (skipText || keep) return next('custom_kebele')
         if (text.length < 2 || text.length > 60) {
           return invalid('Enter your sub-city / area.', 'ክፍለ ከተማዎን ያስገቡ።')
         }
@@ -878,16 +1055,24 @@ Deno.serve(async (req: Request) => {
         return next('custom_kebele')
       }
       case 'custom_kebele': {
-        if (!keep && text.length > 40) return invalid('Kebele is too long.', 'ቀበሌው በጣም ረጅም ነው።')
-        data.custom = { ...((data.custom as Rec) ?? {}), kebele: keep ? '' : text }
+        if (!keep && !skipText && text.length > 40) return invalid('Kebele is too long.', 'ቀበሌው በጣም ረጅም ነው።')
+        data.custom = { ...((data.custom as Rec) ?? {}), kebele: keep || skipText ? String((data.custom as Rec | undefined)?.kebele ?? '') : text }
         return next('custom_landmark')
       }
       case 'custom_landmark': {
-        if (!keep && text.length > 120) return invalid('Landmark is too long.', 'ምልክቱ በጣም ረጅም ነው።')
-        data.custom = { ...((data.custom as Rec) ?? {}), landmark: keep ? '' : text }
+        if (!keep && !skipText && text.length > 120) return invalid('Landmark is too long.', 'ምልክቱ በጣም ረጅም ነው።')
+        data.custom = { ...((data.custom as Rec) ?? {}), landmark: keep || skipText ? String((data.custom as Rec | undefined)?.landmark ?? '') : text }
         return next('format')
       }
       case 'format': {
+        if (skipText) { delete data.online; delete data.in_person; return next('price') }
+        if (keep) {
+          if (data.online === undefined && data.in_person === undefined) {
+            data.online = Boolean(existing.online); data.in_person = Boolean(existing.in_person)
+          }
+          if (!data.online && !data.in_person) data.online = true
+          return next('price')
+        }
         const value = text.toLowerCase()
         if (!['online', 'in-person', 'in person', 'both'].includes(value)) {
           return invalid('Reply: online, in-person, or both.', 'online፣ in-person ወይም both ይላኩ።')
@@ -897,7 +1082,8 @@ Deno.serve(async (req: Request) => {
         return next('price')
       }
       case 'price': {
-        const value = keep ? Number(existing.price_etb) : Number(text.replace(/[^\d.]/g, ''))
+        if (skipText) { delete data.price_etb; return next('price_type') }
+        const value = keep ? Number(verifyCurrent(data, 'price_etb')) : Number(text.replace(/[^\d.]/g, ''))
         if (!Number.isFinite(value) || value < 0 || value > 1000000) {
           return invalid('Send your price in ETB as a number, e.g. 350.', 'ዋጋዎን በቁጥር ይላኩ።')
         }
@@ -905,7 +1091,8 @@ Deno.serve(async (req: Request) => {
         return next('price_type')
       }
       case 'price_type': {
-        const value = keep ? String(existing.price_type ?? '') : text.toLowerCase().replace(/^per\s+/, '')
+        if (skipText) { delete data.price_type; return next('bio') }
+        const value = keep ? String(verifyCurrent(data, 'price_type') ?? '') : text.toLowerCase().replace(/^per\s+/, '')
         if (!PRICE_TYPES.includes(value)) {
           return invalid('Reply: hour, lesson, week, month, or course.', 'hour፣ lesson፣ week፣ month ወይም course ይላኩ።')
         }
@@ -913,14 +1100,15 @@ Deno.serve(async (req: Request) => {
         return next('bio')
       }
       case 'bio': {
-        const value = keep ? String(existing.bio ?? '') : text
-        if (value.trim().length < 20 || value.length > 1000) {
-          return invalid('Write a short bio (at least 20 characters).', 'አጭር መግለጫ ይጻፉ (ቢያንስ 20 ፊደላት)።')
+        const value = skipText ? '' : keep ? String(verifyCurrent(data, 'bio') ?? '') : text
+        if (!skipText && (value.trim().length < 20 || value.length > 1000)) {
+          return invalid('Write a short bio (at least 20 characters), or tap Skip.', 'አጭር መግለጫ ይጻፉ (ቢያንስ 20 ፊደላት)፣ ወይም Skip ይጫኑ።')
         }
-        data.bio = value.trim()
+        if (skipText) delete data.bio
+        else data.bio = value.trim()
         const saveError = await saveProfileFromSession(profileId, data)
         if (saveError) {
-          await send(token, chatId, L(am, 'Saving your profile failed. Send your bio again to retry, or /cancel.', 'መገለጫዎን ማስቀመጥ አልተሳካም። እንደገና ይሞክሩ።'))
+          await send(token, chatId, L(am, 'Saving your profile failed. Tap Edit and send your bio again, or Cancel.', 'መገለጫዎን ማስቀመጥ አልተሳካም። እንደገና ይሞክሩ።'), kbOf(navRows(am)))
           return
         }
         await send(token, chatId, L(am, '✅ Profile saved. Now your documents (private, admin only).', '✅ መገለጫ ተቀምጧል። አሁን ሰነዶችዎ (የግል፣ ለአስተዳዳሪ ብቻ)።'))
@@ -1012,7 +1200,7 @@ Deno.serve(async (req: Request) => {
     const { data: t } = await admin.from('teachers').select('*').eq('user_id', teacherId).eq('verified', true).maybeSingle()
     if (!t) { await send(token, chatId, L(am, 'Teacher not found or not verified yet.', 'መምህሩ አልተገኘም ወይም ገና አልተረጋገጠም።')); return }
     const { data: p } = await admin.from('profiles').select('avatar_url').eq('id', teacherId).maybeSingle()
-    const text = `👩‍🏫 ${esc(t.name)} ✅\n⭐${Number(t.rating ?? 0).toFixed(1)} (${t.reviews ?? 0} reviews)\n📚 ${(Array.isArray(t.subjects) ? t.subjects.join(', ') : '')}\n🎒 ${esc(t.grades)}\n💰 ${money(t.price_etb, t.price_type)}\n📍 ${esc(t.area)}${t.online ? ' · Online' : ''}${t.in_person ? ' · In person' : ''}\n\n${esc(t.bio)}`
+    const text = `👩‍🏫 ${esc(t.name)} ✅\n⭐${Number(t.rating ?? 0).toFixed(1)} (${t.reviews ?? 0} reviews)\n📚 ${shortList(t.subjects)}\n🎒 ${shortList(t.grades)}\n💰 ${money(t.price_etb, t.price_type)}\n📍 ${esc(t.area)}${t.online ? ' · Online' : ''}${t.in_person ? ' · In person' : ''}\n\n${esc(t.bio)}`
     const markup = kb([
       [cb(L(am, '📅 Book this teacher', '📅 ይህን መምህር ያዝ'), `book:t:${teacherId}`)],
       [cb('⬅ Teachers', 'm:teachers:0'), cb('Menu', 'm:menu')],
@@ -1177,15 +1365,13 @@ Deno.serve(async (req: Request) => {
     if (!t) { await send(token, chatId, L(am, 'Teacher is not verified yet.', 'መምህሩ ገና አልተረጋገጠም።')); return }
     teacherName = String(t.name)
     if (!adId) { unit = Number(t.price_etb); type = String(t.price_type ?? 'lesson') }
-    const data: Rec = { teacherId, adId, teacherName, unit, type, subject, subjects: t.subjects ?? [], area: t.area ?? '', online: !!t.online, inPerson: !!t.in_person }
+    const data: Rec = { teacherId, adId, teacherName, unit, type, subject, subjects: t.subjects ?? [], area: t.area ?? '', teacherArea: t.area ?? '', online: !!t.online, inPerson: !!t.in_person }
     if (subject) {
       await saveFlow(telegramId, String(profile.id), 'book', 'child_or_date', data)
       await bookingNext(chatId, telegramId, am, data, profile)
     } else {
       await saveFlow(telegramId, String(profile.id), 'book', 'subject', data)
-      const subs = (Array.isArray(t.subjects) ? t.subjects : []).slice(0, 8) as string[]
-      await send(token, chatId, L(am, `Book ${teacherName} · ${money(unit, type)}\nChoose subject (or type it):`, `ይያዙ ${teacherName} · ${money(unit, type)}\nትምህርት ይምረጡ:`),
-        kb([...subs.map((s) => [cb(`📚 ${s}`, `bsub:${subs.indexOf(s)}`)]), [cb('❌ /cancel', 'm:cancel')]]))
+      await promptBookStep(chatId, telegramId, am, 'subject', data, profile)
     }
   }
 
@@ -1194,37 +1380,22 @@ Deno.serve(async (req: Request) => {
     if (profile.role === 'parent' && !data.childId) {
       const { data: kids } = await admin.from('children').select('id,name,grade').eq('parent_id', profile.id)
       const list = (kids as Rec[] | null) ?? []
-      await saveFlow(telegramId, String(profile.id), 'book', 'child', data)
       if (!list.length) {
-        await send(token, chatId, L(am, 'Add your child first. Send child name:', 'መጀመሪያ ልጅዎን ይጨምሩ። ስም ይላኩ:'))
         await saveFlow(telegramId, String(profile.id), 'book', 'child_name', data)
+        await promptBookStep(chatId, telegramId, am, 'child_name', data, profile)
         return
       }
-      await send(token, chatId, L(am, 'Who is this lesson for?', 'ይህ ትምህርት ለማን ነው?'),
-        kb([...list.map((k) => [cb(`👧 ${esc(k.name)} ${esc(k.grade)}`, `bchild:${k.id}`)]), [cb('❌ /cancel', 'm:cancel')]]))
+      await saveFlow(telegramId, String(profile.id), 'book', 'child', data)
+      await promptBookStep(chatId, telegramId, am, 'child', data, profile)
       return
     }
     await saveFlow(telegramId, String(profile.id), 'book', 'date', data)
-    const days: Rec[][] = []
-    for (let i = 0; i < 7; i += 2) {
-      const row: Rec[] = []
-      for (const j of [i, i + 1]) {
-        if (j > 6) continue
-        const d = new Date(Date.now() + j * 86400000)
-        const iso = d.toISOString().slice(0, 10)
-        row.push(cb(j === 0 ? `Today ${iso.slice(5)}` : iso, `bdate:${iso}`))
-      }
-      days.push(row)
-    }
-    await send(token, chatId, L(am, 'Choose date (or type YYYY-MM-DD):', 'ቀን ይምረጡ:'), kb([...days, [cb('❌ /cancel', 'm:cancel')]]))
+    await promptBookStep(chatId, telegramId, am, 'date', data, profile)
   }
 
   async function bookingConfirmPrompt(chatId: number, telegramId: number, am: boolean, data: Rec, profile: Rec) {
     await saveFlow(telegramId, String(profile.id), 'book', 'confirm', data)
-    const total = Math.round(Number(data.unit) * Number(data.quantity ?? 1))
-    await send(token, chatId,
-      `${L(am, 'Confirm booking?', 'ቦታ ማስያዝን ያረጋግጣሉ?')}\n👩‍🏫 ${esc(data.teacherName)}\n📚 ${esc(data.subject)}\n📅 ${data.date} ${esc(data.time)} · ${esc(data.format)}\n📍 ${esc(data.area)}\n💰 ${data.quantity} × ${money(data.unit, data.type)} = ${money(total)}\n${L(am, 'Teacher accepts first, then you pay. Admin checks payment by hand.', 'መምህሩ መጀመሪያ ይቀበላል፣ ከዚያ ይከፍላሉ።')}`,
-      kb([[cb(L(am, '✅ Send request', '✅ ጥያቄ ላክ'), 'bconfirm')], [cb('❌ /cancel', 'm:cancel')]]))
+    await promptBookStep(chatId, telegramId, am, 'confirm', data, profile)
   }
 
   async function handleBookMessage(chatId: number, telegramId: number, am: boolean, session: Rec, text: string) {
@@ -1232,7 +1403,7 @@ Deno.serve(async (req: Request) => {
     if (!profile || !admin) return
     const data: Rec = { ...((session.data as Rec) ?? {}) }
     const step = String(session.step)
-    const bad = async (msg: string) => { await send(token, chatId, msg + '\n/cancel') }
+    const bad = async (msg: string) => { await send(token, chatId, msg, kbOf(navRows(am))) }
     if (step === 'subject') {
       if (text.length < 2) return bad('Type a subject.')
       data.subject = text
@@ -1242,7 +1413,7 @@ Deno.serve(async (req: Request) => {
       if (text.length < 2) return bad('Type child name.')
       data.childNameNew = text
       await saveFlow(telegramId, String(profile.id), 'book', 'child_grade', data)
-      await send(token, chatId, L(am, 'Child grade (e.g. Grade 9):', 'የልጁ ክፍል:')); return
+      await promptBookStep(chatId, telegramId, am, 'child_grade', data, profile); return
     }
     if (step === 'child_grade') {
       const { data: kid, error } = await admin.rpc('bot_add_child', { p_actor: profile.id, p_name: data.childNameNew, p_grade: text })
@@ -1254,36 +1425,32 @@ Deno.serve(async (req: Request) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return bad('Date must be YYYY-MM-DD.')
       data.date = text
       await saveFlow(telegramId, String(profile.id), 'book', 'time', data)
-      await send(token, chatId, L(am, 'Time? Send HH:MM or HH:MM-HH:MM (e.g. 16:00-17:00)', 'ሰዓት? 16:00-17:00 ይላኩ')); return
+      await promptBookStep(chatId, telegramId, am, 'time', data, profile); return
     }
     if (step === 'time') {
       if (!/^([01]\d|2[0-3]):[0-5]\d(-([01]\d|2[0-3]):[0-5]\d)?$/.test(text)) return bad('Time must be HH:MM or HH:MM-HH:MM.')
       data.time = text
       await saveFlow(telegramId, String(profile.id), 'book', 'format', data)
-      const rows: Rec[][] = []
-      if (data.online) rows.push([cb('💻 Online', 'bfmt:Online')])
-      if (data.inPerson) rows.push([cb('📍 In person', 'bfmt:In person')])
-      if (!rows.length) rows.push([cb('💻 Online', 'bfmt:Online')], [cb('📍 In person', 'bfmt:In person')])
-      await send(token, chatId, L(am, 'Format?', 'አይነት?'), kb(rows)); return
+      await promptBookStep(chatId, telegramId, am, 'format', data, profile); return
     }
     if (step === 'area') {
       if (text.length < 3) return bad('Type your area / custom address.')
       data.area = text
       await saveFlow(telegramId, String(profile.id), 'book', 'quantity', data)
-      await send(token, chatId, quantityPrompt(am, data)); return
+      await promptBookStep(chatId, telegramId, am, 'quantity', data, profile); return
     }
     if (step === 'quantity') {
       const q = Number(text)
       if (!Number.isFinite(q) || q <= 0 || q > 100 || (data.type !== 'hour' && q !== Math.floor(q))) return bad('Send a valid quantity number.')
       data.quantity = q
       await saveFlow(telegramId, String(profile.id), 'book', 'note', data)
-      await send(token, chatId, L(am, 'Note for teacher? Send - to skip.', 'ለመምህሩ ማስታወሻ? ለማለፍ - ይላኩ።')); return
+      await promptBookStep(chatId, telegramId, am, 'note', data, profile); return
     }
     if (step === 'note') {
       data.note = text === '-' ? '' : text.slice(0, 300)
       return bookingConfirmPrompt(chatId, telegramId, am, data, profile)
     }
-    await send(token, chatId, L(am, 'Use the buttons above, or /cancel.', 'ከላይ ያሉትን ቁልፎች ይጠቀሙ፣ ወይም /cancel።'))
+    await promptBookStep(chatId, telegramId, am, step, data, profile)
   }
   const quantityPrompt = (am: boolean, data: Rec) =>
     L(am, `How many ${data.type}s? (${money(data.unit, data.type)} each) Send a number:`, `ስንት ${data.type}? ቁጥር ይላኩ:`)
@@ -1294,12 +1461,15 @@ Deno.serve(async (req: Request) => {
     const flow = String(session.flow), step = String(session.step)
     const data: Rec = { ...((session.data as Rec) ?? {}) }
     const text = typeof message.text === 'string' ? message.text.trim() : ''
+    if (text.toLowerCase() === 'skip' || text === '-') {
+      return advanceFlow(chatId, telegramId, am, session, text === '-' ? 'keep' : 'skip')
+    }
     if (flow === 'book') return handleBookMessage(chatId, telegramId, am, session, text)
     if (flow === 'pay' && step === 'reference') {
       const { error } = await admin.rpc('bot_submit_payment', {
         p_actor: profile.id, p_booking: data.bookingId, p_method: data.method, p_reference: text,
       })
-      if (error) { await send(token, chatId, `⚠️ ${error.message}\n${L(am, 'Send the reference again or /cancel.', 'እንደገና ይላኩ ወይም /cancel።')}`); return }
+      if (error) { await send(token, chatId, `⚠️ ${error.message}`); await promptSimpleStep(chatId, telegramId, am, 'pay', 'reference', data, profile); return }
       await clearSession(telegramId)
       await send(token, chatId, L(am, '✅ Payment reference sent. Admin checks it by hand — you will get a message when approved.', '✅ የክፍያ ማጣቀሻ ተልኳል። አስተዳዳሪው በእጅ ይፈትሻል።'),
         kb([[cb('📚 My bookings', 'm:bookings')], [cb('Menu', 'm:menu')]]))
@@ -1307,7 +1477,7 @@ Deno.serve(async (req: Request) => {
     }
     if (flow === 'attendance' && step === 'code') {
       const { error } = await admin.rpc('bot_check_in', { p_actor: profile.id, p_code: text })
-      if (error) { await send(token, chatId, `⚠️ ${error.message}`); return }
+      if (error) { await send(token, chatId, `⚠️ ${error.message}`); await promptSimpleStep(chatId, telegramId, am, 'attendance', 'code', data, profile); return }
       await clearSession(telegramId)
       await send(token, chatId, L(am, '✅ Checked in — waiting for teacher to confirm Present.', '✅ ገብተዋል — መምህሩ እንዲያረጋግጥ ይጠብቁ።'),
         kb([[cb('Menu', 'm:menu')]]))
@@ -1318,7 +1488,7 @@ Deno.serve(async (req: Request) => {
       if (step === 'name') {
         data.name = text
         await saveFlow(telegramId, String(profile.id), 'child', 'grade', data)
-        await send(token, chatId, L(am, 'Grade (e.g. Grade 9):', 'ክፍል:')); return
+        await promptSimpleStep(chatId, telegramId, am, 'child', 'grade', data, profile); return
       }
       const { error } = await admin.rpc('bot_add_child', { p_actor: profile.id, p_name: data.name, p_grade: text })
       await clearSession(telegramId)
@@ -1369,7 +1539,7 @@ Deno.serve(async (req: Request) => {
         kb([[cb('Menu', 'm:menu')]]))
       return
     }
-    await send(token, chatId, L(am, 'Use the buttons, or /cancel then /menu.', 'ቁልፎችን ይጠቀሙ፣ ወይም /cancel።'))
+    await promptFlowStep(chatId, telegramId, am, flow, step, data, profile)
   }
 
   async function handleAdMessage(chatId: number, telegramId: number, am: boolean, session: Rec, message: Rec) {
@@ -1378,24 +1548,27 @@ Deno.serve(async (req: Request) => {
     const step = String(session.step)
     const data: Rec = { ...((session.data as Rec) ?? {}) }
     const text = typeof message.text === 'string' ? message.text.trim() : ''
-    const nextStep = async (s: string, prompt: string, markup?: Rec) => {
+    const nextStep = async (s: string) => {
       await saveFlow(telegramId, String(profile.id), 'ad', s, data)
-      await send(token, chatId, prompt, markup)
+      await promptAdStep(chatId, telegramId, am, s, data, profile)
     }
-    if (step === 'title') { data.title = text.slice(0, 120); return nextStep('subject', L(am, 'Subject (e.g. Mathematics):', 'ትምህርት:')) }
-    if (step === 'subject') { data.subject = text.slice(0, 60); return nextStep('description', L(am, 'Description:', 'መግለጫ:')) }
-    if (step === 'description') { data.description = text.slice(0, 1000); return nextStep('price', L(am, 'Price in ETB (number):', 'ዋጋ በብር:')) }
+    if (step === 'title') {
+      if (text.trim().length < 5) { await send(token, chatId, L(am, 'Title needs at least 5 characters.', 'ርዕሱ ቢያንስ 5 ፊደላት ይኑረው።')); await promptAdStep(chatId, telegramId, am, 'title', data, profile); return }
+      data.title = text.slice(0, 120); return nextStep('subject')
+    }
+    if (step === 'subject') { data.subject = text.slice(0, 60); return nextStep('description') }
+    if (step === 'description') { data.description = text.slice(0, 1000); return nextStep('price') }
     if (step === 'price') {
       const n = Number(text.replace(/[^\d.]/g, ''))
-      if (!Number.isFinite(n) || n <= 0) { await send(token, chatId, 'Send a price number.'); return }
+      if (!Number.isFinite(n) || n <= 0) { await send(token, chatId, 'Send a price number.'); await promptAdStep(chatId, telegramId, am, 'price', data, profile); return }
       data.price = Math.round(n)
-      return nextStep('price_type', L(am, 'Price type:', 'የዋጋ አይነት:'),
-        kb([PRICE_TYPES.map((p) => cb(p, `adpt:${p}`))]))
+      return nextStep('price_type')
     }
-    if (step === 'area') { data.area = text.slice(0, 120); return nextStep('level', L(am, 'Level/grade (e.g. Grade 9-12):', 'ደረጃ/ክፍል:')) }
+    if (step === 'area') { data.area = text.slice(0, 120); return nextStep('level') }
     if (step === 'level') {
-      data.level = text.slice(0, 60)
-      return nextStep('photo', L(am, 'Send a photo for the ad, or send skip:', 'ለማስታወቂያው ፎቶ ይላኩ፣ ወይም skip ይላኩ:'))
+      data.level = text.slice(0, 200)
+      data.levelDraft = parseList(text)
+      return nextStep('photo')
     }
     if (step === 'photo') {
       const photos = message.photo as Rec[] | undefined
@@ -1417,29 +1590,575 @@ Deno.serve(async (req: Request) => {
           } catch { /* photo optional */ }
         }
       } else if (text.toLowerCase() !== 'skip') {
-        await send(token, chatId, L(am, 'Send a photo or skip.', 'ፎቶ ወይም skip ይላኩ።')); return
+        await send(token, chatId, L(am, 'Send a photo, or tap Skip.', 'ፎቶ ይላኩ፣ ወይም Skip ይጫኑ።')); await promptAdStep(chatId, telegramId, am, 'photo', data, profile); return
       }
-      const { data: ad, error } = await admin.rpc('bot_create_ad', {
-        p_actor: profile.id, p_title: data.title, p_subject: data.subject,
-        p_description: data.description, p_price: data.price, p_price_type: data.priceType ?? 'lesson',
-        p_format: data.format ?? 'both', p_area: data.area, p_level: data.level,
-        p_duration: 60, p_images: data.images ?? [],
-      })
-      await clearSession(telegramId)
-      if (error) { await send(token, chatId, `⚠️ ${error.message}`); return }
-      const { data: t } = await admin.from('teachers').select('verified').eq('user_id', profile.id).maybeSingle()
-      await send(token, chatId,
-        t?.verified
-          ? L(am, '✅ Ad posted and public in Course ads.', '✅ ማስታወቂያ ተለጥፏል።')
-          : L(am, '✅ Ad saved. It becomes public after admin verifies you (/verify).', '✅ ማስታወቂያ ተቀምጧል። ከተረጋገጡ በኋላ ለህዝብ ይታያል።'),
-        kb([[cb('🪪 My ads', 'm:myads')], [cb('Menu', 'm:menu')]]))
+      return createAdFromSession(chatId, telegramId, am, data, profile)
+    }
+    await promptAdStep(chatId, telegramId, am, step, data, profile)
+  }
+
+  // ---- step prompts with Skip / Keep current / Edit / Back / Cancel ----
+  const adCurrent = (data: Rec, field: string): unknown => {
+    const defaults = (data.defaults as Rec | undefined) ?? {}
+    return data[field] !== undefined && data[field] !== '' ? data[field] : defaults[field]
+  }
+
+  async function promptBookStep(chatId: number, telegramId: number, am: boolean, step: string, data: Rec, profile: Rec, messageId?: number) {
+    const typeHint = L(am, '\nOr type a new value below.', '\nወይም አዲስ እሴት ከታች ይጻፉ።')
+    if (step === 'subject') {
+      const subs = (Array.isArray(data.subjects) ? data.subjects : []) as string[]
+      const perPage = 12
+      const pages = Math.max(1, Math.ceil(subs.length / perPage))
+      const page = Math.min(Math.max(Number(data.subjectPage ?? 0), 0), pages - 1)
+      const rows: Rec[][] = []
+      const slice = subs.slice(page * perPage, page * perPage + perPage)
+      for (let i = 0; i < slice.length; i += 2) {
+        rows.push(slice.slice(i, i + 2).map((sname, j) =>
+          btn(`${data.subject === sname ? '✅ ' : '📚 '}${sname}`, `bsub:${page * perPage + i + j}`)))
+      }
+      if (pages > 1) rows.push([btn('◀', `pk:bs:page:${Math.max(0, page - 1)}`), btn(`${page + 1}/${pages}`, `pk:bs:page:${page}`), btn('▶', `pk:bs:page:${Math.min(pages - 1, page + 1)}`)])
+      await editOrSend(chatId, messageId,
+        L(am, `Book ${esc(data.teacherName)} · ${money(data.unit, data.type)}\nChoose subject:`, `ይያዙ ${esc(data.teacherName)} · ${money(data.unit, data.type)}\nትምህርት ይምረጡ:`) +
+        currentLine(am, data.subject) + typeHint,
+        kbOf([...rows, ...navRows(am)]))
       return
     }
-    await send(token, chatId, L(am, 'Use the buttons, or /cancel.', 'ቁልፎችን ይጠቀሙ።'))
+    if (step === 'child') {
+      const { data: kids } = admin ? await admin.from('children').select('id,name,grade').eq('parent_id', profile.id) : { data: [] }
+      const list = (kids as Rec[] | null) ?? []
+      await send(token, chatId, L(am, 'Who is this lesson for?', 'ይህ ትምህርት ለማን ነው?'),
+        kbOf([...list.map((k) => [btn(`👧 ${esc(k.name)} ${esc(k.grade)}`, `bchild:${k.id}`)]),
+          [btn(L(am, '➕ Add child', '➕ ልጅ ጨምር'), 'baddchild')], ...navRows(am)]))
+      return
+    }
+    if (step === 'child_name' || step === 'child_grade') {
+      await send(token, chatId,
+        (step === 'child_name'
+          ? L(am, 'Child name:', 'የልጁ ስም:') + currentLine(am, data.childNameNew)
+          : L(am, 'Child grade (e.g. Grade 9):', 'የልጁ ክፍል:')) + typeHint,
+        kbOf(navRows(am)))
+      return
+    }
+    if (step === 'date') {
+      const days: Rec[][] = []
+      for (let i = 0; i < 7; i += 2) {
+        const row: Rec[] = []
+        for (const j of [i, i + 1]) {
+          if (j > 6) continue
+          const iso = new Date(Date.now() + j * 86400000).toISOString().slice(0, 10)
+          row.push(btn(j === 0 ? `Today ${iso.slice(5)}` : iso, `bdate:${iso}`))
+        }
+        days.push(row)
+      }
+      await send(token, chatId,
+        L(am, 'Choose date (Skip = today, or type YYYY-MM-DD):', 'ቀን ይምረጡ (Skip = ዛሬ):') + currentLine(am, data.date),
+        kbOf([...days, ...navRows(am)]))
+      return
+    }
+    if (step === 'time') {
+      const times = ['08:00-09:00', '10:00-11:00', '14:00-15:00', '16:00-17:00', '17:00-18:00', '19:00-20:00']
+      const rows: Rec[][] = []
+      for (let i = 0; i < times.length; i += 3) rows.push(times.slice(i, i + 3).map((t) => btn(`🕐 ${t}`, `bt:${t}`)))
+      await send(token, chatId,
+        L(am, 'Time? Tap one (Skip = 16:00-17:00), or send HH:MM-HH:MM:', 'ሰዓት? አንዱን ይጫኑ፣ ወይም ይጻፉ:') + currentLine(am, data.time),
+        kbOf([...rows, ...navRows(am)]))
+      return
+    }
+    if (step === 'format') {
+      const rows: Rec[][] = []
+      if (data.online) rows.push([btn('💻 Online', 'bfmt:Online')])
+      if (data.inPerson) rows.push([btn(L(am, '📍 In person', '📍 በአካል'), 'bfmt:In person')])
+      if (!rows.length) rows.push([btn('💻 Online', 'bfmt:Online')], [btn(L(am, '📍 In person', '📍 በአካል'), 'bfmt:In person')])
+      await send(token, chatId, L(am, 'Format?', 'አይነት?') + currentLine(am, data.format),
+        kbOf([...rows, ...navRows(am)]))
+      return
+    }
+    if (step === 'area') {
+      const rows: Rec[][] = []
+      for (let i = 0; i < PRESET_AREAS.length; i += 2) {
+        rows.push(PRESET_AREAS.slice(i, i + 2).map((a, j) => btn(`📍 ${a}`, `ba:${i + j}`)))
+      }
+      await send(token, chatId,
+        L(am, `Area? Tap a preset, or type a custom address. Teacher area: ${esc(data.teacherArea ?? data.area)} (Skip = teacher area)`,
+          'አካባቢ? ይምረጡ ወይም የራስዎን አድራሻ ይጻፉ።') + currentLine(am, data.area),
+        kbOf([...rows, ...navRows(am)]))
+      return
+    }
+    if (step === 'quantity') {
+      const options = data.type === 'hour' ? [0.5, 1, 1.5, 2, 4, 8] : [1, 2, 4, 8, 12]
+      await send(token, chatId,
+        quantityPrompt(am, data) + L(am, ' Tap one (Skip = 1), or type a number.', ' አንዱን ይጫኑ (Skip = 1)።') +
+        currentLine(am, data.quantity),
+        kbOf([options.map((q) => btn(String(q), `bq:${q}`)), ...navRows(am)]))
+      return
+    }
+    if (step === 'note') {
+      await send(token, chatId,
+        L(am, 'Note for teacher? Type it, or Skip for no note.', 'ለመምህሩ ማስታወሻ? ይጻፉ፣ ወይም Skip ይጫኑ።') +
+        currentLine(am, data.note),
+        kbOf(navRows(am)))
+      return
+    }
+    if (step === 'confirm') {
+      const total = Math.round(Number(data.unit) * Number(data.quantity ?? 1))
+      await send(token, chatId,
+        `${L(am, 'Confirm booking?', 'ቦታ ማስያዝን ያረጋግጣሉ?')}\n👩‍🏫 ${esc(data.teacherName)}\n📚 ${esc(data.subject)}\n📅 ${data.date} ${esc(data.time)} · ${esc(data.format)}\n📍 ${esc(data.area)}\n💰 ${data.quantity} × ${money(data.unit, data.type)} = ${money(total)}${data.note ? `\n📝 ${shortText(data.note)}` : ''}\n${L(am, 'Teacher accepts first, then you pay. Admin checks payment by hand. Edit/Back to change anything; Skip = do not send.', 'መምህሩ መጀመሪያ ይቀበላል፣ ከዚያ ይከፍላሉ።')}`,
+        kbOf([[btn(L(am, '✅ Send request', '✅ ጥያቄ ላክ'), 'bconfirm')], ...navRows(am)]))
+      return
+    }
+    await send(token, chatId, L(am, 'Use the buttons, or Cancel.', 'ቁልፎችን ይጠቀሙ።'), kbOf(navRows(am)))
+  }
+
+  async function promptAdStep(chatId: number, telegramId: number, am: boolean, step: string, data: Rec, profile: Rec, messageId?: number) {
+    const typeHint = L(am, '\nOr type a new value below.', '\nወይም አዲስ እሴት ከታች ይጻፉ።')
+    if (step === 'subject') {
+      const page = Number(data.subjectPage ?? 0)
+      const selected = adCurrent(data, 'subject') ? [String(adCurrent(data, 'subject'))] : []
+      await editOrSend(chatId, messageId,
+        L(am, 'Subject — tap one:', 'ትምህርት — አንዱን ይጫኑ:') + currentLine(am, adCurrent(data, 'subject')) + typeHint,
+        kbOf([...pickerRows(am, SUBJECTS, selected, page, 'as'), ...navRows(am)]))
+      return
+    }
+    if (step === 'level') {
+      if (!Array.isArray(data.levelDraft)) data.levelDraft = parseList(adCurrent(data, 'level'))
+      const selected = data.levelDraft as string[]
+      await editOrSend(chatId, messageId,
+        L(am, `Level/grade — tap to select, then Done.\nSelected (${selected.length}): ${shortList(selected) || 'none yet'}`,
+          `ደረጃ/ክፍል — ይጫኑ፣ ከዚያ Done።\nየተመረጡ (${selected.length}): ${shortList(selected) || 'ምንም የለም'}`) + typeHint,
+        kbOf([...pickerRows(am, GRADES, selected, Number(data.levelPage ?? 0), 'al'), ...navRows(am)]))
+      return
+    }
+    if (step === 'price_type') {
+      await send(token, chatId, L(am, 'Price type:', 'የዋጋ አይነት:') + currentLine(am, adCurrent(data, 'priceType')),
+        kbOf([PRICE_TYPES.map((t) => btn(t, `adpt:${t}`)), ...navRows(am)]))
+      return
+    }
+    if (step === 'format') {
+      await send(token, chatId, L(am, 'Format:', 'አይነት:') + currentLine(am, adCurrent(data, 'format')),
+        kbOf([[btn('💻 Online', 'adfmt:online'), btn(L(am, '📍 In person', '📍 በአካል'), 'adfmt:in-person'), btn(L(am, 'Both', 'ሁለቱም'), 'adfmt:both')],
+          ...navRows(am)]))
+      return
+    }
+    if (step === 'area') {
+      const rows: Rec[][] = []
+      for (let i = 0; i < PRESET_AREAS.length; i += 2) {
+        rows.push(PRESET_AREAS.slice(i, i + 2).map((a, j) => btn(`📍 ${a}`, `adarea:${i + j}`)))
+      }
+      await send(token, chatId,
+        L(am, 'Area — tap a preset, or type a custom address (public shows area only):', 'አካባቢ — ይምረጡ ወይም ይጻፉ:') +
+        currentLine(am, adCurrent(data, 'area')),
+        kbOf([...rows, ...navRows(am)]))
+      return
+    }
+    const prompts: Record<string, string> = {
+      title: L(am, '➕ Post course ad\nTitle (e.g. Grade 12 Mathematics exam prep):', '➕ ማስታወቂያ\nርዕስ:') + currentLine(am, adCurrent(data, 'title')) + typeHint,
+      description: L(am, 'Description (Skip = no description):', 'መግለጫ (Skip = ያለ መግለጫ):') + currentLine(am, adCurrent(data, 'description')) + typeHint,
+      price: L(am, 'Price in ETB (number):', 'ዋጋ በብር:') + currentLine(am, adCurrent(data, 'price')) + typeHint,
+      photo: L(am, 'Send a photo for the ad, or Skip for no photo:', 'ለማስታወቂያው ፎቶ ይላኩ፣ ወይም Skip ይጫኑ:'),
+    }
+    await send(token, chatId, prompts[step] ?? L(am, 'Use the buttons, or Cancel.', 'ቁልፎችን ይጠቀሙ።'),
+      kbOf(navRows(am)))
+  }
+
+  async function promptSimpleStep(chatId: number, telegramId: number, am: boolean, flow: string, step: string, data: Rec, profile: Rec, messageId?: number) {
+    const typeHint = L(am, '\nOr type a new value below.', '\nወይም አዲስ እሴት ከታች ይጻፉ።')
+    if (flow === 'child' && step === 'grade') {
+      const selected = data.grade ? [String(data.grade)] : []
+      await editOrSend(chatId, messageId,
+        L(am, 'Child grade — tap one (Skip = no grade):', 'የልጁ ክፍል — አንዱን ይጫኑ:') + typeHint,
+        kbOf([...pickerRows(am, GRADES, selected, Number(data.gradePage ?? 0), 'cg'), ...navRows(am)]))
+      return
+    }
+    if (flow === 'pay' && step === 'method') {
+      await send(token, chatId,
+        `${L(am, 'Pay', 'ይክፈሉ')} ${money(data.amount)}\nTelebirr: ${PAY.telebirr.account} (${PAY.telebirr.name})\nCBE: ${PAY.cbe.account} (${PAY.cbe.name})\n${L(am, 'Choose how you paid:', 'እንዴት እንደከፈሉ ይምረጡ:')}`,
+        kbOf([[btn('📱 Telebirr', 'paym:telebirr'), btn('🏦 CBE', 'paym:cbe')], ...navRows(am)]))
+      return
+    }
+    if (flow === 'pay' && step === 'reference') {
+      const m = data.method === 'cbe' ? PAY.cbe : PAY.telebirr
+      await send(token, chatId,
+        `${L(am, 'Pay to', 'ይክፈሉ')}: ${data.method === 'cbe' ? 'CBE' : 'Telebirr'} ${m.account} (${m.name})\n${L(am, 'Amount', 'መጠን')}: ${money(data.amount)}\n${L(am, 'Then send the transaction reference here. Admin checks by hand — never auto-approved.', 'ከዚያ የግብይት ማጣቀሻውን እዚህ ይላኩ።')}`,
+        kbOf(navRows(am)))
+      return
+    }
+    const prompts: Record<string, string> = {
+      'child:name': L(am, 'Child name:', 'የልጁ ስም:') + currentLine(am, data.name) + typeHint,
+      'profile:name': L(am, 'New name (Keep current / Skip = no change):', 'አዲስ ስም:') + currentLine(am, profile.name) + typeHint,
+      'profile:phone': L(am, 'Phone number (Keep current / Skip = no change):', 'ስልክ ቁጥር:') + currentLine(am, profile.phone) + typeHint,
+      'attendance:code': L(am, '📍 Send the 6-digit attendance code from your teacher (Skip = not now):', '📍 ከሙምህርዎ የተሰጠውን 6-አሃዝ ኮድ ይላኩ:'),
+      'admin_pay:reason': 'Rejection reason (student sees it). Skip = standard reason:',
+      'admin_teacher:reason': 'Rejection reason (teacher sees it). Skip = standard reason:',
+      'announce:text': L(am, '📢 Send announcement text for @abqiet group (Skip = do not post):', '📢 ለ@abqiet ማስታወቂያ ይላኩ:'),
+    }
+    await send(token, chatId, prompts[`${flow}:${step}`] ?? L(am, 'Use the buttons, or Cancel.', 'ቁልፎችን ይጠቀሙ።'),
+      kbOf(navRows(am)))
+  }
+
+  async function promptFlowStep(chatId: number, telegramId: number, am: boolean, flow: string, step: string, data: Rec, profile: Rec, messageId?: number) {
+    if (flow === 'verify') return promptStep(chatId, am, step, data, String(profile.id), messageId)
+    if (flow === 'book') return promptBookStep(chatId, telegramId, am, step, data, profile, messageId)
+    if (flow === 'ad') return promptAdStep(chatId, telegramId, am, step, data, profile, messageId)
+    return promptSimpleStep(chatId, telegramId, am, flow, step, data, profile, messageId)
+  }
+
+  function flowPrevStep(flow: string, step: string, data: Rec, profile: Rec): string | null {
+    if (flow === 'verify') {
+      const order = ['name', 'subjects', 'grades', 'area', 'custom_city', 'custom_sub_city',
+        'custom_kebele', 'custom_landmark', 'format', 'price', 'price_type', 'bio', ...DOC_STEPS]
+      if (step === 'format' && !data.custom) return 'area'
+      const i = order.indexOf(step)
+      return i > 0 ? order[i - 1] : null
+    }
+    if (flow === 'book') {
+      if (step === 'child' && data.adId) return null
+      const map: Record<string, string> = {
+        child: 'subject', child_name: 'child', child_grade: 'child_name',
+        date: profile.role === 'parent' ? 'child' : data.adId ? '' : 'subject', time: 'date', format: 'time',
+        area: 'format', quantity: data.format === 'In person' ? 'area' : 'format',
+        note: 'quantity', confirm: 'note',
+      }
+      return map[step] || null
+    }
+    if (flow === 'ad') {
+      const order = ['title', 'subject', 'description', 'price', 'price_type', 'format', 'area', 'level', 'photo']
+      const i = order.indexOf(step)
+      return i > 0 ? order[i - 1] : null
+    }
+    if (flow === 'child' && step === 'grade') return 'name'
+    if (flow === 'pay' && step === 'reference') return 'method'
+    return null
+  }
+
+  async function confirmBooking(chatId: number, telegramId: number, am: boolean, data: Rec, profile: Rec) {
+    if (!admin) return
+    const { error } = await admin.rpc('bot_create_booking', {
+      p_actor: profile.id, p_teacher: data.teacherId, p_ad: data.adId ?? null,
+      p_child: data.childId ?? null, p_subject: data.subject, p_date: data.date,
+      p_time: data.time, p_format: data.format, p_area: data.area,
+      p_quantity: data.quantity ?? 1, p_note: data.note ?? '',
+    })
+    await clearSession(telegramId)
+    if (error) { await send(token, chatId, `⚠️ ${error.message}`, kb([[cb('Menu', 'm:menu')]])); return }
+    await send(token, chatId, L(am, '✅ Request sent to teacher. You pay after teacher accepts.', '✅ ጥያቄ ለሙምህሩ ተልኳል። መምህሩ ከተቀበለ በኋላ ይከፍላሉ።'),
+      kb([[cb('📚 My bookings', 'm:bookings')], [cb('Menu', 'm:menu')]]))
+  }
+
+  async function createAdFromSession(chatId: number, telegramId: number, am: boolean, data: Rec, profile: Rec) {
+    if (!admin) return
+    const { error } = await admin.rpc('bot_create_ad', {
+      p_actor: profile.id, p_title: adCurrent(data, 'title'), p_subject: adCurrent(data, 'subject'),
+      p_description: adCurrent(data, 'description') ?? '', p_price: adCurrent(data, 'price'),
+      p_price_type: adCurrent(data, 'priceType') ?? 'lesson',
+      p_format: adCurrent(data, 'format') ?? 'both', p_area: adCurrent(data, 'area') ?? '',
+      p_level: adCurrent(data, 'level') ?? '', p_duration: 60, p_images: data.images ?? [],
+    })
+    await clearSession(telegramId)
+    if (error) { await send(token, chatId, `⚠️ ${error.message}`, kb([[cb('Menu', 'm:menu')]])); return }
+    const { data: t } = await admin.from('teachers').select('verified').eq('user_id', profile.id).maybeSingle()
+    await send(token, chatId,
+      t?.verified
+        ? L(am, '✅ Ad posted and public in Course ads.', '✅ ማስታወቂያ ተለጥፏል።')
+        : L(am, '✅ Ad saved. It becomes public after admin verifies you (/verify).', '✅ ማስታወቂያ ተቀምጧል። ከተረጋገጡ በኋላ ለህዝብ ይታያል።'),
+      kb([[cb('🪪 My ads', 'm:myads')], [cb('Menu', 'm:menu')]]))
+  }
+
+  /** Keep current / Skip advance for the active flow step. */
+  async function advanceFlow(chatId: number, telegramId: number, am: boolean, session: Rec, action: 'keep' | 'skip') {
+    const profile = await profileFor(telegramId)
+    if (!profile || !admin) return
+    const flow = String(session.flow ?? 'verify'), step = String(session.step)
+    const data: Rec = { ...((session.data as Rec) ?? {}) }
+    const go = async (nextStep: string) => {
+      if (flow === 'verify') await saveSession(telegramId, String(profile.id), nextStep, data)
+      else await saveFlow(telegramId, String(profile.id), flow, nextStep, data)
+      await promptFlowStep(chatId, telegramId, am, flow, nextStep, data, profile)
+    }
+    const need = async (en: string, amText: string) => {
+      await send(token, chatId, L(am, en, amText))
+      await promptFlowStep(chatId, telegramId, am, flow, step, data, profile)
+    }
+
+    if (flow === 'verify') {
+      if (step === 'subjects' || step === 'grades') {
+        const existing = (data.existing as Rec | undefined) ?? {}
+        if (action === 'skip') {
+          const kept = parseList(existing[step])
+          if (step === 'subjects') { data.subjects = kept; data.subjectsDraft = kept; return go('grades') }
+          data.grades = kept.join(', '); data.gradesDraft = kept; return go('area')
+        }
+        const draft = parseList(step === 'subjects' ? data.subjectsDraft : data.gradesDraft)
+        if (!draft.length) return need('Select at least one, then Done — or tap Skip to keep the saved list.', 'ቢያንስ አንዱን ይምረጡ፣ ወይም Skip ይጫኑ።')
+        if (step === 'subjects') { data.subjects = draft; return go('grades') }
+        data.grades = draft.join(', '); return go('area')
+      }
+      await handleSessionMessage(chatId, telegramId, am, session,
+        { text: action === 'keep' ? '-' : 'skip' })
+      return
+    }
+
+    if (flow === 'book') {
+      const today = new Date().toISOString().slice(0, 10)
+      switch (step) {
+        case 'subject':
+          if (data.subject) return bookingNext(chatId, telegramId, am, data, profile)
+          return need('Choose a subject first — tap one or type it.', 'መጀመሪያ ትምህርት ይምረጡ።')
+        case 'child':
+          if (data.childId) return bookingNext(chatId, telegramId, am, data, profile)
+          return need('Choose your child, or tap Add child.', 'ልጅዎን ይምረጡ።')
+        case 'child_name': case 'child_grade':
+          return need('This one is needed — type it, or Cancel.', 'ይህ ያስፈልጋል — ይጻፉ።')
+        case 'date':
+          data.date = action === 'keep' ? String(data.date ?? today) : today
+          return go('time')
+        case 'time':
+          data.time = action === 'keep' ? String(data.time ?? '16:00-17:00') : '16:00-17:00'
+          return go('format')
+        case 'format': {
+          const fallback = data.online ? 'Online' : 'In person'
+          data.format = action === 'keep' ? String(data.format ?? fallback) : fallback
+          return go(data.format === 'In person' ? 'area' : 'quantity')
+        }
+        case 'area':
+          data.area = action === 'keep'
+            ? String(data.area ?? data.teacherArea ?? '')
+            : String(data.teacherArea ?? data.area ?? '')
+          return go('quantity')
+        case 'quantity':
+          data.quantity = action === 'keep' ? Number(data.quantity ?? 1) : 1
+          return go('note')
+        case 'note':
+          data.note = action === 'keep' ? String(data.note ?? '') : ''
+          await saveFlow(telegramId, String(profile.id), 'book', 'confirm', data)
+          return promptBookStep(chatId, telegramId, am, 'confirm', data, profile)
+        case 'confirm':
+          if (action === 'keep') return confirmBooking(chatId, telegramId, am, data, profile)
+          await clearSession(telegramId)
+          await send(token, chatId, L(am, 'Not sent. You can book again from Teachers.', 'አልተላከም።'))
+          return mainMenu(chatId, telegramId, am)
+      }
+    }
+
+    if (flow === 'ad') {
+      const order = ['title', 'subject', 'description', 'price', 'price_type', 'format', 'area', 'level', 'photo']
+      const nextStep = order[order.indexOf(step) + 1]
+      if (step === 'photo') return createAdFromSession(chatId, telegramId, am, data, profile)
+      if (step === 'level') {
+        if (action === 'keep') {
+          const draft = parseList(data.levelDraft)
+          data.level = draft.length ? draft.join(', ') : String(adCurrent(data, 'level') ?? '')
+        } else {
+          data.level = String((data.defaults as Rec | undefined)?.level ?? '')
+          data.levelDraft = parseList(data.level)
+        }
+        return go('photo')
+      }
+      if (action === 'skip') {
+        const defaults = (data.defaults as Rec | undefined) ?? {}
+        const field = step === 'price_type' ? 'priceType' : step
+        if (defaults[field] !== undefined) data[field] = defaults[field]
+        else if (step === 'description' || step === 'area') data[field] = ''
+        else if (step === 'price_type') data.priceType = 'lesson'
+        else if (step === 'format') data.format = 'both'
+      }
+      const value = adCurrent(data, step === 'price_type' ? 'priceType' : step)
+      if ((step === 'title' && String(value ?? '').trim().length < 5) ||
+          (step === 'subject' && !String(value ?? '').trim()) ||
+          (step === 'price' && !(Number(value) > 0))) {
+        return need('This one is needed for the ad — tap Edit and type it, or choose above.', 'ይህ ለማስታወቂያው ያስፈልጋል።')
+      }
+      if (nextStep) return go(nextStep)
+    }
+
+    if (flow === 'child') {
+      if (step === 'name') {
+        if (data.name) return go('grade')
+        return need('Type the child name, or Cancel.', 'የልጁን ስም ይጻፉ።')
+      }
+      const { error } = await admin.rpc('bot_add_child', {
+        p_actor: profile.id, p_name: data.name,
+        p_grade: action === 'keep' ? String(data.grade ?? '') : '',
+      })
+      await clearSession(telegramId)
+      await send(token, chatId, error ? `⚠️ ${error.message}` : L(am, '✅ Child added.', '✅ ልጅ ተጨምሯል።'),
+        kb([[cb('👧 My children', 'm:children')], [cb('Menu', 'm:menu')]]))
+      return
+    }
+    if (flow === 'profile') {
+      await clearSession(telegramId)
+      await send(token, chatId, L(am, '✅ Kept current — no change.', '✅ አሁን ያለው ተቆይቷል።'))
+      return handleNativeCallback(chatId, telegramId, am, 'm:profile').then(() => undefined)
+    }
+    if (flow === 'pay') return need(step === 'method' ? 'Choose Telebirr or CBE — or Cancel.' : 'Send the transaction reference — or Cancel.', 'ቴሌብር ወይም CBE ይምረጡ።')
+    if (flow === 'attendance' || flow === 'announce') {
+      await clearSession(telegramId)
+      return mainMenu(chatId, telegramId, am)
+    }
+    if (flow === 'admin_pay' || flow === 'admin_teacher') {
+      const reason = 'Rejected by admin — please contact Abqi help 0995270894.'
+      const { error } = flow === 'admin_pay'
+        ? await admin.rpc('bot_decide_payment', { p_actor: profile.id, p_booking: data.bookingId, p_approve: false, p_reason: reason })
+        : await admin.rpc('bot_decide_teacher', { p_actor: profile.id, p_teacher: data.teacherId, p_approve: false, p_reason: reason })
+      await clearSession(telegramId)
+      await send(token, chatId, error ? `⚠️ ${error.message}` : '✅ Rejected with standard reason.',
+        kb([[cb('Menu', 'm:menu')]]))
+      return
+    }
+  }
+
+  /** f:keep / f:skip / f:edit / f:back / f:cancel and picker callbacks. */
+  async function handleFlowCallback(chatId: number, telegramId: number, am: boolean, data: string, messageId?: number): Promise<boolean> {
+    if (!admin) return false
+    const profile = await profileFor(telegramId)
+    if (!profile) { await mainMenu(chatId, telegramId, am); return true }
+    const session = await loadSession(telegramId)
+    if (!session || session.expired || String(session.profile_id) !== String(profile.id)) {
+      await mainMenu(chatId, telegramId, am); return true
+    }
+    const flow = String(session.flow ?? 'verify'), step = String(session.step)
+    const sessData: Rec = { ...((session.data as Rec) ?? {}) }
+    const save = async (nextStep: string) => {
+      if (flow === 'verify') await saveSession(telegramId, String(profile.id), nextStep, sessData)
+      else await saveFlow(telegramId, String(profile.id), flow, nextStep, sessData)
+    }
+
+    if (data === 'f:cancel') {
+      await clearSession(telegramId)
+      await send(token, chatId, L(am, 'Cancelled.', 'ተሰርዟል።'))
+      await mainMenu(chatId, telegramId, am); return true
+    }
+    if (data === 'f:edit') {
+      await send(token, chatId, L(am, '✏️ Edit: type the new value below, or tap a choice.', '✏️ ቀይር: አዲሱን እሴት ከታች ይጻፉ።'))
+      await promptFlowStep(chatId, telegramId, am, flow, step, sessData, profile)
+      return true
+    }
+    if (data === 'f:back') {
+      const prev = flowPrevStep(flow, step, sessData, profile)
+      if (!prev) { await mainMenu(chatId, telegramId, am); return true }
+      await save(prev)
+      await promptFlowStep(chatId, telegramId, am, flow, prev, sessData, profile)
+      return true
+    }
+    if (data === 'f:keep' || data === 'f:skip') {
+      await advanceFlow(chatId, telegramId, am, session, data === 'f:keep' ? 'keep' : 'skip')
+      return true
+    }
+
+    // Verify choice buttons
+    if (flow === 'verify' && data.startsWith('va:')) {
+      if (data === 'va:custom') { sessData.custom = (sessData.custom as Rec) ?? {}; await save('custom_city'); await promptStep(chatId, am, 'custom_city', sessData, String(profile.id)); return true }
+      sessData.area = PRESET_AREAS[Number(data.slice(3))] ?? sessData.area
+      delete sessData.custom
+      await save('format'); await promptStep(chatId, am, 'format', sessData, String(profile.id)); return true
+    }
+    if (flow === 'verify' && data.startsWith('vf:')) {
+      const v = data.slice(3)
+      sessData.online = v === 'online' || v === 'both'
+      sessData.in_person = v !== 'online'
+      await save('price'); await promptStep(chatId, am, 'price', sessData, String(profile.id)); return true
+    }
+    if (flow === 'verify' && data.startsWith('vpt:')) {
+      sessData.price_type = data.slice(4)
+      await save('bio'); await promptStep(chatId, am, 'bio', sessData, String(profile.id)); return true
+    }
+    // Booking choice buttons
+    if (flow === 'book' && data.startsWith('ba:')) {
+      sessData.area = PRESET_AREAS[Number(data.slice(3))] ?? sessData.area
+      await save('quantity'); await promptBookStep(chatId, telegramId, am, 'quantity', sessData, profile); return true
+    }
+    if (flow === 'book' && data.startsWith('bt:')) {
+      sessData.time = data.slice(3)
+      await save('format'); await promptBookStep(chatId, telegramId, am, 'format', sessData, profile); return true
+    }
+    if (flow === 'book' && data.startsWith('bq:')) {
+      sessData.quantity = Number(data.slice(3))
+      await save('note'); await promptBookStep(chatId, telegramId, am, 'note', sessData, profile); return true
+    }
+    if (flow === 'book' && data === 'baddchild') {
+      await save('child_name'); await promptBookStep(chatId, telegramId, am, 'child_name', sessData, profile); return true
+    }
+    if (flow === 'ad' && data.startsWith('adarea:')) {
+      sessData.area = PRESET_AREAS[Number(data.slice(7))] ?? sessData.area
+      await save('level'); await promptAdStep(chatId, telegramId, am, 'level', sessData, profile); return true
+    }
+
+    // Pickers: pk:<prefix>:<index|page|done|clear>[:<page>]
+    if (data.startsWith('pk:')) {
+      const [, prefix, arg, pageArg] = data.split(':')
+      const page = Number(pageArg ?? 0)
+      const toggle = (items: string[], draftKey: string, pageKey: string, base?: unknown) => {
+        const draft = Array.isArray(sessData[draftKey])
+          ? parseList(sessData[draftKey]) : parseList(base)
+        const item = items[Number(arg)]
+        sessData[draftKey] = draft.includes(item) ? draft.filter((x) => x !== item) : [...draft, item]
+        sessData[pageKey] = page
+      }
+      if (prefix === 'vs' && flow === 'verify') {
+        if (arg === 'page') sessData.subjectsPage = page
+        else if (arg === 'clear') { sessData.subjectsDraft = []; sessData.subjectsPage = page }
+        else if (arg === 'done') {
+          const draft = parseList(sessData.subjectsDraft)
+          if (!draft.length) { await send(token, chatId, L(am, 'Select at least one subject, or tap Skip.', 'ቢያንስ አንድ ትምህርት ይምረጡ፣ ወይም Skip ይጫኑ።')); return true }
+          sessData.subjects = draft; await save('grades')
+          await promptStep(chatId, am, 'grades', sessData, String(profile.id)); return true
+        } else toggle(SUBJECTS, 'subjectsDraft', 'subjectsPage', sessData.subjects ?? (sessData.existing as Rec | undefined)?.subjects)
+        await save('subjects')
+        await promptStep(chatId, am, 'subjects', sessData, String(profile.id), messageId); return true
+      }
+      if (prefix === 'vg' && flow === 'verify') {
+        if (arg === 'page') sessData.gradesPage = page
+        else if (arg === 'clear') { sessData.gradesDraft = []; sessData.gradesPage = page }
+        else if (arg === 'done') {
+          const draft = parseList(sessData.gradesDraft)
+          if (!draft.length) { await send(token, chatId, L(am, 'Select at least one grade, or tap Skip.', 'ቢያንስ አንድ ክፍል ይምረጡ፣ ወይም Skip ይጫኑ።')); return true }
+          sessData.grades = draft.join(', '); await save('area')
+          await promptStep(chatId, am, 'area', sessData, String(profile.id)); return true
+        } else toggle(GRADES, 'gradesDraft', 'gradesPage', sessData.grades ?? (sessData.existing as Rec | undefined)?.grades)
+        await save('grades')
+        await promptStep(chatId, am, 'grades', sessData, String(profile.id), messageId); return true
+      }
+      if (prefix === 'as' && flow === 'ad') {
+        if (arg === 'page') sessData.subjectPage = page
+        else if (arg === 'clear') { sessData.subject = ''; sessData.subjectPage = page }
+        else if (arg === 'done') {
+          if (!String(adCurrent(sessData, 'subject') ?? '').trim()) {
+            await send(token, chatId, L(am, 'Tap a subject first, or Skip.', 'መጀመሪያ ትምህርት ይጫኑ።')); return true
+          }
+          await save('description'); await promptAdStep(chatId, telegramId, am, 'description', sessData, profile); return true
+        } else { sessData.subject = SUBJECTS[Number(arg)]; sessData.subjectPage = page }
+        await save('subject')
+        await promptAdStep(chatId, telegramId, am, 'subject', sessData, profile, messageId); return true
+      }
+      if (prefix === 'al' && flow === 'ad') {
+        if (arg === 'page') sessData.levelPage = page
+        else if (arg === 'clear') { sessData.levelDraft = []; sessData.levelPage = page }
+        else if (arg === 'done') {
+          sessData.level = parseList(sessData.levelDraft).join(', ')
+          await save('photo'); await promptAdStep(chatId, telegramId, am, 'photo', sessData, profile); return true
+        } else toggle(GRADES, 'levelDraft', 'levelPage', adCurrent(sessData, 'level'))
+        await save('level')
+        await promptAdStep(chatId, telegramId, am, 'level', sessData, profile, messageId); return true
+      }
+      if (prefix === 'bs' && flow === 'book') {
+        sessData.subjectPage = page
+        await save('subject')
+        await promptBookStep(chatId, telegramId, am, 'subject', sessData, profile, messageId); return true
+      }
+      if (prefix === 'cg' && flow === 'child') {
+        if (arg === 'page') sessData.gradePage = page
+        else if (arg === 'clear') { sessData.grade = ''; sessData.gradePage = page }
+        else if (arg === 'done') {
+          await advanceFlow(chatId, telegramId, am, { ...session, data: sessData }, 'keep'); return true
+        } else { sessData.grade = GRADES[Number(arg)]; sessData.gradePage = page }
+        await save('grade')
+        await promptSimpleStep(chatId, telegramId, am, 'child', 'grade', sessData, profile, messageId); return true
+      }
+    }
+    return false
   }
 
   async function handleNativeCallback(
-    chatId: number, telegramId: number, amIn: boolean, data: string
+    chatId: number, telegramId: number, amIn: boolean, data: string, messageId?: number
   ): Promise<boolean> {
     if (!admin) return false
     const am = await langFor(telegramId, amIn)
@@ -1449,9 +2168,15 @@ Deno.serve(async (req: Request) => {
       await mainMenu(chatId, telegramId, data === 'lang:am')
       return true
     }
-    if (data === 'm:cancel') {
+    if (data === 'm:cancel' || data === 'f:cancel') {
       await clearSession(telegramId)
       await mainMenu(chatId, telegramId, am); return true
+    }
+    if (data.startsWith('f:') || data.startsWith('pk:') || data.startsWith('va:') ||
+        data.startsWith('vf:') || data.startsWith('vpt:') || data.startsWith('ba:') ||
+        data.startsWith('bt:') || data.startsWith('bq:') || data.startsWith('adarea:') ||
+        data === 'baddchild') {
+      return handleFlowCallback(chatId, telegramId, am, data, messageId)
     }
     if (data === 'm:menu') { await mainMenu(chatId, telegramId, am); return true }
     if (data.startsWith('m:teachers:')) { await browseTeachers(chatId, am, Number(data.split(':')[2] ?? 0)); return true }
@@ -1481,49 +2206,36 @@ Deno.serve(async (req: Request) => {
       if (data.startsWith('bdate:') && session.flow === 'book') {
         sessData.date = data.slice(6)
         await saveFlow(telegramId, String(profile.id), 'book', 'time', sessData)
-        await send(token, chatId, L(am, 'Time? Send HH:MM or HH:MM-HH:MM (e.g. 16:00-17:00)', 'ሰዓት? 16:00-17:00 ይላኩ')); return true
+        await promptBookStep(chatId, telegramId, am, 'time', sessData, profile); return true
       }
       if (data.startsWith('bfmt:') && session.flow === 'book') {
         sessData.format = data.slice(5)
         if (sessData.format === 'In person') {
           await saveFlow(telegramId, String(profile.id), 'book', 'area', sessData)
-          await send(token, chatId, L(am, `Area? Type preset or custom address. Teacher area: ${esc(sessData.area)}`, 'አካባቢ? ይጻፉ።')); return true
+          await promptBookStep(chatId, telegramId, am, 'area', sessData, profile); return true
         }
-        sessData.area = sessData.area || 'Online'
+        sessData.area = sessData.teacherArea || sessData.area || 'Online'
         await saveFlow(telegramId, String(profile.id), 'book', 'quantity', sessData)
-        await send(token, chatId, quantityPrompt(am, sessData)); return true
+        await promptBookStep(chatId, telegramId, am, 'quantity', sessData, profile); return true
       }
       if (data === 'bconfirm' && session.flow === 'book') {
-        const { data: booking, error } = await admin.rpc('bot_create_booking', {
-          p_actor: profile.id, p_teacher: sessData.teacherId, p_ad: sessData.adId ?? null,
-          p_child: sessData.childId ?? null, p_subject: sessData.subject, p_date: sessData.date,
-          p_time: sessData.time, p_format: sessData.format, p_area: sessData.area,
-          p_quantity: sessData.quantity ?? 1, p_note: sessData.note ?? '',
-        })
-        await clearSession(telegramId)
-        if (error) { await send(token, chatId, `⚠️ ${error.message}`, kb([[cb('Menu', 'm:menu')]])); return true }
-        await send(token, chatId, L(am, '✅ Request sent to teacher. You pay after teacher accepts.', '✅ ጥያቄ ለሙምህሩ ተልኳል። መምህሩ ከተቀበለ በኋላ ይከፍላሉ።'),
-          kb([[cb('📚 My bookings', 'm:bookings')], [cb('Menu', 'm:menu')]]))
-        return true
+        await confirmBooking(chatId, telegramId, am, sessData, profile); return true
       }
       if (data.startsWith('adpt:') && session.flow === 'ad') {
         sessData.priceType = data.slice(5)
         await saveFlow(telegramId, String(profile.id), 'ad', 'format', sessData)
-        await send(token, chatId, L(am, 'Format:', 'አይነት:'),
-          kb([[cb('💻 Online', 'adfmt:online'), cb('📍 In person', 'adfmt:in-person'), cb('Both', 'adfmt:both')]]))
+        await promptAdStep(chatId, telegramId, am, 'format', sessData, profile)
         return true
       }
       if (data.startsWith('adfmt:') && session.flow === 'ad') {
         sessData.format = data.slice(6)
         await saveFlow(telegramId, String(profile.id), 'ad', 'area', sessData)
-        await send(token, chatId, L(am, 'Area (preset or custom address — public shows area only):', 'አካባቢ:')); return true
+        await promptAdStep(chatId, telegramId, am, 'area', sessData, profile); return true
       }
       if (data.startsWith('paym:') && session.flow === 'pay') {
         sessData.method = data.slice(5)
         await saveFlow(telegramId, String(profile.id), 'pay', 'reference', sessData)
-        const m = sessData.method === 'cbe' ? PAY.cbe : PAY.telebirr
-        await send(token, chatId,
-          `${L(am, 'Pay to', 'ይክፈሉ')}: ${sessData.method === 'cbe' ? 'CBE' : 'Telebirr'} ${m.account} (${m.name})\n${L(am, 'Amount', 'መጠን')}: ${money(sessData.amount)}\n${L(am, 'Then send the transaction reference here. Admin checks by hand — never auto-approved.', 'ከዚያ የግብይት ማጣቀሻውን እዚህ ይላኩ።')}`)
+        await promptSimpleStep(chatId, telegramId, am, 'pay', 'reference', sessData, profile)
         return true
       }
     }
@@ -1533,10 +2245,9 @@ Deno.serve(async (req: Request) => {
       const bookingId = data.slice(4)
       const { data: b } = await admin.from('bookings').select('*').eq('id', bookingId).eq('parent_id', profile.id).maybeSingle()
       if (!b || b.status !== 'accepted') { await send(token, chatId, L(am, 'Payment is after teacher accepts.', 'ክፍያ መምህሩ ከተቀበለ በኋላ ነው።')); return true }
-      await saveFlow(telegramId, String(profile.id), 'pay', 'method', { bookingId, amount: b.price_etb })
-      await send(token, chatId,
-        `${L(am, 'Pay', 'ይክፈሉ')} ${money(b.price_etb)}\nTelebirr: ${PAY.telebirr.account} (${PAY.telebirr.name})\nCBE: ${PAY.cbe.account} (${PAY.cbe.name})\n${L(am, 'Choose how you paid:', 'እንዴት እንደከፈሉ ይምረጡ:')}`,
-        kb([[cb('📱 Telebirr', 'paym:telebirr'), cb('🏦 CBE', 'paym:cbe')], [cb('❌ /cancel', 'm:cancel')]]))
+      const payData: Rec = { bookingId, amount: b.price_etb }
+      await saveFlow(telegramId, String(profile.id), 'pay', 'method', payData)
+      await promptSimpleStep(chatId, telegramId, am, 'pay', 'method', payData, profile)
       return true
     }
     if (data.startsWith('cancelbk:')) {
@@ -1562,8 +2273,15 @@ Deno.serve(async (req: Request) => {
     }
     if (data === 'm:postad') {
       if (profile.role !== 'teacher') { await send(token, chatId, 'Only teachers post ads.'); return true }
-      await saveFlow(telegramId, String(profile.id), 'ad', 'title', {})
-      await send(token, chatId, L(am, '➕ Post course ad\nTitle (e.g. Grade 12 Mathematics exam prep):', '➕ ማስታወቂያ\nርዕስ:')); return true
+      const t = await teacherRow(String(profile.id))
+      const adData: Rec = { defaults: t ? {
+        subject: parseList(t.subjects)[0] ?? '', price: t.price_etb ?? '',
+        priceType: t.price_type ?? 'lesson',
+        format: t.online && t.in_person ? 'both' : t.in_person ? 'in-person' : 'online',
+        area: t.area ?? '', level: t.grades ?? '',
+      } : {} }
+      await saveFlow(telegramId, String(profile.id), 'ad', 'title', adData)
+      await promptAdStep(chatId, telegramId, am, 'title', adData, profile); return true
     }
     if (data === 'm:myads') {
       const { data: list } = await admin.from('teacher_ads').select('*').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(10)
@@ -1590,7 +2308,7 @@ Deno.serve(async (req: Request) => {
     }
     if (data === 'm:addchild') {
       await saveFlow(telegramId, String(profile.id), 'child', 'name', {})
-      await send(token, chatId, L(am, 'Child name:', 'የልጁ ስም:')); return true
+      await promptSimpleStep(chatId, telegramId, am, 'child', 'name', {}, profile); return true
     }
     if (data === 'm:profile') {
       let extra = ''
@@ -1608,16 +2326,16 @@ Deno.serve(async (req: Request) => {
     }
     if (data === 'm:editname') {
       await saveFlow(telegramId, String(profile.id), 'profile', 'name', {})
-      await send(token, chatId, L(am, 'New name:', 'አዲስ ስም:')); return true
+      await promptSimpleStep(chatId, telegramId, am, 'profile', 'name', {}, profile); return true
     }
     if (data === 'm:editphone') {
       await saveFlow(telegramId, String(profile.id), 'profile', 'phone', {})
-      await send(token, chatId, L(am, 'Phone number:', 'ስልክ ቁጥር:')); return true
+      await promptSimpleStep(chatId, telegramId, am, 'profile', 'phone', {}, profile); return true
     }
     if (data === 'm:status') { await sendStatus(chatId, telegramId, am); return true }
     if (data === 'm:attendance') {
       await saveFlow(telegramId, String(profile.id), 'attendance', 'code', {})
-      await send(token, chatId, L(am, '📍 Send the 6-digit attendance code from your teacher:', '📍 ከሙምህርዎ የተሰጠውን 6-አሃዝ ኮድ ይላኩ:')); return true
+      await promptSimpleStep(chatId, telegramId, am, 'attendance', 'code', {}, profile); return true
     }
     if (data.startsWith('attopen:')) {
       const { data: rows, error } = await admin.rpc('bot_create_checkin', { p_actor: profile.id, p_booking: data.slice(8) })
@@ -1645,8 +2363,9 @@ Deno.serve(async (req: Request) => {
         kb([[cb('💳 Admin payments', 'm:adminpay')]])); return true
     }
     if (data.startsWith('payrej:') && staff) {
-      await saveFlow(telegramId, String(profile.id), 'admin_pay', 'reason', { bookingId: data.slice(7) })
-      await send(token, chatId, 'Rejection reason (student sees it):'); return true
+      const reasonData: Rec = { bookingId: data.slice(7) }
+      await saveFlow(telegramId, String(profile.id), 'admin_pay', 'reason', reasonData)
+      await promptSimpleStep(chatId, telegramId, am, 'admin_pay', 'reason', reasonData, profile); return true
     }
     if (data === 'm:adminteachers' && staff) {
       const { data: list } = await admin.from('teachers').select('*').eq('verification_status', 'pending').order('verification_submitted_at').limit(10)
@@ -1655,7 +2374,7 @@ Deno.serve(async (req: Request) => {
       for (const t of rowsList) {
         const docs = await ownDocuments(String(t.user_id))
         await send(token, chatId,
-          `🪪 ${esc(t.name)}\n📚 ${(Array.isArray(t.subjects) ? t.subjects.join(', ') : '')} · ${esc(t.grades)}\n📍 ${esc(t.area)} · ${money(t.price_etb, t.price_type)}\nDocuments: ${docs.map((d) => d.doc_type).join(', ') || 'none'}\n${esc(t.bio)}\n⚠️ View ID/CV in Admin → Teachers before approving.`,
+          `🪪 ${esc(t.name)}\n📚 ${shortList(t.subjects)} · ${shortList(t.grades)}\n📍 ${esc(t.area)} · ${money(t.price_etb, t.price_type)}\nDocuments: ${docs.map((d) => d.doc_type).join(', ') || 'none'}\n${esc(t.bio)}\n⚠️ View ID/CV in Admin → Teachers before approving.`,
           kb([[
             { text: '👀 View documents (Admin)', web_app: { url: SITE + '/admin/teachers' } },
           ], [
@@ -1670,12 +2389,13 @@ Deno.serve(async (req: Request) => {
         kb([[cb('🪪 Verify teachers', 'm:adminteachers')]])); return true
     }
     if (data.startsWith('trej:') && staff) {
-      await saveFlow(telegramId, String(profile.id), 'admin_teacher', 'reason', { teacherId: data.slice(5) })
-      await send(token, chatId, 'Rejection reason (teacher sees it):'); return true
+      const reasonData: Rec = { teacherId: data.slice(5) }
+      await saveFlow(telegramId, String(profile.id), 'admin_teacher', 'reason', reasonData)
+      await promptSimpleStep(chatId, telegramId, am, 'admin_teacher', 'reason', reasonData, profile); return true
     }
     if (data === 'm:announce' && staff) {
       await saveFlow(telegramId, String(profile.id), 'announce', 'text', {})
-      await send(token, chatId, L(am, '📢 Send announcement text for @abqiet group:', '📢 ለ@abqiet ማስታወቂያ ይላኩ:')); return true
+      await promptSimpleStep(chatId, telegramId, am, 'announce', 'text', {}, profile); return true
     }
     return false
   }
@@ -1754,7 +2474,7 @@ Deno.serve(async (req: Request) => {
       } else {
         // Native platform: group gate first for every action.
         if (await gateOrPrompt(cbChat.id, from.id, am, 'menu')) {
-          const handled = await handleNativeCallback(cbChat.id, from.id, am, data)
+          const handled = await handleNativeCallback(cbChat.id, from.id, am, data, Number(cbMessage?.message_id ?? 0) || undefined)
           if (!handled) await mainMenu(cbChat.id, from.id, await langFor(from.id, am))
         }
       }
