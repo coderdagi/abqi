@@ -2,7 +2,7 @@ import React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, ChevronRight, Laptop, Moon, Sun } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
-import { visibleForRole } from '@/lib/permissions'
+import { inActivePortal } from '@/lib/portals'
 import { useSearch } from '@/context/search-provider'
 import { useTheme } from '@/context/theme-provider'
 import {
@@ -19,19 +19,24 @@ import { type NavGroup, type NavItem } from './layout/types'
 import { ScrollArea } from './ui/scroll-area'
 
 /** Same visibility rule as the sidebar (app-sidebar.tsx); owner sees all. */
-// Multi-role: an item shows when ANY held role may see it (owner: all).
-function itemVisible(item: NavItem, roles: string[] | undefined) {
-  return visibleForRole(roles, item.roles)
+// Separate portals: only the active role's portal is searchable.
+function itemVisible(item: NavItem, activeRole: string | undefined) {
+  return inActivePortal(activeRole, item.roles)
 }
 
-function filterItems(items: NavItem[], roles: string[] | undefined): NavItem[] {
+function filterItems(
+  items: NavItem[],
+  activeRole: string | undefined
+): NavItem[] {
   return items
-    .filter((item) => itemVisible(item, roles))
+    .filter((item) => itemVisible(item, activeRole))
     .map((item) =>
       'items' in item && item.items
         ? {
             ...item,
-            items: item.items.filter((sub) => visibleForRole(roles, sub.roles)),
+            items: item.items.filter((sub) =>
+              inActivePortal(activeRole, sub.roles)
+            ),
           }
         : item
     )
@@ -63,7 +68,7 @@ export function CommandMenu() {
   const { open, setOpen } = useSearch()
   const { auth } = useAuthStore()
 
-  const roles = auth.user?.role
+  const roles = auth.user?.role?.[0]
 
   const runCommand = React.useCallback(
     (command: () => unknown) => {
@@ -75,7 +80,7 @@ export function CommandMenu() {
 
   const navGroups = dedupeItems(
     sidebarData.navGroups
-      .filter((group) => visibleForRole(roles, group.roles))
+      .filter((group) => inActivePortal(roles, group.roles))
       .map((group) => ({ ...group, items: filterItems(group.items, roles) }))
   ).filter((group) => group.items.length > 0)
 

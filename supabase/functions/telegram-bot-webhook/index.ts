@@ -1503,38 +1503,55 @@ Deno.serve(async (req: Request) => {
 
   async function mainMenu(chatId: number, telegramId: number, am: boolean) {
     const profile = await profileFor(telegramId)
-    const rows: Rec[][] = [
-      [cb(L(am, '👩‍🏫 Teachers', '👩‍🏫 መምህራን'), 'm:teachers:0'), cb(L(am, '📣 Course ads', '📣 ማስታወቂያዎች'), 'm:ads:0')],
-    ]
-    if (profile) {
-      // Union of held roles: teacher+student sees both sides, admin held
-      // sees the admin menu, owner sees everything.
-      rows.push([cb(L(am, '📚 My bookings', '📚 ቦታ ማስያዞቼ'), 'm:bookings'), cb(L(am, '🎓 My lessons', '🎓 ትምህርቶቼ'), 'm:lessons')])
-      if (hasRole(profile, 'teacher')) {
-        rows.push([cb(L(am, '📥 Requests', '📥 ጥያቄዎች'), 'm:requests'), cb(L(am, '➕ Post ad', '➕ ማስታወቂያ ለጥፍ'), 'm:postad')])
-        rows.push([cb(L(am, '🪪 My ads', '🪪 ማስታወቂያዎቼ'), 'm:myads'), cb('✅ /verify · /status', 'verify_start')])
-      } else if (hasRole(profile, 'learner', 'parent')) {
-        rows.push([cb(L(am, '✅ Become a teacher (/verify)', '✅ መምህር ሁን (/verify)'), 'verify_start')])
-      }
-      if (hasRole(profile, 'parent')) rows.push([cb(L(am, '👧 My children', '👧 ልጆቼ'), 'm:children')])
-      if (isStaff(profile)) {
-        rows.push([cb(L(am, '💳 Admin payments', '💳 ክፍያዎች'), 'm:adminpay'), cb(L(am, '🪪 Verify teachers', '🪪 መምህራን አረጋግጥ'), 'm:adminteachers')])
-        rows.push([cb(L(am, '📢 Announcement', '📢 ማስታወቂያ'), 'm:announce')])
-      }
-      rows.push([cb(L(am, '👤 Profile', '👤 መገለጫ'), 'm:profile'), cb(L(am, '🎨 Profile image', '🎨 የመገለጫ ምስል'), 'm:avatar')])
-      rows.push([cb(L(am, '📍 Attendance', '📍 መገኘት'), 'm:attendance')])
-      rows.push([cb(L(am, '🔀 My roles (/roles)', '🔀 ሚናዎቼ (/roles)'), 'm:roles')])
-    } else {
+    // Separate portals: menu shows ONLY the active role's portal.
+    // Other held roles = one "Switch portal" button each (/roles).
+    const active = profile ? String(profile.role) : ''
+    const portal = active === 'teacher'
+      ? { emoji: '👩‍🏫', label: L(am, 'Teacher Portal', 'የመምህር ፖርታል') }
+      : active === 'parent'
+        ? { emoji: '👨‍👩‍👧', label: L(am, 'Parent Portal', 'የወላጅ ፖርታል') }
+        : active === 'admin' || active === 'owner'
+          ? { emoji: '🛡️', label: L(am, 'Admin Portal', 'የአስተዳዳሪ ፖርታል') }
+          : { emoji: '🎒', label: L(am, 'Student Portal', 'የተማሪ ፖርታል') }
+    const rows: Rec[][] = []
+    if (!profile) {
+      rows.push([cb(L(am, '👩‍🏫 Teachers', '👩‍🏫 መምህራን'), 'm:teachers:0'), cb(L(am, '📣 Course ads', '📣 ማስታወቂያዎች'), 'm:ads:0')])
       rows.push([cb(L(am, '📝 Register (Teacher/Student/Parent)', '📝 ይመዝገቡ (መምህር/ተማሪ/ወላጅ)'), 'm:register')])
+    } else if (active === 'teacher') {
+      rows.push([cb(L(am, '📥 Requests', '📥 ጥያቄዎች'), 'm:requests'), cb(L(am, '➕ Post ad', '➕ ማስታወቂያ ለጥፍ'), 'm:postad')])
+      rows.push([cb(L(am, '🪪 My ads', '🪪 ማስታወቂያዎቼ'), 'm:myads'), cb('✅ /verify · /status', 'verify_start')])
+      rows.push([cb(L(am, '📚 My bookings', '📚 ቦታ ማስያዞቼ'), 'm:bookings'), cb(L(am, '🎓 My lessons', '🎓 ትምህርቶቼ'), 'm:lessons')])
+      rows.push([cb(L(am, '📍 Attendance', '📍 መገኘት'), 'm:attendance')])
+    } else if (active === 'parent') {
+      rows.push([cb(L(am, '👧 My children', '👧 ልጆቼ'), 'm:children'), cb(L(am, '👩‍🏫 Teachers', '👩‍🏫 መምህራን'), 'm:teachers:0')])
+      rows.push([cb(L(am, '📣 Course ads', '📣 ማስታወቂያዎች'), 'm:ads:0'), cb(L(am, '📚 Bookings', '📚 ቦታ ማስያዞች'), 'm:bookings')])
+      rows.push([cb(L(am, '🎓 Lessons', '🎓 ትምህርቶች'), 'm:lessons'), cb(L(am, '📍 Attendance', '📍 መገኘት'), 'm:attendance')])
+    } else if (active === 'admin' || active === 'owner') {
+      rows.push([cb(L(am, '💳 Admin payments', '💳 ክፍያዎች'), 'm:adminpay'), cb(L(am, '🪪 Verify teachers', '🪪 መምህራን አረጋግጥ'), 'm:adminteachers')])
+      rows.push([cb(L(am, '📢 Announcement', '📢 ማስታወቂያ'), 'm:announce'), cb(L(am, '📣 Course ads', '📣 ማስታወቂያዎች'), 'm:ads:0')])
+      rows.push([cb(L(am, '👩‍🏫 Teachers', '👩‍🏫 መምህራን'), 'm:teachers:0'), cb(L(am, '🎓 Lessons', '🎓 ትምህርቶች'), 'm:lessons')])
+    } else {
+      rows.push([cb(L(am, '👩‍🏫 Find teachers', '👩‍🏫 መምህራን ፈልግ'), 'm:teachers:0'), cb(L(am, '📣 Course ads', '📣 ማስታወቂያዎች'), 'm:ads:0')])
+      rows.push([cb(L(am, '📚 My bookings', '📚 ቦታ ማስያዞቼ'), 'm:bookings'), cb(L(am, '🎓 My lessons', '🎓 ትምህርቶቼ'), 'm:lessons')])
+      rows.push([cb(L(am, '📍 Attendance', '📍 መገኘት'), 'm:attendance'), cb(L(am, '✅ Become a teacher', '✅ መምህር ሁን'), 'verify_start')])
+    }
+    if (profile) {
+      rows.push([cb(L(am, '👤 Profile', '👤 መገለጫ'), 'm:profile'), cb(L(am, '🎨 Profile image', '🎨 የመገለጫ ምስል'), 'm:avatar')])
+      const others = heldRoles(profile).filter((r) => r !== active && r !== 'owner')
+      if (others.length) {
+        rows.push(others.map((r) =>
+          cb(`🔀 ${roleLabel(am, r)}`, `role:switch:${r}`)))
+      }
+      rows.push([cb(L(am, '🔀 Portals / roles (/roles)', '🔀 ፖርታሎች / ሚናዎች (/roles)'), 'm:roles')])
     }
     rows.push([
       cb(am ? '🇬🇧 English' : '🇪🇹 አማርኛ', am ? 'lang:en' : 'lang:am'),
       { text: L(am, '🌐 Open Mini App', '🌐 ሚኒ አፕ ክፈት'), web_app: { url: SITE } },
     ])
     const who = profile
-      ? L(am, `Hello ${esc(profile.name)} (${heldRolesText(am, profile)})`, `ሰላም ${esc(profile.name)} (${heldRolesText(am, profile)})`)
+      ? L(am, `Hello ${esc(profile.name)}`, `ሰላም ${esc(profile.name)}`)
       : L(am, 'Browse teachers and ads here. Register to book.', 'መምህራንና ማስታወቂያዎችን እዚህ ይመልከቱ። ለመያዝ ይመዝገቡ።')
-    const menuCaption = `🎓 Abqi\n${who}\n${L(am, 'Choose:', 'ይምረጡ:')}`
+    const menuCaption = `${portal.emoji} ${portal.label}\n${who}\n${L(am, 'Choose:', 'ይምረጡ:')}`
     if (!(await sendPromptPhoto(token, chatId, FLOW_IMAGES.welcome, menuCaption, kb(rows)))) {
       await send(token, chatId, menuCaption, kb(rows))
     }
@@ -2789,7 +2806,7 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
           `✅ Main role is now ${roleLabel(am, role)}. Your roles: ${heldRolesText(am, updated)}`,
           `✅ ዋና ሚና አሁን ${roleLabel(am, role)} ነው። ሚናዎችዎ: ${heldRolesText(am, updated)}`))
       }
-      await showRoles(chatId, telegramId, am, true)
+      await mainMenu(chatId, telegramId, am)
       return true
     }
     if (data.startsWith('m:teachers:')) { await browseTeachers(chatId, am, Number(data.split(':')[2] ?? 0)); return true }

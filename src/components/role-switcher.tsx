@@ -89,7 +89,7 @@ export function RoleSwitcherCard() {
       <div className='mt-3 flex flex-wrap gap-2'>
         {roles.map((role) => {
           const active = role === activeRole
-          const switchable = SELF_SERVICE_ROLES.includes(role as SignupRole)
+          const switchable = role !== 'owner'
           return (
             <button
               key={role}
@@ -118,7 +118,7 @@ export function RoleSwitcherCard() {
       </div>
       {isOwner ? (
         <p className='mt-3 text-sm text-muted-foreground'>
-          Owner account — you already have every role&apos;s tools.
+          Owner account — you are in the Admin Portal with full control.
         </p>
       ) : missing.length > 0 ? (
         <div className='mt-4 flex flex-wrap items-center gap-2'>
