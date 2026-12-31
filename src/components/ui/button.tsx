@@ -4,21 +4,21 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/40 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive active:scale-[0.985]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/40 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive active:scale-[0.985]",
   {
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground shadow-pill hover:bg-primary/90 hover:shadow-float',
+          'bg-primary text-primary-foreground hover:bg-primary/90',
         brand:
-          'bg-brand-gradient text-brand-foreground shadow-neon hover:brightness-[1.06]',
+          'bg-brand text-brand-foreground hover:bg-brand/90',
         soft: 'bg-brand-soft text-brand hover:bg-brand-soft/80',
         highlight:
-          'bg-highlight text-highlight-foreground shadow-pill hover:brightness-[1.03]',
+          'bg-highlight text-highlight-foreground hover:brightness-[0.98]',
         destructive:
-          'bg-destructive text-destructive-foreground shadow-pill hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/90',
+          'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/90',
         outline:
-          'border border-border bg-card/80 text-foreground shadow-soft hover:bg-accent hover:text-accent-foreground',
+          'border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',

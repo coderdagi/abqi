@@ -583,7 +583,7 @@ function TeacherCard({
   return (
     <article
       className={cn(
-        'flex flex-col gap-3 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card',
+        'flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-4 transition-all duration-300 hover:shadow-card',
         index % 3 === 1 && 'sm:mt-4',
         index % 3 === 2 && 'sm:mt-8'
       )}
@@ -903,13 +903,13 @@ export function TeachersPage() {
           title='Teachers near you'
           description='Filter by subject, area and format — online or in person in Addis Ababa. Verification is being rolled out: only profiles with a Verified badge have completed Abqi checks, so check the badge before booking.'
           actions={
-            <span className='rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground shadow-soft'>
+            <span className='rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm text-muted-foreground'>
               {results.length} of {teachers.length} teachers
             </span>
           }
         />
         {/* Search + filters */}
-        <div className='space-y-3 rounded-[1.75rem] border border-border/70 bg-card/80 p-3 shadow-soft backdrop-blur sm:p-4'>
+        <div className='space-y-3 rounded-xl border border-border/70 bg-card/80 p-3 sm:p-4'>
           <div className='relative'>
             <Search
               aria-hidden
@@ -966,12 +966,12 @@ export function TeachersPage() {
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className='h-56 animate-pulse rounded-[1.75rem] border border-border/70 bg-card/60 shadow-soft'
+                className='h-56 animate-pulse rounded-xl border border-border/70 bg-card/60'
               />
             ))}
           </div>
         ) : teachersStatus === 'error' ? (
-          <div className='rounded-[1.75rem] border border-border/70 bg-card p-8 text-center shadow-soft'>
+          <div className='rounded-xl border border-border/70 bg-card p-8 text-center'>
             <p className='mt-1 font-display text-lg font-semibold'>
               Couldn't load the teacher directory
             </p>
@@ -983,14 +983,14 @@ export function TeachersPage() {
             </Button>
           </div>
         ) : results.length === 0 ? (
-          <div className='rounded-[1.75rem] border border-border/70 bg-card p-8 text-center shadow-soft'>
+          <div className='rounded-xl border border-border/70 bg-card p-8 text-center'>
             <img
               src='/images/brand/empty-state.webp'
               alt=''
               aria-hidden
               loading='lazy'
               decoding='async'
-              className='mx-auto w-40 rounded-[1.5rem]'
+              className='mx-auto w-40 rounded-xl'
             />
             <p className='mt-3 font-display text-lg font-semibold'>
               No teachers match your filters
