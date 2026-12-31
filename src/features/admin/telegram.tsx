@@ -17,6 +17,7 @@ interface TelegramStatus {
   tokenConfigured: boolean
   bot: { valid: boolean; username?: string } | null
   webhook: { url: string; pending: number; lastError: string | null } | null
+  menuButton?: { type: string | null; text: string | null; url: string | null } | null
   counts: Record<string, number>
   telegramUsers: number
   recent: Array<{
@@ -149,6 +150,16 @@ export function AdminTelegram() {
                   : ''}
               </li>
               <li>
+                Menu button beside text input:{' '}
+                <strong>
+                  {status.menuButton?.type === 'web_app'
+                    ? `${status.menuButton.text ?? 'Open Abqi'} (Mini App) ✅`
+                    : 'not set — tap Set up bot'}
+                </strong>
+                {' · '}bottom Menu/Teachers/Ads/Bookings/Lessons/Profile
+                buttons appear after /start or /menu in @Abqibot
+              </li>
+              <li>
                 Queue:{' '}
                 {Object.entries(status.counts)
                   .map(([k, v]) => `${k} ${v}`)
@@ -192,7 +203,7 @@ export function AdminTelegram() {
                 disabled={busy !== null}
                 onClick={() => void run('setup_bot', 'Bot setup')}
               >
-                {busy === 'setup_bot' ? 'Setting up…' : 'Set up bot (menu + commands)'}
+                {busy === 'setup_bot' ? 'Setting up…' : 'Set up bot (bottom menu + commands)'}
               </Button>
               <Button
                 variant='outline'
