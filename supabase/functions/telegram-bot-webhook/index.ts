@@ -45,7 +45,7 @@
  * App URL https://abqi.org.et).
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { DOC_PROMPT_IMAGES } from './prompt-images.ts'
+import { DOC_PROMPT_IMAGES, FLOW_IMAGES } from './prompt-images.ts'
 
 const SITE = 'https://abqi.org.et'
 const BOT_USERNAME = 'Abqibot'
@@ -421,17 +421,18 @@ Deno.serve(async (req: Request) => {
    * Keep = accept the value shown; Skip = move on without changing the
    * saved value (or use the stated default); Edit = type a new value.
    */
+  /**
+   * Standard button layout everywhere, always same order:
+   *   ⬅ Back | ⏭ Skip | ✅ Keep
+   *   ✏️ Edit | ❌ Cancel
+   * Picker Done/Clear row sits directly above this.
+   */
   function navRows(am: boolean, opts: { keep?: boolean; skip?: boolean; back?: boolean } = {}): Rec[][] {
-    const rows: Rec[][] = []
     const top: Rec[] = []
-    if (opts.keep !== false) top.push(btn(L(am, '✅ Keep current', '✅ አሁን ያለውን አቆይ'), 'f:keep'))
+    if (opts.back !== false) top.push(btn(L(am, '⬅ Back', '⬅ ተመለስ'), 'f:back'))
     if (opts.skip !== false) top.push(btn(L(am, '⏭ Skip', '⏭ ዝለል'), 'f:skip'))
-    if (top.length) rows.push(top)
-    const bottom: Rec[] = [btn(L(am, '✏️ Edit', '✏️ ቀይር'), 'f:edit')]
-    if (opts.back !== false) bottom.push(btn(L(am, '⬅ Back', '⬅ ተመለስ'), 'f:back'))
-    bottom.push(btn(L(am, '❌ Cancel', '❌ ሰርዝ'), 'f:cancel'))
-    rows.push(bottom)
-    return rows
+    if (opts.keep !== false) top.push(btn(L(am, '✅ Keep', '✅ አቆይ'), 'f:keep'))
+    return [top, [btn(L(am, '✏️ Edit', '✏️ ቀይር'), 'f:edit'), btn(L(am, '❌ Cancel', '❌ ሰርዝ'), 'f:cancel')]]
   }
   /** Toggle multi-select picker (subjects / grades), paginated, edited in place. */
   function pickerRows(
@@ -715,6 +716,26 @@ Deno.serve(async (req: Request) => {
     return missing
   }
 
+  /** Missing verify step ids in flow order (profile first, then documents). */
+  function missingSteps(row: Rec | null, docs: Rec[]): string[] {
+    if (!row) return ['name']
+    const steps: string[] = []
+    if (String(row.name ?? '').trim().length < 2) steps.push('name')
+    if (!(Array.isArray(row.subjects) && row.subjects.length)) steps.push('subjects')
+    if (!String(row.grades ?? '').trim()) steps.push('grades')
+    if (!String(row.area ?? '').trim()) steps.push('area')
+    if (!row.online && !row.in_person) steps.push('format')
+    if (row.price_etb == null || !row.price_type) steps.push('price')
+    if (String(row.bio ?? '').trim().length < 20) steps.push('bio')
+    for (const d of DOC_STEPS) if (!docs.some((x) => x.doc_type === d)) steps.push(d)
+    return steps
+  }
+  const existingOf = (row: Rec | null): Rec => row ? {
+    name: row.name ?? '', subjects: row.subjects ?? [], grades: row.grades ?? '',
+    area: row.area ?? '', price_etb: row.price_etb ?? '', price_type: row.price_type ?? '',
+    bio: row.bio ?? '', online: Boolean(row.online), in_person: Boolean(row.in_person),
+  } : {}
+
   async function sendStatus(chatId: number, telegramId: number, am: boolean) {
     const profile = await profileFor(telegramId)
     if (!profile) {
@@ -978,14 +999,21 @@ Deno.serve(async (req: Request) => {
       return
     }
     const docs = await ownDocuments(String(profile.id))
-    if (status === 'pending' && missingSummary(row, docs, am).length === 0) {
-      await send(token, chatId, L(am, '⏳ Already submitted — waiting for admin review. Send /status any time to check.', '⏳ አስቀድሞ ተልኳል — የአስተዳዳሪ ግምገማ እየጠበቀ ነው። /status በማንኛውም ጊዜ ይላኩ።'))
+    const missing = missingSteps(row, docs)
+    if (!missing.length) {
+      if (status === 'pending') {
+        await clearSession(telegramId)
+        await send(token, chatId, L(am, '⏳ Submitted — waiting for admin. /status to check.', '⏳ ተልኳል — አስተዳዳሪ እየጠበቀ ነው። /status ይላኩ።'))
+        return
+      }
+      await finishVerify(chatId, telegramId, String(profile.id), am, {})
       return
     }
     const existingSession = await loadSession(telegramId)
     if (existingSession && !existingSession.expired && (!existingSession.flow || existingSession.flow === 'verify')) {
-      await send(token, chatId, L(am, '↩️ Continuing…', 'ማረጋገጫዎን ከቆሙበት እንቀጥላለን።'))
-      await promptStep(chatId, am, String(existingSession.step), (existingSession.data as Rec) ?? {}, String(profile.id))
+      const sessionData: Rec = { ...((existingSession.data as Rec) ?? {}), existing: existingOf(row) }
+      await saveSession(telegramId, String(profile.id), missing[0], sessionData)
+      await promptStep(chatId, am, missing[0], sessionData, String(profile.id))
       return
     }
     const data: Rec = {
@@ -1003,7 +1031,7 @@ Deno.serve(async (req: Request) => {
           }
         : {},
     }
-    await saveSession(telegramId, String(profile.id), 'name', data)
+    await saveSession(telegramId, String(profile.id), missing[0], data)
     await send(
       token,
       chatId,
@@ -1013,7 +1041,7 @@ Deno.serve(async (req: Request) => {
         '✅ የመምህር ማረጋገጫ — ፈጣን! መገለጫ፣ ከዚያ 4 ሰነዶች። 🔒 የግል፣ አስተዳዳሪ ያጸድቃል።'
       )
     )
-    await promptStep(chatId, am, 'name', data, String(profile.id))
+    await promptStep(chatId, am, missing[0], data, String(profile.id))
   }
 
   async function saveProfileFromSession(profileId: string, data: Rec): Promise<string | null> {
@@ -1076,35 +1104,34 @@ Deno.serve(async (req: Request) => {
 
   async function finishVerify(chatId: number, telegramId: number, profileId: string, am: boolean, data: Rec = {}) {
     if (!admin) return
+    // Save any profile fields collected in this session first (bio etc.),
+    // so completion is judged on the database, never re-asked.
+    if (Object.keys(data).some((k) => k !== 'existing')) {
+      await saveProfileFromSession(profileId, data)
+    }
+    const row = await teacherRow(profileId)
+    const docs = await ownDocuments(profileId)
+    const missing = missingSteps(row, docs)
+    if (missing.length) {
+      // Resume ONLY the first missing step; uploaded docs / saved bio
+      // are never asked again.
+      const sessionData: Rec = { ...data, existing: existingOf(row) }
+      delete sessionData.subjectsDraft
+      delete sessionData.gradesDraft
+      await saveSession(telegramId, profileId, missing[0], sessionData)
+      await promptStep(chatId, am, missing[0], sessionData, profileId)
+      return
+    }
     const { data: submitData, error } = await admin.rpc('submit_teacher_verification_bot', {
       p_teacher_id: profileId,
     })
     if (error) {
-      // Skipped required fields land here: go straight to the first missing step.
-      const row = await teacherRow(profileId)
-      const docs = await ownDocuments(profileId)
-      const missing = missingSummary(row, docs, am)
-      const stepFor: Record<string, string> = {
-        'full name': 'name', subjects: 'subjects', grades: 'grades', bio: 'bio',
-        area: 'area', 'online/in-person format': 'format', price: 'price',
-        'ID front (photo or PDF)': 'id_front', 'ID back (photo or PDF)': 'id_back',
-        'Selfie holding your ID (photo)': 'selfie_id', 'CV (PDF or photo)': 'cv',
-      }
-      const firstStep = missing.map((m) => stepFor[m]).find(Boolean)
+      // Everything is complete but submit failed: stop, do not loop.
+      await clearSession(telegramId)
       await send(token, chatId, L(am,
-        `Almost there — still needed: ${missing.join(', ') || error.message}`,
-        `ገና የሚያስፈልግ: ${missing.join(', ')}`))
-      if (firstStep) {
-        const sessionData: Rec = { ...data, existing: row ? {
-          name: row.name ?? '', subjects: row.subjects ?? [], grades: row.grades ?? '',
-          area: row.area ?? '', price_etb: row.price_etb ?? '', price_type: row.price_type ?? '',
-          bio: row.bio ?? '', online: Boolean(row.online), in_person: Boolean(row.in_person),
-        } : {} }
-        delete sessionData.subjectsDraft
-        delete sessionData.gradesDraft
-        await saveSession(telegramId, profileId, firstStep, sessionData)
-        await promptStep(chatId, am, firstStep, sessionData, profileId)
-      }
+        '🎉 All documents received! Admin will review — send /status to check.',
+        '🎉 ሁሉም ሰነዶች ደርሰዋል! አስተዳዳሪ ይገመግማል — /status ይላኩ።'),
+        appButtons('/', am, true, false))
       return
     }
     await clearSession(telegramId)
@@ -1238,8 +1265,8 @@ Deno.serve(async (req: Request) => {
     step: string,
     data: Rec
   ) {
-    const index = DOC_STEPS.indexOf(step as (typeof DOC_STEPS)[number])
-    const next = DOC_STEPS[index + 1]
+    const docs = await ownDocuments(profileId)
+    const next = DOC_STEPS.find((d) => !docs.some((x) => x.doc_type === d))
     if (!next) {
       await finishVerify(chatId, telegramId, profileId, am, data)
       return
@@ -1424,8 +1451,14 @@ Deno.serve(async (req: Request) => {
           await send(token, chatId, L(am, 'Saving your profile failed. Tap Edit and send your bio again, or Cancel.', 'መገለጫዎን ማስቀመጥ አልተሳካም። እንደገና ይሞክሩ።'), kbOf(navRows(am)))
           return
         }
-        await send(token, chatId, L(am, '✅ Profile saved. Now your documents (private, admin only).', '✅ መገለጫ ተቀምጧል። አሁን ሰነዶችዎ (የግል፣ ለአስተዳዳሪ ብቻ)።'))
-        return next('id_front')
+        const docsNow = await ownDocuments(profileId)
+        const nextDoc = DOC_STEPS.find((d) => !docsNow.some((x) => x.doc_type === d))
+        if (!nextDoc) {
+          await finishVerify(chatId, telegramId, profileId, am, data)
+          return
+        }
+        await send(token, chatId, L(am, '✅ Profile saved. Documents next 🔒', '✅ መገለጫ ተቀምጧል። ሰነዶች 🔒'))
+        return next(nextDoc)
       }
       default: {
         await clearSession(telegramId)
@@ -1485,7 +1518,10 @@ Deno.serve(async (req: Request) => {
     const who = profile
       ? L(am, `Hello ${esc(profile.name)} (${heldRolesText(am, profile)})`, `ሰላም ${esc(profile.name)} (${heldRolesText(am, profile)})`)
       : L(am, 'Browse teachers and ads here. Register to book.', 'መምህራንና ማስታወቂያዎችን እዚህ ይመልከቱ። ለመያዝ ይመዝገቡ።')
-    await send(token, chatId, `🎓 Abqi\n${who}\n${L(am, 'Choose:', 'ይምረጡ:')}`, kb(rows))
+    const menuCaption = `🎓 Abqi\n${who}\n${L(am, 'Choose:', 'ይምረጡ:')}`
+    if (!(await sendPromptPhoto(token, chatId, FLOW_IMAGES.welcome, menuCaption, kb(rows)))) {
+      await send(token, chatId, menuCaption, kb(rows))
+    }
   }
 
   /**
@@ -2173,9 +2209,11 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
       return
     }
     if (flow === 'pay' && step === 'method') {
-      await send(token, chatId,
-        `${L(am, 'Pay', 'ይክፈሉ')} ${money(data.amount)}\nTelebirr: ${PAY.telebirr.account} (${PAY.telebirr.name})\nCBE: ${PAY.cbe.account} (${PAY.cbe.name})\n${L(am, 'Choose how you paid:', 'እንዴት እንደከፈሉ ይምረጡ:')}`,
-        kbOf([[btn('📱 Telebirr', 'paym:telebirr'), btn('🏦 CBE', 'paym:cbe')], ...navRows(am)]))
+      const payCaption = `${L(am, 'Pay', 'ይክፈሉ')} ${money(data.amount)}\nTelebirr: ${PAY.telebirr.account} (${PAY.telebirr.name})\nCBE: ${PAY.cbe.account} (${PAY.cbe.name})\n${L(am, 'Choose how you paid:', 'እንዴት እንደከፈሉ ይምረጡ:')}`
+      const payKb = kbOf([[btn('📱 Telebirr', 'paym:telebirr'), btn('🏦 CBE', 'paym:cbe')], ...navRows(am)])
+      if (!(await sendPromptPhoto(token, chatId, FLOW_IMAGES.payment, payCaption, payKb))) {
+        await send(token, chatId, payCaption, payKb)
+      }
       return
     }
     if (flow === 'pay' && step === 'reference') {
