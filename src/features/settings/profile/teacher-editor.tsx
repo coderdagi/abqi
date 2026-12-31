@@ -428,6 +428,7 @@ function TeacherEditorForm({
                 <p className='text-sm font-medium'>Subjects</p>
                 <ChipPicker
                   options={SUBJECT_OPTIONS}
+                  allCurriculum
                   selected={form.subjects}
                   onChange={(subjects) => update('subjects', subjects)}
                   allowCustom

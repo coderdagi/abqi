@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { curriculumSubjects } from '@/lib/reference-data'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -140,13 +141,29 @@ export function ChipPicker({
   onChange,
   allowCustom = false,
   customPlaceholder = 'Add another',
+  allCurriculum = false,
 }: {
   options: string[]
   selected: string[]
   onChange: (next: string[]) => void
   allowCustom?: boolean
   customPlaceholder?: string
+  /** Show an "All Ethiopian curriculum" toggle marking every curriculum subject. */
+  allCurriculum?: boolean
 }) {
+  const allCurriculumOn = curriculumSubjects.every((item) =>
+    selected.includes(item)
+  )
+  function toggleAllCurriculum() {
+    onChange(
+      allCurriculumOn
+        ? selected.filter(
+            (item) =>
+              !(curriculumSubjects as readonly string[]).includes(item)
+          )
+        : [...new Set([...selected, ...curriculumSubjects])]
+    )
+  }
   function toggle(option: string) {
     onChange(
       selected.includes(option)
@@ -159,6 +176,22 @@ export function ChipPicker({
 
   return (
     <div className='space-y-2'>
+      {allCurriculum && (
+        <button
+          type='button'
+          aria-pressed={allCurriculumOn}
+          onClick={toggleAllCurriculum}
+          className={cn(
+            'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+            allCurriculumOn
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-primary/50 bg-primary/10 text-primary hover:bg-primary/20'
+          )}
+        >
+          {allCurriculumOn && <Check className='size-4' />}
+          🇪🇹 All Ethiopian curriculum ({curriculumSubjects.length})
+        </button>
+      )}
       <div className='flex flex-wrap gap-2'>
         {[...options, ...extras].map((option) => {
           const active = selected.includes(option)
