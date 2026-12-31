@@ -44,17 +44,30 @@ export async function functionErrorMessage(
   data: unknown,
   fallback: string
 ): Promise<string> {
-  const fromData = (data as { error?: string } | null)?.error
+  const exact = (b: { error?: string; code?: string; detail?: string } | null) =>
+    b?.error
+      ? `${b.error}${b.code ? ` (${b.code})` : ''}${b.detail ? `: ${b.detail}` : ''}`
+      : null
+  const fromData = exact(data as { error?: string; code?: string; detail?: string } | null)
   if (fromData) return fromData
   const context = (error as { context?: Response } | null)?.context
   if (context && typeof context.json === 'function') {
     try {
-      const body = (await context.clone().json()) as { error?: string }
-      if (body?.error) return body.error
+      const body = (await context.clone().json()) as {
+        error?: string
+        code?: string
+        detail?: string
+      }
+      // verify_jwt gateway rejects before the function runs.
+      if (body?.code?.startsWith('UNAUTHORIZED')) return 'Sign in required'
+      const msg = exact(body)
+      if (msg) return msg
     } catch {
       // not JSON — fall through
     }
   }
+  const status = (context as Response | undefined)?.status
+  if (status) return `Sign-in-as service error (HTTP ${status})`
   const message = error instanceof Error ? error.message : ''
   return message && !GENERIC.test(message) ? message : fallback
 }
@@ -104,7 +117,7 @@ export async function signInAs(userId: string) {
       // expiry cron re-bans as a backstop
     }
     sessionStorage.removeItem(KEY)
-    throw new Error('Could not sign in as this user. Please try again.')
+    throw new Error(`Sign-in link rejected: ${ve.message}`)
   }
   // Point the UI snapshot at the target, not the owner. A must-change
   // password flag is NOT forced here (that gate lives in the sign-in
