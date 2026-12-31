@@ -236,7 +236,7 @@ Deno.serve(async (req: Request) => {
     if (!admin) return null
     const { data } = await admin
       .from('profiles')
-      .select('id,name,role,is_disabled,telegram_id')
+      .select('id,name,role,is_disabled,telegram_id,telegram_username,preferred_locale')
       .eq('telegram_id', telegramId)
       .maybeSingle()
     return (data as Rec | null) ?? null
@@ -933,6 +933,758 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  // ---------- native bot platform ----------
+  const PAY = {
+    telebirr: { account: Deno.env.get('PAYMENT_TELEBIRR_ACCOUNT') || '0995270894', name: Deno.env.get('PAYMENT_TELEBIRR_NAME') || 'haregewoin G/medhin' },
+    cbe: { account: Deno.env.get('PAYMENT_CBE_ACCOUNT') || '1000721004396', name: Deno.env.get('PAYMENT_CBE_NAME') || 'Dagmawi Amare' },
+  }
+  const kb = (rows: Rec[][]) => ({ inline_keyboard: rows })
+  const cb = (text: string, data: string) => ({ text, callback_data: data.slice(0, 64) })
+  const money = (n: unknown, type?: unknown) =>
+    `ETB ${Number(n ?? 0).toLocaleString('en-US')}${type ? ' /' + String(type) : ''}`
+  const esc = (v: unknown) => String(v ?? '').slice(0, 500)
+
+  async function langFor(telegramId: number, fallbackAm: boolean): Promise<boolean> {
+    if (!admin) return fallbackAm
+    const { data } = await admin.from('profiles').select('preferred_locale').eq('telegram_id', telegramId).maybeSingle()
+    if (data?.preferred_locale === 'am') return true
+    if (data?.preferred_locale === 'en') return false
+    return fallbackAm
+  }
+
+  async function mainMenu(chatId: number, telegramId: number, am: boolean) {
+    const profile = await profileFor(telegramId)
+    const role = profile ? String(profile.role) : ''
+    const rows: Rec[][] = [
+      [cb(L(am, '👩‍🏫 Teachers', '👩‍🏫 መምህራን'), 'm:teachers:0'), cb(L(am, '📣 Course ads', '📣 ማስታወቂያዎች'), 'm:ads:0')],
+    ]
+    if (profile) {
+      rows.push([cb(L(am, '📚 My bookings', '📚 ቦታ ማስያዞቼ'), 'm:bookings'), cb(L(am, '🎓 My lessons', '🎓 ትምህርቶቼ'), 'm:lessons')])
+      if (role === 'teacher') {
+        rows.push([cb(L(am, '📥 Requests', '📥 ጥያቄዎች'), 'm:requests'), cb(L(am, '➕ Post ad', '➕ ማስታወቂያ ለጥፍ'), 'm:postad')])
+        rows.push([cb(L(am, '🪪 My ads', '🪪 ማስታወቂያዎቼ'), 'm:myads'), cb('✅ /verify · /status', 'verify_start')])
+      }
+      if (role === 'parent') rows.push([cb(L(am, '👧 My children', '👧 ልጆቼ'), 'm:children')])
+      if (['admin', 'owner'].includes(role)) {
+        rows.push([cb(L(am, '💳 Admin payments', '💳 ክፍያዎች'), 'm:adminpay'), cb(L(am, '🪪 Verify teachers', '🪪 መምህራን አረጋግጥ'), 'm:adminteachers')])
+        rows.push([cb(L(am, '📢 Announcement', '📢 ማስታወቂያ'), 'm:announce')])
+      }
+      rows.push([cb(L(am, '👤 Profile', '👤 መገለጫ'), 'm:profile'), cb(L(am, '📍 Attendance', '📍 መገኘት'), 'm:attendance')])
+    } else {
+      rows.push([{ text: L(am, '📝 Register (choose Teacher/Student)', '📝 ይመዝገቡ (መምህር/ተማሪ ይምረጡ)'), web_app: { url: SITE + '/sign-in' } }])
+    }
+    rows.push([
+      cb(am ? '🇬🇧 English' : '🇪🇹 አማርኛ', am ? 'lang:en' : 'lang:am'),
+      { text: L(am, '🌐 Open Mini App', '🌐 ሚኒ አፕ ክፈት'), web_app: { url: SITE } },
+    ])
+    const who = profile
+      ? L(am, `Hello ${esc(profile.name)} (${role})`, `ሰላም ${esc(profile.name)} (${role})`)
+      : L(am, 'Browse teachers and ads here. Register to book.', 'መምህራንና ማስታወቂያዎችን እዚህ ይመልከቱ። ለመያዝ ይመዝገቡ።')
+    await send(token, chatId, `🎓 Abqi\n${who}\n${L(am, 'Choose:', 'ይምረጡ:')}`, kb(rows))
+  }
+
+  async function browseTeachers(chatId: number, am: boolean, page: number) {
+    if (!admin) return
+    const size = 5
+    const { data, count } = await admin.from('teachers')
+      .select('user_id,name,subjects,grades,rating,reviews,price_etb,price_type,area,online,in_person,bio', { count: 'exact' })
+      .eq('verified', true).order('rating', { ascending: false })
+      .range(page * size, page * size + size - 1)
+    const rowsList = (data as Rec[] | null) ?? []
+    if (!rowsList.length) {
+      await send(token, chatId, L(am, 'No verified teachers yet. New teachers are announced in @abqiet.', 'ገና የተረጋገጡ መምህራን የሉም። አዳዲስ መምህራን በ@abqiet ይታወቃሉ።'),
+        kb([[cb(L(am, '📣 Course ads', '📣 ማስታወቂያዎች'), 'm:ads:0')], [cb('⬅ Menu', 'm:menu')]]))
+      return
+    }
+    const lines = rowsList.map((t, i) =>
+      `${page * size + i + 1}. ${esc(t.name)} ⭐${Number(t.rating ?? 0).toFixed(1)} (${t.reviews ?? 0})\n${(Array.isArray(t.subjects) ? t.subjects.slice(0, 3).join(', ') : '')} · ${money(t.price_etb, t.price_type)}\n📍${esc(t.area)} ${t.online ? '· Online' : ''}${t.in_person ? ' · In person' : ''}`)
+    const rows: Rec[][] = rowsList.map((t) => [cb(`👩‍🏫 ${esc(t.name).slice(0, 30)}`, `t:${t.user_id}`)])
+    const nav: Rec[] = []
+    if (page > 0) nav.push(cb('⬅', `m:teachers:${page - 1}`))
+    if ((count ?? 0) > (page + 1) * size) nav.push(cb('➡', `m:teachers:${page + 1}`))
+    if (nav.length) rows.push(nav)
+    rows.push([cb('⬅ Menu', 'm:menu')])
+    await send(token, chatId, `${L(am, 'Verified teachers', 'የተረጋገጡ መምህራን')} (${count ?? rowsList.length})\n\n${lines.join('\n\n')}`, kb(rows))
+  }
+
+  async function teacherDetail(chatId: number, am: boolean, teacherId: string) {
+    if (!admin) return
+    const { data: t } = await admin.from('teachers').select('*').eq('user_id', teacherId).eq('verified', true).maybeSingle()
+    if (!t) { await send(token, chatId, L(am, 'Teacher not found or not verified yet.', 'መምህሩ አልተገኘም ወይም ገና አልተረጋገጠም።')); return }
+    const { data: p } = await admin.from('profiles').select('avatar_url').eq('id', teacherId).maybeSingle()
+    const text = `👩‍🏫 ${esc(t.name)} ✅\n⭐${Number(t.rating ?? 0).toFixed(1)} (${t.reviews ?? 0} reviews)\n📚 ${(Array.isArray(t.subjects) ? t.subjects.join(', ') : '')}\n🎒 ${esc(t.grades)}\n💰 ${money(t.price_etb, t.price_type)}\n📍 ${esc(t.area)}${t.online ? ' · Online' : ''}${t.in_person ? ' · In person' : ''}\n\n${esc(t.bio)}`
+    const markup = kb([
+      [cb(L(am, '📅 Book this teacher', '📅 ይህን መምህር ያዝ'), `book:t:${teacherId}`)],
+      [cb('⬅ Teachers', 'm:teachers:0'), cb('Menu', 'm:menu')],
+    ])
+    if (p?.avatar_url) {
+      const r = await tg(token, 'sendPhoto', { chat_id: chatId, photo: p.avatar_url, caption: text.slice(0, 1024), reply_markup: markup })
+      if (r.ok) return
+    }
+    await send(token, chatId, text, markup)
+  }
+
+  async function browseAds(chatId: number, am: boolean, page: number) {
+    if (!admin) return
+    const size = 5
+    const { data: ads, count } = await admin.from('teacher_ads')
+      .select('*', { count: 'exact' }).eq('status', 'active')
+      .order('created_at', { ascending: false }).range(page * size, page * size + size - 1)
+    // Public rule: only verified teachers' ads.
+    const list: Rec[] = []
+    for (const ad of (ads as Rec[] | null) ?? []) {
+      const { data: t } = await admin.from('teachers').select('name,verified').eq('user_id', ad.user_id).maybeSingle()
+      if (t?.verified) list.push({ ...ad, teacher_name: t.name })
+    }
+    if (!list.length) {
+      await send(token, chatId, L(am, 'No course ads yet. Verified teachers can post free with /postad.', 'ገና ማስታወቂያዎች የሉም። የተረጋገጡ መምህራን በ/postad በነጻ መለጠፍ ይችላሉ።'),
+        kb([[cb('⬅ Menu', 'm:menu')]]))
+      return
+    }
+    const lines = list.map((a, i) => `${page * size + i + 1}. ${esc(a.title)}\n📚 ${esc(a.subject)} · ${esc(a.level)} · ${money(a.price_etb, a.price_type)}\n👩‍🏫 ${esc(a.teacher_name)} 📍${esc(a.area)}`)
+    const rows: Rec[][] = list.map((a) => [cb(`📣 ${esc(a.title).slice(0, 32)}`, `ad:${a.id}`)])
+    const nav: Rec[] = []
+    if (page > 0) nav.push(cb('⬅', `m:ads:${page - 1}`))
+    if ((count ?? 0) > (page + 1) * size) nav.push(cb('➡', `m:ads:${page + 1}`))
+    if (nav.length) rows.push(nav)
+    rows.push([cb('⬅ Menu', 'm:menu')])
+    await send(token, chatId, `${L(am, 'Course ads', 'የትምህርት ማስታወቂያዎች')}\n\n${lines.join('\n\n')}`, kb(rows))
+  }
+
+  async function adDetail(chatId: number, am: boolean, adId: string) {
+    if (!admin) return
+    const { data: a } = await admin.from('teacher_ads').select('*').eq('id', adId).eq('status', 'active').maybeSingle()
+    if (!a) { await send(token, chatId, 'Ad not found.'); return }
+    const { data: t } = await admin.from('teachers').select('name,verified').eq('user_id', a.user_id).maybeSingle()
+    if (!t?.verified) { await send(token, chatId, L(am, 'This ad is not public yet (teacher not verified).', 'ይህ ማስታወቂያ ገና ለህዝብ አይደለም።')); return }
+    const text = `📣 ${esc(a.title)}\n👩‍🏫 ${esc(t.name)} ✅\n📚 ${esc(a.subject)} · ${esc(a.level)}\n💰 ${money(a.price_etb, a.price_type)} · ${a.duration_minutes} min\n📍 ${esc(a.area)} · ${esc(a.format)}\n\n${esc(a.description)}`
+    const markup = kb([
+      [cb(L(am, '📅 Book from this ad', '📅 ከዚህ ማስታወቂያ ያዝ'), `book:ad:${adId}`)],
+      [cb('⬅ Ads', 'm:ads:0'), cb('Menu', 'm:menu')],
+    ])
+    const img = Array.isArray(a.image_urls) ? a.image_urls[0] : null
+    if (img) {
+      const r = await tg(token, 'sendPhoto', { chat_id: chatId, photo: img, caption: text.slice(0, 1024), reply_markup: markup })
+      if (r.ok) return
+    }
+    await send(token, chatId, text, markup)
+  }
+
+  const bookingLine = (b: Rec) =>
+    `${esc(b.subject)} · ${esc(b.teacher_name)}\n📅 ${b.booking_date} ${esc(b.booking_time)} · ${esc(b.format)}\n👤 ${esc(b.child_name)} · ${money(b.price_etb)} (${b.price_quantity} × ${money(b.unit_price_etb, b.price_type)})\nStatus: ${b.status} · Payment: ${b.payment_status ?? 'unpaid'}`
+
+  async function myBookings(chatId: number, telegramId: number, am: boolean, lessonsOnly: boolean) {
+    const profile = await profileFor(telegramId)
+    if (!profile || !admin) { await mainMenu(chatId, telegramId, am); return }
+    let q = admin.from('bookings').select('*')
+      .or(`parent_id.eq.${profile.id},teacher_id.eq.${profile.id}`)
+      .order('booking_date', { ascending: false }).limit(10)
+    if (lessonsOnly) q = q.in('status', ['confirmed', 'completed'])
+    const { data } = await q
+    const list = (data as Rec[] | null) ?? []
+    if (!list.length) {
+      await send(token, chatId, lessonsOnly
+        ? L(am, 'No confirmed lessons yet.', 'ገና የተረጋገጡ ትምህርቶች የሉም።')
+        : L(am, 'No bookings yet. Find a teacher to book.', 'ገና ቦታ ማስያዝ የለም። መምህር ይፈልጉ።'),
+        kb([[cb('👩‍🏫 Teachers', 'm:teachers:0')], [cb('⬅ Menu', 'm:menu')]]))
+      return
+    }
+    await send(token, chatId, list.map((b, i) => `${i + 1}. ${bookingLine(b)}`).join('\n\n'),
+      kb([...list.map((b) => [cb(`📚 ${esc(b.subject).slice(0, 24)} ${b.booking_date}`, `bk:${b.id}`)]), [cb('⬅ Menu', 'm:menu')]]))
+  }
+
+  async function bookingDetail(chatId: number, telegramId: number, am: boolean, bookingId: string) {
+    const profile = await profileFor(telegramId)
+    if (!profile || !admin) return
+    const { data: b } = await admin.from('bookings').select('*').eq('id', bookingId).maybeSingle()
+    if (!b || ![b.parent_id, b.teacher_id].includes(profile.id) && !['admin', 'owner'].includes(String(profile.role))) {
+      await send(token, chatId, 'Booking not found for your account.'); return
+    }
+    const rows: Rec[][] = []
+    const mine = b.parent_id === profile.id
+    const teaching = b.teacher_id === profile.id
+    if (mine && b.status === 'accepted') rows.push([cb(L(am, '💳 Pay now', '💳 አሁን ክፈል'), `pay:${b.id}`)])
+    if (mine && ['requested', 'accepted', 'awaiting_verification'].includes(String(b.status)))
+      rows.push([cb(L(am, '❌ Cancel booking', '❌ ሰርዝ'), `cancelbk:${b.id}`)])
+    if (teaching && b.status === 'requested') {
+      rows.push([cb('✅ Accept', `reqacc:${b.id}`), cb('❌ Decline', `reqdec:${b.id}`)])
+    }
+    if (b.status === 'confirmed' && b.format === 'Online') rows.push([cb(L(am, '🎥 Video class link', '🎥 የቪዲዮ ትምህርት'), `video:${b.id}`)])
+    if (b.status === 'confirmed' && b.format === 'In person') {
+      if (teaching) rows.push([cb(L(am, '🔢 Open attendance code', '🔢 የመገኘት ኮድ ክፈት'), `attopen:${b.id}`)])
+      if (mine) rows.push([cb(L(am, '📍 Enter attendance code', '📍 ኮድ አስገባ'), 'm:attendance')])
+    }
+    rows.push([cb('⬅ Bookings', 'm:bookings'), cb('Menu', 'm:menu')])
+    let extra = ''
+    if (b.status === 'confirmed' && b.meeting_address) extra = `\n📍 ${esc(b.meeting_address)}`
+    if (b.payment_reject_reason) extra += `\n⚠️ ${esc(b.payment_reject_reason)}`
+    await send(token, chatId, bookingLine(b) + extra, kb(rows))
+  }
+
+  async function videoLink(chatId: number, telegramId: number, am: boolean, bookingId: string) {
+    const profile = await profileFor(telegramId)
+    if (!profile || !admin) return
+    const { data: b } = await admin.from('bookings').select('*').eq('id', bookingId).maybeSingle()
+    if (!b || ![b.parent_id, b.teacher_id].includes(profile.id) || b.status !== 'confirmed') {
+      await send(token, chatId, L(am, 'Video link is for confirmed lesson partners only.', 'የቪዲዮ አገናኝ ለተረጋገጠ ትምህርት አጋሮች ብቻ ነው።')); return
+    }
+    let { data: room } = await admin.from('live_rooms').select('*').eq('booking_id', bookingId).maybeSingle()
+    if (!room) {
+      const ins = await admin.from('live_rooms').insert({
+        kind: 'lesson', booking_id: bookingId, host_id: b.teacher_id, host_name: b.teacher_name,
+        title: `${b.subject} with ${b.child_name}`, subject: b.subject,
+      }).select('*').single()
+      room = ins.data
+      if (!room) {
+        const retry = await admin.from('live_rooms').select('*').eq('booking_id', bookingId).maybeSingle()
+        room = retry.data
+      }
+    }
+    if (!room) { await send(token, chatId, 'Could not open video room. Try My Lessons in the app.'); return }
+    const url = `https://meet.ffmuc.net/abqi-${String(room.id).replace(/[^a-zA-Z0-9]/g, '')}#userInfo.displayName=${encodeURIComponent(String(profile.name ?? 'Abqi'))}&config.prejoinConfig.enabled=false`
+    await send(token, chatId,
+      L(am, '🎥 Your video class. Do not share this link publicly.', '🎥 የቪዲዮ ትምህርትዎ። ይህን አገናኝ ለህዝብ አያጋሩ።'),
+      kb([[{ text: L(am, '🎥 Join video class', '🎥 ግባ'), url }], [cb('⬅ Menu', 'm:menu')]]))
+  }
+
+  // ---- generic session helpers (flow-aware) ----
+  async function saveFlow(telegramId: number, profileId: string, flow: string, step: string, data: Rec) {
+    if (!admin) return
+    await admin.from('telegram_bot_sessions').upsert({
+      telegram_id: telegramId, profile_id: profileId, flow, step, data,
+      expires_at: new Date(Date.now() + SESSION_MINUTES * 60_000).toISOString(),
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'telegram_id' })
+  }
+
+  async function startBooking(chatId: number, telegramId: number, am: boolean, kind: string, id: string) {
+    const profile = await profileFor(telegramId)
+    if (!profile || !admin) {
+      await send(token, chatId, L(am, 'Register first (choose Teacher or Student), then book here.', 'መጀመሪያ ይመዝገቡ፣ ከዚያ እዚህ ይያዙ።'),
+        kb([[{ text: '📝 Register', web_app: { url: SITE + '/sign-in' } }]]))
+      return
+    }
+    if (!['learner', 'parent'].includes(String(profile.role))) {
+      await send(token, chatId, L(am, 'Only students and parents book lessons.', 'ተማሪዎችና ወላጆች ብቻ ትምህርት ይይዛሉ።')); return
+    }
+    let teacherId = id, adId: string | null = null, subject = '', unit = 0, type = 'lesson', teacherName = ''
+    if (kind === 'ad') {
+      const { data: a } = await admin.from('teacher_ads').select('*').eq('id', id).eq('status', 'active').maybeSingle()
+      if (!a) { await send(token, chatId, 'Ad not found.'); return }
+      teacherId = String(a.user_id); adId = id; subject = String(a.subject); unit = Number(a.price_etb); type = String(a.price_type ?? 'lesson')
+    }
+    const { data: t } = await admin.from('teachers').select('*').eq('user_id', teacherId).eq('verified', true).maybeSingle()
+    if (!t) { await send(token, chatId, L(am, 'Teacher is not verified yet.', 'መምህሩ ገና አልተረጋገጠም።')); return }
+    teacherName = String(t.name)
+    if (!adId) { unit = Number(t.price_etb); type = String(t.price_type ?? 'lesson') }
+    const data: Rec = { teacherId, adId, teacherName, unit, type, subject, subjects: t.subjects ?? [], area: t.area ?? '', online: !!t.online, inPerson: !!t.in_person }
+    if (subject) {
+      await saveFlow(telegramId, String(profile.id), 'book', 'child_or_date', data)
+      await bookingNext(chatId, telegramId, am, data, profile)
+    } else {
+      await saveFlow(telegramId, String(profile.id), 'book', 'subject', data)
+      const subs = (Array.isArray(t.subjects) ? t.subjects : []).slice(0, 8) as string[]
+      await send(token, chatId, L(am, `Book ${teacherName} · ${money(unit, type)}\nChoose subject (or type it):`, `ይያዙ ${teacherName} · ${money(unit, type)}\nትምህርት ይምረጡ:`),
+        kb([...subs.map((s) => [cb(`📚 ${s}`, `bsub:${subs.indexOf(s)}`)]), [cb('❌ /cancel', 'm:cancel')]]))
+    }
+  }
+
+  async function bookingNext(chatId: number, telegramId: number, am: boolean, data: Rec, profile: Rec) {
+    if (!admin) return
+    if (profile.role === 'parent' && !data.childId) {
+      const { data: kids } = await admin.from('children').select('id,name,grade').eq('parent_id', profile.id)
+      const list = (kids as Rec[] | null) ?? []
+      await saveFlow(telegramId, String(profile.id), 'book', 'child', data)
+      if (!list.length) {
+        await send(token, chatId, L(am, 'Add your child first. Send child name:', 'መጀመሪያ ልጅዎን ይጨምሩ። ስም ይላኩ:'))
+        await saveFlow(telegramId, String(profile.id), 'book', 'child_name', data)
+        return
+      }
+      await send(token, chatId, L(am, 'Who is this lesson for?', 'ይህ ትምህርት ለማን ነው?'),
+        kb([...list.map((k) => [cb(`👧 ${esc(k.name)} ${esc(k.grade)}`, `bchild:${k.id}`)]), [cb('❌ /cancel', 'm:cancel')]]))
+      return
+    }
+    await saveFlow(telegramId, String(profile.id), 'book', 'date', data)
+    const days: Rec[][] = []
+    for (let i = 0; i < 7; i += 2) {
+      const row: Rec[] = []
+      for (const j of [i, i + 1]) {
+        if (j > 6) continue
+        const d = new Date(Date.now() + j * 86400000)
+        const iso = d.toISOString().slice(0, 10)
+        row.push(cb(j === 0 ? `Today ${iso.slice(5)}` : iso, `bdate:${iso}`))
+      }
+      days.push(row)
+    }
+    await send(token, chatId, L(am, 'Choose date (or type YYYY-MM-DD):', 'ቀን ይምረጡ:'), kb([...days, [cb('❌ /cancel', 'm:cancel')]]))
+  }
+
+  async function bookingConfirmPrompt(chatId: number, telegramId: number, am: boolean, data: Rec, profile: Rec) {
+    await saveFlow(telegramId, String(profile.id), 'book', 'confirm', data)
+    const total = Math.round(Number(data.unit) * Number(data.quantity ?? 1))
+    await send(token, chatId,
+      `${L(am, 'Confirm booking?', 'ቦታ ማስያዝን ያረጋግጣሉ?')}\n👩‍🏫 ${esc(data.teacherName)}\n📚 ${esc(data.subject)}\n📅 ${data.date} ${esc(data.time)} · ${esc(data.format)}\n📍 ${esc(data.area)}\n💰 ${data.quantity} × ${money(data.unit, data.type)} = ${money(total)}\n${L(am, 'Teacher accepts first, then you pay. Admin checks payment by hand.', 'መምህሩ መጀመሪያ ይቀበላል፣ ከዚያ ይከፍላሉ።')}`,
+      kb([[cb(L(am, '✅ Send request', '✅ ጥያቄ ላክ'), 'bconfirm')], [cb('❌ /cancel', 'm:cancel')]]))
+  }
+
+  async function handleBookMessage(chatId: number, telegramId: number, am: boolean, session: Rec, text: string) {
+    const profile = await profileFor(telegramId)
+    if (!profile || !admin) return
+    const data: Rec = { ...((session.data as Rec) ?? {}) }
+    const step = String(session.step)
+    const bad = async (msg: string) => { await send(token, chatId, msg + '\n/cancel') }
+    if (step === 'subject') {
+      if (text.length < 2) return bad('Type a subject.')
+      data.subject = text
+      return bookingNext(chatId, telegramId, am, data, profile)
+    }
+    if (step === 'child_name') {
+      if (text.length < 2) return bad('Type child name.')
+      data.childNameNew = text
+      await saveFlow(telegramId, String(profile.id), 'book', 'child_grade', data)
+      await send(token, chatId, L(am, 'Child grade (e.g. Grade 9):', 'የልጁ ክፍል:')); return
+    }
+    if (step === 'child_grade') {
+      const { data: kid, error } = await admin.rpc('bot_add_child', { p_actor: profile.id, p_name: data.childNameNew, p_grade: text })
+      if (error || !kid) return bad(error?.message ?? 'Could not add child.')
+      data.childId = (kid as Rec).id
+      return bookingNext(chatId, telegramId, am, data, profile)
+    }
+    if (step === 'date') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return bad('Date must be YYYY-MM-DD.')
+      data.date = text
+      await saveFlow(telegramId, String(profile.id), 'book', 'time', data)
+      await send(token, chatId, L(am, 'Time? Send HH:MM or HH:MM-HH:MM (e.g. 16:00-17:00)', 'ሰዓት? 16:00-17:00 ይላኩ')); return
+    }
+    if (step === 'time') {
+      if (!/^([01]\d|2[0-3]):[0-5]\d(-([01]\d|2[0-3]):[0-5]\d)?$/.test(text)) return bad('Time must be HH:MM or HH:MM-HH:MM.')
+      data.time = text
+      await saveFlow(telegramId, String(profile.id), 'book', 'format', data)
+      const rows: Rec[][] = []
+      if (data.online) rows.push([cb('💻 Online', 'bfmt:Online')])
+      if (data.inPerson) rows.push([cb('📍 In person', 'bfmt:In person')])
+      if (!rows.length) rows.push([cb('💻 Online', 'bfmt:Online')], [cb('📍 In person', 'bfmt:In person')])
+      await send(token, chatId, L(am, 'Format?', 'አይነት?'), kb(rows)); return
+    }
+    if (step === 'area') {
+      if (text.length < 3) return bad('Type your area / custom address.')
+      data.area = text
+      await saveFlow(telegramId, String(profile.id), 'book', 'quantity', data)
+      await send(token, chatId, quantityPrompt(am, data)); return
+    }
+    if (step === 'quantity') {
+      const q = Number(text)
+      if (!Number.isFinite(q) || q <= 0 || q > 100 || (data.type !== 'hour' && q !== Math.floor(q))) return bad('Send a valid quantity number.')
+      data.quantity = q
+      await saveFlow(telegramId, String(profile.id), 'book', 'note', data)
+      await send(token, chatId, L(am, 'Note for teacher? Send - to skip.', 'ለመምህሩ ማስታወሻ? ለማለፍ - ይላኩ።')); return
+    }
+    if (step === 'note') {
+      data.note = text === '-' ? '' : text.slice(0, 300)
+      return bookingConfirmPrompt(chatId, telegramId, am, data, profile)
+    }
+    await send(token, chatId, L(am, 'Use the buttons above, or /cancel.', 'ከላይ ያሉትን ቁልፎች ይጠቀሙ፣ ወይም /cancel።'))
+  }
+  const quantityPrompt = (am: boolean, data: Rec) =>
+    L(am, `How many ${data.type}s? (${money(data.unit, data.type)} each) Send a number:`, `ስንት ${data.type}? ቁጥር ይላኩ:`)
+
+  async function handleFlowMessage(chatId: number, telegramId: number, am: boolean, session: Rec, message: Rec) {
+    const profile = await profileFor(telegramId)
+    if (!profile || !admin) return
+    const flow = String(session.flow), step = String(session.step)
+    const data: Rec = { ...((session.data as Rec) ?? {}) }
+    const text = typeof message.text === 'string' ? message.text.trim() : ''
+    if (flow === 'book') return handleBookMessage(chatId, telegramId, am, session, text)
+    if (flow === 'pay' && step === 'reference') {
+      const { error } = await admin.rpc('bot_submit_payment', {
+        p_actor: profile.id, p_booking: data.bookingId, p_method: data.method, p_reference: text,
+      })
+      if (error) { await send(token, chatId, `⚠️ ${error.message}\n${L(am, 'Send the reference again or /cancel.', 'እንደገና ይላኩ ወይም /cancel።')}`); return }
+      await clearSession(telegramId)
+      await send(token, chatId, L(am, '✅ Payment reference sent. Admin checks it by hand — you will get a message when approved.', '✅ የክፍያ ማጣቀሻ ተልኳል። አስተዳዳሪው በእጅ ይፈትሻል።'),
+        kb([[cb('📚 My bookings', 'm:bookings')], [cb('Menu', 'm:menu')]]))
+      return
+    }
+    if (flow === 'attendance' && step === 'code') {
+      const { error } = await admin.rpc('bot_check_in', { p_actor: profile.id, p_code: text })
+      if (error) { await send(token, chatId, `⚠️ ${error.message}`); return }
+      await clearSession(telegramId)
+      await send(token, chatId, L(am, '✅ Checked in — waiting for teacher to confirm Present.', '✅ ገብተዋል — መምህሩ እንዲያረጋግጥ ይጠብቁ።'),
+        kb([[cb('Menu', 'm:menu')]]))
+      return
+    }
+    if (flow === 'ad') return handleAdMessage(chatId, telegramId, am, session, message)
+    if (flow === 'child') {
+      if (step === 'name') {
+        data.name = text
+        await saveFlow(telegramId, String(profile.id), 'child', 'grade', data)
+        await send(token, chatId, L(am, 'Grade (e.g. Grade 9):', 'ክፍል:')); return
+      }
+      const { error } = await admin.rpc('bot_add_child', { p_actor: profile.id, p_name: data.name, p_grade: text })
+      await clearSession(telegramId)
+      await send(token, chatId, error ? `⚠️ ${error.message}` : L(am, '✅ Child added.', '✅ ልጅ ተጨምሯል።'),
+        kb([[cb('👧 My children', 'm:children')], [cb('Menu', 'm:menu')]]))
+      return
+    }
+    if (flow === 'profile') {
+      if (step === 'name') {
+        if (text.length < 2) { await send(token, chatId, 'Name too short.'); return }
+        await admin.from('profiles').update({ name: text.slice(0, 80) }).eq('id', profile.id)
+        if (profile.role === 'teacher') await admin.from('teachers').update({ name: text.slice(0, 80) }).eq('user_id', profile.id)
+        await clearSession(telegramId)
+        await send(token, chatId, '✅', kb([[cb('👤 Profile', 'm:profile')]])); return
+      }
+      if (step === 'phone') {
+        await admin.from('profiles').update({ phone: text.slice(0, 30) }).eq('id', profile.id)
+        await clearSession(telegramId)
+        await send(token, chatId, '✅', kb([[cb('👤 Profile', 'm:profile')]])); return
+      }
+    }
+    if (flow === 'admin_pay' && step === 'reason') {
+      const { error } = await admin.rpc('bot_decide_payment', {
+        p_actor: profile.id, p_booking: data.bookingId, p_approve: false, p_reason: text,
+      })
+      await clearSession(telegramId)
+      await send(token, chatId, error ? `⚠️ ${error.message}` : L(am, '✅ Payment rejected with reason.', '✅ ክፍያ ተቀባይነት አላገኘም።'),
+        kb([[cb('💳 Admin payments', 'm:adminpay')]]))
+      return
+    }
+    if (flow === 'admin_teacher' && step === 'reason') {
+      const { error } = await admin.rpc('bot_decide_teacher', {
+        p_actor: profile.id, p_teacher: data.teacherId, p_approve: false, p_reason: text,
+      })
+      await clearSession(telegramId)
+      await send(token, chatId, error ? `⚠️ ${error.message}` : '✅ Teacher rejected with reason.',
+        kb([[cb('🪪 Verify teachers', 'm:adminteachers')]]))
+      return
+    }
+    if (flow === 'announce' && step === 'text') {
+      if (text.length < 5) { await send(token, chatId, 'Announcement too short.'); return }
+      const { error } = await admin.from('telegram_group_posts').insert({
+        kind: 'announcement', text: text.slice(0, 2000),
+        buttons: [
+          [{ text: '🎓 Open Abqi', url: miniAppLink('/') }],
+          [{ text: '👩‍🏫 Teachers', url: miniAppLink('/teachers') }, { text: '📣 Course ads', url: miniAppLink('/ads') }],
+        ],
+        status: 'pending',
+      })
+      await clearSession(telegramId)
+      await send(token, chatId, error ? `⚠️ ${error.message}` : L(am, '✅ Announcement queued for @abqiet group.', '✅ ማስታወቂያ ለ@abqiet ተዘጋጅቷል።'),
+        kb([[cb('Menu', 'm:menu')]]))
+      return
+    }
+    await send(token, chatId, L(am, 'Use the buttons, or /cancel then /menu.', 'ቁልፎችን ይጠቀሙ፣ ወይም /cancel።'))
+  }
+
+  async function handleAdMessage(chatId: number, telegramId: number, am: boolean, session: Rec, message: Rec) {
+    const profile = await profileFor(telegramId)
+    if (!profile || !admin) return
+    const step = String(session.step)
+    const data: Rec = { ...((session.data as Rec) ?? {}) }
+    const text = typeof message.text === 'string' ? message.text.trim() : ''
+    const nextStep = async (s: string, prompt: string, markup?: Rec) => {
+      await saveFlow(telegramId, String(profile.id), 'ad', s, data)
+      await send(token, chatId, prompt, markup)
+    }
+    if (step === 'title') { data.title = text.slice(0, 120); return nextStep('subject', L(am, 'Subject (e.g. Mathematics):', 'ትምህርት:')) }
+    if (step === 'subject') { data.subject = text.slice(0, 60); return nextStep('description', L(am, 'Description:', 'መግለጫ:')) }
+    if (step === 'description') { data.description = text.slice(0, 1000); return nextStep('price', L(am, 'Price in ETB (number):', 'ዋጋ በብር:')) }
+    if (step === 'price') {
+      const n = Number(text.replace(/[^\d.]/g, ''))
+      if (!Number.isFinite(n) || n <= 0) { await send(token, chatId, 'Send a price number.'); return }
+      data.price = Math.round(n)
+      return nextStep('price_type', L(am, 'Price type:', 'የዋጋ አይነት:'),
+        kb([PRICE_TYPES.map((p) => cb(p, `adpt:${p}`))]))
+    }
+    if (step === 'area') { data.area = text.slice(0, 120); return nextStep('level', L(am, 'Level/grade (e.g. Grade 9-12):', 'ደረጃ/ክፍል:')) }
+    if (step === 'level') {
+      data.level = text.slice(0, 60)
+      return nextStep('photo', L(am, 'Send a photo for the ad, or send skip:', 'ለማስታወቂያው ፎቶ ይላኩ፣ ወይም skip ይላኩ:'))
+    }
+    if (step === 'photo') {
+      const photos = message.photo as Rec[] | undefined
+      if (photos?.length) {
+        // Store Telegram file_id reference via public bucket upload.
+        const largest = photos[photos.length - 1]
+        const info = await tg(token, 'getFile', { file_id: largest.file_id })
+        const fp = String(info.result?.file_path ?? '')
+        if (fp) {
+          try {
+            const res = await fetch(`https://api.telegram.org/file/bot${token}/${fp}`)
+            const bytes = new Uint8Array(await res.arrayBuffer())
+            const path = `${profile.id}/ad-${Date.now()}.jpg`
+            const up = await admin.storage.from('ad-images').upload(path, bytes, { contentType: 'image/jpeg' })
+            if (!up.error) {
+              const { data: pub } = admin.storage.from('ad-images').getPublicUrl(path)
+              data.images = [pub.publicUrl]
+            }
+          } catch { /* photo optional */ }
+        }
+      } else if (text.toLowerCase() !== 'skip') {
+        await send(token, chatId, L(am, 'Send a photo or skip.', 'ፎቶ ወይም skip ይላኩ።')); return
+      }
+      const { data: ad, error } = await admin.rpc('bot_create_ad', {
+        p_actor: profile.id, p_title: data.title, p_subject: data.subject,
+        p_description: data.description, p_price: data.price, p_price_type: data.priceType ?? 'lesson',
+        p_format: data.format ?? 'both', p_area: data.area, p_level: data.level,
+        p_duration: 60, p_images: data.images ?? [],
+      })
+      await clearSession(telegramId)
+      if (error) { await send(token, chatId, `⚠️ ${error.message}`); return }
+      const { data: t } = await admin.from('teachers').select('verified').eq('user_id', profile.id).maybeSingle()
+      await send(token, chatId,
+        t?.verified
+          ? L(am, '✅ Ad posted and public in Course ads.', '✅ ማስታወቂያ ተለጥፏል።')
+          : L(am, '✅ Ad saved. It becomes public after admin verifies you (/verify).', '✅ ማስታወቂያ ተቀምጧል። ከተረጋገጡ በኋላ ለህዝብ ይታያል።'),
+        kb([[cb('🪪 My ads', 'm:myads')], [cb('Menu', 'm:menu')]]))
+      return
+    }
+    await send(token, chatId, L(am, 'Use the buttons, or /cancel.', 'ቁልፎችን ይጠቀሙ።'))
+  }
+
+  async function handleNativeCallback(
+    chatId: number, telegramId: number, amIn: boolean, data: string
+  ): Promise<boolean> {
+    if (!admin) return false
+    const am = await langFor(telegramId, amIn)
+    const profile = await profileFor(telegramId)
+    if (data === 'lang:am' || data === 'lang:en') {
+      if (profile) await admin.from('profiles').update({ preferred_locale: data.slice(5) }).eq('id', profile.id)
+      await mainMenu(chatId, telegramId, data === 'lang:am')
+      return true
+    }
+    if (data === 'm:cancel') {
+      await clearSession(telegramId)
+      await mainMenu(chatId, telegramId, am); return true
+    }
+    if (data === 'm:menu') { await mainMenu(chatId, telegramId, am); return true }
+    if (data.startsWith('m:teachers:')) { await browseTeachers(chatId, am, Number(data.split(':')[2] ?? 0)); return true }
+    if (data.startsWith('m:ads:')) { await browseAds(chatId, am, Number(data.split(':')[2] ?? 0)); return true }
+    if (data.startsWith('t:')) { await teacherDetail(chatId, am, data.slice(2)); return true }
+    if (data.startsWith('ad:')) { await adDetail(chatId, am, data.slice(3)); return true }
+    if (data === 'm:bookings') { await myBookings(chatId, telegramId, am, false); return true }
+    if (data === 'm:lessons') { await myBookings(chatId, telegramId, am, true); return true }
+    if (data.startsWith('bk:')) { await bookingDetail(chatId, telegramId, am, data.slice(3)); return true }
+    if (data.startsWith('video:')) { await videoLink(chatId, telegramId, am, data.slice(6)); return true }
+    if (data.startsWith('book:t:')) { await startBooking(chatId, telegramId, am, 't', data.slice(7)); return true }
+    if (data.startsWith('book:ad:')) { await startBooking(chatId, telegramId, am, 'ad', data.slice(8)); return true }
+
+    // Booking flow callbacks need an active session owned by this profile.
+    const session = await loadSession(telegramId)
+    const sessData: Rec = { ...(((session?.data as Rec) ?? {})) }
+    if (profile && session && !session.expired && String(session.profile_id) === String(profile.id)) {
+      if (data.startsWith('bsub:') && session.flow === 'book') {
+        const subs = (sessData.subjects as string[]) ?? []
+        sessData.subject = subs[Number(data.slice(5))] ?? ''
+        await bookingNext(chatId, telegramId, am, sessData, profile); return true
+      }
+      if (data.startsWith('bchild:') && session.flow === 'book') {
+        sessData.childId = data.slice(7)
+        await bookingNext(chatId, telegramId, am, sessData, profile); return true
+      }
+      if (data.startsWith('bdate:') && session.flow === 'book') {
+        sessData.date = data.slice(6)
+        await saveFlow(telegramId, String(profile.id), 'book', 'time', sessData)
+        await send(token, chatId, L(am, 'Time? Send HH:MM or HH:MM-HH:MM (e.g. 16:00-17:00)', 'ሰዓት? 16:00-17:00 ይላኩ')); return true
+      }
+      if (data.startsWith('bfmt:') && session.flow === 'book') {
+        sessData.format = data.slice(5)
+        if (sessData.format === 'In person') {
+          await saveFlow(telegramId, String(profile.id), 'book', 'area', sessData)
+          await send(token, chatId, L(am, `Area? Type preset or custom address. Teacher area: ${esc(sessData.area)}`, 'አካባቢ? ይጻፉ።')); return true
+        }
+        sessData.area = sessData.area || 'Online'
+        await saveFlow(telegramId, String(profile.id), 'book', 'quantity', sessData)
+        await send(token, chatId, quantityPrompt(am, sessData)); return true
+      }
+      if (data === 'bconfirm' && session.flow === 'book') {
+        const { data: booking, error } = await admin.rpc('bot_create_booking', {
+          p_actor: profile.id, p_teacher: sessData.teacherId, p_ad: sessData.adId ?? null,
+          p_child: sessData.childId ?? null, p_subject: sessData.subject, p_date: sessData.date,
+          p_time: sessData.time, p_format: sessData.format, p_area: sessData.area,
+          p_quantity: sessData.quantity ?? 1, p_note: sessData.note ?? '',
+        })
+        await clearSession(telegramId)
+        if (error) { await send(token, chatId, `⚠️ ${error.message}`, kb([[cb('Menu', 'm:menu')]])); return true }
+        await send(token, chatId, L(am, '✅ Request sent to teacher. You pay after teacher accepts.', '✅ ጥያቄ ለሙምህሩ ተልኳል። መምህሩ ከተቀበለ በኋላ ይከፍላሉ።'),
+          kb([[cb('📚 My bookings', 'm:bookings')], [cb('Menu', 'm:menu')]]))
+        return true
+      }
+      if (data.startsWith('adpt:') && session.flow === 'ad') {
+        sessData.priceType = data.slice(5)
+        await saveFlow(telegramId, String(profile.id), 'ad', 'format', sessData)
+        await send(token, chatId, L(am, 'Format:', 'አይነት:'),
+          kb([[cb('💻 Online', 'adfmt:online'), cb('📍 In person', 'adfmt:in-person'), cb('Both', 'adfmt:both')]]))
+        return true
+      }
+      if (data.startsWith('adfmt:') && session.flow === 'ad') {
+        sessData.format = data.slice(6)
+        await saveFlow(telegramId, String(profile.id), 'ad', 'area', sessData)
+        await send(token, chatId, L(am, 'Area (preset or custom address — public shows area only):', 'አካባቢ:')); return true
+      }
+      if (data.startsWith('paym:') && session.flow === 'pay') {
+        sessData.method = data.slice(5)
+        await saveFlow(telegramId, String(profile.id), 'pay', 'reference', sessData)
+        const m = sessData.method === 'cbe' ? PAY.cbe : PAY.telebirr
+        await send(token, chatId,
+          `${L(am, 'Pay to', 'ይክፈሉ')}: ${sessData.method === 'cbe' ? 'CBE' : 'Telebirr'} ${m.account} (${m.name})\n${L(am, 'Amount', 'መጠን')}: ${money(sessData.amount)}\n${L(am, 'Then send the transaction reference here. Admin checks by hand — never auto-approved.', 'ከዚያ የግብይት ማጣቀሻውን እዚህ ይላኩ።')}`)
+        return true
+      }
+    }
+
+    if (!profile) { await mainMenu(chatId, telegramId, am); return true }
+    if (data.startsWith('pay:')) {
+      const bookingId = data.slice(4)
+      const { data: b } = await admin.from('bookings').select('*').eq('id', bookingId).eq('parent_id', profile.id).maybeSingle()
+      if (!b || b.status !== 'accepted') { await send(token, chatId, L(am, 'Payment is after teacher accepts.', 'ክፍያ መምህሩ ከተቀበለ በኋላ ነው።')); return true }
+      await saveFlow(telegramId, String(profile.id), 'pay', 'method', { bookingId, amount: b.price_etb })
+      await send(token, chatId,
+        `${L(am, 'Pay', 'ይክፈሉ')} ${money(b.price_etb)}\nTelebirr: ${PAY.telebirr.account} (${PAY.telebirr.name})\nCBE: ${PAY.cbe.account} (${PAY.cbe.name})\n${L(am, 'Choose how you paid:', 'እንዴት እንደከፈሉ ይምረጡ:')}`,
+        kb([[cb('📱 Telebirr', 'paym:telebirr'), cb('🏦 CBE', 'paym:cbe')], [cb('❌ /cancel', 'm:cancel')]]))
+      return true
+    }
+    if (data.startsWith('cancelbk:')) {
+      const { error } = await admin.rpc('bot_cancel_booking', { p_actor: profile.id, p_booking: data.slice(9) })
+      await send(token, chatId, error ? `⚠️ ${error.message}` : L(am, '✅ Booking cancelled.', '✅ ተሰርዟል።'),
+        kb([[cb('📚 My bookings', 'm:bookings')]])); return true
+    }
+    if (data === 'm:requests') {
+      const { data: list } = await admin.from('bookings').select('*').eq('teacher_id', profile.id).eq('status', 'requested').order('created_at', { ascending: false }).limit(10)
+      const rowsList = (list as Rec[] | null) ?? []
+      if (!rowsList.length) { await send(token, chatId, L(am, 'No new requests.', 'አዳዲስ ጥያቄዎች የሉም።'), kb([[cb('Menu', 'm:menu')]])); return true }
+      await send(token, chatId, rowsList.map((b, i) => `${i + 1}. ${bookingLine(b)}`).join('\n\n'),
+        kb([...rowsList.map((b) => [cb(`📥 ${esc(b.subject).slice(0, 24)}`, `bk:${b.id}`)]), [cb('Menu', 'm:menu')]]))
+      return true
+    }
+    if (data.startsWith('reqacc:') || data.startsWith('reqdec:')) {
+      const accept = data.startsWith('reqacc:')
+      const { error } = await admin.rpc('bot_teacher_decide_booking', {
+        p_actor: profile.id, p_booking: data.slice(7), p_accept: accept, p_reason: accept ? null : 'Declined by teacher',
+      })
+      await send(token, chatId, error ? `⚠️ ${error.message}` : accept ? '✅ Accepted — student can pay now.' : '✅ Declined.',
+        kb([[cb('📥 Requests', 'm:requests')], [cb('Menu', 'm:menu')]])); return true
+    }
+    if (data === 'm:postad') {
+      if (profile.role !== 'teacher') { await send(token, chatId, 'Only teachers post ads.'); return true }
+      await saveFlow(telegramId, String(profile.id), 'ad', 'title', {})
+      await send(token, chatId, L(am, '➕ Post course ad\nTitle (e.g. Grade 12 Mathematics exam prep):', '➕ ማስታወቂያ\nርዕስ:')); return true
+    }
+    if (data === 'm:myads') {
+      const { data: list } = await admin.from('teacher_ads').select('*').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(10)
+      const rowsList = (list as Rec[] | null) ?? []
+      if (!rowsList.length) { await send(token, chatId, L(am, 'No ads yet.', 'ገና ማስታወቂያ የለም።'), kb([[cb('➕ Post ad', 'm:postad')], [cb('Menu', 'm:menu')]])); return true }
+      await send(token, chatId, rowsList.map((a) => `📣 ${esc(a.title)} · ${money(a.price_etb, a.price_type)} · ${a.status}`).join('\n'),
+        kb([...rowsList.map((a) => [cb(a.status === 'active' ? `⏸ Pause ${esc(a.title).slice(0, 20)}` : `▶ Resume ${esc(a.title).slice(0, 20)}`,
+          `adstatus:${a.id}:${a.status === 'active' ? 'paused' : 'active'}`)]),
+        [cb('➕ Post ad', 'm:postad')], [cb('Menu', 'm:menu')]]))
+      return true
+    }
+    if (data.startsWith('adstatus:')) {
+      const [, adId, status] = data.split(':')
+      const { error } = await admin.rpc('bot_set_ad_status', { p_actor: profile.id, p_ad: adId, p_status: status })
+      await send(token, chatId, error ? `⚠️ ${error.message}` : '✅', kb([[cb('🪪 My ads', 'm:myads')]])); return true
+    }
+    if (data === 'm:children') {
+      const { data: list } = await admin.from('children').select('*').eq('parent_id', profile.id)
+      const rowsList = (list as Rec[] | null) ?? []
+      await send(token, chatId, rowsList.length
+        ? rowsList.map((k) => `👧 ${esc(k.name)} · ${esc(k.grade)}`).join('\n')
+        : L(am, 'No children added yet.', 'ገና ልጆች አልተጨመሩም።'),
+        kb([[cb('➕ Add child', 'm:addchild')], [cb('Menu', 'm:menu')]])); return true
+    }
+    if (data === 'm:addchild') {
+      await saveFlow(telegramId, String(profile.id), 'child', 'name', {})
+      await send(token, chatId, L(am, 'Child name:', 'የልጁ ስም:')); return true
+    }
+    if (data === 'm:profile') {
+      let extra = ''
+      if (profile.role === 'teacher') {
+        const t = await teacherRow(String(profile.id))
+        if (t) extra = `\n${esc(t.name)} · ${money(t.price_etb, t.price_type)} · ${esc(t.area)}\nVerification: ${t.verification_status}`
+      }
+      await send(token, chatId,
+        `👤 ${esc(profile.name)}\nRole: ${profile.role}${extra}\nTelegram: @${esc((profile as Rec).telegram_username ?? '')}`,
+        kb([
+          [cb(L(am, '✏️ Change name', '✏️ ስም ቀይር'), 'm:editname'), cb(L(am, '📞 Phone', '📞 ስልክ'), 'm:editphone')],
+          ...(profile.role === 'teacher' ? [[cb('✅ /verify', 'verify_start'), cb('/status', 'm:status')]] : []),
+          [cb('Menu', 'm:menu')],
+        ])); return true
+    }
+    if (data === 'm:editname') {
+      await saveFlow(telegramId, String(profile.id), 'profile', 'name', {})
+      await send(token, chatId, L(am, 'New name:', 'አዲስ ስም:')); return true
+    }
+    if (data === 'm:editphone') {
+      await saveFlow(telegramId, String(profile.id), 'profile', 'phone', {})
+      await send(token, chatId, L(am, 'Phone number:', 'ስልክ ቁጥር:')); return true
+    }
+    if (data === 'm:status') { await sendStatus(chatId, telegramId, am); return true }
+    if (data === 'm:attendance') {
+      await saveFlow(telegramId, String(profile.id), 'attendance', 'code', {})
+      await send(token, chatId, L(am, '📍 Send the 6-digit attendance code from your teacher:', '📍 ከሙምህርዎ የተሰጠውን 6-አሃዝ ኮድ ይላኩ:')); return true
+    }
+    if (data.startsWith('attopen:')) {
+      const { data: rows, error } = await admin.rpc('bot_create_checkin', { p_actor: profile.id, p_booking: data.slice(8) })
+      const row = Array.isArray(rows) ? rows[0] : rows
+      await send(token, chatId, error ? `⚠️ ${error.message}`
+        : L(am, `🔢 Attendance code: ${row.code}\nGive it to your student. It expires in 3 hours. Then confirm Present in My lessons.`,
+            `🔢 የመገኘት ኮድ: ${row.code}\nለተማሪዎ ይስጡት።`),
+        kb([[cb('🎓 My lessons', 'm:lessons')], [cb('Menu', 'm:menu')]])); return true
+    }
+    // Admin
+    const staff = ['admin', 'owner'].includes(String(profile.role))
+    if (data === 'm:adminpay' && staff) {
+      const { data: list } = await admin.from('bookings').select('*').eq('payment_status', 'pending').order('payment_submitted_at').limit(10)
+      const rowsList = (list as Rec[] | null) ?? []
+      if (!rowsList.length) { await send(token, chatId, '✅ No pending payments.', kb([[cb('Menu', 'm:menu')]])); return true }
+      await send(token, chatId, rowsList.map((b) => `${bookingLine(b)}\nRef: ${esc(b.payment_reference)} · ${esc(b.payment_method)}`).join('\n\n'),
+        kb([...rowsList.flatMap((b) => [[
+          cb(`✅ Approve ${money(b.price_etb)}`, `payapp:${b.id}`),
+          cb('❌ Reject', `payrej:${b.id}`),
+        ]]), [cb('Menu', 'm:menu')]])); return true
+    }
+    if (data.startsWith('payapp:') && staff) {
+      const { error } = await admin.rpc('bot_decide_payment', { p_actor: profile.id, p_booking: data.slice(7), p_approve: true, p_reason: null })
+      await send(token, chatId, error ? `⚠️ ${error.message}` : '✅ Payment approved manually. Booking confirmed.',
+        kb([[cb('💳 Admin payments', 'm:adminpay')]])); return true
+    }
+    if (data.startsWith('payrej:') && staff) {
+      await saveFlow(telegramId, String(profile.id), 'admin_pay', 'reason', { bookingId: data.slice(7) })
+      await send(token, chatId, 'Rejection reason (student sees it):'); return true
+    }
+    if (data === 'm:adminteachers' && staff) {
+      const { data: list } = await admin.from('teachers').select('*').eq('verification_status', 'pending').order('verification_submitted_at').limit(10)
+      const rowsList = (list as Rec[] | null) ?? []
+      if (!rowsList.length) { await send(token, chatId, '✅ No teachers waiting verification.', kb([[cb('Menu', 'm:menu')]])); return true }
+      for (const t of rowsList) {
+        const docs = await ownDocuments(String(t.user_id))
+        await send(token, chatId,
+          `🪪 ${esc(t.name)}\n📚 ${(Array.isArray(t.subjects) ? t.subjects.join(', ') : '')} · ${esc(t.grades)}\n📍 ${esc(t.area)} · ${money(t.price_etb, t.price_type)}\nDocuments: ${docs.map((d) => d.doc_type).join(', ') || 'none'}\n${esc(t.bio)}\n⚠️ View ID/CV in Admin → Teachers before approving.`,
+          kb([[
+            { text: '👀 View documents (Admin)', web_app: { url: SITE + '/admin/teachers' } },
+          ], [
+            cb('✅ Verify', `tver:${t.user_id}`), cb('❌ Reject', `trej:${t.user_id}`),
+          ]]))
+      }
+      return true
+    }
+    if (data.startsWith('tver:') && staff) {
+      const { error } = await admin.rpc('bot_decide_teacher', { p_actor: profile.id, p_teacher: data.slice(5), p_approve: true, p_reason: null })
+      await send(token, chatId, error ? `⚠️ ${error.message}` : '✅ Teacher verified.',
+        kb([[cb('🪪 Verify teachers', 'm:adminteachers')]])); return true
+    }
+    if (data.startsWith('trej:') && staff) {
+      await saveFlow(telegramId, String(profile.id), 'admin_teacher', 'reason', { teacherId: data.slice(5) })
+      await send(token, chatId, 'Rejection reason (teacher sees it):'); return true
+    }
+    if (data === 'm:announce' && staff) {
+      await saveFlow(telegramId, String(profile.id), 'announce', 'text', {})
+      await send(token, chatId, L(am, '📢 Send announcement text for @abqiet group:', '📢 ለ@abqiet ማስታወቂያ ይላኩ:')); return true
+    }
+    return false
+  }
+
+
   // ---------- group join/leave cache ----------
   const chatMember = update.chat_member as Rec | undefined
   if (chatMember) {
@@ -967,12 +1719,19 @@ Deno.serve(async (req: Request) => {
       await send(token, chatId, L(am, 'Cancelled. Send /verify to start again, or /start for Abqi.', 'ተሰርዟል። እንደገና ለመጀመር /verify ይላኩ።'))
       return
     }
-    const gated = ['start', 'teachers', 'ads', 'bookings', 'lessons', 'help', 'verify', 'status']
-    if (!gated.includes(command)) command = 'help'
+    const gated = ['start','menu','teachers','ads','bookings','lessons','help','verify','status','postad','myads','requests','profile','attendance','admin','announce']
+    if (!gated.includes(command)) command = 'menu'
     if (!(await gateOrPrompt(chatId, telegramId, am, command))) return
-    if (command === 'verify') return startVerify(chatId, telegramId, am)
-    if (command === 'status') return sendStatus(chatId, telegramId, am)
-    return showPage(chatId, telegramId, am, command)
+    const lang = await langFor(telegramId, am)
+    if (command === 'verify') return startVerify(chatId, telegramId, lang)
+    if (command === 'status') return sendStatus(chatId, telegramId, lang)
+    const map: Record<string,string> = {start:'m:menu',menu:'m:menu',teachers:'m:teachers:0',ads:'m:ads:0',bookings:'m:bookings',lessons:'m:lessons',postad:'m:postad',myads:'m:myads',requests:'m:requests',profile:'m:profile',attendance:'m:attendance',admin:'m:adminpay',announce:'m:announce'}
+    if (command === 'help') {
+      await send(token, chatId, lang ? 'እገዛ: 0995270894 · /menu · መምህራን /verify /status' : 'Help: call 0995270894 · /menu for all Abqi in the bot · Teachers /verify /status',
+        kb([[cb('🎓 Menu','m:menu')],[{text:'🌐 Mini App',web_app:{url:SITE+'/help-center'}}]]))
+      return
+    }
+    await handleNativeCallback(chatId, telegramId, lang, map[command] ?? 'm:menu')
   }
 
   // ---------- callback buttons ----------
@@ -996,6 +1755,12 @@ Deno.serve(async (req: Request) => {
         }
       } else if (data === 'verify_start') {
         await runCommand(cbChat.id, from.id, am, 'verify')
+      } else {
+        // Native platform: group gate first for every action.
+        if (await gateOrPrompt(cbChat.id, from.id, am, 'menu')) {
+          const handled = await handleNativeCallback(cbChat.id, from.id, am, data)
+          if (!handled) await mainMenu(cbChat.id, from.id, await langFor(from.id, am))
+        }
       }
     }
     return new Response('ok')
@@ -1090,7 +1855,7 @@ Deno.serve(async (req: Request) => {
     await send(
       token,
       Number(chat.id),
-      L(am, 'Your verification session expired (60 minutes). Send /verify to continue — uploaded documents are kept.', 'የማረጋገጫ ጊዜዎ አልቋል (60 ደቂቃ)። ለመቀጠል /verify ይላኩ — የተሰቀሉ ሰነዶች ይቆያሉ።')
+      L(am, 'Your session expired (60 minutes). Send /menu to continue — uploaded documents are kept.', 'የማረጋገጫ ጊዜዎ አልቋል (60 ደቂቃ)። ለመቀጠል /verify ይላኩ — የተሰቀሉ ሰነዶች ይቆያሉ።')
     )
     return new Response('ok')
   }
@@ -1102,7 +1867,13 @@ Deno.serve(async (req: Request) => {
       await send(token, Number(chat.id), L(am, 'This session does not match your Abqi account. Send /verify to start again.', 'ይህ ክፍለ ጊዜ ከመለያዎ ጋር አይዛመድም። /verify ይላኩ።'))
       return new Response('ok')
     }
-    await handleSessionMessage(Number(chat.id), from.id, am, session, message as Rec)
+    if (session.flow && session.flow !== 'verify') {
+      if (await gateOrPrompt(Number(chat.id), from.id, am, 'menu')) {
+        await handleFlowMessage(Number(chat.id), from.id, await langFor(from.id, am), session, message as Rec)
+      }
+    } else {
+      await handleSessionMessage(Number(chat.id), from.id, am, session, message as Rec)
+    }
     return new Response('ok')
   }
 
@@ -1115,7 +1886,7 @@ Deno.serve(async (req: Request) => {
     return new Response('ok')
   }
   if (text) {
-    await runCommand(Number(chat.id), from.id, am, 'help')
+    await runCommand(Number(chat.id), from.id, am, 'menu')
   }
   return new Response('ok')
 })

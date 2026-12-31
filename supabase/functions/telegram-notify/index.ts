@@ -554,7 +554,7 @@ Deno.serve(async (req: Request) => {
     })
   }
 
-  if (!staff) return json(origin, 403, { error: 'Staff only.' })
+  if (!staff && !(isCron && action === 'setup_bot')) return json(origin, 403, { error: 'Staff only.' })
 
   if (action === 'status') {
     let bot: { username?: string; valid: boolean } | null = null
@@ -837,7 +837,7 @@ Deno.serve(async (req: Request) => {
     const wh = await tg(token, 'setWebhook', {
       url: `${supabaseUrl}/functions/v1/telegram-bot-webhook`,
       ...(webhookSecret ? { secret_token: webhookSecret } : {}),
-      allowed_updates: ['message', 'chat_member'],
+      allowed_updates: ['message', 'chat_member', 'callback_query'],
       drop_pending_updates: true,
     })
     results.webhook = !!wh.data?.ok
@@ -851,11 +851,19 @@ Deno.serve(async (req: Request) => {
     results.menuButton = !!menu.data?.ok
     const commands = await tg(token, 'setMyCommands', {
       commands: [
-        { command: 'start', description: 'Open Abqi' },
-        { command: 'teachers', description: 'Find teachers' },
+        { command: 'start', description: 'Abqi menu in the bot' },
+        { command: 'menu', description: 'Main menu' },
+        { command: 'teachers', description: 'Find and book teachers' },
         { command: 'ads', description: 'Course ads' },
-        { command: 'bookings', description: 'My bookings' },
-        { command: 'lessons', description: 'My lessons' },
+        { command: 'bookings', description: 'My bookings and payment' },
+        { command: 'lessons', description: 'My lessons and video class' },
+        { command: 'postad', description: 'Teacher: post course ad' },
+        { command: 'myads', description: 'Teacher: my ads' },
+        { command: 'requests', description: 'Teacher: booking requests' },
+        { command: 'attendance', description: 'Enter attendance code' },
+        { command: 'profile', description: 'My profile' },
+        { command: 'admin', description: 'Admin: payments and verification' },
+        { command: 'announce', description: 'Admin: group announcement' },
         { command: 'help', description: 'Help and contact' },
         { command: 'verify', description: 'Teacher verification in the bot' },
         { command: 'status', description: 'My verification status' },
