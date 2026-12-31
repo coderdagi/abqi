@@ -1362,11 +1362,7 @@ Deno.serve(async (req: Request) => {
       if (text.length < 5) { await send(token, chatId, 'Announcement too short.'); return }
       const { error } = await admin.from('telegram_group_posts').insert({
         kind: 'announcement', text: text.slice(0, 2000),
-        buttons: [
-          [{ text: '🎓 Open Abqi', url: miniAppLink('/') }],
-          [{ text: '👩‍🏫 Teachers', url: miniAppLink('/teachers') }, { text: '📣 Course ads', url: miniAppLink('/ads') }],
-        ],
-        status: 'pending',
+        link_path: '/', status: 'pending',
       })
       await clearSession(telegramId)
       await send(token, chatId, error ? `⚠️ ${error.message}` : L(am, '✅ Announcement queued for @abqiet group.', '✅ ማስታወቂያ ለ@abqiet ተዘጋጅቷል።'),
