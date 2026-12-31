@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuthStore } from '@/stores/auth-store'
+import { avatarOrDefault } from '@/lib/default-images'
 import { fetchOwnProfile } from '@/lib/supabase'
 import { useI18n } from '@/lib/i18n'
 import { AppTitle } from './app-title'
@@ -51,7 +52,7 @@ export function AppSidebar() {
     if (!signedIn) return
     let cancelled = false
     fetchOwnProfile().then((profile) => {
-      if (!cancelled) setAvatar(profile?.avatar_url ?? '')
+      if (!cancelled) setAvatar(avatarOrDefault(profile?.avatar_url, profile?.id ?? signedIn?.name))
     })
     return () => {
       cancelled = true

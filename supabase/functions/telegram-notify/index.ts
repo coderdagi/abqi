@@ -864,6 +864,7 @@ Deno.serve(async (req: Request) => {
         { command: 'requests', description: 'Teacher: booking requests' },
         { command: 'attendance', description: 'Enter attendance code' },
         { command: 'profile', description: 'My profile' },
+        { command: 'avatar', description: 'Choose profile image' },
         { command: 'admin', description: 'Admin: payments and verification' },
         { command: 'announce', description: 'Admin: group announcement' },
         { command: 'help', description: 'Help and contact' },

@@ -60,6 +60,17 @@ export async function uploadAvatar(file: File): Promise<string> {
   return url
 }
 
+export async function setDefaultAvatar(url: string): Promise<string> {
+  const { data: auth } = await supabase.auth.getUser()
+  if (!auth.user) throw new Error('Sign in first.')
+  const { error } = await supabase
+    .from('profiles')
+    .update({ avatar_url: url })
+    .eq('id', auth.user.id)
+  if (error) throw new Error(error.message)
+  return url
+}
+
 export async function removeAvatar(): Promise<void> {
   const { data: auth } = await supabase.auth.getUser()
   if (!auth.user) throw new Error('Sign in first.')

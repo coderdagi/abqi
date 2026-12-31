@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { Camera, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { removeAvatar, uploadAvatar } from '@/lib/image-upload'
+import { avatarOrDefault, defaultAvatars } from '@/lib/default-images'
+import { removeAvatar, setDefaultAvatar, uploadAvatar } from '@/lib/image-upload'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 
@@ -38,6 +39,18 @@ export function AvatarUpload({
     }
   }
 
+  async function chooseDefault(url: string) {
+    setBusy(true)
+    try {
+      onChange(await setDefaultAvatar(url))
+      toast.success('Profile image updated')
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not save image')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function remove() {
     setBusy(true)
     try {
@@ -52,15 +65,16 @@ export function AvatarUpload({
   }
 
   return (
-    <div className='flex items-center gap-4 rounded-2xl border bg-card p-4'>
+    <div className='space-y-4 rounded-2xl border bg-card p-4'>
+      <div className='flex items-center gap-4'>
       <Avatar className='size-20'>
-        {avatarUrl ? <AvatarImage src={avatarUrl} alt={name} /> : null}
+        <AvatarImage src={avatarOrDefault(avatarUrl, name)} alt={name} />
         <AvatarFallback className='text-xl'>{initials || 'AB'}</AvatarFallback>
       </Avatar>
       <div className='space-y-2'>
         <p className='font-medium'>Profile photo</p>
         <p className='text-sm text-muted-foreground'>
-          Upload your own photo. It is cropped square and shown on your
+          Upload your own photo, or pick a default below. Shown on your
           profile, ads and bookings.
         </p>
         <div className='flex flex-wrap gap-2'>
@@ -85,6 +99,24 @@ export function AvatarUpload({
           className='hidden'
           onChange={(e) => pick(e.target.files?.[0])}
         />
+      </div>
+      </div>
+      <div>
+        <p className='mb-2 text-sm font-medium'>🎨 Choose a default image</p>
+        <div className='grid grid-cols-6 gap-2 sm:grid-cols-12'>
+          {defaultAvatars.map((a) => (
+            <button
+              key={a.id}
+              type='button'
+              disabled={busy}
+              aria-label={a.label}
+              onClick={() => chooseDefault(a.url)}
+              className={`overflow-hidden rounded-full ring-offset-2 transition hover:scale-105 ${avatarUrl === a.url ? 'ring-2 ring-primary' : ''}`}
+            >
+              <img src={a.url} alt={a.label} className='aspect-square w-full object-cover' loading='lazy' />
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )
