@@ -45,6 +45,7 @@
  * App URL https://abqi.org.et).
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { DOC_PROMPT_IMAGES } from './prompt-images.ts'
 
 const SITE = 'https://abqi.org.et'
 const BOT_USERNAME = 'Abqibot'
@@ -78,17 +79,19 @@ const SUBJECTS = [
   'Psychology','Guitar','Vocal & singing','Music theory','Coding','Language conversation',
   'Homework help','Exam preparation',
 ]
+/** First 30 SUBJECTS = Ethiopian curriculum (extra skills after). */
+const CURRICULUM = SUBJECTS.slice(0, 30)
 const GRADES = ['KG','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7',
   'Grade 8','Grade 9','Grade 10','Grade 11','Grade 12','University']
 const DOC_STEPS = ['id_front', 'id_back', 'selfie_id', 'cv'] as const
 const DOC_LABELS: Record<string, { en: string; am: string }> = {
-  id_front: { en: 'ID front (photo or PDF)', am: 'የመታወቂያ ፊት (ፎቶ ወይም PDF)' },
-  id_back: { en: 'ID back (photo or PDF)', am: 'የመታወቂያ ጀርባ (ፎቶ ወይም PDF)' },
+  id_front: { en: 'ID front 🪪', am: 'የመታወቂያ ፊት 🪪' },
+  id_back: { en: 'ID back 🔄', am: 'የመታወቂያ ጀርባ 🔄' },
   selfie_id: {
-    en: 'Selfie holding your ID (photo)',
-    am: 'መታወቂያዎን ይዘው ሴልፊ (ፎቶ)',
+    en: 'Selfie holding ID 🤳',
+    am: 'መታወቂያ ይዘው ሴልፊ 🤳',
   },
-  cv: { en: 'CV (PDF or photo)', am: 'ሲቪ (PDF ወይም ፎቶ)' },
+  cv: { en: 'CV 📄', am: 'ሲቪ 📄' },
 }
 
 const STARTAPP_SLUGS: Record<string, string> = {
@@ -162,6 +165,27 @@ async function send(token: string, chatId: number, text: string, replyMarkup?: R
     text,
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   })
+}
+
+/** Funny sticker photo + short caption (embedded base64 JPEG). */
+async function sendPromptPhoto(
+  token: string, chatId: number, imageB64: string, caption: string, replyMarkup?: Rec
+): Promise<boolean> {
+  try {
+    const bytes = Uint8Array.from(atob(imageB64), (c) => c.charCodeAt(0))
+    const form = new FormData()
+    form.append('chat_id', String(chatId))
+    form.append('photo', new Blob([bytes], { type: 'image/jpeg' }), 'abqi.jpg')
+    form.append('caption', caption.slice(0, 1024))
+    if (replyMarkup) form.append('reply_markup', JSON.stringify(replyMarkup))
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+      method: 'POST', body: form,
+    })
+    const data = await res.json().catch(() => null)
+    return Boolean(data?.ok)
+  } catch {
+    return false
+  }
 }
 
 function appButtons(path: string, am: boolean, isPrivate: boolean, showVerify: boolean) {
@@ -417,6 +441,12 @@ Deno.serve(async (req: Request) => {
     const pg = Math.min(Math.max(page, 0), pages - 1)
     const slice = items.slice(pg * perPage, pg * perPage + perPage)
     const rows: Rec[][] = []
+    if (prefix === 'vs') {
+      const allOn = CURRICULUM.every((item) => selected.includes(item))
+      rows.push([btn(
+        `${allOn ? '✅ ' : ''}${L(am, '🇪🇹 All Ethiopian curriculum', '🇪🇹 ሁሉም የኢትዮጵያ ሥርዓተ ትምህርት')} (${CURRICULUM.length})`,
+        `pk:${prefix}:all:${pg}`)])
+    }
     for (let i = 0; i < slice.length; i += 2) {
       rows.push(slice.slice(i, i + 2).map((item, j) =>
         btn(`${selected.includes(item) ? '✅ ' : ''}${item}`, `pk:${prefix}:${pg * perPage + i + j}:${pg}`)))
@@ -806,7 +836,7 @@ Deno.serve(async (req: Request) => {
     messageId?: number
   ) {
     const existing = (data.existing as Rec | undefined) ?? {}
-    const typeHint = L(am, '\nOr type a new value below.', '\nወይም አዲስ እሴት ከታች ይጻፉ።')
+    const typeHint = ''
 
     if (step === 'subjects' || step === 'grades') {
       const isSubjects = step === 'subjects'
@@ -819,10 +849,10 @@ Deno.serve(async (req: Request) => {
       const selected = data[draftKey] as string[]
       const page = Number(data[pageKey] ?? 0)
       const text = isSubjects
-        ? L(am, `Step 2/9 — Subjects you teach. Tap to select, then Done.\nSelected (${selected.length}): ${shortList(selected) || 'none yet'}`,
-            `ደረጃ 2/9 — የሚያስተምሯቸው ትምህርቶች። ለመምረጥ ይጫኑ፣ ከዚያ ጨርሻለሁ።\nየተመረጡ (${selected.length}): ${shortList(selected) || 'ምንም የለም'}`)
-        : L(am, `Step 3/9 — Grades you teach. Tap to select, then Done.\nSelected (${selected.length}): ${shortList(selected) || 'none yet'}`,
-            `ደረጃ 3/9 — የሚያስተምሯቸው ክፍሎች። ለመምረጥ ይጫኑ፣ ከዚያ ጨርሻለሁ።\nየተመረጡ (${selected.length}): ${shortList(selected) || 'ምንም የለም'}`)
+        ? L(am, `📚 Subjects? (${selected.length} picked)`,
+            `📚 ትምህርቶች? (${selected.length} ተመርጠዋል)`)
+        : L(am, `🎓 Grades? (${selected.length} picked)`,
+            `🎓 ክፍሎች? (${selected.length} ተመርጠዋል)`)
       await editOrSend(chatId, messageId, text, kbOf([
         ...pickerRows(am, items, selected, page, isSubjects ? 'vs' : 'vg'),
         ...navRows(am),
@@ -837,7 +867,7 @@ Deno.serve(async (req: Request) => {
       }
       rows.push([btn(L(am, '✏️ Other / custom address', '✏️ ሌላ / የራስዎ አድራሻ'), 'va:custom')])
       await send(token, chatId,
-        L(am, 'Step 4/9 — Your area. Tap one, or Other / custom address:', 'ደረጃ 4/9 — አካባቢዎ። አንዱን ይጫኑ፣ ወይም ሌላ አድራሻ:') +
+        L(am, '📍 Area?', '📍 አካባቢ?') +
         currentLine(am, (data.custom as Rec | undefined)?.subCity
           ? `${(data.custom as Rec).subCity}, ${(data.custom as Rec).city}` : verifyCurrent(data, 'area')),
         kbOf([...rows, ...navRows(am)]))
@@ -850,7 +880,7 @@ Deno.serve(async (req: Request) => {
         : existing.online || existing.in_person
           ? (existing.online && existing.in_person ? 'both' : existing.online ? 'online' : 'in-person') : ''
       await send(token, chatId,
-        L(am, 'Step 5/9 — How do you teach?', 'ደረጃ 5/9 — እንዴት ያስተምራሉ?') + currentLine(am, cur),
+        L(am, '💻 Online or in person?', '💻 በመስመር ላይ ወይስ በአካል?') + currentLine(am, cur),
         kbOf([
           [btn('💻 Online', 'vf:online'), btn(L(am, '📍 In person', '📍 በአካል'), 'vf:in-person'), btn(L(am, 'Both', 'ሁለቱም'), 'vf:both')],
           ...navRows(am),
@@ -860,7 +890,7 @@ Deno.serve(async (req: Request) => {
 
     if (step === 'price_type') {
       await send(token, chatId,
-        L(am, 'Step 7/9 — Price type:', 'ደረጃ 7/9 — የዋጋ አይነት:') + currentLine(am, verifyCurrent(data, 'price_type')),
+        L(am, '💰 Price per…?', '💰 ዋጋ በ…?') + currentLine(am, verifyCurrent(data, 'price_type')),
         kbOf([
           PRICE_TYPES.map((t) => btn(t, `vpt:${t}`)),
           ...navRows(am),
@@ -869,13 +899,13 @@ Deno.serve(async (req: Request) => {
     }
 
     const prompts: Record<string, string> = {
-      name: L(am, 'Step 1/9 — Your full name:', 'ደረጃ 1/9 — ሙሉ ስምዎ:') + currentLine(am, verifyCurrent(data, 'name')) + typeHint,
-      custom_city: L(am, 'Your city (e.g. Hawassa):', 'ከተማዎ (ለምሳሌ ሀዋሳ):') + currentLine(am, (data.custom as Rec | undefined)?.city) + typeHint,
-      custom_sub_city: L(am, 'Your sub-city / area (e.g. Tabor). Only sub-city + city are shown publicly:', 'ክፍለ ከተማዎ / አካባቢዎ። ክፍለ ከተማና ከተማ ብቻ ለህዝብ ይታያሉ:') + currentLine(am, (data.custom as Rec | undefined)?.subCity) + typeHint,
-      custom_kebele: L(am, 'Kebele (optional). Exact address stays private:', 'ቀበሌ (አማራጭ)። ትክክለኛው አድራሻ የግል ሆኖ ይቆያል:') + currentLine(am, (data.custom as Rec | undefined)?.kebele) + typeHint,
-      custom_landmark: L(am, 'Landmark near you (optional):', 'አጠገብዎ ያለ ምልክት (አማራጭ):') + currentLine(am, (data.custom as Rec | undefined)?.landmark) + typeHint,
-      price: L(am, 'Step 6/9 — Your price in ETB (number only, e.g. 350):', 'ደረጃ 6/9 — ዋጋዎ በብር (ቁጥር ብቻ፣ ለምሳሌ 350):') + currentLine(am, verifyCurrent(data, 'price_etb')) + typeHint,
-      bio: L(am, 'Step 8/9 — Short bio about your teaching (at least 20 characters):', 'ደረጃ 8/9 — ስለ ትምህርትዎ አጭር መግለጫ (ቢያንስ 20 ፊደላት):') + currentLine(am, verifyCurrent(data, 'bio')) + typeHint,
+      name: L(am, '👋 Full name?', '👋 ሙሉ ስም?') + currentLine(am, verifyCurrent(data, 'name')) + typeHint,
+      custom_city: L(am, '🏙 City?', '🏙 ከተማ?') + currentLine(am, (data.custom as Rec | undefined)?.city) + typeHint,
+      custom_sub_city: L(am, '📍 Sub-city? (only this + city shown publicly)', '📍 ክፍለ ከተማ? (ይህና ከተማ ብቻ ይታያሉ)') + currentLine(am, (data.custom as Rec | undefined)?.subCity) + typeHint,
+      custom_kebele: L(am, '🏠 Kebele? (optional, private)', '🏠 ቀበሌ? (አማራጭ፣ የግል)') + currentLine(am, (data.custom as Rec | undefined)?.kebele) + typeHint,
+      custom_landmark: L(am, '🗺 Landmark? (optional)', '🗺 ምልክት? (አማራጭ)') + currentLine(am, (data.custom as Rec | undefined)?.landmark) + typeHint,
+      price: L(am, '💰 Price in ETB? (e.g. 350)', '💰 ዋጋ በብር? (ለምሳሌ 350)') + currentLine(am, verifyCurrent(data, 'price_etb')) + typeHint,
+      bio: L(am, '✍️ Short bio? (20+ characters)', '✍️ አጭር መግለጫ? (20+ ፊደላት)') + currentLine(am, verifyCurrent(data, 'bio')) + typeHint,
     }
     if (prompts[step]) {
       await send(token, chatId, prompts[step], kbOf(navRows(am)))
@@ -885,16 +915,15 @@ Deno.serve(async (req: Request) => {
       const docs = await ownDocuments(profileId)
       const has = docs.some((d) => d.doc_type === step)
       const index = DOC_STEPS.indexOf(step as (typeof DOC_STEPS)[number]) + 1
-      await send(
-        token,
-        chatId,
-        L(
-          am,
-          `Step 9/9 — Document ${index}/4: send your ${DOC_LABELS[step].en} as a photo or file (PDF/JPG/PNG/WebP, max 10 MB). It stays private — only Abqi admin can see it.${has ? '\n✅ Already uploaded — Keep current / Skip to keep it, or send a new file to replace it (Edit).' : ''}`,
-          `ደረጃ 9/9 — ሰነድ ${index}/4: ${DOC_LABELS[step].am} እንደ ፎቶ ወይም ፋይል ይላኩ (PDF/JPG/PNG/WebP፣ እስከ 10 MB)። የግል ሆኖ ይቆያል — የአብቂ አስተዳዳሪ ብቻ ያየዋል።${has ? '\n✅ አስቀድሞ ተስቅሏል — ለማቆየት Keep current / Skip ይጫኑ፣ ወይም ለመቀየር አዲስ ፋይል ይላኩ።' : ''}`
-        ),
-        kbOf(navRows(am))
+      const caption = L(
+        am,
+        `${index}/4 📸 Send: ${DOC_LABELS[step].en}\n🔒 Private — admin only.${has ? ' ✅ Already have it — Keep/Skip, or send new.' : ''}`,
+        `${index}/4 📸 ይላኩ: ${DOC_LABELS[step].am}\n🔒 የግል — ለአስተዳዳሪ ብቻ።${has ? ' ✅ አለ — Keep/Skip፣ ወይም አዲስ ይላኩ።' : ''}`
       )
+      const sentPhoto = DOC_PROMPT_IMAGES[step]
+        ? await sendPromptPhoto(token, chatId, DOC_PROMPT_IMAGES[step], caption, kbOf(navRows(am)))
+        : false
+      if (!sentPhoto) await send(token, chatId, caption, kbOf(navRows(am)))
     }
   }
 
@@ -955,7 +984,7 @@ Deno.serve(async (req: Request) => {
     }
     const existingSession = await loadSession(telegramId)
     if (existingSession && !existingSession.expired && (!existingSession.flow || existingSession.flow === 'verify')) {
-      await send(token, chatId, L(am, 'Continuing your verification where you left off. Use Skip / Keep current / Edit / Back / Cancel buttons, or /cancel to start again.', 'ማረጋገጫዎን ከቆሙበት እንቀጥላለን።'))
+      await send(token, chatId, L(am, '↩️ Continuing…', 'ማረጋገጫዎን ከቆሙበት እንቀጥላለን።'))
       await promptStep(chatId, am, String(existingSession.step), (existingSession.data as Rec) ?? {}, String(profile.id))
       return
     }
@@ -980,8 +1009,8 @@ Deno.serve(async (req: Request) => {
       chatId,
       L(
         am,
-        '✅ Teacher verification in the bot. We will complete your profile, then collect ID front, ID back, a selfie holding your ID, and your CV. Documents are private — admin only. Admin approves in the app; the bot never verifies by itself.',
-        '✅ የመምህር ማረጋገጫ በቦቱ። መገለጫዎን እናጠናቅቃለን፣ ከዚያ የመታወቂያ ፊት፣ ጀርባ፣ መታወቂያ ይዘው ሴልፊ እና ሲቪ እንወስዳለን። ሰነዶች የግል ናቸው — ለአስተዳዳሪ ብቻ።'
+        '✅ Teacher check — quick! Profile, then 4 documents. 🔒 Private, admin approves.',
+        '✅ የመምህር ማረጋገጫ — ፈጣን! መገለጫ፣ ከዚያ 4 ሰነዶች። 🔒 የግል፣ አስተዳዳሪ ያጸድቃል።'
       )
     )
     await promptStep(chatId, am, 'name', data, String(profile.id))
@@ -2468,7 +2497,16 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
         sessData[pageKey] = page
       }
       if (prefix === 'vs' && flow === 'verify') {
-        if (arg === 'page') sessData.subjectsPage = page
+        if (arg === 'all') {
+          const draft = Array.isArray(sessData.subjectsDraft)
+            ? parseList(sessData.subjectsDraft)
+            : parseList(sessData.subjects ?? (sessData.existing as Rec | undefined)?.subjects)
+          sessData.subjectsDraft = CURRICULUM.every((item) => draft.includes(item))
+            ? draft.filter((x) => !CURRICULUM.includes(x))
+            : [...new Set([...draft, ...CURRICULUM])]
+          sessData.subjectsPage = page
+        }
+        else if (arg === 'page') sessData.subjectsPage = page
         else if (arg === 'clear') { sessData.subjectsDraft = []; sessData.subjectsPage = page }
         else if (arg === 'done') {
           const draft = parseList(sessData.subjectsDraft)

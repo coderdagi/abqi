@@ -108,6 +108,7 @@ export function LearnerStep({ onDone, onSkip }: StepProps) {
         </p>
         <ChipPicker
           options={SUBJECT_OPTIONS}
+          allCurriculum
           selected={subjects}
           onChange={setSubjects}
           allowCustom
@@ -319,6 +320,7 @@ export function TeacherStep({
         <p className='text-sm font-medium'>Subjects you teach</p>
         <ChipPicker
           options={SUBJECT_OPTIONS}
+          allCurriculum
           selected={subjects}
           onChange={setSubjects}
           allowCustom

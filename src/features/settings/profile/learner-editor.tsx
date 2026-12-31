@@ -253,6 +253,7 @@ export function LearnerEditor({ me, email, onSaved }: EditorProps) {
               <p className='text-sm font-medium'>Subjects of interest</p>
               <ChipPicker
                 options={SUBJECT_OPTIONS}
+                  allCurriculum
                 selected={form.subjects}
                 onChange={(subjects) => update('subjects', subjects)}
                 allowCustom
