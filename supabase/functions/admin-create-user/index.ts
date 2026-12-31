@@ -2,7 +2,10 @@
  * admin-create-user — owner/admin manually creates student/parent/teacher
  * accounts with username + temporary password (shown once to the admin).
  * Actions: create | reset_password | disable | enable.
- * verify_jwt=true; caller must also have profiles.role admin/owner.
+ * verify_jwt=true; caller must hold admin (primary or additional_roles)
+ * or be the owner. Create accepts optional additional_roles[] of self
+ * roles (learner/parent/teacher, max 3 incl. primary); admin/owner can
+ * never be created or added here -- admin is owner-granted only.
  * Single immutable owner: create never makes owner/admin; reset/disable/
  * enable on the owner account are always refused (and audited), whoever
  * asks. DB trigger protect_single_owner enforces the same at row level.
@@ -47,8 +50,11 @@ Deno.serve(async (req) => {
   if (callerErr || !callerData.user) return json(origin, 401, { error: 'Sign in required' })
   const caller = callerData.user
   if (limited(caller.id)) return json(origin, 429, { error: 'Too many requests, wait a minute' })
-  const { data: callerProfile } = await admin.from('profiles').select('role,is_disabled').eq('id', caller.id).maybeSingle()
-  if (!callerProfile || callerProfile.is_disabled || !['admin','owner'].includes(callerProfile.role))
+  const { data: callerProfile } = await admin.from('profiles').select('role,additional_roles,is_disabled').eq('id', caller.id).maybeSingle()
+  const callerHeld = callerProfile
+    ? [callerProfile.role, ...(Array.isArray(callerProfile.additional_roles) ? callerProfile.additional_roles : [])]
+    : []
+  if (!callerProfile || callerProfile.is_disabled || !(callerHeld.includes('admin') || callerHeld.includes('owner')))
     return json(origin, 403, { error: 'Admin or owner only' })
 
   let body: Record<string, unknown>
@@ -70,13 +76,20 @@ Deno.serve(async (req) => {
       return json(origin, 403, { error: 'Owner is one fixed account and cannot be created; admins are granted by the owner only' })
     }
     if (!ROLES.has(role)) return json(origin, 400, { error: 'Role must be learner, parent or teacher' })
+    // Optional extra held self roles; anything else is rejected, not
+    // silently dropped, so admin mistakes surface.
+    const rawAdditional = body.additional_roles ?? body.roles ?? []
+    if (!Array.isArray(rawAdditional) || rawAdditional.length > 2
+        || rawAdditional.some(r => typeof r !== 'string' || !ROLES.has(r)))
+      return json(origin, 400, { error: 'additional_roles must be learner, parent or teacher (max 2 extra)' })
+    const additionalRoles = [...new Set(rawAdditional as string[])].filter(r => r !== role)
     const { data: existing } = await admin.from('profiles').select('id').ilike('username', username).maybeSingle()
     if (existing) return json(origin, 409, { error: 'That username is already taken' })
     const password = tempPassword()
     const email = `${username}@accounts.abqi.org.et`
     const { data: created, error } = await admin.auth.admin.createUser({
       email, password, email_confirm: true,
-      user_metadata: { name, role, username, must_change_password: true },
+      user_metadata: { name, role, roles: [role, ...additionalRoles], username, must_change_password: true },
     })
     if (error || !created.user) {
       const taken = /already|exists|registered/i.test(error?.message ?? '')
@@ -84,16 +97,16 @@ Deno.serve(async (req) => {
     }
     const id = created.user.id
     const { error: pErr } = await admin.from('profiles').upsert({
-      id, email, name, role, phone, username, must_change_password: true, is_disabled: false,
+      id, email, name, role, additional_roles: additionalRoles, phone, username, must_change_password: true, is_disabled: false,
     })
     if (pErr) { await admin.auth.admin.deleteUser(id); return json(origin, 500, { error: 'Could not create profile' }) }
-    if (role === 'teacher') {
+    if (role === 'teacher' || additionalRoles.includes('teacher')) {
       // Unverified listing row so the teacher exists in admin/directory
       // workflow; public directory shows verified teachers only.
       await admin.from('teachers').upsert({ id, user_id: id, name, verified: false }, { onConflict: 'user_id' })
     }
-    await audit('create_account', id, username, { role })
-    return json(origin, 201, { id, username, name, role, temporary_password: password })
+    await audit('create_account', id, username, { role, additional_roles: additionalRoles })
+    return json(origin, 201, { id, username, name, role, roles: [role, ...additionalRoles], temporary_password: password })
   }
 
   if (['reset_password','disable','enable'].includes(action)) {

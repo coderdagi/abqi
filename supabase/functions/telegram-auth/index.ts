@@ -40,6 +40,23 @@ const ALLOWED_ORIGINS = new Set([
 ])
 
 const ROLES = new Set(['learner', 'parent', 'teacher'])
+
+/**
+ * Requested self roles from `role` + `roles[]` (multi-role): deduped,
+ * self roles only (learner/parent/teacher -- admin/owner sent by a
+ * client are dropped, never granted), max 3. `role` (the active-role
+ * choice) comes first when valid, then roles[] in order.
+ */
+function parseRequestedRoles(body: Record<string, unknown>): string[] {
+  const out: string[] = []
+  const push = (v: unknown) => {
+    if (typeof v === 'string' && ROLES.has(v) && !out.includes(v) && out.length < 3)
+      out.push(v)
+  }
+  push(body.role)
+  if (Array.isArray(body.roles)) for (const v of body.roles.slice(0, 3)) push(v)
+  return out
+}
 const MAX_BODY_BYTES = 8192
 
 // Best-effort per-isolate rate limit (Edge isolates are ephemeral; this
@@ -101,8 +118,8 @@ function optionalString(
 /** Strict payload validation; unknown fields are dropped, never forwarded. */
 function parsePayload(
   body: Record<string, unknown>
-): { payload: TelegramAuthPayload; role: string | null } | null {
-  const { id, first_name, auth_date, hash, role } = body
+): { payload: TelegramAuthPayload; role: string | null; roles: string[] } | null {
+  const { id, first_name, auth_date, hash } = body
   const last_name = optionalString(body.last_name, 128)
   const username = optionalString(body.username, 64)
   const photo_url = optionalString(body.photo_url, 512)
@@ -120,12 +137,14 @@ function parsePayload(
   ) {
     return null
   }
-  // Role is required for brand-new profiles (Teacher / Student / Parent)
-  // and ignored for existing ones. Missing/invalid stays null here and is
-  // rejected below only if the profile turns out to be new — never a
-  // silent default.
-  const safeRole =
-    typeof role === 'string' && ROLES.has(role) ? role : null
+  // Role(s) are required for brand-new profiles (Teacher / Student /
+  // Parent, multi-select allowed). For existing profiles the requested
+  // self roles are ADDED to additional_roles below -- an existing
+  // learner choosing Teacher gains teacher. Missing/invalid stays empty
+  // here and is rejected below only if the profile turns out to be new
+  // -- never a silent default.
+  const roles = parseRequestedRoles(body)
+  const safeRole = roles[0] ?? null
   return {
     payload: {
       id,
@@ -137,6 +156,7 @@ function parsePayload(
       hash,
     },
     role: safeRole,
+    roles,
   }
 }
 
@@ -185,6 +205,7 @@ Deno.serve(async (req: Request) => {
   // JWKS — no bot-token secret. Legacy widget HMAC kept as fallback.
   let payload: TelegramAuthPayload
   let role: string | null
+  let requestedRoles: string[] = []
   if (typeof body.init_data === 'string') {
     // Telegram Mini App: initData HMAC needs the bot token secret.
     if (!botToken) {
@@ -193,7 +214,8 @@ Deno.serve(async (req: Request) => {
         code: 'token_not_configured',
       })
     }
-    role = typeof body.role === 'string' && ROLES.has(body.role) ? body.role : null
+    requestedRoles = parseRequestedRoles(body)
+    role = requestedRoles[0] ?? null
     const verified = await verifyMiniAppInitData(body.init_data, botToken).catch(
       () => ({ ok: false as const, reason: 'invalid' as const })
     )
@@ -209,7 +231,8 @@ Deno.serve(async (req: Request) => {
     if (!clientId) {
       return json(origin, 503, { error: 'Telegram login is not configured yet.' })
     }
-    role = typeof body.role === 'string' && ROLES.has(body.role) ? body.role : null
+    requestedRoles = parseRequestedRoles(body)
+    role = requestedRoles[0] ?? null
     const verified = await verifyTelegramIdToken(body.id_token, clientId).catch(
       () => ({ ok: false as const, reason: 'invalid' as const })
     )
@@ -227,7 +250,7 @@ Deno.serve(async (req: Request) => {
     }
     const parsed = parsePayload(body)
     if (!parsed) return json(origin, 400, { error: 'Invalid Telegram payload.' })
-    payload = parsed.payload; role = parsed.role
+    payload = parsed.payload; role = parsed.role; requestedRoles = parsed.roles
     const verified = await verifyTelegramAuth(payload, botToken)
     if (!verified.ok) {
       return json(origin, 401, {
@@ -254,7 +277,7 @@ Deno.serve(async (req: Request) => {
   let isNewUser = false
   const { data: linkedProfile } = await admin
     .from('profiles')
-    .select('id, is_disabled, role')
+    .select('id, is_disabled, role, additional_roles')
     .eq('telegram_id', telegramId)
     .maybeSingle()
   if (linkedProfile?.id && linkedProfile.is_disabled) {
@@ -262,9 +285,10 @@ Deno.serve(async (req: Request) => {
   }
   if (linkedProfile?.id) userId = linkedProfile.id as string
 
-  // New users must choose Teacher or Student (Parent also accepted)
-  // before any account is created. Existing linked profiles sign in
-  // as-is and any role sent is ignored — role never changes here.
+  // New users must choose Teacher or Student (Parent also accepted,
+  // multi-select via roles[]) before any account is created. Existing
+  // linked profiles keep their active role; requested self roles they
+  // do not hold yet are added to additional_roles in step 3.
   if (!userId && !role) {
     return json(origin, 422, {
       error: 'Choose Teacher or Student to create your account.',
@@ -282,6 +306,7 @@ Deno.serve(async (req: Request) => {
         user_metadata: {
           name: displayName,
           role: role ?? undefined,
+          roles: requestedRoles,
           telegram_id: telegramId,
           telegram_username: payload.username ?? null,
           avatar_url: payload.photo_url ?? null,
@@ -313,8 +338,11 @@ Deno.serve(async (req: Request) => {
   }
 
   // 3) Upsert the profile link. Existing users: refresh Telegram display
-  //    fields only — role is NEVER overwritten silently. New users: apply
-  //    the role chosen before the Telegram button (whitelisted above).
+  //    fields and ADD any requested self roles they do not hold yet to
+  //    additional_roles (active role never overwritten; the owner
+  //    gains nothing -- owner is primary-only -- and 'admin' is
+  //    granted by the owner only, never here). New users: primary =
+  //    role (or first of roles[]), additional_roles = the rest.
   const profileFields: Record<string, unknown> = {
     id: userId,
     email: internalEmail,
@@ -323,17 +351,30 @@ Deno.serve(async (req: Request) => {
     telegram_username: payload.username ?? null,
     avatar_url: payload.photo_url ?? null,
   }
-  if (!linkedProfile?.id && role) {
-    // Only set role when there is no existing profile row for this user;
-    // an existing profile keeps its role whatever was sent.
-    const { data: existingProfile } = await admin
-      .from('profiles')
-      .select('id')
-      .eq('id', userId)
-      .maybeSingle()
-    if (isNewUser || !existingProfile?.id) {
-      profileFields.role = role
-      isNewUser = true
+  const { data: existingProfile } = await admin
+    .from('profiles')
+    .select('id, role, additional_roles, teacher_slug')
+    .eq('id', userId)
+    .maybeSingle()
+  const heldRoles = (row: { role?: unknown; additional_roles?: unknown } | null) =>
+    row?.role
+      ? [row.role as string,
+         ...(Array.isArray(row.additional_roles) ? row.additional_roles as string[] : [])]
+      : []
+  if (!existingProfile?.id && role) {
+    profileFields.role = role
+    profileFields.additional_roles = requestedRoles.filter((r) => r !== role)
+    isNewUser = true
+  } else if (existingProfile?.id && requestedRoles.length > 0
+      && existingProfile.role !== 'owner') {
+    const held = heldRoles(existingProfile)
+    const toAdd = requestedRoles.filter((r) => !held.includes(r))
+    if (toAdd.length > 0) {
+      profileFields.additional_roles = [
+        ...(Array.isArray(existingProfile.additional_roles)
+          ? existingProfile.additional_roles as string[] : []),
+        ...toAdd,
+      ]
     }
   }
   const { data: disabledCheck } = await admin
@@ -348,6 +389,26 @@ Deno.serve(async (req: Request) => {
     return json(origin, 500, {
       error: 'Could not sign you in. Please try again.',
     })
+  }
+
+  // Teacher held (new or just gained): make sure the unverified
+  // directory row + slug exist, same as add_my_role does in the DB.
+  const heldAfter = heldRoles({
+    role: (profileFields.role as string) ?? existingProfile?.role,
+    additional_roles:
+      (profileFields.additional_roles as string[] | undefined)
+      ?? existingProfile?.additional_roles,
+  })
+  if (heldAfter.includes('teacher')) {
+    await admin.from('teachers').upsert(
+      { id: userId, user_id: userId, name: displayName, verified: false },
+      { onConflict: 'user_id', ignoreDuplicates: true }
+    )
+    if (!existingProfile?.teacher_slug) {
+      await admin.from('profiles')
+        .update({ teacher_slug: userId.replace(/-/g, '').slice(0, 10) })
+        .eq('id', userId).is('teacher_slug', null)
+    }
   }
 
   // 4) One-time session token. No email is sent by generateLink.
@@ -365,7 +426,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: profile } = await admin
     .from('profiles')
-    .select('name, role')
+    .select('name, role, additional_roles')
     .eq('id', userId)
     .maybeSingle()
 
@@ -375,7 +436,10 @@ Deno.serve(async (req: Request) => {
   // DB for verified non-members. Staff bypass. No token = unknown.
   let groupMember: boolean | null = null
   const effectiveRole = (profile?.role as string) || role || 'learner'
-  if (['admin', 'owner'].includes(effectiveRole)) {
+  const userRoles = heldRoles(profile).length > 0
+    ? heldRoles(profile) : [effectiveRole]
+  // Staff bypass includes held admin (additional_roles), not only primary.
+  if (['admin', 'owner'].includes(effectiveRole) || userRoles.includes('admin')) {
     groupMember = true
   } else if (botToken) {
     try {
@@ -425,7 +489,8 @@ Deno.serve(async (req: Request) => {
     group_url: 'https://t.me/abqiet',
     user: {
       name: (profile?.name as string) || displayName,
-      role: (profile?.role as string) || role || 'learner',
+      role: effectiveRole,
+      roles: userRoles,
     },
   })
 })

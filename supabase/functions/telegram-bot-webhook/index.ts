@@ -2,8 +2,21 @@
  * telegram-bot-webhook — bot commands, @abqiet group gate, teacher
  * verification via bot, and group join/leave events.
  *
+ * Multi-role: profiles.role is the primary/active role and
+ * profiles.additional_roles (subset of learner/parent/teacher/admin,
+ * never owner) holds the rest; held roles = primary + additional.
+ * /register (no account: Teacher/Student/Parent multi-select + Done
+ * creates the account, primary = first chosen; existing account: held
+ * roles + Add buttons) and /roles (held roles, Add missing self roles,
+ * Switch active role; owner is fixed and cannot switch away). Menus are
+ * the union of held roles and every action checks held roles, not just
+ * the primary. The bot acts with the service role after verifying the
+ * Telegram identity + group gate, so add/switch are implemented here as
+ * the equivalent of add_my_role/set_active_role: self-service can only
+ * add learner/parent/teacher — admin/owner are never self-granted.
+ *
  * Gate: in a private chat, /start (and /teachers /ads /bookings /lessons
- * /help /verify /status) first checks @abqiet membership with
+ * /help /verify /status /register /roles) first checks @abqiet membership with
  * getChatMember. Non-members get a Join group button + an
  * "I joined — Recheck" callback; Mini App buttons are only sent after
  * membership is verified. Owner/admin profiles bypass. If membership
@@ -119,8 +132,8 @@ const PAGES: Record<string, { en: string; am: string; path: string }> = {
   bookings: { en: 'Your bookings:', am: 'ቦታ ማስያዝዎ:', path: '/bookings' },
   lessons: { en: 'Your lessons:', am: 'ትምህርቶችዎ:', path: '/my-lessons' },
   help: {
-    en: 'Help: call 0995270894 or open the help center.\nTeachers: /verify to get verified here in the bot, /status to check your verification.',
-    am: 'እገዛ: በ0995270894 ይደውሉ ወይም የእገዛ ማዕከሉን ይክፈቱ።\nመምህራን: እዚህ በቦቱ ለማረጋገጥ /verify፣ ሁኔታዎን ለማየት /status።',
+    en: 'Help: call 0995270894 or open the help center.\n/register to join (Teacher/Student/Parent, pick more than one), /roles to add or switch roles. Teachers: /verify to get verified here in the bot, /status to check your verification.',
+    am: 'እገዛ: በ0995270894 ይደውሉ ወይም የእገዛ ማዕከሉን ይክፈቱ።\nለመመዝገብ /register (መምህር/ተማሪ/ወላጅ)፣ ሚና ለመጨመር ወይም ለመቀየር /roles። መምህራን: ለማረጋገጥ /verify፣ ሁኔታዎን ለማየት /status።',
     path: '/help-center',
   },
 }
@@ -252,13 +265,64 @@ Deno.serve(async (req: Request) => {
 
   async function profileFor(telegramId: number) {
     if (!admin) return null
-    const { data } = await admin
+    const { data, error } = await admin
+      .from('profiles')
+      .select('id,name,role,additional_roles,teacher_slug,is_disabled,telegram_id,telegram_username,preferred_locale,phone')
+      .eq('telegram_id', telegramId)
+      .maybeSingle()
+    if (!error) return (data as Rec | null) ?? null
+    // Pre-multi-role-migration fallback: never lose the profile (and with
+    // it the whole bot) just because additional_roles does not exist yet.
+    const legacy = await admin
       .from('profiles')
       .select('id,name,role,is_disabled,telegram_id,telegram_username,preferred_locale,phone')
       .eq('telegram_id', telegramId)
       .maybeSingle()
-    return (data as Rec | null) ?? null
+    const row = (legacy.data as Rec | null) ?? null
+    return row ? { ...row, additional_roles: [] } : null
   }
+
+  // ---------- multi-role helpers ----------
+  /** Self-service roles, in button order. Admin/owner are never self-granted. */
+  const SELF_ROLES = ['teacher', 'learner', 'parent']
+  const HELD_ROLE_VALUES = ['learner', 'parent', 'teacher', 'admin']
+  /** Held roles = primary (profiles.role) + additional_roles, deduped. */
+  function heldRoles(profile: Rec | null | undefined): string[] {
+    if (!profile) return []
+    const primary = String(profile.role ?? '')
+    const additional = (Array.isArray(profile.additional_roles)
+      ? profile.additional_roles : [])
+      .map((r) => String(r))
+      .filter((r) => HELD_ROLE_VALUES.includes(r) && r !== primary)
+    return [...new Set([primary, ...additional].filter(Boolean))]
+  }
+  /** Owner holds every role; everyone else must literally hold it. */
+  function hasRole(profile: Rec | null | undefined, ...roles: string[]): boolean {
+    if (!profile) return false
+    if (String(profile.role) === 'owner') return true
+    const held = heldRoles(profile)
+    return roles.some((r) => held.includes(r))
+  }
+  const isStaff = (profile: Rec | null | undefined) => hasRole(profile, 'admin')
+  /** Parent child rule: a parent who is not also a student books for a child. */
+  const needsChild = (profile: Rec | null | undefined) =>
+    !!profile && String(profile.role) !== 'owner' &&
+    hasRole(profile, 'parent') && !hasRole(profile, 'learner')
+  function roleLabel(am: boolean, role: string): string {
+    const labels: Record<string, [string, string]> = {
+      teacher: ['👩‍🏫 Teacher', '👩‍🏫 መምህር'],
+      learner: ['🎓 Student', '🎓 ተማሪ'],
+      parent: ['👧 Parent', '👧 ወላጅ'],
+      admin: ['🛠 Admin', '🛠 አስተዳዳሪ'],
+      owner: ['👑 Owner', '👑 ባለቤት'],
+    }
+    const pair = labels[role] ?? [role, role]
+    return am ? pair[1] : pair[0]
+  }
+  const heldRolesText = (am: boolean, profile: Rec) =>
+    heldRoles(profile)
+      .map((r) => roleLabel(am, r) + (r === String(profile.role) ? ' ⭐' : ''))
+      .join(' · ')
 
   /**
    * Group gate. Returns 'member' | 'not_member' | 'unknown'.
@@ -267,7 +331,7 @@ Deno.serve(async (req: Request) => {
   async function checkGate(telegramId: number): Promise<'member' | 'not_member' | 'unknown'> {
     if (!gateEnabled) return 'member'
     const profile = await profileFor(telegramId)
-    if (profile && ['admin', 'owner'].includes(String(profile.role))) {
+    if (profile && isStaff(profile)) {
       return 'member'
     }
     const { ok, result } = await tg(token, 'getChatMember', {
@@ -390,6 +454,209 @@ Deno.serve(async (req: Request) => {
     return (data as Rec | null) ?? null
   }
 
+  /**
+   * Unverified teachers row for a profile that holds the teacher role
+   * (same minimal shape saveProfileFromSession upserts; verified stays
+   * false / verification_status 'missing' until admin approves).
+   * Existing rows are never touched.
+   */
+  async function ensureTeacherRow(profile: Rec): Promise<void> {
+    if (!admin) return
+    const profileId = String(profile.id)
+    if (await teacherRow(profileId)) return
+    await admin.from('teachers').upsert(
+      {
+        id: profileId,
+        user_id: profileId,
+        name: String(profile.name ?? ''),
+        subjects: [],
+        grades: '',
+        price_etb: 0,
+        price_type: 'lesson',
+        area: '',
+        online: false,
+        in_person: false,
+        bio: '',
+        headline: '',
+        languages: [],
+        free_times: [],
+        qualifications: '',
+        certifications: '',
+        experience_years: null,
+        cv_url: '',
+        intro_video_url: '',
+        verified: false,
+        verification_status: 'missing',
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id', ignoreDuplicates: true }
+    )
+    // Teacher slug is only set by the signup trigger for a primary
+    // teacher; backfill best-effort when teacher is added later.
+    if (!profile.teacher_slug) {
+      await admin
+        .from('profiles')
+        .update({ teacher_slug: profileId.replace(/-/g, '').slice(0, 10) })
+        .eq('id', profileId)
+        .is('teacher_slug', null)
+    }
+  }
+
+  /**
+   * add_my_role equivalent (service role, Telegram identity + group gate
+   * already verified by the caller). Only learner/parent/teacher can be
+   * self-added; admin/owner are refused here no matter what the callback
+   * says. Owner already holds everything and is never rewritten.
+   */
+  async function addSelfRole(
+    telegramId: number, role: string
+  ): Promise<{ profile: Rec | null; error: string | null }> {
+    if (!admin) return { profile: null, error: 'unavailable' }
+    if (!SELF_ROLES.includes(role)) return { profile: null, error: 'not_self_role' }
+    const profile = await profileFor(telegramId)
+    if (!profile) return { profile: null, error: 'no_account' }
+    if (profile.is_disabled) return { profile, error: 'disabled' }
+    if (String(profile.role) === 'owner') return { profile, error: null }
+    if (heldRoles(profile).includes(role)) {
+      if (role === 'teacher') await ensureTeacherRow(profile)
+      return { profile, error: null }
+    }
+    const additional = [
+      ...heldRoles(profile).filter((r) => r !== String(profile.role)),
+      role,
+    ]
+    const { error } = await admin
+      .from('profiles')
+      .update({ additional_roles: additional })
+      .eq('id', profile.id)
+      .eq('telegram_id', telegramId)
+    if (error) return { profile, error: error.message }
+    const fresh = (await profileFor(telegramId)) ?? { ...profile, additional_roles: additional }
+    if (role === 'teacher') await ensureTeacherRow(fresh)
+    return { profile: fresh, error: null }
+  }
+
+  /**
+   * set_active_role equivalent: the chosen held role becomes primary and
+   * the old primary moves to additional_roles (admin included, so staff
+   * access is kept). Owner is fixed and cannot switch away; switching
+   * can never grant a role that is not already held.
+   */
+  async function switchActiveRole(
+    telegramId: number, role: string
+  ): Promise<{ profile: Rec | null; error: string | null }> {
+    if (!admin) return { profile: null, error: 'unavailable' }
+    const profile = await profileFor(telegramId)
+    if (!profile) return { profile: null, error: 'no_account' }
+    if (profile.is_disabled) return { profile, error: 'disabled' }
+    if (String(profile.role) === 'owner') return { profile, error: 'owner_fixed' }
+    if (!HELD_ROLE_VALUES.includes(role) || !heldRoles(profile).includes(role)) {
+      return { profile, error: 'not_held' }
+    }
+    if (String(profile.role) === role) return { profile, error: null }
+    const additional = heldRoles(profile).filter((r) => r !== role)
+    const { error } = await admin
+      .from('profiles')
+      .update({ role, additional_roles: additional })
+      .eq('id', profile.id)
+      .eq('telegram_id', telegramId)
+    if (error) return { profile, error: error.message }
+    return { profile: (await profileFor(telegramId)) ?? profile, error: null }
+  }
+
+  /**
+   * Create the account for /register, mirroring telegram-auth: internal
+   * email tg<telegram_id>@telegram.abqi.org.et, email_confirm (the
+   * Telegram identity is the proof; no mailbox, no mail sent), the
+   * handle_new_user trigger creates the profile with the primary role.
+   * primary = first chosen role, additional_roles = the rest.
+   * If the account already exists (double tap, or created in the app),
+   * the chosen self roles are added instead of creating a duplicate.
+   */
+  async function createBotAccount(
+    telegramId: number, tgUser: Rec | undefined, chosen: string[]
+  ): Promise<{ profile: Rec | null; created: boolean; error: string | null }> {
+    if (!admin) return { profile: null, created: false, error: 'unavailable' }
+    const roles = [...new Set(chosen)].filter((r) => SELF_ROLES.includes(r))
+    if (!roles.length) return { profile: null, created: false, error: 'no_role' }
+    const existing = await profileFor(telegramId)
+    if (existing) {
+      if (existing.is_disabled) return { profile: existing, created: false, error: 'disabled' }
+      for (const role of roles) await addSelfRole(telegramId, role)
+      return { profile: await profileFor(telegramId), created: false, error: null }
+    }
+    const internalEmail = `tg${telegramId}@telegram.abqi.org.et`
+    const displayName = [tgUser?.first_name, tgUser?.last_name]
+      .map((v) => String(v ?? '').trim()).filter(Boolean).join(' ').slice(0, 100)
+    const username = tgUser?.username ? String(tgUser.username).slice(0, 64) : null
+    let userId: string | null = null
+    let isNewUser = false
+    const { data: created, error: createError } =
+      await admin.auth.admin.createUser({
+        email: internalEmail,
+        email_confirm: true,
+        user_metadata: {
+          name: displayName,
+          role: roles[0],
+          telegram_id: telegramId,
+          telegram_username: username,
+        },
+        app_metadata: { provider: 'telegram', providers: ['telegram'] },
+      })
+    if (created?.user) {
+      userId = created.user.id
+      isNewUser = true
+    } else if (createError) {
+      // Auth user exists but no linked profile (e.g. created in the app
+      // before linking). Find by the deterministic internal email.
+      for (let page = 1; page <= 20 && !userId; page++) {
+        const { data: list, error: listError } =
+          await admin.auth.admin.listUsers({ page, perPage: 1000 })
+        if (listError || !list?.users?.length) break
+        const match = list.users.find((u: Rec) => u.email === internalEmail)
+        if (match) userId = String(match.id)
+        if (list.users.length < 1000) break
+      }
+    }
+    if (!userId) return { profile: null, created: false, error: 'create_failed' }
+    const { data: prior } = await admin
+      .from('profiles')
+      .select('id,role,additional_roles,is_disabled,telegram_id')
+      .eq('id', userId)
+      .maybeSingle()
+    if (prior?.is_disabled) return { profile: null, created: false, error: 'disabled' }
+    if (prior?.telegram_id && Number(prior.telegram_id) !== telegramId) {
+      return { profile: null, created: false, error: 'create_failed' }
+    }
+    // Brand-new profile: primary = first chosen, rest additional.
+    // Pre-existing profile: keep its primary, add the chosen roles.
+    const primary = isNewUser || !prior ? roles[0] : String(prior.role)
+    const additional = [...new Set([
+      ...(prior && !isNewUser ? heldRoles(prior as Rec).filter((r) => r !== primary) : []),
+      ...roles.filter((r) => r !== primary),
+    ])]
+    const { error: profileError } = await admin.from('profiles').upsert(
+      {
+        id: userId,
+        email: internalEmail,
+        name: displayName || undefined,
+        role: primary,
+        additional_roles: additional,
+        telegram_id: telegramId,
+        telegram_username: username,
+        ...(tgUser?.language_code === 'am' ? { preferred_locale: 'am' } : {}),
+      },
+      { onConflict: 'id' }
+    )
+    if (profileError) return { profile: null, created: false, error: profileError.message }
+    await clearSession(telegramId)
+    const profile = await profileFor(telegramId)
+    if (profile && roles.includes('teacher') && String(profile.role) !== 'owner') {
+      await ensureTeacherRow(profile)
+    }
+    return { profile, created: isNewUser, error: null }
+  }
+
   async function ownDocuments(profileId: string): Promise<Rec[]> {
     if (!admin) return []
     const { data } = await admin
@@ -426,22 +693,30 @@ Deno.serve(async (req: Request) => {
         chatId,
         L(
           am,
-          'No Abqi account is linked to this Telegram yet. Open Abqi, register and choose Teacher first — then come back and send /verify.',
-          'ከዚህ ቴሌግራም ጋር የተገናኘ የአብቂ መለያ የለም። አብቂን ይክፈቱ፣ ይመዝገቡና መምህር ይምረጡ — ከዚያ ተመልሰው /verify ይላኩ።'
+          'No Abqi account is linked to this Telegram yet. Tap Register and choose Teacher (you can also add Student/Parent) — then send /verify.',
+          'ከዚህ ቴሌግራም ጋር የተገናኘ የአብቂ መለያ የለም። ይመዝገቡ የሚለውን ይጫኑና መምህር ይምረጡ — ከዚያ /verify ይላኩ።'
         ),
-        appButtons('/', am, true, false)
+        kbOf([[btn(L(am, '📝 Register', '📝 ይመዝገቡ'), 'm:register')]])
       )
       return
     }
-    if (profile.role !== 'teacher') {
+    if (String(profile.role) === 'owner' && !(await teacherRow(String(profile.id)))) {
+      await send(token, chatId, L(am, '👑 Owner account — teacher verification is not needed. Verify teachers in Admin → Teachers.', '👑 የባለቤት መለያ — የመምህር ማረጋገጫ አያስፈልግም።'))
+      return
+    }
+    if (!hasRole(profile, 'teacher')) {
       await send(
         token,
         chatId,
         L(
           am,
-          `Your Abqi account is a ${String(profile.role)} account. Teacher verification is for teacher accounts. Help: 0995270894`,
-          'የአብቂ መለያዎ የመምህር መለያ አይደለም። ማረጋገጫ ለሙምህራን ብቻ ነው። እገዛ: 0995270894'
-        )
+          `Your roles: ${heldRolesText(am, profile)}. Add the Teacher role to get verified — your other roles stay.`,
+          `ሚናዎችዎ: ${heldRolesText(am, profile)}። ለመረጋገጥ የመምህር ሚና ይጨምሩ — ሌሎች ሚናዎችዎ ይቆያሉ።`
+        ),
+        kbOf([
+          [btn(L(am, '➕ Add Teacher role', '➕ የመምህር ሚና ጨምር'), 'role:add:teacher:verify')],
+          [btn(L(am, '🔀 My roles (/roles)', '🔀 ሚናዎቼ (/roles)'), 'm:roles')],
+        ])
       )
       return
     }
@@ -635,10 +910,10 @@ Deno.serve(async (req: Request) => {
         chatId,
         L(
           am,
-          'First register in Abqi and choose Teacher, so this Telegram is linked to your teacher account. Then send /verify here.',
-          'መጀመሪያ በአብቂ ይመዝገቡና መምህር ይምረጡ፣ ይህ ቴሌግራም ከመምህር መለያዎ ጋር እንዲገናኝ። ከዚያ እዚህ /verify ይላኩ።'
+          'First register here in the bot and choose Teacher (you can also add Student/Parent), then send /verify.',
+          'መጀመሪያ እዚህ በቦቱ ይመዝገቡና መምህር ይምረጡ፣ ከዚያ /verify ይላኩ።'
         ),
-        appButtons('/sign-in', am, true, false)
+        kbOf([[btn(L(am, '📝 Register', '📝 ይመዝገቡ'), 'm:register')]])
       )
       return
     }
@@ -646,18 +921,27 @@ Deno.serve(async (req: Request) => {
       await send(token, chatId, L(am, 'This account is disabled. Help: 0995270894', 'ይህ መለያ ታግዷል። እገዛ: 0995270894'))
       return
     }
-    if (profile.role !== 'teacher') {
+    if (String(profile.role) === 'owner' && !(await teacherRow(String(profile.id)))) {
+      await send(token, chatId, L(am, '👑 Owner account — teacher verification is not needed. Verify teachers in Admin → Teachers.', '👑 የባለቤት መለያ — የመምህር ማረጋገጫ አያስፈልግም። መምህራንን በAdmin → Teachers ያረጋግጡ።'))
+      return
+    }
+    if (!hasRole(profile, 'teacher')) {
       await send(
         token,
         chatId,
         L(
           am,
-          `Your Abqi account is a ${String(profile.role)} account, so it cannot be verified as a teacher. If you teach, register a teacher account in the app first. Help: 0995270894`,
-          'የአብቂ መለያዎ የመምህር መለያ ስላልሆነ እንደ መምህር ሊረጋገጥ አይችልም። እገዛ: 0995270894'
-        )
+          `Your roles: ${heldRolesText(am, profile)}. Tap Add Teacher role and verification starts right away — your other roles stay.`,
+          `ሚናዎችዎ: ${heldRolesText(am, profile)}። የመምህር ሚና ጨምር ይጫኑ፣ ማረጋገጫ ወዲያውኑ ይጀምራል — ሌሎች ሚናዎችዎ ይቆያሉ።`
+        ),
+        kbOf([
+          [btn(L(am, '➕ Add Teacher role', '➕ የመምህር ሚና ጨምር'), 'role:add:teacher:verify')],
+          [btn(L(am, '🔀 My roles (/roles)', '🔀 ሚናዎቼ (/roles)'), 'm:roles')],
+        ])
       )
       return
     }
+    await ensureTeacherRow(profile)
     const row = await teacherRow(String(profile.id))
     const status = row ? String(row.verification_status ?? 'missing') : 'missing'
     if (status === 'verified') {
@@ -1142,33 +1426,115 @@ Deno.serve(async (req: Request) => {
 
   async function mainMenu(chatId: number, telegramId: number, am: boolean) {
     const profile = await profileFor(telegramId)
-    const role = profile ? String(profile.role) : ''
     const rows: Rec[][] = [
       [cb(L(am, '👩‍🏫 Teachers', '👩‍🏫 መምህራን'), 'm:teachers:0'), cb(L(am, '📣 Course ads', '📣 ማስታወቂያዎች'), 'm:ads:0')],
     ]
     if (profile) {
+      // Union of held roles: teacher+student sees both sides, admin held
+      // sees the admin menu, owner sees everything.
       rows.push([cb(L(am, '📚 My bookings', '📚 ቦታ ማስያዞቼ'), 'm:bookings'), cb(L(am, '🎓 My lessons', '🎓 ትምህርቶቼ'), 'm:lessons')])
-      if (role === 'teacher') {
+      if (hasRole(profile, 'teacher')) {
         rows.push([cb(L(am, '📥 Requests', '📥 ጥያቄዎች'), 'm:requests'), cb(L(am, '➕ Post ad', '➕ ማስታወቂያ ለጥፍ'), 'm:postad')])
         rows.push([cb(L(am, '🪪 My ads', '🪪 ማስታወቂያዎቼ'), 'm:myads'), cb('✅ /verify · /status', 'verify_start')])
+      } else if (hasRole(profile, 'learner', 'parent')) {
+        rows.push([cb(L(am, '✅ Become a teacher (/verify)', '✅ መምህር ሁን (/verify)'), 'verify_start')])
       }
-      if (role === 'parent') rows.push([cb(L(am, '👧 My children', '👧 ልጆቼ'), 'm:children')])
-      if (['admin', 'owner'].includes(role)) {
+      if (hasRole(profile, 'parent')) rows.push([cb(L(am, '👧 My children', '👧 ልጆቼ'), 'm:children')])
+      if (isStaff(profile)) {
         rows.push([cb(L(am, '💳 Admin payments', '💳 ክፍያዎች'), 'm:adminpay'), cb(L(am, '🪪 Verify teachers', '🪪 መምህራን አረጋግጥ'), 'm:adminteachers')])
         rows.push([cb(L(am, '📢 Announcement', '📢 ማስታወቂያ'), 'm:announce')])
       }
       rows.push([cb(L(am, '👤 Profile', '👤 መገለጫ'), 'm:profile'), cb(L(am, '📍 Attendance', '📍 መገኘት'), 'm:attendance')])
+      rows.push([cb(L(am, '🔀 My roles (/roles)', '🔀 ሚናዎቼ (/roles)'), 'm:roles')])
     } else {
-      rows.push([{ text: L(am, '📝 Register (choose Teacher/Student)', '📝 ይመዝገቡ (መምህር/ተማሪ ይምረጡ)'), web_app: { url: SITE + '/sign-in' } }])
+      rows.push([cb(L(am, '📝 Register (Teacher/Student/Parent)', '📝 ይመዝገቡ (መምህር/ተማሪ/ወላጅ)'), 'm:register')])
     }
     rows.push([
       cb(am ? '🇬🇧 English' : '🇪🇹 አማርኛ', am ? 'lang:en' : 'lang:am'),
       { text: L(am, '🌐 Open Mini App', '🌐 ሚኒ አፕ ክፈት'), web_app: { url: SITE } },
     ])
     const who = profile
-      ? L(am, `Hello ${esc(profile.name)} (${role})`, `ሰላም ${esc(profile.name)} (${role})`)
+      ? L(am, `Hello ${esc(profile.name)} (${heldRolesText(am, profile)})`, `ሰላም ${esc(profile.name)} (${heldRolesText(am, profile)})`)
       : L(am, 'Browse teachers and ads here. Register to book.', 'መምህራንና ማስታወቂያዎችን እዚህ ይመልከቱ። ለመያዝ ይመዝገቡ።')
     await send(token, chatId, `🎓 Abqi\n${who}\n${L(am, 'Choose:', 'ይምረጡ:')}`, kb(rows))
+  }
+
+  /**
+   * /register with no account: Teacher/Student/Parent toggle multi-select
+   * + Done. Selection order rides in the callback data (first chosen =
+   * primary role), so no session row is needed before the account exists
+   * (telegram_bot_sessions.profile_id is NOT NULL).
+   */
+  async function showRegisterPicker(
+    chatId: number, am: boolean, selected: string[], messageId?: number
+  ) {
+    const chosen = [...new Set(selected)].filter((r) => SELF_ROLES.includes(r))
+    const csv = chosen.join(',') || '-'
+    const rows: Rec[][] = SELF_ROLES.map((role) => {
+      const next = chosen.includes(role)
+        ? chosen.filter((r) => r !== role)
+        : [...chosen, role]
+      return [cb(
+        `${chosen.includes(role) ? '✅' : '⬜'} ${roleLabel(am, role)}`,
+        `reg:tgl:${next.join(',') || '-'}`
+      )]
+    })
+    rows.push([
+      cb(L(am, `✔ Done (${chosen.length})`, `✔ ጨርሻለሁ (${chosen.length})`), `reg:done:${csv}`),
+      cb(L(am, '❌ Cancel', '❌ ሰርዝ'), 'm:menu'),
+    ])
+    const text = L(
+      am,
+      `📝 Register on Abqi
+Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap to select, then Done. The first role you choose is your main role (⭐); you can add or switch roles later with /roles.\nSelected: ${chosen.map((r) => roleLabel(am, r)).join(' · ') || 'none yet'}`,
+      `📝 በአብቂ ይመዝገቡ\nሚናዎን ይምረጡ — ከአንድ በላይ መምረጥ ይችላሉ፣ ለምሳሌ መምህር + ተማሪ። ለመምረጥ ይጫኑ፣ ከዚያ ጨርሻለሁ። መጀመሪያ የመረጡት ዋና ሚናዎ ነው (⭐)፤ በኋላ በ/roles መጨመር ወይም መቀየር ይችላሉ።\nየተመረጡ: ${chosen.map((r) => roleLabel(am, r)).join(' · ') || 'ምንም የለም'}`
+    )
+    await editOrSend(chatId, messageId, text, kb(rows))
+  }
+
+  /**
+   * Held roles + Add missing self roles. /roles also gets Switch active
+   * role buttons (owner: fixed, no switch). /register on an existing
+   * account is the same screen without switch buttons.
+   */
+  async function showRoles(
+    chatId: number, telegramId: number, am: boolean, withSwitch: boolean
+  ) {
+    const profile = await profileFor(telegramId)
+    if (!profile) { await showRegisterPicker(chatId, am, []); return }
+    const held = heldRoles(profile)
+    const isOwner = String(profile.role) === 'owner'
+    const rows: Rec[][] = []
+    for (const role of SELF_ROLES) {
+      if (!held.includes(role) && !isOwner) {
+        rows.push([cb(
+          L(am, `➕ Add ${roleLabel(am, role)}`, `➕ ${roleLabel(am, role)} ጨምር`),
+          `role:add:${role}:${withSwitch ? 'roles' : 'register'}`
+        )])
+      }
+    }
+    if (withSwitch && !isOwner) {
+      for (const role of held) {
+        if (role !== String(profile.role)) {
+          rows.push([cb(
+            L(am, `🔀 Switch active role to ${roleLabel(am, role)}`, `🔀 ዋና ሚናን ወደ ${roleLabel(am, role)} ቀይር`),
+            `role:switch:${role}`
+          )])
+        }
+      }
+    }
+    if (!withSwitch) {
+      rows.push([cb(L(am, '🔀 My roles (/roles)', '🔀 ሚናዎቼ (/roles)'), 'm:roles')])
+    }
+    rows.push([cb('⬅ Menu', 'm:menu')])
+    const note = isOwner
+      ? L(am, '\n👑 Owner is one fixed account — it holds every role and cannot switch away.', '\n👑 ባለቤት አንድ ቋሚ መለያ ነው — ሁሉንም ሚና ይይዛል፣ መቀየር አይችልም።')
+      : L(am, '\n⭐ = main (active) role. Adding a role keeps your other roles.', '\n⭐ = ዋና ሚና። ሚና መጨመር ሌሎች ሚናዎችዎን ይቆያል።')
+    await send(
+      token, chatId,
+      `${L(am, '🔀 Your Abqi roles', '🔀 የአብቂ ሚናዎችዎ')}\n${heldRolesText(am, profile)}${note}`,
+      kb(rows)
+    )
   }
 
   async function browseTeachers(chatId: number, am: boolean, page: number) {
@@ -1285,7 +1651,7 @@ Deno.serve(async (req: Request) => {
     const profile = await profileFor(telegramId)
     if (!profile || !admin) return
     const { data: b } = await admin.from('bookings').select('*').eq('id', bookingId).maybeSingle()
-    if (!b || ![b.parent_id, b.teacher_id].includes(profile.id) && !['admin', 'owner'].includes(String(profile.role))) {
+    if (!b || ![b.parent_id, b.teacher_id].includes(profile.id) && !isStaff(profile)) {
       await send(token, chatId, 'Booking not found for your account.'); return
     }
     const rows: Rec[][] = []
@@ -1348,12 +1714,20 @@ Deno.serve(async (req: Request) => {
   async function startBooking(chatId: number, telegramId: number, am: boolean, kind: string, id: string) {
     const profile = await profileFor(telegramId)
     if (!profile || !admin) {
-      await send(token, chatId, L(am, 'Register first (choose Teacher or Student), then book here.', 'መጀመሪያ ይመዝገቡ፣ ከዚያ እዚህ ይያዙ።'),
-        kb([[{ text: '📝 Register', web_app: { url: SITE + '/sign-in' } }]]))
+      await send(token, chatId, L(am, 'Register first (choose Student or Parent — you can add Teacher too), then book here.', 'መጀመሪያ ይመዝገቡ (ተማሪ ወይም ወላጅ ይምረጡ)፣ ከዚያ እዚህ ይያዙ።'),
+        kb([[cb(L(am, '📝 Register', '📝 ይመዝገቡ'), 'm:register')]]))
       return
     }
-    if (!['learner', 'parent'].includes(String(profile.role))) {
-      await send(token, chatId, L(am, 'Only students and parents book lessons.', 'ተማሪዎችና ወላጆች ብቻ ትምህርት ይይዛሉ።')); return
+    if (!hasRole(profile, 'learner', 'parent')) {
+      await send(token, chatId,
+        L(am, `Booking needs the Student or Parent role. Your roles: ${heldRolesText(am, profile)}. Add one and booking continues:`,
+          `ለቦታ ማስያዝ የተማሪ ወይም የወላጅ ሚና ያስፈልጋል። ሚናዎችዎ: ${heldRolesText(am, profile)}። አንዱን ይጨምሩ:`),
+        kb([
+          [cb(L(am, '➕ Add Student role', '➕ የተማሪ ሚና ጨምር'), `role:add:learner:book${kind}:${id}`)],
+          [cb(L(am, '➕ Add Parent role', '➕ የወላጅ ሚና ጨምር'), `role:add:parent:book${kind}:${id}`)],
+          [cb('⬅ Menu', 'm:menu')],
+        ]))
+      return
     }
     let teacherId = id, adId: string | null = null, subject = '', unit = 0, type = 'lesson', teacherName = ''
     if (kind === 'ad') {
@@ -1377,7 +1751,7 @@ Deno.serve(async (req: Request) => {
 
   async function bookingNext(chatId: number, telegramId: number, am: boolean, data: Rec, profile: Rec) {
     if (!admin) return
-    if (profile.role === 'parent' && !data.childId) {
+    if (needsChild(profile) && !data.childId) {
       const { data: kids } = await admin.from('children').select('id,name,grade').eq('parent_id', profile.id)
       const list = (kids as Rec[] | null) ?? []
       if (!list.length) {
@@ -1500,7 +1874,7 @@ Deno.serve(async (req: Request) => {
       if (step === 'name') {
         if (text.length < 2) { await send(token, chatId, 'Name too short.'); return }
         await admin.from('profiles').update({ name: text.slice(0, 80) }).eq('id', profile.id)
-        if (profile.role === 'teacher') await admin.from('teachers').update({ name: text.slice(0, 80) }).eq('user_id', profile.id)
+        if (hasRole(profile, 'teacher')) await admin.from('teachers').update({ name: text.slice(0, 80) }).eq('user_id', profile.id)
         await clearSession(telegramId)
         await send(token, chatId, '✅', kb([[cb('👤 Profile', 'm:profile')]])); return
       }
@@ -1814,7 +2188,7 @@ Deno.serve(async (req: Request) => {
       if (step === 'child' && data.adId) return null
       const map: Record<string, string> = {
         child: 'subject', child_name: 'child', child_grade: 'child_name',
-        date: profile.role === 'parent' ? 'child' : data.adId ? '' : 'subject', time: 'date', format: 'time',
+        date: needsChild(profile) ? 'child' : data.adId ? '' : 'subject', time: 'date', format: 'time',
         area: 'format', quantity: data.format === 'In person' ? 'area' : 'format',
         note: 'quantity', confirm: 'note',
       }
@@ -2158,7 +2532,8 @@ Deno.serve(async (req: Request) => {
   }
 
   async function handleNativeCallback(
-    chatId: number, telegramId: number, amIn: boolean, data: string, messageId?: number
+    chatId: number, telegramId: number, amIn: boolean, data: string, messageId?: number,
+    tgUser?: Rec
   ): Promise<boolean> {
     if (!admin) return false
     const am = await langFor(telegramId, amIn)
@@ -2179,6 +2554,94 @@ Deno.serve(async (req: Request) => {
       return handleFlowCallback(chatId, telegramId, am, data, messageId)
     }
     if (data === 'm:menu') { await mainMenu(chatId, telegramId, am); return true }
+    if (data === 'm:register') {
+      if (profile) await showRoles(chatId, telegramId, am, false)
+      else await showRegisterPicker(chatId, am, [])
+      return true
+    }
+    if (data === 'm:roles') { await showRoles(chatId, telegramId, am, true); return true }
+    if (data.startsWith('reg:tgl:')) {
+      if (profile) { await showRoles(chatId, telegramId, am, false); return true }
+      const sel = data.slice('reg:tgl:'.length)
+      await showRegisterPicker(chatId, am, sel === '-' ? [] : sel.split(','), messageId)
+      return true
+    }
+    if (data.startsWith('reg:done:')) {
+      const sel = data.slice('reg:done:'.length)
+      const chosen = sel === '-' ? [] : sel.split(',')
+      if (!chosen.length) {
+        await send(token, chatId, L(am, 'Choose at least one role — Teacher, Student or Parent — then Done.', 'ቢያንስ አንድ ሚና ይምረጡ — መምህር፣ ተማሪ ወይም ወላጅ — ከዚያ ጨርሻለሁ።'))
+        await showRegisterPicker(chatId, am, [], messageId)
+        return true
+      }
+      const { profile: createdProfile, created, error } =
+        await createBotAccount(telegramId, tgUser, chosen)
+      if (error || !createdProfile) {
+        await send(token, chatId, L(am,
+          error === 'disabled'
+            ? 'This account is disabled. Help: 0995270894'
+            : 'Registration failed. Please try again, or register in the Mini App. Help: 0995270894',
+          'ምዝገባ አልተሳካም። እባክዎ እንደገና ይሞክሩ። እገዛ: 0995270894'),
+          kb([[cb(L(am, '📝 Register', '📝 ይመዝገቡ'), 'm:register')], [cb('⬅ Menu', 'm:menu')]]))
+        return true
+      }
+      await send(token, chatId, L(am,
+        `${created ? '🎉 Welcome to Abqi!' : '✅ Roles updated.'} Your roles: ${heldRolesText(am, createdProfile)}.${hasRole(createdProfile, 'teacher') && String(createdProfile.role) !== 'owner' ? '\nTeacher: send /verify to get verified and post course ads.' : ''}`,
+        `${created ? '🎉 ወደ አብቂ እንኳን በደህና መጡ!' : '✅ ሚናዎች ተዘምነዋል።'} ሚናዎችዎ: ${heldRolesText(am, createdProfile)}።`),
+        kb([[cb('⬅ Menu', 'm:menu')]]))
+      await mainMenu(chatId, telegramId, am)
+      return true
+    }
+    if (data.startsWith('role:add:')) {
+      const [, , role, ...nextParts] = data.split(':')
+      const next = nextParts.join(':')
+      if (!profile) { await showRegisterPicker(chatId, am, []); return true }
+      const { profile: updated, error } = await addSelfRole(telegramId, role)
+      if (error || !updated) {
+        await send(token, chatId, L(am,
+          error === 'not_self_role'
+            ? 'That role cannot be added by yourself. Admin is given by the owner only.'
+            : error === 'disabled'
+              ? 'This account is disabled. Help: 0995270894'
+              : 'Could not add that role. Please try /roles again.',
+          'ሚናውን መጨመር አልተቻለም። እባክዎ /roles እንደገና ይሞክሩ።'))
+        await showRoles(chatId, telegramId, am, true)
+        return true
+      }
+      await send(token, chatId, L(am,
+        `✅ ${roleLabel(am, role)} added. Your roles: ${heldRolesText(am, updated)}`,
+        `✅ ${roleLabel(am, role)} ተጨምሯል። ሚናዎችዎ: ${heldRolesText(am, updated)}`))
+      if (next === 'verify') { await startVerify(chatId, telegramId, am); return true }
+      if (next === 'roles') { await showRoles(chatId, telegramId, am, true); return true }
+      if (next === 'register') { await showRoles(chatId, telegramId, am, false); return true }
+      if (next === 'postad') return handleNativeCallback(chatId, telegramId, am, 'm:postad', messageId, tgUser)
+      if (next === 'children') return handleNativeCallback(chatId, telegramId, am, 'm:children', messageId, tgUser)
+      if (next.startsWith('bookt:')) { await startBooking(chatId, telegramId, am, 't', next.slice(6)); return true }
+      if (next.startsWith('bookad:')) { await startBooking(chatId, telegramId, am, 'ad', next.slice(7)); return true }
+      if (next.startsWith('pay:')) return handleNativeCallback(chatId, telegramId, am, next, messageId, tgUser)
+      await mainMenu(chatId, telegramId, am)
+      return true
+    }
+    if (data.startsWith('role:switch:')) {
+      const role = data.slice('role:switch:'.length)
+      if (!profile) { await showRegisterPicker(chatId, am, []); return true }
+      const { profile: updated, error } = await switchActiveRole(telegramId, role)
+      if (error || !updated) {
+        await send(token, chatId, L(am,
+          error === 'owner_fixed'
+            ? '👑 Owner is one fixed account and cannot switch away.'
+            : 'You do not hold that role yet — add it first.',
+          error === 'owner_fixed'
+            ? '👑 ባለቤት አንድ ቋሚ መለያ ነው፣ መቀየር አይችልም።'
+            : 'ይህን ሚና ገና አልያዙም — መጀመሪያ ይጨምሩት።'))
+      } else {
+        await send(token, chatId, L(am,
+          `✅ Main role is now ${roleLabel(am, role)}. Your roles: ${heldRolesText(am, updated)}`,
+          `✅ ዋና ሚና አሁን ${roleLabel(am, role)} ነው። ሚናዎችዎ: ${heldRolesText(am, updated)}`))
+      }
+      await showRoles(chatId, telegramId, am, true)
+      return true
+    }
     if (data.startsWith('m:teachers:')) { await browseTeachers(chatId, am, Number(data.split(':')[2] ?? 0)); return true }
     if (data.startsWith('m:ads:')) { await browseAds(chatId, am, Number(data.split(':')[2] ?? 0)); return true }
     if (data.startsWith('t:')) { await teacherDetail(chatId, am, data.slice(2)); return true }
@@ -2243,6 +2706,17 @@ Deno.serve(async (req: Request) => {
     if (!profile) { await mainMenu(chatId, telegramId, am); return true }
     if (data.startsWith('pay:')) {
       const bookingId = data.slice(4)
+      if (!hasRole(profile, 'learner', 'parent')) {
+        await send(token, chatId,
+          L(am, 'Payment needs the Student or Parent role. Add one and payment continues:',
+            'ለክፍያ የተማሪ ወይም የወላጅ ሚና ያስፈልጋል። አንዱን ይጨምሩ:'),
+          kb([
+            [cb(L(am, '➕ Add Student role', '➕ የተማሪ ሚና ጨምር'), `role:add:learner:pay:${bookingId}`)],
+            [cb(L(am, '➕ Add Parent role', '➕ የወላጅ ሚና ጨምር'), `role:add:parent:pay:${bookingId}`)],
+            [cb('⬅ Menu', 'm:menu')],
+          ]))
+        return true
+      }
       const { data: b } = await admin.from('bookings').select('*').eq('id', bookingId).eq('parent_id', profile.id).maybeSingle()
       if (!b || b.status !== 'accepted') { await send(token, chatId, L(am, 'Payment is after teacher accepts.', 'ክፍያ መምህሩ ከተቀበለ በኋላ ነው።')); return true }
       const payData: Rec = { bookingId, amount: b.price_etb }
@@ -2251,11 +2725,20 @@ Deno.serve(async (req: Request) => {
       return true
     }
     if (data.startsWith('cancelbk:')) {
+      if (!hasRole(profile, 'learner', 'parent')) {
+        await send(token, chatId, L(am, 'Only the student/parent who booked can cancel. See /roles.', 'የያዘው ተማሪ/ወላጅ ብቻ መሰረዝ ይችላል። /roles ይመልከቱ።'))
+        return true
+      }
       const { error } = await admin.rpc('bot_cancel_booking', { p_actor: profile.id, p_booking: data.slice(9) })
       await send(token, chatId, error ? `⚠️ ${error.message}` : L(am, '✅ Booking cancelled.', '✅ ተሰርዟል።'),
         kb([[cb('📚 My bookings', 'm:bookings')]])); return true
     }
     if (data === 'm:requests') {
+      if (!hasRole(profile, 'teacher')) {
+        await send(token, chatId, L(am, 'Booking requests are for teachers. Add the Teacher role first:', 'ጥያቄዎች ለሙምህራን ናቸው። መጀመሪያ የመምህር ሚና ይጨምሩ:'),
+          kb([[cb(L(am, '➕ Add Teacher role', '➕ የመምህር ሚና ጨምር'), 'role:add:teacher:verify')], [cb('⬅ Menu', 'm:menu')]]))
+        return true
+      }
       const { data: list } = await admin.from('bookings').select('*').eq('teacher_id', profile.id).eq('status', 'requested').order('created_at', { ascending: false }).limit(10)
       const rowsList = (list as Rec[] | null) ?? []
       if (!rowsList.length) { await send(token, chatId, L(am, 'No new requests.', 'አዳዲስ ጥያቄዎች የሉም።'), kb([[cb('Menu', 'm:menu')]])); return true }
@@ -2264,6 +2747,7 @@ Deno.serve(async (req: Request) => {
       return true
     }
     if (data.startsWith('reqacc:') || data.startsWith('reqdec:')) {
+      if (!hasRole(profile, 'teacher')) { await send(token, chatId, L(am, 'Only teachers decide booking requests. See /roles.', 'መምህራን ብቻ ጥያቄዎችን ይወስናሉ። /roles ይመልከቱ።')); return true }
       const accept = data.startsWith('reqacc:')
       const { error } = await admin.rpc('bot_teacher_decide_booking', {
         p_actor: profile.id, p_booking: data.slice(7), p_accept: accept, p_reason: accept ? null : 'Declined by teacher',
@@ -2272,7 +2756,11 @@ Deno.serve(async (req: Request) => {
         kb([[cb('📥 Requests', 'm:requests')], [cb('Menu', 'm:menu')]])); return true
     }
     if (data === 'm:postad') {
-      if (profile.role !== 'teacher') { await send(token, chatId, 'Only teachers post ads.'); return true }
+      if (!hasRole(profile, 'teacher')) {
+        await send(token, chatId, L(am, 'Only teachers post ads. Add the Teacher role and posting continues:', 'መምህራን ብቻ ማስታወቂያ ይለጥፋሉ። የመምህር ሚና ይጨምሩ:'),
+          kb([[cb(L(am, '➕ Add Teacher role', '➕ የመምህር ሚና ጨምር'), 'role:add:teacher:postad')], [cb('⬅ Menu', 'm:menu')]]))
+        return true
+      }
       const t = await teacherRow(String(profile.id))
       const adData: Rec = { defaults: t ? {
         subject: parseList(t.subjects)[0] ?? '', price: t.price_etb ?? '',
@@ -2284,6 +2772,11 @@ Deno.serve(async (req: Request) => {
       await promptAdStep(chatId, telegramId, am, 'title', adData, profile); return true
     }
     if (data === 'm:myads') {
+      if (!hasRole(profile, 'teacher')) {
+        await send(token, chatId, L(am, 'Course ads are for teachers. Add the Teacher role first:', 'ማስታወቂያዎች ለሙምህራን ናቸው። መጀመሪያ የመምህር ሚና ይጨምሩ:'),
+          kb([[cb(L(am, '➕ Add Teacher role', '➕ የመምህር ሚና ጨምር'), 'role:add:teacher:postad')], [cb('⬅ Menu', 'm:menu')]]))
+        return true
+      }
       const { data: list } = await admin.from('teacher_ads').select('*').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(10)
       const rowsList = (list as Rec[] | null) ?? []
       if (!rowsList.length) { await send(token, chatId, L(am, 'No ads yet.', 'ገና ማስታወቂያ የለም።'), kb([[cb('➕ Post ad', 'm:postad')], [cb('Menu', 'm:menu')]])); return true }
@@ -2294,11 +2787,17 @@ Deno.serve(async (req: Request) => {
       return true
     }
     if (data.startsWith('adstatus:')) {
+      if (!hasRole(profile, 'teacher')) { await send(token, chatId, L(am, 'Only teachers manage ads. See /roles.', 'መምህራን ብቻ ማስታወቂያዎችን ያስተዳድራሉ። /roles ይመልከቱ።')); return true }
       const [, adId, status] = data.split(':')
       const { error } = await admin.rpc('bot_set_ad_status', { p_actor: profile.id, p_ad: adId, p_status: status })
       await send(token, chatId, error ? `⚠️ ${error.message}` : '✅', kb([[cb('🪪 My ads', 'm:myads')]])); return true
     }
     if (data === 'm:children') {
+      if (!hasRole(profile, 'parent')) {
+        await send(token, chatId, L(am, 'Children are for parents. Add the Parent role first:', 'ልጆች ለወላጆች ናቸው። መጀመሪያ የወላጅ ሚና ይጨምሩ:'),
+          kb([[cb(L(am, '➕ Add Parent role', '➕ የወላጅ ሚና ጨምር'), 'role:add:parent:children')], [cb('⬅ Menu', 'm:menu')]]))
+        return true
+      }
       const { data: list } = await admin.from('children').select('*').eq('parent_id', profile.id)
       const rowsList = (list as Rec[] | null) ?? []
       await send(token, chatId, rowsList.length
@@ -2307,21 +2806,26 @@ Deno.serve(async (req: Request) => {
         kb([[cb('➕ Add child', 'm:addchild')], [cb('Menu', 'm:menu')]])); return true
     }
     if (data === 'm:addchild') {
+      if (!hasRole(profile, 'parent')) {
+        await send(token, chatId, L(am, 'Only parents add children. Add the Parent role first:', 'ወላጆች ብቻ ልጆችን ይጨምራሉ። መጀመሪያ የወላጅ ሚና ይጨምሩ:'),
+          kb([[cb(L(am, '➕ Add Parent role', '➕ የወላጅ ሚና ጨምር'), 'role:add:parent:children')], [cb('⬅ Menu', 'm:menu')]]))
+        return true
+      }
       await saveFlow(telegramId, String(profile.id), 'child', 'name', {})
       await promptSimpleStep(chatId, telegramId, am, 'child', 'name', {}, profile); return true
     }
     if (data === 'm:profile') {
       let extra = ''
-      if (profile.role === 'teacher') {
+      if (hasRole(profile, 'teacher') && String(profile.role) !== 'owner') {
         const t = await teacherRow(String(profile.id))
         if (t) extra = `\n${esc(t.name)} · ${money(t.price_etb, t.price_type)} · ${esc(t.area)}\nVerification: ${t.verification_status}`
       }
       await send(token, chatId,
-        `👤 ${esc(profile.name)}\nRole: ${profile.role}${extra}\nTelegram: @${esc((profile as Rec).telegram_username ?? '')}`,
+        `👤 ${esc(profile.name)}\n${L(am, 'Roles', 'ሚናዎች')}: ${heldRolesText(am, profile)}${extra}\nTelegram: @${esc((profile as Rec).telegram_username ?? '')}`,
         kb([
           [cb(L(am, '✏️ Change name', '✏️ ስም ቀይር'), 'm:editname'), cb(L(am, '📞 Phone', '📞 ስልክ'), 'm:editphone')],
-          ...(profile.role === 'teacher' ? [[cb('✅ /verify', 'verify_start'), cb('/status', 'm:status')]] : []),
-          [cb('Menu', 'm:menu')],
+          ...(hasRole(profile, 'teacher') && String(profile.role) !== 'owner' ? [[cb('✅ /verify', 'verify_start'), cb('/status', 'm:status')]] : []),
+          [cb(L(am, '🔀 My roles (/roles)', '🔀 ሚናዎቼ (/roles)'), 'm:roles'), cb('Menu', 'm:menu')],
         ])); return true
     }
     if (data === 'm:editname') {
@@ -2334,10 +2838,15 @@ Deno.serve(async (req: Request) => {
     }
     if (data === 'm:status') { await sendStatus(chatId, telegramId, am); return true }
     if (data === 'm:attendance') {
+      if (!hasRole(profile, 'learner', 'parent')) {
+        await send(token, chatId, L(am, 'Attendance code entry is for students/parents. See /roles to add a role.', 'የመገኘት ኮድ ለተማሪዎች/ወላጆች ነው። ሚና ለመጨመር /roles ይመልከቱ።'))
+        return true
+      }
       await saveFlow(telegramId, String(profile.id), 'attendance', 'code', {})
       await promptSimpleStep(chatId, telegramId, am, 'attendance', 'code', {}, profile); return true
     }
     if (data.startsWith('attopen:')) {
+      if (!hasRole(profile, 'teacher')) { await send(token, chatId, L(am, 'Only the teacher opens the attendance code. See /roles.', 'መምህሩ ብቻ የመገኘት ኮድ ይከፍታል። /roles ይመልከቱ።')); return true }
       const { data: rows, error } = await admin.rpc('bot_create_checkin', { p_actor: profile.id, p_booking: data.slice(8) })
       const row = Array.isArray(rows) ? rows[0] : rows
       await send(token, chatId, error ? `⚠️ ${error.message}`
@@ -2346,7 +2855,7 @@ Deno.serve(async (req: Request) => {
         kb([[cb('🎓 My lessons', 'm:lessons')], [cb('Menu', 'm:menu')]])); return true
     }
     // Admin
-    const staff = ['admin', 'owner'].includes(String(profile.role))
+    const staff = isStaff(profile)
     if (data === 'm:adminpay' && staff) {
       const { data: list } = await admin.from('bookings').select('*').eq('payment_status', 'pending').order('payment_submitted_at').limit(10)
       const rowsList = (list as Rec[] | null) ?? []
@@ -2420,7 +2929,7 @@ Deno.serve(async (req: Request) => {
   async function showPage(chatId: number, telegramId: number, am: boolean, command: string) {
     const page = PAGES[command] ?? PAGES.help
     const profile = await profileFor(telegramId)
-    const showVerify = !profile || profile.role === 'teacher'
+    const showVerify = !profile || hasRole(profile, 'teacher', 'learner', 'parent')
     await send(token, chatId, am ? page.am : page.en, appButtons(page.path, am, true, showVerify))
   }
 
@@ -2428,26 +2937,27 @@ Deno.serve(async (req: Request) => {
     chatId: number,
     telegramId: number,
     am: boolean,
-    command: string
+    command: string,
+    tgUser?: Rec
   ) {
     if (command === 'cancel') {
       await clearSession(telegramId)
       await send(token, chatId, L(am, 'Cancelled. Send /verify to start again, or /start for Abqi.', 'ተሰርዟል። እንደገና ለመጀመር /verify ይላኩ።'))
       return
     }
-    const gated = ['start','menu','teachers','ads','bookings','lessons','help','verify','status','postad','myads','requests','profile','attendance','admin','announce']
+    const gated = ['start','menu','teachers','ads','bookings','lessons','help','verify','status','postad','myads','requests','profile','attendance','admin','announce','register','roles']
     if (!gated.includes(command)) command = 'menu'
     if (!(await gateOrPrompt(chatId, telegramId, am, command))) return
     const lang = await langFor(telegramId, am)
     if (command === 'verify') return startVerify(chatId, telegramId, lang)
     if (command === 'status') return sendStatus(chatId, telegramId, lang)
-    const map: Record<string,string> = {start:'m:menu',menu:'m:menu',teachers:'m:teachers:0',ads:'m:ads:0',bookings:'m:bookings',lessons:'m:lessons',postad:'m:postad',myads:'m:myads',requests:'m:requests',profile:'m:profile',attendance:'m:attendance',admin:'m:adminpay',announce:'m:announce'}
+    const map: Record<string,string> = {start:'m:menu',menu:'m:menu',teachers:'m:teachers:0',ads:'m:ads:0',bookings:'m:bookings',lessons:'m:lessons',postad:'m:postad',myads:'m:myads',requests:'m:requests',profile:'m:profile',attendance:'m:attendance',admin:'m:adminpay',announce:'m:announce',register:'m:register',roles:'m:roles'}
     if (command === 'help') {
-      await send(token, chatId, lang ? 'እገዛ: 0995270894 · /menu · መምህራን /verify /status' : 'Help: call 0995270894 · /menu for all Abqi in the bot · Teachers /verify /status',
+      await send(token, chatId, lang ? 'እገዛ: 0995270894 · /menu · /register · /roles · መምህራን /verify /status' : 'Help: call 0995270894 · /menu for all Abqi in the bot · /register · /roles · Teachers /verify /status',
         kb([[cb('🎓 Menu','m:menu')],[{text:'🌐 Mini App',web_app:{url:SITE+'/help-center'}}]]))
       return
     }
-    await handleNativeCallback(chatId, telegramId, lang, map[command] ?? 'm:menu')
+    await handleNativeCallback(chatId, telegramId, lang, map[command] ?? 'm:menu', undefined, tgUser)
   }
 
   // ---------- callback buttons ----------
@@ -2465,16 +2975,16 @@ Deno.serve(async (req: Request) => {
         const gate = await checkGate(from.id)
         if (gate === 'member') {
           await send(token, cbChat.id, L(am, '✅ Membership confirmed — welcome to Abqi!', '✅ አባልነት ተረጋግጧል — ወደ አብቂ እንኳን በደህና መጡ!'))
-          await runCommand(cbChat.id, from.id, am, command)
+          await runCommand(cbChat.id, from.id, am, command, from)
         } else {
           await sendGatePrompt(cbChat.id, am, command, gate === 'unknown')
         }
       } else if (data === 'verify_start') {
-        await runCommand(cbChat.id, from.id, am, 'verify')
+        await runCommand(cbChat.id, from.id, am, 'verify', from)
       } else {
         // Native platform: group gate first for every action.
         if (await gateOrPrompt(cbChat.id, from.id, am, 'menu')) {
-          const handled = await handleNativeCallback(cbChat.id, from.id, am, data, Number(cbMessage?.message_id ?? 0) || undefined)
+          const handled = await handleNativeCallback(cbChat.id, from.id, am, data, Number(cbMessage?.message_id ?? 0) || undefined, from)
           if (!handled) await mainMenu(cbChat.id, from.id, await langFor(from.id, am))
         }
       }
@@ -2533,14 +3043,16 @@ Deno.serve(async (req: Request) => {
     // /verify and /status belong in private chat (documents are private).
     if (text.startsWith('/')) {
       const command = text.slice(1).split(/[\s@]/)[0].toLowerCase()
-      if (command === 'verify' || command === 'status') {
+      if (['verify', 'status', 'register', 'roles'].includes(command)) {
         await send(
           token,
           Number(chat.id),
-          `Teachers: open @${BOT_USERNAME} in private chat and send /verify — documents stay private there.`,
+          command === 'register' || command === 'roles'
+            ? `Open @${BOT_USERNAME} in private chat and send /${command} — your account and roles are private there.`
+            : `Teachers: open @${BOT_USERNAME} in private chat and send /verify — documents stay private there.`,
           {
             inline_keyboard: [
-              [{ text: 'Open @Abqibot', url: `https://t.me/${BOT_USERNAME}?start=verify` }],
+              [{ text: 'Open @Abqibot', url: `https://t.me/${BOT_USERNAME}?start=${command}` }],
             ],
           }
         )
@@ -2555,13 +3067,16 @@ Deno.serve(async (req: Request) => {
   // Private chat.
   if (text.startsWith('/')) {
     const command = text.slice(1).split(/[\s@]/)[0].toLowerCase()
-    // /start verify deep link from the group.
+    // /start verify|register|roles deep links from the group.
     const payload = text.split(/\s+/)[1]?.toLowerCase()
     await runCommand(
       Number(chat.id),
       from.id,
       am,
-      command === 'start' && payload === 'verify' ? 'verify' : command
+      command === 'start' && payload && ['verify', 'register', 'roles'].includes(payload)
+        ? payload
+        : command,
+      from
     )
     return new Response('ok')
   }
@@ -2602,7 +3117,7 @@ Deno.serve(async (req: Request) => {
     return new Response('ok')
   }
   if (text) {
-    await runCommand(Number(chat.id), from.id, am, 'menu')
+    await runCommand(Number(chat.id), from.id, am, 'menu', from)
   }
   return new Response('ok')
 })

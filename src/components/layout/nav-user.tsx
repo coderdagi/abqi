@@ -2,8 +2,11 @@ import { Link } from '@tanstack/react-router'
 import {
   BadgeCheck,
   Bell,
+  Check,
   ChevronsUpDown,
+  Loader2,
   LogOut,
+  Plus,
   Settings,
   Sparkles,
 } from 'lucide-react'
@@ -27,6 +30,9 @@ import {
 } from '@/components/ui/sidebar'
 import { NotificationBell } from '@/components/notification-bell'
 import { SignOutDialog } from '@/components/sign-out-dialog'
+import { useRoleActions } from '@/components/role-switcher'
+import { SELF_SERVICE_ROLES, roleLabel } from '@/lib/roles'
+import type { SignupRole } from '@/lib/api-auth'
 
 type NavUserProps = {
   user: {
@@ -40,6 +46,8 @@ export function NavUser({ user }: NavUserProps) {
   const { t } = useI18n()
   const { isMobile } = useSidebar()
   const [open, setOpen] = useDialogState()
+  const { roles, activeRole, isOwner, missing, busyRole, switchRole, addRole } =
+    useRoleActions()
 
   return (
     <>
@@ -88,6 +96,64 @@ export function NavUser({ user }: NavUserProps) {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                {roles.length > 0 ? (
+                  <>
+                    <DropdownMenuLabel className='text-xs text-muted-foreground'>
+                      Your roles
+                    </DropdownMenuLabel>
+                    <DropdownMenuGroup>
+                      {roles.map((role) => {
+                        const active = role === activeRole
+                        const switchable = SELF_SERVICE_ROLES.includes(
+                          role as SignupRole
+                        )
+                        return (
+                          <DropdownMenuItem
+                            key={role}
+                            disabled={!switchable || active || busyRole !== null}
+                            onSelect={(e) => {
+                              e.preventDefault()
+                              void switchRole(role)
+                            }}
+                          >
+                            {busyRole === role ? (
+                              <Loader2 className='animate-spin' />
+                            ) : active ? (
+                              <Check />
+                            ) : (
+                              <span className='size-4' />
+                            )}
+                            {roleLabel(role)}
+                            {active ? (
+                              <span className='ms-auto text-xs text-muted-foreground'>
+                                active
+                              </span>
+                            ) : null}
+                          </DropdownMenuItem>
+                        )
+                      })}
+                      {!isOwner &&
+                        missing.map((role) => (
+                          <DropdownMenuItem
+                            key={`add-${role}`}
+                            disabled={busyRole !== null}
+                            onSelect={(e) => {
+                              e.preventDefault()
+                              void addRole(role)
+                            }}
+                          >
+                            {busyRole === role ? (
+                              <Loader2 className='animate-spin' />
+                            ) : (
+                              <Plus />
+                            )}
+                            Add {roleLabel(role)} role
+                          </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                  </>
+                ) : null}
                 <DropdownMenuGroup>
                   <DropdownMenuItem asChild>
                     <Link to='/settings'>

@@ -4,7 +4,8 @@ import { LogOut, Settings, CircleHelp, X } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useI18n } from '@/lib/i18n'
 import { useSidebarData } from '@/lib/nav-keys'
-import { type Role, visibleForRole } from '@/lib/permissions'
+import { visibleForRole } from '@/lib/permissions'
+import { roleLabel } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import {
   Sheet,
@@ -16,22 +17,23 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
-function itemVisible(item: NavItem, role: Role | undefined) {
-  return visibleForRole(role, item.roles)
+// Multi-role: an item shows when ANY held role may see it (owner: all).
+function itemVisible(item: NavItem, roles: string[] | undefined) {
+  return visibleForRole(roles, item.roles)
 }
 
-function filterGroups(groups: NavGroup[], role: Role | undefined): NavGroup[] {
+function filterGroups(groups: NavGroup[], roles: string[] | undefined): NavGroup[] {
   return groups
-    .filter((g) => visibleForRole(role, g.roles))
+    .filter((g) => visibleForRole(roles, g.roles))
     .map((g) => ({
       ...g,
       items: g.items
-        .filter((item) => itemVisible(item, role))
+        .filter((item) => itemVisible(item, roles))
         .map((item) =>
           item.items
             ? {
                 ...item,
-                items: item.items.filter((sub) => itemVisible(sub, role)),
+                items: item.items.filter((sub) => itemVisible(sub, roles)),
               }
             : item
         )
@@ -47,14 +49,12 @@ interface MobileMoreSheetProps {
 
 export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
   const [signOut, setSignOut] = useState(false)
-  const role = useAuthStore((s) => {
-    const raw = s.auth.user?.role[0]
-    return (raw === 'user' ? 'learner' : raw) as Role | undefined
-  })
+  const roles = useAuthStore((s) => s.auth.user?.role)
+  const role = roles?.[0] === 'user' ? 'learner' : roles?.[0]
   const user = useAuthStore((s) => s.auth.user)
   const { navGroups } = useSidebarData()
   const { t } = useI18n()
-  const groups = filterGroups(navGroups, role)
+  const groups = filterGroups(navGroups, roles)
 
   const displayName =
     user?.name ||
@@ -96,7 +96,7 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
             <div className='min-w-0'>
               <p className='truncate text-sm font-semibold'>{displayName}</p>
               <p className='truncate text-xs text-muted-foreground capitalize'>
-                {role ?? 'user'}{user?.email ? ` · ${user.email}` : ''}
+                {(roles?.length ? roles.map(roleLabel).join(' · ') : role ?? 'user')}{user?.email ? ` · ${user.email}` : ''}
               </p>
             </div>
           </div>

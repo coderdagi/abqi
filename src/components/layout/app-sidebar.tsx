@@ -4,7 +4,7 @@ import { fetchOwnProfile } from '@/lib/supabase'
 import { useI18n } from '@/lib/i18n'
 import { AppTitle } from './app-title'
 import { useSidebarData } from '@/lib/nav-keys'
-import { visibleForRole, type Role } from '@/lib/permissions'
+import { visibleForRole } from '@/lib/permissions'
 import { useLayout } from '@/context/layout-provider'
 import {
   Sidebar,
@@ -21,18 +21,19 @@ import { NavUser } from './nav-user'
 import { SidebarSponsors } from './sidebar-sponsors'
 import { type NavItem } from './types'
 
-function itemVisible(item: NavItem, role: Role | undefined) {
-  return visibleForRole(role, item.roles)
+// Multi-role: an item shows when ANY held role may see it (owner: all).
+function itemVisible(item: NavItem, roles: string[] | undefined) {
+  return visibleForRole(roles, item.roles)
 }
 
-function filterItems(items: NavItem[], role: Role | undefined): NavItem[] {
+function filterItems(items: NavItem[], roles: string[] | undefined): NavItem[] {
   return items
-    .filter((item) => itemVisible(item, role))
+    .filter((item) => itemVisible(item, roles))
     .map((item) =>
       'items' in item && item.items
         ? {
             ...item,
-            items: item.items.filter((sub) => visibleForRole(role, sub.roles)),
+            items: item.items.filter((sub) => visibleForRole(roles, sub.roles)),
           }
         : item
     )
@@ -56,7 +57,7 @@ export function AppSidebar() {
       cancelled = true
     }
   }, [signedIn?.accountNo])
-  const role = signedIn?.role[0] as Role | undefined
+  const roles = signedIn?.role
   const navUser = signedIn
     ? {
         name: signedIn.name || (signedIn.email ? signedIn.email.split('@')[0] : 'Abqi user'),
@@ -66,8 +67,8 @@ export function AppSidebar() {
     : sidebarData.user
 
   const navGroups = localised.navGroups
-    .filter((group) => visibleForRole(role, group.roles))
-    .map((group) => ({ ...group, items: filterItems(group.items, role) }))
+    .filter((group) => visibleForRole(roles, group.roles))
+    .map((group) => ({ ...group, items: filterItems(group.items, roles) }))
     .filter((group) => group.items.length > 0)
 
   return (

@@ -28,7 +28,10 @@ export interface ApiUser {
    * be shown as a contact email.
    */
   email: string
+  /** Active (primary) role — profiles.role. */
   role: string
+  /** Every held role, active first: [role, ...additional_roles]. */
+  roles: string[]
   username?: string
   mustChangePassword?: boolean
 }
@@ -84,10 +87,11 @@ async function toApiUser(user: User): Promise<ApiUser> {
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>
   let name = typeof meta.name === 'string' && meta.name ? meta.name : ''
   let role = typeof meta.role === 'string' && meta.role ? meta.role : ''
+  let additionalRoles: string[] = []
   // Profile row is the source of truth for name/role; metadata is fallback.
   const { data } = await supabase
     .from('profiles')
-    .select('name, role, username, must_change_password')
+    .select('name, role, additional_roles, username, must_change_password')
     .eq('id', user.id)
     .maybeSingle()
   let username: string | undefined
@@ -95,16 +99,22 @@ async function toApiUser(user: User): Promise<ApiUser> {
   if (data) {
     if (typeof data.name === 'string' && data.name) name = data.name
     if (typeof data.role === 'string' && data.role) role = data.role
+    if (Array.isArray(data.additional_roles))
+      additionalRoles = data.additional_roles.filter(
+        (r): r is string => typeof r === 'string' && Boolean(r)
+      )
     if (typeof data.username === 'string' && data.username) username = data.username
     mustChangePassword = data.must_change_password === true
   }
   const email =
     user.email && !INTERNAL_EMAIL.test(user.email) ? user.email : ''
+  const primary = role || 'learner'
   return {
     id: user.id,
     email,
     name: name || 'Abqi user',
-    role: role || 'learner',
+    role: primary,
+    roles: [...new Set([primary, ...additionalRoles])],
     username,
     mustChangePassword,
   }
@@ -120,20 +130,34 @@ export async function fetchCurrentUser(): Promise<ApiUser | null> {
 interface TelegramAuthResponse {
   token_hash?: string
   is_new_user?: boolean
+  /** Held roles after sign-in (primary first), when the server sends them. */
+  user?: { roles?: string[] }
+  roles?: string[]
   error?: string
 }
 
 /**
- * Exchange a verified-by-Telegram widget payload for a Supabase session.
- * `role` is honoured by the server only for brand-new profiles.
+ * Exchange a verified Telegram payload (OAuth id_token, legacy widget
+ * payload, or Mini App init_data) for a Supabase session.
+ * `roleOrRoles`: roles chosen at sign-up. The server creates a new
+ * account with them, or adds any missing ones to an existing account.
+ * Sent as `roles[]` (plus legacy `role` = first choice).
  */
 export async function telegramLogin(
   payload: TelegramAuthPayload | { id_token: string } | { init_data: string },
-  role?: SignupRole
+  roleOrRoles?: SignupRole | SignupRole[]
 ): Promise<{ user: ApiUser; isNewUser: boolean }> {
+  const roles = roleOrRoles
+    ? [...new Set(Array.isArray(roleOrRoles) ? roleOrRoles : [roleOrRoles])]
+    : []
   const { data, error } = await supabase.functions.invoke<TelegramAuthResponse>(
     'telegram-auth',
-    { body: { ...payload, ...(role ? { role } : {}) } }
+    {
+      body: {
+        ...payload,
+        ...(roles.length ? { roles, role: roles[0] } : {}),
+      },
+    }
   )
   if (error || !data?.token_hash) {
     let message = data?.error || ''
@@ -171,6 +195,13 @@ export async function telegramLogin(
     )
   }
   const user = await toApiUser(session.user)
+  // Prefer the roles the server reports (it just applied the chosen
+  // ones); the profile read in toApiUser is the fallback.
+  const serverRoles = data.user?.roles ?? data.roles
+  if (Array.isArray(serverRoles) && serverRoles.length > 0) {
+    user.roles = [...new Set(serverRoles.filter(Boolean))]
+    user.role = user.roles[0]
+  }
   recordSignInFinished()
   return {
     user,
@@ -195,7 +226,8 @@ export function toAuthUser(user: ApiUser, onboardingCompleted = true) {
     accountNo: String(user.id).slice(0, 8).toUpperCase(),
     email: user.email,
     name: user.name,
-    role: [user.role],
+    // Auth store role is string[]: [primary, ...additional] held roles.
+    role: user.roles?.length ? [...user.roles] : [user.role],
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
     onboardingCompleted,
   }
