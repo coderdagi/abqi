@@ -12,7 +12,9 @@
  *   status    staff only: token configured? bot username, webhook, queue
  *             counts + recent log. Never returns the token.
  *   test      staff only: send a test DM to the caller
- *   setup_bot staff only: setWebhook + menu button (Mini App) + commands
+ *   setup_bot staff/cron only: setWebhook + chat menu button beside the
+ *             text input (web_app "Open Abqi") + commands; the persistent
+ *             bottom reply keyboard is sent by the webhook on /start,/menu
  *
  * If TELEGRAM_BOT_TOKEN is missing/invalid, rows stay pending with a clear
  * last_error and in-app notifications keep working. Nothing is faked sent.
@@ -88,13 +90,20 @@ function escapeHtml(s: string) {
 type Admin = ReturnType<typeof createClient>
 
 async function tg(token: string, method: string, payload: unknown) {
-  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  })
-  const data = await res.json().catch(() => ({}))
-  return { status: res.status, data }
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10000),
+    })
+    const data = await res.json().catch(() => ({}))
+    return { status: res.status, data }
+  } catch {
+    // Network/timeout: caller treats as not-ok and retries later;
+    // never let one Telegram call 500 the whole setup/queue run.
+    return { status: 0, data: {} as Record<string, unknown> }
+  }
 }
 
 async function callerProfile(req: Request, admin: Admin) {
@@ -559,6 +568,7 @@ Deno.serve(async (req: Request) => {
   if (action === 'status') {
     let bot: { username?: string; valid: boolean } | null = null
     let webhook: unknown = null
+    let menuButton: unknown = null
     if (token) {
       const me = await tg(token, 'getMe', {})
       bot = { valid: !!me.data?.ok, username: me.data?.result?.username }
@@ -569,6 +579,14 @@ Deno.serve(async (req: Request) => {
           pending: wh.data?.result?.pending_update_count ?? 0,
           lastError: wh.data?.result?.last_error_message ?? null,
         }
+        const mb = await tg(token, 'getChatMenuButton', {})
+        menuButton = mb.data?.ok
+          ? {
+              type: mb.data.result?.type ?? null,
+              text: mb.data.result?.text ?? null,
+              url: mb.data.result?.web_app?.url ?? null,
+            }
+          : null
       }
     }
     const counts: Record<string, number> = {}
@@ -656,6 +674,7 @@ Deno.serve(async (req: Request) => {
       tokenConfigured: !!token,
       bot,
       webhook,
+      menuButton,
       counts,
       telegramUsers: telegramUsers ?? 0,
       recent: recent ?? [],
@@ -849,7 +868,16 @@ Deno.serve(async (req: Request) => {
       },
     })
     results.menuButton = !!menu.data?.ok
+    // Read it back: setup only counts if Telegram now reports the
+    // web_app "Open Abqi" button beside the text input.
+    const menuReadback = await tg(token, 'getChatMenuButton', {})
+    results.menuButtonVerified =
+      !!menuReadback.data?.ok &&
+      menuReadback.data?.result?.type === 'web_app' &&
+      menuReadback.data?.result?.text === 'Open Abqi' &&
+      String(menuReadback.data?.result?.web_app?.url ?? '').replace(/\/$/, '') === SITE
     const commands = await tg(token, 'setMyCommands', {
+      scope: { type: 'all_private_chats' },
       commands: [
         { command: 'start', description: 'Abqi menu in the bot' },
         { command: 'menu', description: 'Main menu' },
@@ -885,14 +913,21 @@ Deno.serve(async (req: Request) => {
     results.groupCommands = !!groupCommands.data?.ok
     const desc = await tg(token, 'setMyDescription', {
       description:
-        'Abqi connects students with teachers in Ethiopia. Tap Open Abqi (Mini App) to find teachers, book lessons and pay with Telebirr or CBE. Help: 0995270894',
+        'Abqi connects students with teachers in Ethiopia. Tap Open Abqi beside the message box, or send /menu for bottom buttons. Help: 0995270894',
     })
     results.description = !!desc.data?.ok
     return json(origin, 200, {
       ok: Object.values(results).every(Boolean),
       results,
+      menuButtonReadback: menuReadback.data?.ok
+        ? {
+            type: menuReadback.data.result?.type ?? null,
+            text: menuReadback.data.result?.text ?? null,
+            url: menuReadback.data.result?.web_app?.url ?? null,
+          }
+        : null,
       message: Object.values(results).every(Boolean)
-        ? 'Bot set up: webhook, Open Abqi menu button and commands are live.'
+        ? 'Bot set up: webhook, Open Abqi menu button beside the text input (verified) and commands are live. Send /start in @Abqibot for the bottom Menu/Teachers/Ads/Bookings/Lessons/Profile buttons.'
         : 'Some bot setup steps failed — the token may be invalid. Check status.',
     })
   }

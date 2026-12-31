@@ -39,6 +39,13 @@
  * Submitting only reaches 'pending'; admin still approves in
  * Admin -> Teachers. The bot never auto-verifies.
  *
+ * Bottom menu: /start and /menu send a persistent reply keyboard in
+ * the text-input area (Menu / Teachers / Ads / Bookings / Lessons /
+ * Profile, is_persistent + resize). Tapping a button sends its label
+ * as a message, mapped back to the same command below; the chat menu
+ * button beside the input (set by telegram-notify setup_bot) is the
+ * "Open Abqi" Mini App web_app button.
+ *
  * All links open the Mini App on @Abqibot: private chat uses web_app
  * buttons; group chat cannot, so group buttons use
  * https://t.me/Abqibot?startapp=<slug> (needs BotFather Configure Mini
@@ -180,6 +187,37 @@ async function send(token: string, chatId: number, text: string, replyMarkup?: R
     text,
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   })
+}
+
+/** Persistent bottom keyboard in the text-input area. */
+function bottomKeyboard(am: boolean): Rec {
+  const btn = (text: string) => ({ text })
+  return {
+    keyboard: [
+      [
+        btn(am ? '🏠 ሜኑ' : '🏠 Menu'),
+        btn(am ? '👩‍🏫 መምህራን' : '👩‍🏫 Teachers'),
+        btn(am ? '📣 ማስታወቂያዎች' : '📣 Ads'),
+      ],
+      [
+        btn(am ? '📚 ቦታ ማስያዞች' : '📚 Bookings'),
+        btn(am ? '🎓 ትምህርቶች' : '🎓 Lessons'),
+        btn(am ? '👤 መገለጫ' : '👤 Profile'),
+      ],
+    ],
+    resize_keyboard: true,
+    is_persistent: true,
+    input_field_placeholder: am ? 'አብቂ — ከታች ይምረጡ' : 'Abqi — choose below',
+  }
+}
+/** Bottom-button labels (both languages) -> bot command. */
+const BOTTOM_BUTTON_COMMANDS: Record<string, string> = {
+  '🏠 Menu': 'menu', '🏠 ሜኑ': 'menu',
+  '👩‍🏫 Teachers': 'teachers', '👩‍🏫 መምህራን': 'teachers',
+  '📣 Ads': 'ads', '📣 ማስታወቂያዎች': 'ads',
+  '📚 Bookings': 'bookings', '📚 ቦታ ማስያዞች': 'bookings',
+  '🎓 Lessons': 'lessons', '🎓 ትምህርቶች': 'lessons',
+  '👤 Profile': 'profile', '👤 መገለጫ': 'profile',
 }
 
 /** Funny sticker photo + short caption (embedded base64 JPEG). */
@@ -3117,6 +3155,15 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
     if (!gated.includes(command)) command = 'menu'
     if (!(await gateOrPrompt(chatId, telegramId, am, command))) return
     const lang = await langFor(telegramId, am)
+    if (command === 'start' || command === 'menu') {
+      // Persistent bottom keyboard (text-input area). Sent as its own
+      // short message: a message cannot carry both the inline menu
+      // buttons and a reply keyboard. It then stays at the bottom.
+      await send(token, chatId,
+        L(lang, '⬇️ Menu buttons are at the bottom, beside where you type.',
+                '⬇️ የሜኑ አዝራሮች ከታች፣ በሚጽፉበት ቦታ አጠገብ ናቸው።'),
+        bottomKeyboard(lang))
+    }
     if (command === 'avatar') return showAvatarPicker(chatId, telegramId, lang)
     if (command === 'start') {
       const prof = await profileFor(telegramId)
@@ -3254,6 +3301,16 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
         : command,
       from
     )
+    return new Response('ok')
+  }
+
+  const bottomCommand = BOTTOM_BUTTON_COMMANDS[text]
+  if (bottomCommand) {
+    // Bottom-keyboard tap = same as the slash command. Like a slash
+    // command it leaves any in-progress flow (documents/answers already
+    // saved stay saved; /verify resumes at the first missing step).
+    await clearSession(from.id)
+    await runCommand(Number(chat.id), from.id, am, bottomCommand, from)
     return new Response('ok')
   }
 
