@@ -62,6 +62,7 @@ interface ProfileRow {
   role: User['role']
   additional_roles: string[] | null
   is_disabled: boolean | null
+  avatar_url: string | null
   created_at: string
   updated_at: string | null
 }
@@ -78,6 +79,7 @@ function toUser(r: ProfileRow): User {
     status: r.is_disabled ? 'suspended' : 'active',
     role: r.role,
     roles: [...new Set([r.role, ...(r.additional_roles ?? [])])],
+    avatarUrl: r.avatar_url ?? undefined,
     createdAt: new Date(r.created_at),
     updatedAt: new Date(r.updated_at ?? r.created_at),
   }
@@ -102,7 +104,7 @@ function UsersInner() {
     let cancelled = false
     supabase
       .from('profiles')
-      .select('id,name,username,telegram_username,email,phone,role,additional_roles,is_disabled,created_at,updated_at')
+      .select('id,name,username,telegram_username,email,phone,role,additional_roles,is_disabled,avatar_url,created_at,updated_at')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (cancelled) return

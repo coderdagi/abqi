@@ -19,13 +19,15 @@ import { type User } from '../data/schema'
 import { useUsers } from './users-provider'
 
 type DataTableRowActionsProps = {
-  row: Row<User>
+  row?: Row<User>
+  /** Mobile card list passes the user directly (no table row). */
+  user?: User
 }
 
-export function DataTableRowActions({ row }: DataTableRowActionsProps) {
+export function DataTableRowActions({ row, user }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow, bumpRefresh } = useUsers()
   const [busy, setBusy] = useState(false)
-  const target = row.original
+  const target = user ?? row!.original
   const isAdmin =
     target.role === 'admin' || (target.roles?.includes('admin') ?? false)
   // Only the one fixed owner may grant/remove Admin, and never on the
@@ -65,7 +67,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuContent align='end' className='w-40'>
           <DropdownMenuItem
             onClick={() => {
-              setCurrentRow(row.original)
+              setCurrentRow(target)
               setOpen('edit')
             }}
           >
@@ -88,11 +90,11 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}
-          {row.original.role !== 'owner' && (<>
+          {target.role !== 'owner' && (<>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {
-              setCurrentRow(row.original)
+              setCurrentRow(target)
               setOpen('delete')
             }}
             className='text-red-500!'
