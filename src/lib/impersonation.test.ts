@@ -14,6 +14,21 @@ describe('functionErrorMessage', () => {
       functionErrorMessage(error, null, 'fallback')
     ).resolves.toBe('Owner only')
   })
+  it('maps gateway UNAUTHORIZED codes to a friendly message', async () => {
+    const error = {
+      message: 'Edge Function returned a non-2xx status code',
+      context: new Response(
+        JSON.stringify({
+          code: 'UNAUTHORIZED_NO_AUTH_HEADER',
+          message: 'Missing authorization header',
+        }),
+        { status: 401, headers: { 'Content-Type': 'application/json' } }
+      ),
+    }
+    await expect(
+      functionErrorMessage(error, null, 'fallback')
+    ).resolves.toBe('Sign in required')
+  })
   it('prefers data.error and never shows the generic message', async () => {
     await expect(
       functionErrorMessage(
