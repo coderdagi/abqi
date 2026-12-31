@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
-import { ShieldCheck, ShieldOff, Trash2, UserPen } from 'lucide-react'
+import { Eye, ShieldCheck, ShieldOff, Trash2, UserPen } from 'lucide-react'
 import { toast } from 'sonner'
 import { currentUserIsOwner } from '@/lib/current-user'
 import { ownerSetAdmin } from '@/lib/roles'
+import { signInAs } from '@/lib/impersonation'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -73,6 +74,12 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               <UserPen size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
+          {currentUserIsOwner() && target.role !== 'owner' && (
+            <DropdownMenuItem disabled={busy} onClick={() => { setBusy(true); signInAs(target.id).catch((e)=>{toast.error(e instanceof Error?e.message:'Could not sign in as user');setBusy(false)}) }}>
+              Sign in as
+              <DropdownMenuShortcut><Eye size={16} /></DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
           {canManageAdmin && (
             <DropdownMenuItem disabled={busy} onClick={() => void toggleAdmin()}>
               {isAdmin ? 'Remove Admin' : 'Grant Admin'}
