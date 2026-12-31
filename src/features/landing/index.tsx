@@ -14,7 +14,6 @@ import {
   Download,
   Receipt,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react'
 import {
   LogoMark,
