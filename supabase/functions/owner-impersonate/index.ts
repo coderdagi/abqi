@@ -37,11 +37,12 @@ Deno.serve(async(req)=>{
  if(!cp||cp.is_disabled||cp.role!=='owner'){await audit('blocked_impersonation',caller.id,caller.id,{});return json(origin,403,{error:'Owner only'})}
  const targetId=String(body.user_id??'')
  if(!/^[0-9a-f-]{36}$/i.test(targetId)||targetId===caller.id)return json(origin,400,{error:'Invalid user'})
- const {data:target}=await admin.from('profiles').select('id,email,name,role,additional_roles,username,is_disabled').eq('id',targetId).maybeSingle()
+ const {data:target}=await admin.from('profiles').select('id,email,name,role,additional_roles,username,is_disabled,must_change_password').eq('id',targetId).maybeSingle()
  if(!target)return json(origin,404,{error:'User not found'})
  if(target.role==='owner')return json(origin,403,{error:'Owner cannot be impersonated or changed'})
  const held=[target.role,...(Array.isArray(target.additional_roles)?target.additional_roles:[])]
  if(!held.some(r=>['learner','parent','teacher'].includes(r)))return json(origin,403,{error:'Only teacher, student or parent'})
+ if(target.must_change_password)return json(origin,403,{error:'User must set their password first'})
  if(target.is_disabled)return json(origin,403,{error:'Account is disabled'})
  const {data:tu}=await admin.auth.admin.getUserById(targetId)
  const email=tu?.user?.email||target.email

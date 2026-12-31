@@ -20,5 +20,5 @@ export async function exitImpersonation(){
     const {error}=await supabase.auth.setSession({access_token:imp.ownerAccess,refresh_token:imp.ownerRefresh})
     if(!error){window.location.assign('/admin/users');return}
   }
-  await supabase.auth.signOut();window.location.assign('/sign-in')
+  await supabase.auth.signOut({scope:'local'});window.location.assign('/sign-in')
 }
