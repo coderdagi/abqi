@@ -8,6 +8,7 @@
  * saved. `profiles` (RLS: a user can only read/update their own row) is now
  * the real, single source of truth, matching how auth/teachers already work.
  */
+import { avatarOrDefault } from './default-images'
 import { supabase } from './supabase'
 
 /** Mirrors the old `/api/me` response shape so every caller stays unchanged. */
@@ -50,7 +51,7 @@ function fromRow(row: ProfileRow): Me {
       ]),
     ],
     phone: row.phone ?? '',
-    avatarUrl: row.avatar_url ?? '',
+    avatarUrl: avatarOrDefault(row.avatar_url, row.id),
     status: 'active',
     createdAt: row.created_at,
     prefs: row.prefs ?? {},

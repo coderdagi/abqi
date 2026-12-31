@@ -46,6 +46,7 @@
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { DOC_PROMPT_IMAGES, FLOW_IMAGES } from './prompt-images.ts'
+import { AVATAR_GRID, BANNER_GRID } from './defaults-images.ts'
 
 const SITE = 'https://abqi.org.et'
 const BOT_USERNAME = 'Abqibot'
@@ -69,6 +70,20 @@ const PRESET_AREAS = [
   'Approved area · online first',
 ]
 const PRICE_TYPES = ['hour', 'lesson', 'week', 'month', 'course']
+// Default images (public/brand/defaults): 12 avatars + 24 ad banners.
+const BANNER_LABELS = ['Mathematics','Physics','Chemistry','Biology','English','Amharic','ICT / Computer','History','Geography','Exam preparation','Music','Art','Coding','Maths shapes','Science lab','Reading','Robotics / AI','Environmental Science','Sports & health','Study plan','Mathematics zoom','Biology zoom','Coding zoom','Exam zoom']
+const avatarUrl = (i: number) => `/brand/defaults/avatar-${String(i + 1).padStart(2, '0')}.svg`
+const bannerUrl = (i: number) => `/brand/defaults/banner-${String(i + 1).padStart(2, '0')}.svg`
+function defaultAvatarFor(seed: string): string {
+  let h = 0
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0
+  return avatarUrl(h % 12)
+}
+function bannerForSubjectBot(subject: unknown): string {
+  const s = String(subject ?? '').toLowerCase()
+  const i = BANNER_LABELS.findIndex((l) => s.includes(l.toLowerCase().split(' ')[0]))
+  return bannerUrl(i >= 0 ? i : 0)
+}
 // Same selectable subjects as web src/lib/reference-data.ts (curriculum + extra skills).
 const SUBJECTS = [
   'Amharic','Afaan Oromo','Tigrinya','Somali','English','Arabic','French','Mathematics',
@@ -291,7 +306,7 @@ Deno.serve(async (req: Request) => {
     if (!admin) return null
     const { data, error } = await admin
       .from('profiles')
-      .select('id,name,role,additional_roles,teacher_slug,is_disabled,telegram_id,telegram_username,preferred_locale,phone')
+      .select('id,name,role,additional_roles,teacher_slug,is_disabled,telegram_id,telegram_username,preferred_locale,phone,avatar_url')
       .eq('telegram_id', telegramId)
       .maybeSingle()
     if (!error) return (data as Rec | null) ?? null
@@ -1506,7 +1521,8 @@ Deno.serve(async (req: Request) => {
         rows.push([cb(L(am, '💳 Admin payments', '💳 ክፍያዎች'), 'm:adminpay'), cb(L(am, '🪪 Verify teachers', '🪪 መምህራን አረጋግጥ'), 'm:adminteachers')])
         rows.push([cb(L(am, '📢 Announcement', '📢 ማስታወቂያ'), 'm:announce')])
       }
-      rows.push([cb(L(am, '👤 Profile', '👤 መገለጫ'), 'm:profile'), cb(L(am, '📍 Attendance', '📍 መገኘት'), 'm:attendance')])
+      rows.push([cb(L(am, '👤 Profile', '👤 መገለጫ'), 'm:profile'), cb(L(am, '🎨 Profile image', '🎨 የመገለጫ ምስል'), 'm:avatar')])
+      rows.push([cb(L(am, '📍 Attendance', '📍 መገኘት'), 'm:attendance')])
       rows.push([cb(L(am, '🔀 My roles (/roles)', '🔀 ሚናዎቼ (/roles)'), 'm:roles')])
     } else {
       rows.push([cb(L(am, '📝 Register (Teacher/Student/Parent)', '📝 ይመዝገቡ (መምህር/ተማሪ/ወላጅ)'), 'm:register')])
@@ -1521,6 +1537,31 @@ Deno.serve(async (req: Request) => {
     const menuCaption = `🎓 Abqi\n${who}\n${L(am, 'Choose:', 'ይምረጡ:')}`
     if (!(await sendPromptPhoto(token, chatId, FLOW_IMAGES.welcome, menuCaption, kb(rows)))) {
       await send(token, chatId, menuCaption, kb(rows))
+    }
+  }
+
+  /** Auto-assign a default avatar if none; returns true if newly assigned. */
+  async function ensureDefaultAvatar(profile: Rec): Promise<boolean> {
+    if (!admin || profile.avatar_url) return false
+    const url = defaultAvatarFor(String(profile.id))
+    const { error } = await admin.from('profiles').update({ avatar_url: url }).eq('id', profile.id)
+    if (!error) profile.avatar_url = url
+    return !error
+  }
+
+  async function showAvatarPicker(chatId: number, telegramId: number, am: boolean) {
+    const profile = await profileFor(telegramId)
+    if (!profile) { await showRegisterPicker(chatId, am, []); return }
+    await ensureDefaultAvatar(profile)
+    const rows: Rec[][] = []
+    for (let i = 0; i < 12; i += 4) {
+      rows.push([0, 1, 2, 3].map((j) =>
+        cb(`${profile.avatar_url === avatarUrl(i + j) ? '✅ ' : ''}${i + j + 1}`, `avatar:${i + j}`)))
+    }
+    rows.push([cb(L(am, '⬅ Menu', '⬅ ሜኑ'), 'm:menu')])
+    const caption = L(am, '🎨 Choose your profile image (number from the picture):', '🎨 የመገለጫ ምስልዎን ይምረጡ:')
+    if (!(await sendPromptPhoto(token, chatId, AVATAR_GRID, caption, kb(rows)))) {
+      await send(token, chatId, caption, kb(rows))
     }
   }
 
@@ -1636,8 +1677,9 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
       [cb(L(am, '📅 Book this teacher', '📅 ይህን መምህር ያዝ'), `book:t:${teacherId}`)],
       [cb('⬅ Teachers', 'm:teachers:0'), cb('Menu', 'm:menu')],
     ])
-    if (p?.avatar_url) {
-      const r = await tg(token, 'sendPhoto', { chat_id: chatId, photo: p.avatar_url, caption: text.slice(0, 1024), reply_markup: markup })
+    const avatarPhoto = p?.avatar_url || defaultAvatarFor(teacherId)
+    if (avatarPhoto) {
+      const r = await tg(token, 'sendPhoto', { chat_id: chatId, photo: avatarPhoto.startsWith('/') ? SITE + avatarPhoto : avatarPhoto, caption: text.slice(0, 1024), reply_markup: markup })
       if (r.ok) return
     }
     await send(token, chatId, text, markup)
@@ -1681,9 +1723,9 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
       [cb(L(am, '📅 Book from this ad', '📅 ከዚህ ማስታወቂያ ያዝ'), `book:ad:${adId}`)],
       [cb('⬅ Ads', 'm:ads:0'), cb('Menu', 'm:menu')],
     ])
-    const img = Array.isArray(a.image_urls) ? a.image_urls[0] : null
+    const img = (Array.isArray(a.image_urls) && a.image_urls[0]) || bannerForSubjectBot(a.subject)
     if (img) {
-      const r = await tg(token, 'sendPhoto', { chat_id: chatId, photo: img, caption: text.slice(0, 1024), reply_markup: markup })
+      const r = await tg(token, 'sendPhoto', { chat_id: chatId, photo: String(img).startsWith('/') ? SITE + img : img, caption: text.slice(0, 1024), reply_markup: markup })
       if (r.ok) return
     }
     await send(token, chatId, text, markup)
@@ -2189,6 +2231,20 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
         kbOf([...rows, ...navRows(am)]))
       return
     }
+    if (step === 'photo') {
+      const rows: Rec[][] = []
+      for (let i = 0; i < BANNER_LABELS.length; i += 3) {
+        rows.push(BANNER_LABELS.slice(i, i + 3).map((label, j) =>
+          btn(`${data.banner === bannerUrl(i + j) ? '✅ ' : '🎨 '}${i + j + 1}. ${label}`, `adbanner:${i + j}`)))
+      }
+      const caption = L(am,
+        '📸 Send your own photo, or tap a banner below (number from the picture). Skip = banner for your subject.',
+        '📸 የራስዎን ፎቶ ይላኩ፣ ወይም ባነር ይምረጡ። Skip = ለትምህርትዎ ባነር።')
+      if (!(await sendPromptPhoto(token, chatId, BANNER_GRID, caption, kbOf([...rows, ...navRows(am)])))) {
+        await send(token, chatId, caption, kbOf([...rows, ...navRows(am)]))
+      }
+      return
+    }
     const prompts: Record<string, string> = {
       title: L(am, '➕ Post course ad\nTitle (e.g. Grade 12 Mathematics exam prep):', '➕ ማስታወቂያ\nርዕስ:') + currentLine(am, adCurrent(data, 'title')) + typeHint,
       description: L(am, 'Description (Skip = no description):', 'መግለጫ (Skip = ያለ መግለጫ):') + currentLine(am, adCurrent(data, 'description')) + typeHint,
@@ -2292,7 +2348,8 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
       p_description: adCurrent(data, 'description') ?? '', p_price: adCurrent(data, 'price'),
       p_price_type: adCurrent(data, 'priceType') ?? 'lesson',
       p_format: adCurrent(data, 'format') ?? 'both', p_area: adCurrent(data, 'area') ?? '',
-      p_level: adCurrent(data, 'level') ?? '', p_duration: 60, p_images: data.images ?? [],
+      p_level: adCurrent(data, 'level') ?? '', p_duration: 60,
+      p_images: Array.isArray(data.images) && data.images.length ? data.images : [String(data.banner || bannerForSubjectBot(adCurrent(data, 'subject')))],
     })
     await clearSession(telegramId)
     if (error) { await send(token, chatId, `⚠️ ${error.message}`, kb([[cb('Menu', 'm:menu')]])); return }
@@ -2515,8 +2572,16 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
       sessData.quantity = Number(data.slice(3))
       await save('note'); await promptBookStep(chatId, telegramId, am, 'note', sessData, profile); return true
     }
-    if (flow === 'book' && data === 'baddchild') {
+    if (flow === 'book' && data === 'baddchild' || data.startsWith('adbanner:')) {
       await save('child_name'); await promptBookStep(chatId, telegramId, am, 'child_name', sessData, profile); return true
+    }
+    if (flow === 'ad' && data.startsWith('adbanner:')) {
+      const sess = await loadSession(telegramId)
+      const sessData: Rec = { ...((sess?.data as Rec) ?? {}) }
+      sessData.banner = bannerUrl(Number(data.slice('adbanner:'.length)) || 0)
+      await saveFlow(telegramId, String(profile.id), 'ad', 'photo', sessData)
+      await createAdFromSession(chatId, telegramId, am, sessData, profile)
+      return true
     }
     if (flow === 'ad' && data.startsWith('adarea:')) {
       sessData.area = PRESET_AREAS[Number(data.slice(7))] ?? sessData.area
@@ -2630,6 +2695,16 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
       return handleFlowCallback(chatId, telegramId, am, data, messageId)
     }
     if (data === 'm:menu') { await mainMenu(chatId, telegramId, am); return true }
+    if (data === 'm:avatar') { await showAvatarPicker(chatId, telegramId, am); return true }
+    if (data.startsWith('avatar:')) {
+      if (!profile) { await showRegisterPicker(chatId, am, []); return true }
+      const url = avatarUrl(Math.min(11, Math.max(0, Number(data.slice(7)) || 0)))
+      const { error } = await admin.from('profiles').update({ avatar_url: url }).eq('id', profile.id)
+      await send(token, chatId, error ? `⚠️ ${error.message}` : L(am, '✅ Profile image saved.', '✅ የመገለጫ ምስል ተቀምጧል።'),
+        kb([[cb('⬅ Menu', 'm:menu')]]))
+      if (!error) await mainMenu(chatId, telegramId, am)
+      return true
+    }
     if (data === 'm:register') {
       if (profile) await showRoles(chatId, telegramId, am, false)
       else await showRegisterPicker(chatId, am, [])
@@ -2665,7 +2740,8 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
         `${created ? '🎉 Welcome to Abqi!' : '✅ Roles updated.'} Your roles: ${heldRolesText(am, createdProfile)}.${hasRole(createdProfile, 'teacher') && String(createdProfile.role) !== 'owner' ? '\nTeacher: send /verify to get verified and post course ads.' : ''}`,
         `${created ? '🎉 ወደ አብቂ እንኳን በደህና መጡ!' : '✅ ሚናዎች ተዘምነዋል።'} ሚናዎችዎ: ${heldRolesText(am, createdProfile)}።`),
         kb([[cb('⬅ Menu', 'm:menu')]]))
-      await mainMenu(chatId, telegramId, am)
+      await ensureDefaultAvatar(createdProfile)
+      await showAvatarPicker(chatId, telegramId, am)
       return true
     }
     if (data.startsWith('role:add:')) {
@@ -2900,6 +2976,7 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
         `👤 ${esc(profile.name)}\n${L(am, 'Roles', 'ሚናዎች')}: ${heldRolesText(am, profile)}${extra}\nTelegram: @${esc((profile as Rec).telegram_username ?? '')}`,
         kb([
           [cb(L(am, '✏️ Change name', '✏️ ስም ቀይር'), 'm:editname'), cb(L(am, '📞 Phone', '📞 ስልክ'), 'm:editphone')],
+          [cb(L(am, '🎨 Profile image', '🎨 የመገለጫ ምስል'), 'm:avatar')],
           ...(hasRole(profile, 'teacher') && String(profile.role) !== 'owner' ? [[cb('✅ /verify', 'verify_start'), cb('/status', 'm:status')]] : []),
           [cb(L(am, '🔀 My roles (/roles)', '🔀 ሚናዎቼ (/roles)'), 'm:roles'), cb('Menu', 'm:menu')],
         ])); return true
@@ -3021,13 +3098,21 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
       await send(token, chatId, L(am, 'Cancelled. Send /verify to start again, or /start for Abqi.', 'ተሰርዟል። እንደገና ለመጀመር /verify ይላኩ።'))
       return
     }
-    const gated = ['start','menu','teachers','ads','bookings','lessons','help','verify','status','postad','myads','requests','profile','attendance','admin','announce','register','roles']
+    const gated = ['start','menu','teachers','ads','bookings','lessons','help','verify','status','postad','myads','requests','profile','attendance','admin','announce','register','roles','avatar']
     if (!gated.includes(command)) command = 'menu'
     if (!(await gateOrPrompt(chatId, telegramId, am, command))) return
     const lang = await langFor(telegramId, am)
+    if (command === 'avatar') return showAvatarPicker(chatId, telegramId, lang)
+    if (command === 'start') {
+      const prof = await profileFor(telegramId)
+      if (prof && (await ensureDefaultAvatar(prof))) {
+        await send(token, chatId, L(lang, '🎨 We gave you a default profile image — keep it or pick another:', '🎨 ነባሪ የመገለጫ ምስል ሰጥተናል — ይምረጡ:'))
+        return showAvatarPicker(chatId, telegramId, lang)
+      }
+    }
     if (command === 'verify') return startVerify(chatId, telegramId, lang)
     if (command === 'status') return sendStatus(chatId, telegramId, lang)
-    const map: Record<string,string> = {start:'m:menu',menu:'m:menu',teachers:'m:teachers:0',ads:'m:ads:0',bookings:'m:bookings',lessons:'m:lessons',postad:'m:postad',myads:'m:myads',requests:'m:requests',profile:'m:profile',attendance:'m:attendance',admin:'m:adminpay',announce:'m:announce',register:'m:register',roles:'m:roles'}
+    const map: Record<string,string> = {start:'m:menu',menu:'m:menu',teachers:'m:teachers:0',ads:'m:ads:0',bookings:'m:bookings',lessons:'m:lessons',postad:'m:postad',myads:'m:myads',requests:'m:requests',profile:'m:profile',avatar:'m:avatar',attendance:'m:attendance',admin:'m:adminpay',announce:'m:announce',register:'m:register',roles:'m:roles'}
     if (command === 'help') {
       await send(token, chatId, lang ? 'እገዛ: 0995270894 · /menu · /register · /roles · መምህራን /verify /status' : 'Help: call 0995270894 · /menu for all Abqi in the bot · /register · /roles · Teachers /verify /status',
         kb([[cb('🎓 Menu','m:menu')],[{text:'🌐 Mini App',web_app:{url:SITE+'/help-center'}}]]))

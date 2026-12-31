@@ -33,6 +33,7 @@ import {
   type CustomAddress,
 } from '@/lib/custom-address'
 import { useI18n } from '@/lib/i18n'
+import { bannerForSubject, defaultBanners, isDefaultImage } from '@/lib/default-images'
 import { uploadOwnImage } from '@/lib/image-upload'
 import {
   formatPrice,
@@ -166,6 +167,9 @@ function AdForm({
   const [customAddress, setCustomAddress] = useState<CustomAddress>(
     initialArea.custom
   )
+  const [banner, setBanner] = useState<string>(
+    initial?.imageUrls.find((u) => isDefaultImage(u)) ?? ''
+  )
 
   async function addImages(files: FileList | null) {
     if (!files?.length) return
@@ -191,8 +195,12 @@ function AdForm({
       if (issue) return toast.error(t(issue))
     }
     const resolved = resolveAreaSelection(areaSelection, customAddress)
+    const photos = form.imageUrls.filter((u) => !isDefaultImage(u))
     const payload: AdInput = {
       ...form,
+      imageUrls: photos.length
+        ? photos
+        : [banner || bannerForSubject(form.subject)],
       area: resolved.area,
       customAddress: resolved.customAddress,
     }
@@ -336,6 +344,24 @@ function AdForm({
           disabled={busy || form.imageUrls.length >= 6}
           onChange={(e) => addImages(e.target.files)}
         />
+      </div>
+      <div className='space-y-2'>
+        <Label>🎨 Or choose a banner (used if no photo)</Label>
+        <div className='grid grid-cols-4 gap-2 sm:grid-cols-6'>
+          {defaultBanners.map((b) => (
+            <button
+              key={b.id}
+              type='button'
+              aria-label={b.label}
+              title={b.label}
+              onClick={() => setBanner(banner === b.url ? '' : b.url)}
+              className={`overflow-hidden rounded-lg ring-offset-2 transition hover:scale-[1.03] ${banner === b.url ? 'ring-2 ring-primary' : ''}`}
+            >
+              <img src={b.url} alt={b.label} className='aspect-[4/3] w-full object-cover' loading='lazy' />
+              <span className='block truncate px-1 py-0.5 text-[10px]'>{b.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
       <div className='flex gap-2'>
         <Button disabled={busy} onClick={submit}>

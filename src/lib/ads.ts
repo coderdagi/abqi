@@ -4,6 +4,7 @@ import {
   type CustomAddress,
 } from './custom-address'
 import { normalizePriceType, type PriceType } from './pricing'
+import { avatarOrDefault, bannerForSubject } from './default-images'
 import { supabase } from './supabase'
 
 export type { CustomAddress }
@@ -75,7 +76,7 @@ function fromRow(
     id: row.id,
     userId: row.user_id,
     teacherName: teacher?.name ?? 'Abqi teacher',
-    teacherAvatar: teacher?.avatar ?? '',
+    teacherAvatar: avatarOrDefault(teacher?.avatar, row.user_id),
     title: row.title,
     subject: row.subject,
     description: row.description,
@@ -85,7 +86,7 @@ function fromRow(
     area: row.area,
     level: row.level,
     durationMinutes: row.duration_minutes,
-    imageUrls: row.image_urls ?? [],
+    imageUrls: row.image_urls?.length ? row.image_urls : [bannerForSubject(row.subject)],
     status: row.status,
     createdAt: row.created_at,
     customAddress: null,

@@ -11,6 +11,7 @@ import {
   type CustomAddress,
 } from './custom-address'
 import { normalizePriceType, type PriceType } from './pricing'
+import { avatarOrDefault } from './default-images'
 import { supabase } from './supabase'
 
 export type { CustomAddress }
@@ -174,7 +175,7 @@ export async function fetchTeachers(): Promise<{
     ])
   )
   for (const teacher of teachers)
-    teacher.avatarUrl = avatars.get(teacher.id) ?? ''
+    teacher.avatarUrl = avatarOrDefault(avatars.get(teacher.id), teacher.id)
   return { teachers, error: null }
 }
 
