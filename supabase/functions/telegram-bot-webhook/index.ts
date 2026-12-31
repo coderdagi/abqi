@@ -2572,12 +2572,10 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
       sessData.quantity = Number(data.slice(3))
       await save('note'); await promptBookStep(chatId, telegramId, am, 'note', sessData, profile); return true
     }
-    if (flow === 'book' && data === 'baddchild' || data.startsWith('adbanner:')) {
+    if (flow === 'book' && data === 'baddchild') {
       await save('child_name'); await promptBookStep(chatId, telegramId, am, 'child_name', sessData, profile); return true
     }
     if (flow === 'ad' && data.startsWith('adbanner:')) {
-      const sess = await loadSession(telegramId)
-      const sessData: Rec = { ...((sess?.data as Rec) ?? {}) }
       sessData.banner = bannerUrl(Number(data.slice('adbanner:'.length)) || 0)
       await saveFlow(telegramId, String(profile.id), 'ad', 'photo', sessData)
       await createAdFromSession(chatId, telegramId, am, sessData, profile)
@@ -2691,7 +2689,7 @@ Choose your role(s) — you can pick more than one, e.g. Teacher + Student. Tap 
     if (data.startsWith('f:') || data.startsWith('pk:') || data.startsWith('va:') ||
         data.startsWith('vf:') || data.startsWith('vpt:') || data.startsWith('ba:') ||
         data.startsWith('bt:') || data.startsWith('bq:') || data.startsWith('adarea:') ||
-        data === 'baddchild') {
+        data === 'baddchild' || data.startsWith('adbanner:')) {
       return handleFlowCallback(chatId, telegramId, am, data, messageId)
     }
     if (data === 'm:menu') { await mainMenu(chatId, telegramId, am); return true }
