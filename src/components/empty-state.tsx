@@ -52,6 +52,7 @@ export function EmptyState({
   action,
   secondaryAction,
   tone = 'empty',
+  emoji,
   showHelp = true,
   className,
   children,
@@ -62,6 +63,8 @@ export function EmptyState({
   action?: EmptyStateAction
   secondaryAction?: EmptyStateAction
   tone?: 'empty' | 'error'
+  /** Big visual emoji for the illustration card (defaults by tone). */
+  emoji?: string
   showHelp?: boolean
   className?: string
   children?: ReactNode
@@ -77,13 +80,18 @@ export function EmptyState({
         className
       )}
     >
-      <ShownIcon
-        className={cn(
-          'size-8',
-          tone === 'error' ? 'text-destructive' : 'text-muted-foreground'
-        )}
+      <div
         aria-hidden='true'
-      />
+        className={cn(
+          'grid size-24 place-items-center rounded-full text-5xl shadow-inner',
+          tone === 'error'
+            ? 'bg-destructive/10'
+            : 'bg-gradient-to-br from-primary/20 via-primary/10 to-emerald-400/20'
+        )}
+      >
+        {emoji ?? (tone === 'error' ? '😅' : '🎓')}
+      </div>
+      <ShownIcon className='sr-only' aria-hidden='true' />
       <p className='mt-3 text-base font-semibold'>{title}</p>
       {description && (
         <p className='mt-1 max-w-md text-sm leading-6 text-muted-foreground'>
