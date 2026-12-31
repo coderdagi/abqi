@@ -27,6 +27,7 @@ const _userSchema = z.object({
   role: userRoleSchema,
   /** Every held role, primary first (role + additional_roles). */
   roles: z.array(z.string()).optional(),
+  avatarUrl: z.string().optional(),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
 })

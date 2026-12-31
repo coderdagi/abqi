@@ -21,9 +21,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { roles } from '../data/data'
+import { callTypes, roles } from '../data/data'
 import { type User } from '../data/schema'
+import { DataTableRowActions } from './data-table-row-actions'
 import { usersColumns as columns } from './users-columns'
 
 type DataTableProps = {
@@ -120,7 +123,67 @@ export function UsersTable({ data, search, navigate }: DataTableProps) {
           },
         ]}
       />
-      <div className='overflow-hidden rounded-md border'>
+
+      {/* Mobile: one card per user — the wide table's sticky Username
+          column overlapped Status on phones. Same filtered/paginated
+          rows, same actions menu. */}
+      <div className='grid gap-3 md:hidden'>
+        {table.getRowModel().rows?.length ? (
+          table.getRowModel().rows.map((row) => {
+            const u = row.original
+            const name =
+              `${u.firstName} ${u.lastName}`.trim() || u.username
+            const initials = name
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((w) => w[0]?.toUpperCase())
+              .join('')
+            return (
+              <div
+                key={row.id}
+                className='flex items-start gap-3 rounded-2xl border bg-card p-4'
+              >
+                <Avatar className='size-11 shrink-0'>
+                  {u.avatarUrl && <AvatarImage src={u.avatarUrl} alt='' />}
+                  <AvatarFallback>{initials || '?'}</AvatarFallback>
+                </Avatar>
+                <div className='min-w-0 flex-1'>
+                  <p className='truncate font-medium'>{name}</p>
+                  <p className='truncate text-sm text-muted-foreground'>
+                    @{u.username}
+                  </p>
+                  <div className='mt-2 flex flex-wrap gap-1.5'>
+                    {(u.roles?.length ? u.roles : [u.role]).map((r) => (
+                      <Badge key={r} variant='secondary' className='capitalize'>
+                        {r === 'learner' ? 'Student' : r}
+                      </Badge>
+                    ))}
+                    <Badge
+                      variant='outline'
+                      className={cn('capitalize', callTypes.get(u.status))}
+                    >
+                      {u.status === 'suspended' ? 'Disabled' : u.status}
+                    </Badge>
+                  </div>
+                  {(u.email !== '—' || u.phoneNumber !== '—') && (
+                    <p className='mt-2 truncate text-xs text-muted-foreground'>
+                      {[u.email, u.phoneNumber]
+                        .filter((v) => v && v !== '—')
+                        .join(' · ')}
+                    </p>
+                  )}
+                </div>
+                <DataTableRowActions user={u} />
+              </div>
+            )
+          })
+        ) : (
+          <div className='rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground'>
+            No results.
+          </div>
+        )}
+      </div>
+      <div className='hidden overflow-x-auto rounded-md border md:block'>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
