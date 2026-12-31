@@ -7,7 +7,7 @@
    ========================================================================== */
 
 :root {
-  --radius: 1rem;
+  --radius: 0.625rem;
 
   /* Surfaces */
   --background: #f4f1ea;
@@ -33,7 +33,7 @@
   --ring: #6f5cff;
 
   /* Brand + semantic accents */
-  --brand: #4a3df0;
+  --brand: #4338a8;
   --brand-foreground: #fffaf2;
   --brand-soft: #ece7ff;
   --highlight: #cdf27a;
@@ -70,13 +70,11 @@
   --sidebar-ring: var(--ring);
 
   /* Elevation */
-  --elev-soft:
-    0 1px 2px rgb(23 22 29 / 0.04), 0 12px 30px -20px rgb(23 22 29 / 0.28);
-  --elev-card:
-    0 1px 1px rgb(23 22 29 / 0.04), 0 22px 45px -32px rgb(23 22 29 / 0.35);
-  --elev-float: 0 30px 70px -38px rgb(23 22 29 / 0.45);
-  --elev-pill: 0 10px 24px -14px rgb(23 22 29 / 0.5);
-  --elev-neon: 0 20px 50px -28px rgb(74 61 240 / 0.65);
+  --elev-soft: 0 1px 2px rgb(23 22 29 / 0.05);
+  --elev-card: 0 1px 3px rgb(23 22 29 / 0.06);
+  --elev-float: 0 8px 24px -12px rgb(23 22 29 / 0.18);
+  --elev-pill: none;
+  --elev-neon: none;
 }
 
 .dark {

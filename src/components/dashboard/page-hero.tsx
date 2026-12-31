@@ -41,7 +41,7 @@ export function PageHero({
   return (
     <header
       className={cn(
-        'relative isolate mx-3 mt-3 overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/85 shadow-soft backdrop-blur sm:mx-6 lg:mx-8',
+        'relative isolate mx-3 mt-3 overflow-hidden rounded-xl border border-border/60 bg-card/85 sm:mx-6 lg:mx-8',
         className
       )}
     >
@@ -60,7 +60,7 @@ export function PageHero({
       />
       <div
         aria-hidden
-        className='pointer-events-none absolute inset-0 bg-gradient-to-r from-card via-card/90 to-card/45 sm:via-card/80 sm:to-transparent rtl:bg-gradient-to-l'
+        className='pointer-events-none absolute inset-0 bg-card/40'
       />
       <div className='relative z-10 px-4 py-5 sm:px-7 sm:py-6 lg:px-8'>
         {children}

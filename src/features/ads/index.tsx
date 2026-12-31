@@ -68,7 +68,7 @@ function AdCard({ ad }: { ad: TeacherAd }) {
   return (
     <a
       href={`/ad/${ad.id}`}
-      className='overflow-hidden rounded-2xl border bg-card transition hover:shadow-md'
+      className='overflow-hidden rounded-xl border bg-card transition'
     >
       {ad.imageUrls[0] ? (
         <img
@@ -215,7 +215,7 @@ function AdForm({
   }
 
   return (
-    <div className='space-y-3 rounded-2xl border bg-card p-4'>
+    <div className='space-y-3 rounded-xl border bg-card p-4'>
       <h3 className='font-semibold'>
         {initial ? 'Edit ad' : 'Post a course ad'}
       </h3>
@@ -615,7 +615,7 @@ export function AdsPage() {
       {loading ? (
         <p className='text-muted-foreground'>Loading ads…</p>
       ) : filtered.length === 0 ? (
-        <div className='rounded-2xl border bg-card p-8 text-center'>
+        <div className='rounded-xl border bg-card p-8 text-center'>
           <Megaphone className='mx-auto size-10 text-muted-foreground' />
           <p className='mt-2 font-medium'>No course ads yet</p>
           <p className='text-sm text-muted-foreground'>
@@ -753,7 +753,7 @@ export function AdDetailPage({ adId }: { adId: string }) {
               key={url}
               src={url}
               alt={ad.title}
-              className='h-64 w-full rounded-2xl object-cover'
+              className='h-64 w-full rounded-xl object-cover'
             />
           ))}
         </div>
@@ -788,7 +788,7 @@ export function AdDetailPage({ adId }: { adId: string }) {
             {ad.description || 'No description yet.'}
           </p>
         </section>
-        <aside className='h-fit space-y-3 rounded-2xl border bg-card p-4'>
+        <aside className='h-fit space-y-3 rounded-xl border bg-card p-4'>
           <h2 className='font-semibold'>Book this teacher</h2>
           {!authUser ? (
             <>

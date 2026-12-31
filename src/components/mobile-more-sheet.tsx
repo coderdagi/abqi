@@ -100,7 +100,7 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
             <div className='min-w-0'>
               <p className='truncate text-sm font-semibold'>{displayName}</p>
               <p className='truncate text-xs text-muted-foreground capitalize'>
-                {portalForRole(role).emoji} {portalForRole(role).label}
+                {portalForRole(role).label}
                 {roles && roles.length > 1
                   ? ` · also ${roles.slice(1).map(roleLabel).join(', ')}`
                   : ''}

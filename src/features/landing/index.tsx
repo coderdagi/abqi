@@ -14,7 +14,6 @@ import {
   Download,
   Receipt,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react'
 import {
   LogoMark,
@@ -128,10 +127,10 @@ export function LandingPage() {
       <nav className='sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4'>
         <div
           className={cn(
-            'mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-full border px-3 py-2 backdrop-blur-xl transition-shadow sm:px-4',
+            'mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-full border px-3 py-2 transition-shadow sm:px-4',
             scrolled
-              ? 'border-border/70 bg-card/90 shadow-float'
-              : 'border-border/60 bg-card/75 shadow-soft'
+              ? 'border-border/70 bg-card'
+              : 'border-border/60 bg-card'
           )}
         >
           <Link to='/' className='flex items-center gap-2.5'>
@@ -183,25 +182,13 @@ export function LandingPage() {
       </nav>
 
       {/* ── Hero ─────────────────────────────────────────────────── */}
-      <section id='content' tabIndex={-1} className='aurora relative mx-3 mt-3 overflow-hidden rounded-[2rem] border border-border/60 sm:mx-5 sm:rounded-[2.25rem]'>
-        <div
-          aria-hidden
-          className='pointer-events-none absolute inset-0 dot-grid [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)] opacity-40'
-        />
-        <div
-          aria-hidden
-          className='pointer-events-none absolute -start-24 top-24 size-72 rounded-full bg-brand/15 blur-3xl'
-        />
-        <div
-          aria-hidden
-          className='pointer-events-none absolute end-10 bottom-0 size-64 rounded-full bg-highlight/25 blur-3xl'
-        />
+      <section id='content' tabIndex={-1} className='relative mx-3 mt-3 overflow-hidden rounded-xl border border-border bg-card sm:mx-5'>
 
         <div className='relative mx-auto grid max-w-6xl gap-7 px-4 pt-8 pb-10 sm:gap-12 sm:px-8 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:py-20'>
           <div>
-            <div className='inline-flex items-center gap-3 rounded-full border border-border/70 bg-card/80 py-1 ps-1 pe-3.5 shadow-soft backdrop-blur'>
+            <div className='inline-flex items-center gap-3 rounded-full border border-border/70 bg-card py-1 ps-1 pe-3.5'>
               <span className='flex items-center gap-1 text-xs font-semibold'>
-                <Sparkles className='size-3.5 text-brand' />
+                
                 <span className='font-normal text-muted-foreground'>
                   {t('landing.rating_families')}
                 </span>
@@ -212,20 +199,6 @@ export function LandingPage() {
               {t('landing.hero_1')}{' '}
               <span className='relative inline-block'>
                 <span className='text-gradient'>{t('landing.hero_2')}</span>
-                <svg
-                  aria-hidden
-                  viewBox='0 0 300 12'
-                  className='absolute start-0 -bottom-2 h-2.5 w-full text-highlight'
-                  preserveAspectRatio='none'
-                >
-                  <path
-                    d='M2 8c60-6 130-7 296-3'
-                    fill='none'
-                    stroke='currentColor'
-                    strokeWidth='6'
-                    strokeLinecap='round'
-                  />
-                </svg>
               </span>
             </h1>
 
@@ -244,7 +217,7 @@ export function LandingPage() {
               </Button>
             </div>
 
-            <p className='mt-4 rounded-2xl border border-border/60 bg-card/60 px-3.5 py-2.5 text-[0.8rem] leading-5 text-muted-foreground sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-sm'>
+            <p className='mt-4 rounded-2xl border border-border/60 bg-card px-3.5 py-2.5 text-[0.8rem] leading-5 text-muted-foreground sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-sm'>
               {t('landing.not_sure')}{' '}
               <Link
                 to={teachersTo}
@@ -256,15 +229,15 @@ export function LandingPage() {
             </p>
 
             <ul className='mt-5 flex flex-wrap gap-1.5 text-[0.72rem] text-muted-foreground sm:mt-7 sm:flex-nowrap sm:gap-x-5 sm:gap-y-2 sm:text-sm'>
-              <li className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
+              <li className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-2.5 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
                 <ShieldCheck className='size-4 text-teal' />{' '}
                 {t('landing.trust_id')}
               </li>
-              <li className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
+              <li className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-2.5 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
                 <Receipt className='size-4 text-teal' />{' '}
                 {t('landing.trust_receipt')}
               </li>
-              <li className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
+              <li className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-2.5 py-1.5 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0'>
                 <CalendarCheck className='size-4 text-teal' />{' '}
                 {t('landing.trust_parents')}
               </li>
@@ -272,17 +245,13 @@ export function LandingPage() {
           </div>
 
           <div className='relative'>
-            <div
-              aria-hidden
-              className='absolute -inset-6 -z-10 rounded-[3rem] bg-brand/10 blur-3xl'
-            />
-            <div className='overflow-hidden rounded-[1.75rem] border border-border/70 bg-card p-2 shadow-float sm:rounded-[2rem] sm:p-2.5'>
+            <div className='overflow-hidden rounded-xl border border-border/70 bg-card p-2 sm:rounded-xl sm:p-2.5'>
               <img
                 src='/images/brand/hero-learner.webp'
                 alt='Illustration of a learner studying with books and a laptop'
                 fetchPriority='high'
                 decoding='async'
-                className='w-full rounded-[1.35rem] object-cover sm:rounded-[1.6rem]'
+                className='w-full rounded-xl object-cover sm:rounded-xl'
               />
             </div>
 
@@ -291,16 +260,16 @@ export function LandingPage() {
       </section>
 
       {/* ── Subject ticker ───────────────────────────────────────── */}
-      <div className='mt-6 overflow-hidden border-y border-border/60 bg-card/40 marquee-mask py-2.5 sm:py-3'>
-        <div className='flex w-max animate-marquee items-center gap-3'>
-          {[...ticker, ...ticker].map((item, index) => {
+      <div className='mt-6 border-y border-border bg-card py-3'>
+        <div className='mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-2 px-4'>
+          {ticker.map((item, index) => {
             const label = subjectLabel(item, t)
             return (
               <span
                 key={`${item}-${index}`}
-                className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-3 py-1.5 text-[0.7rem] font-medium whitespace-nowrap text-muted-foreground shadow-soft sm:gap-2 sm:px-3.5 sm:text-xs'
+                className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-3 py-1.5 text-[0.7rem] font-medium whitespace-nowrap text-muted-foreground sm:gap-2 sm:px-3.5 sm:text-xs'
               >
-                <Sparkles className='size-3 text-brand' />
+                
                 {label}
               </span>
             )
@@ -315,7 +284,7 @@ export function LandingPage() {
             <Reveal key={labelKey} delay={index * 70}>
               <div
                 className={cn(
-                  'h-full rounded-[1.25rem] p-4 text-on-tint sm:rounded-[1.5rem] sm:p-5',
+                  'h-full rounded-xl p-4 text-on-tint sm:rounded-xl sm:p-5',
                   [
                     'bg-tint-lilac',
                     'bg-tint-peach',
@@ -345,7 +314,7 @@ export function LandingPage() {
               delay={index * 80}
               className='w-[84%] shrink-0 snap-start sm:w-auto'
             >
-              <div className='flex h-full gap-3.5 rounded-[1.35rem] border border-border/70 bg-card p-4 shadow-soft transition-shadow hover:shadow-card sm:gap-4 sm:rounded-[1.5rem] sm:p-5'>
+              <div className='flex h-full gap-3.5 rounded-xl border border-border/70 bg-card p-4 transition-shadow hover:shadow-card sm:gap-4 sm:rounded-xl sm:p-5'>
                 <span
                   className={cn(
                     'grid size-10 shrink-0 place-items-center rounded-2xl sm:size-11',
@@ -402,7 +371,7 @@ export function LandingPage() {
                     'Homework help'
                   ),
                 }}
-                className='group relative block h-full overflow-hidden rounded-[1.35rem] border border-border/70 bg-card p-2 shadow-soft lift hover:shadow-float active:scale-[0.99] sm:rounded-[1.5rem] sm:p-2.5'
+                className='group relative block h-full overflow-hidden rounded-xl border border-border/70 bg-card p-2 lift hover:shadow-float active:scale-[0.99] sm:rounded-xl sm:p-2.5'
               >
                 <div
                   className={cn('overflow-hidden rounded-[1rem]', card.tint)}
@@ -463,12 +432,12 @@ export function LandingPage() {
               <Reveal key={step.titleKey} delay={index * 90}>
                 <div
                   className={cn(
-                    'relative h-full overflow-hidden rounded-[1.5rem] p-5 sm:rounded-[1.75rem] sm:p-6',
+                    'relative h-full overflow-hidden rounded-xl p-5 sm:rounded-xl sm:p-6',
                     step.tint
                   )}
                 >
                   <div className='flex items-center justify-between'>
-                    <span className='grid size-10 place-items-center rounded-2xl bg-card/70 text-on-tint shadow-soft backdrop-blur sm:size-11'>
+                    <span className='grid size-10 place-items-center rounded-2xl bg-card/70 text-on-tint sm:size-11'>
                       <Icon className='size-5' />
                     </span>
                     <span className='font-display text-sm font-semibold text-on-tint-muted'>
@@ -501,7 +470,7 @@ export function LandingPage() {
             const Icon = role.icon
             return (
               <Reveal key={role.titleKey} delay={index * 70}>
-                <div className='group h-full rounded-[1.35rem] border border-border/70 bg-card p-4 shadow-soft transition-shadow hover:shadow-card sm:rounded-[1.5rem] sm:p-5'>
+                <div className='group h-full rounded-xl border border-border/70 bg-card p-4 transition-shadow hover:shadow-card sm:rounded-xl sm:p-5'>
                   <span
                     className={cn(
                       'grid size-10 place-items-center rounded-2xl sm:size-11',
@@ -528,7 +497,7 @@ export function LandingPage() {
         id='safety'
         className='mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 sm:py-14 lg:px-8'
       >
-        <div className='overflow-hidden rounded-[1.6rem] bg-tint-mint sm:rounded-[2rem]'>
+        <div className='overflow-hidden rounded-xl bg-tint-mint sm:rounded-xl'>
           <div className='grid items-center gap-6 p-4 sm:gap-8 sm:p-10 lg:grid-cols-[0.9fr_1.1fr]'>
             <div>
               <p className='text-[0.68rem] font-semibold tracking-[0.18em] text-success uppercase'>
@@ -540,7 +509,7 @@ export function LandingPage() {
               <p className='mt-2.5 max-w-lg text-[0.82rem] leading-6 text-on-tint-muted sm:mt-3 sm:text-sm'>
                 {t('landing.sec_safety_desc')}
               </p>
-              <div className='mt-5 overflow-hidden rounded-[1.2rem] border border-on-tint/10 shadow-soft sm:mt-6 sm:rounded-[1.4rem]'>
+              <div className='mt-5 overflow-hidden rounded-xl border border-on-tint/10 sm:mt-6 sm:rounded-xl'>
                 <img
                   src='/images/brand/safety-home.webp'
                   alt='A parent and child sitting together during an online lesson at home'
@@ -554,7 +523,7 @@ export function LandingPage() {
             <div className='grid gap-2.5 sm:gap-3'>
               {safetyRules.map(({ icon: Icon, titleKey, copyKey }, index) => (
                 <Reveal key={titleKey} delay={index * 60}>
-                  <div className='flex gap-3 rounded-[1.15rem] bg-card/80 p-3.5 backdrop-blur transition-shadow hover:shadow-soft sm:gap-3.5 sm:rounded-[1.25rem] sm:p-4 dark:bg-card/50'>
+                  <div className='flex gap-3 rounded-xl bg-card p-3.5 transition-shadow hover:shadow-soft sm:gap-3.5 sm:rounded-xl sm:p-4 dark:bg-card/50'>
                     <span className='grid size-9 shrink-0 place-items-center rounded-full bg-tint-mint text-success sm:size-10'>
                       <Icon className='size-5' />
                     </span>
@@ -600,7 +569,7 @@ export function LandingPage() {
         id='teach'
         className='mx-auto max-w-6xl scroll-mt-28 px-4 pb-10 sm:px-6 sm:pb-16 lg:px-8'
       >
-        <div className='relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[1.6rem] bg-primary px-5 py-9 text-primary-foreground shadow-float sm:flex-row sm:items-center sm:gap-8 sm:rounded-[2rem] sm:px-12 sm:py-12'>
+        <div className='relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-xl bg-primary px-5 py-9 text-primary-foreground sm:flex-row sm:items-center sm:gap-8 sm:rounded-xl sm:px-12 sm:py-12'>
           <div
             aria-hidden
             className='pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-brand/40 blur-3xl'
@@ -611,7 +580,7 @@ export function LandingPage() {
           />
           <div className='relative max-w-lg'>
             <span className='inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] uppercase'>
-              <Sparkles className='size-3.5' /> {t('landing.cta_eyebrow')}
+              {t('landing.cta_eyebrow')}
             </span>
             <h2 className='mt-3 font-display text-[1.75rem] leading-[1.1] font-semibold tracking-tight text-balance sm:mt-4 sm:text-[2.6rem]'>
               {t('landing.ready')}
@@ -645,7 +614,7 @@ export function LandingPage() {
             aria-hidden
             loading='lazy'
             decoding='async'
-            className='relative hidden w-52 rounded-[1.75rem] sm:block'
+            className='relative hidden w-52 rounded-xl sm:block'
           />
         </div>
       </section>
@@ -666,7 +635,7 @@ export function LandingPage() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className='flex min-h-12 items-center justify-between rounded-[1rem] border border-border/60 bg-card px-4 text-sm font-medium shadow-soft transition-colors active:bg-muted'
+                className='flex min-h-12 items-center justify-between rounded-[1rem] border border-border/60 bg-card px-4 text-sm font-medium transition-colors active:bg-muted'
               >
                 {t(link.key)}
                 <ArrowRight className='size-4 text-muted-foreground' />
@@ -708,7 +677,7 @@ export function LandingPage() {
             : 'translate-y-0 opacity-100'
         )}
       >
-        <div className='flex items-center gap-2 rounded-full border border-border/70 bg-card/95 p-1.5 shadow-float backdrop-blur-xl'>
+        <div className='flex items-center gap-2 rounded-full border border-border/70 bg-card/95 p-1.5'>
           <span className='ps-3.5 text-[0.7rem] leading-4 font-medium text-muted-foreground'>
             {t('landing.from_price')}
             <span className='block text-[0.62rem]'>
@@ -785,7 +754,7 @@ export function LandingPage() {
             <button
               type='button'
               onClick={openInstallSteps}
-              className='mt-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-border/70 bg-card px-3.5 py-1.5 text-[0.78rem] font-semibold text-foreground shadow-soft transition-colors hover:bg-muted active:bg-muted'
+              className='mt-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-border/70 bg-card px-3.5 py-1.5 text-[0.78rem] font-semibold text-foreground transition-colors hover:bg-muted active:bg-muted'
             >
               <Download className='size-3.5 text-brand' />
               {t('install.menu_row')}

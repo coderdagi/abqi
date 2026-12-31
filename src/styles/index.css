@@ -127,92 +127,21 @@
    Abqi surface helpers
    -------------------------------------------------------------------------- */
 
-/* Frosted panel used on auth screens and marketing hero */
+/* Flat panel (auth / marketing) — solid surface, hairline border. */
 @utility glass-panel {
-  background: color-mix(in srgb, var(--card) 72%, transparent);
-  backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid color-mix(in srgb, var(--card) 60%, var(--border));
-  box-shadow: var(--shadow-float);
+  background: var(--card);
+  border: 1px solid var(--border);
 }
-
-/* Soft neumorphic input / tile */
 @utility neu {
-  background: color-mix(in srgb, var(--card) 88%, var(--muted));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    inset 0 -1px 0 rgb(0 0 0 / 0.03),
-    var(--shadow-soft);
-}
-.dark .neu {
-  background: color-mix(in srgb, var(--card) 82%, var(--muted));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    var(--shadow-soft);
+  background: var(--card);
+  border: 1px solid var(--border);
 }
 
-/* Dreamy background wash */
-@utility aurora {
-  position: relative;
-  isolation: isolate;
-  background:
-    radial-gradient(
-      60rem 40rem at 12% -10%,
-      color-mix(in srgb, var(--brand) 16%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      45rem 32rem at 92% 8%,
-      color-mix(in srgb, var(--tint-peach) 70%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      48rem 34rem at 20% 108%,
-      color-mix(in srgb, var(--tint-mint) 70%, transparent),
-      transparent 60%
-    ),
-    var(--background);
-}
-.dark .aurora {
-  background:
-    radial-gradient(
-      60rem 40rem at 12% -10%,
-      color-mix(in srgb, var(--brand) 17%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      45rem 32rem at 92% 6%,
-      color-mix(in srgb, var(--brand) 14%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      52rem 36rem at 12% 108%,
-      color-mix(in srgb, var(--teal) 12%, transparent),
-      transparent 60%
-    ),
-    var(--background);
-}
-
-/* Brand gradient fill (primary call-to-action buttons) */
-@utility bg-brand-gradient {
-  background-image: linear-gradient(
-    105deg,
-    var(--brand) 0%,
-    color-mix(in srgb, var(--brand) 55%, #a855f7) 100%
-  );
-}
-
-/* Brand gradient text */
-@utility text-gradient {
-  background-image: linear-gradient(
-    100deg,
-    var(--brand),
-    color-mix(in srgb, var(--brand) 55%, var(--teal)) 55%,
-    var(--warning)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/* Plain page background — no aurora wash. */
+@utility aurora { background: var(--background); }
+/* Solid brand fill / text (kept names for existing callers). */
+@utility bg-brand-gradient { background-color: var(--brand); }
+@utility text-gradient { color: var(--brand); }
 
 /* Dotted connector used by the learning-plan timeline */
 @utility dotted-rail {
