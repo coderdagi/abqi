@@ -4,7 +4,8 @@ import { LogOut, Settings, CircleHelp, X } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useI18n } from '@/lib/i18n'
 import { useSidebarData } from '@/lib/nav-keys'
-import { visibleForRole } from '@/lib/permissions'
+import { inActivePortal, portalForRole } from '@/lib/portals'
+import { PortalSwitcher } from '@/components/portal-switcher'
 import { roleLabel } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import {
@@ -17,23 +18,26 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
-// Multi-role: an item shows when ANY held role may see it (owner: all).
-function itemVisible(item: NavItem, roles: string[] | undefined) {
-  return visibleForRole(roles, item.roles)
+// Separate portals: only the active role's portal shows here.
+function itemVisible(item: NavItem, activeRole: string | undefined) {
+  return inActivePortal(activeRole, item.roles)
 }
 
-function filterGroups(groups: NavGroup[], roles: string[] | undefined): NavGroup[] {
+function filterGroups(
+  groups: NavGroup[],
+  activeRole: string | undefined
+): NavGroup[] {
   return groups
-    .filter((g) => visibleForRole(roles, g.roles))
+    .filter((g) => inActivePortal(activeRole, g.roles))
     .map((g) => ({
       ...g,
       items: g.items
-        .filter((item) => itemVisible(item, roles))
+        .filter((item) => itemVisible(item, activeRole))
         .map((item) =>
           item.items
             ? {
                 ...item,
-                items: item.items.filter((sub) => itemVisible(sub, roles)),
+                items: item.items.filter((sub) => itemVisible(sub, activeRole)),
               }
             : item
         )
@@ -54,7 +58,7 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
   const user = useAuthStore((s) => s.auth.user)
   const { navGroups } = useSidebarData()
   const { t } = useI18n()
-  const groups = filterGroups(navGroups, roles)
+  const groups = filterGroups(navGroups, role)
 
   const displayName =
     user?.name ||
@@ -96,9 +100,17 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
             <div className='min-w-0'>
               <p className='truncate text-sm font-semibold'>{displayName}</p>
               <p className='truncate text-xs text-muted-foreground capitalize'>
-                {(roles?.length ? roles.map(roleLabel).join(' · ') : role ?? 'user')}{user?.email ? ` · ${user.email}` : ''}
+                {portalForRole(role).emoji} {portalForRole(role).label}
+                {roles && roles.length > 1
+                  ? ` · also ${roles.slice(1).map(roleLabel).join(', ')}`
+                  : ''}
+                {user?.email ? ` · ${user.email}` : ''}
               </p>
             </div>
+          </div>
+
+          <div className='border-b border-border px-2 py-2'>
+            <PortalSwitcher onSwitch={() => onOpenChange(false)} />
           </div>
 
           <nav className='flex-1 overflow-y-auto px-2 py-3'>

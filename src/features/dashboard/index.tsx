@@ -5,6 +5,8 @@ import { LearnerDashboard } from './learner'
 import { ParentDashboard } from './parent'
 import { TeacherDashboard } from './teacher'
 import { DashboardIntro } from './first-time-welcome'
+import { portalForRole } from '@/lib/portals'
+import { PortalSwitcher } from '@/components/portal-switcher'
 
 export function Dashboard() {
   const { auth } = useAuthStore()
@@ -26,8 +28,34 @@ export function Dashboard() {
     ) : (
       <LearnerDashboard name={name} />
     )
+  const portal = portalForRole(role)
   return (
     <>
+      <section
+        aria-label={portal.label}
+        className={`mx-4 mt-4 rounded-3xl bg-gradient-to-r p-5 sm:mx-6 ${portal.banner}`}
+      >
+        <p className='text-2xl font-bold'>
+          <span aria-hidden>{portal.emoji}</span> {portal.label}
+        </p>
+        <p className='mt-1 text-sm opacity-90'>
+          {portal.tagline} Welcome, {name}.
+        </p>
+        <nav aria-label={`${portal.label} shortcuts`} className='mt-4 flex flex-wrap gap-2'>
+          {portal.quickLinks.map((link) => (
+            <a
+              key={link.url + link.label}
+              href={link.url}
+              className='rounded-full bg-white/20 px-3.5 py-2 text-sm font-semibold backdrop-blur transition hover:bg-white/30'
+            >
+              <span aria-hidden>{link.emoji}</span> {link.label}
+            </a>
+          ))}
+        </nav>
+      </section>
+      <div className='mx-4 mt-3 sm:mx-6'>
+        <PortalSwitcher />
+      </div>
       <DashboardIntro userKey={userKey} role={role} />
       {dashboard}
     </>
