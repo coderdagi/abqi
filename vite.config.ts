@@ -26,10 +26,10 @@ const BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || 'dev'
  * /abqi-expo.apk on this site redirects to it (vercel.json).
  */
 const ANDROID_RELEASE = {
-  appVersion: '1.3.0',
-  versionCode: 4,
+  appVersion: '1.4.0',
+  versionCode: 5,
   apkUrl: 'https://abqi.org.et/abqi-expo.apk',
-  notes: 'Abqi Android 1.3.0 — native app with messaging.',
+  notes: 'Abqi Android 1.4.0 — enhanced colorful UI, messaging and login.',
 }
 
 function versionJsonPlugin(): Plugin {
