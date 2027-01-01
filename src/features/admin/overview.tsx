@@ -307,9 +307,9 @@ export function AdminOverview() {
             </div>
 
             <p className='text-sm text-muted-foreground'>
-              Audit entries are real (see Audit). Payouts, rides, reports
-              and subjects are not built yet, so they are hidden from the
-              admin menu and not counted here.
+              Audit entries are real (see Audit). Payouts and rides are in
+              the admin menu: teacher payout requests and in-person travel
+              fares, both decided manually and audit-logged.
             </p>
           </>
         ) : null}

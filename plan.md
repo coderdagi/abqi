@@ -174,8 +174,7 @@ account; no demo or sample data anywhere — real data or an honest
   loading skeletons, Terms/Privacy footer links.
 - Owner decisions still open: confirm help@abqi.et is monitored; whether
   @Abqibot is a support inbox or sign-in only; refund time limits/amounts
-  beyond manual agreement; courses, documents, payouts
-  remain not connected until built.
+  beyond manual agreement; documents remain not connected until built.
 - [x] Teacher verification documents (2026-12-30): teachers complete
   profile info (subjects, grades, bio, area, format, price + price type),
   upload ID front/back, selfie holding ID and CV (certificates optional)
@@ -211,3 +210,21 @@ account; no demo or sample data anywhere — real data or an honest
   ("New message from …", no message body, Mini App button to the
   thread), deduped per conversation. Cancelled/declined bookings are
   closed for messaging.
+
+- [x] Courses, payouts and travel/rides (2027-01-01): verified teachers
+  create courses at `/courses` (draft/open/paused, price for the whole
+  course, free allowed); students enrol for themselves, parents enrol a
+  child; payment reuses manual approval — Telebirr/CBE reference stays
+  pending until admin/owner approves in Admin → Payments (course queue),
+  rejection needs a reason, self-approval blocked, audit-logged.
+  Teacher Earnings (`/earnings`) counts only admin-approved lesson +
+  course payments (no commission taken in the app); teacher requests a
+  payout to Telebirr/CBE up to the available balance, admin sends the
+  money then marks paid with the transfer reference in Admin → Payouts
+  (or rejects with a reason; nobody decides their own payout). Travel
+  support for a confirmed in-person lesson is requested on `/in-person`
+  by teacher or student/parent (student/parent requests need the
+  teacher to accept first), admin approves a fare up to the estimate
+  and marks it paid in Admin → Rides; one open request per lesson,
+  fares paid separately from payout earnings. All steps notify in-app
+  + Telegram DM. Same pages work in the Telegram Mini App.

@@ -127,7 +127,7 @@ export const faqSections: FaqSection[] = [
         id: 'payouts-rides',
         question: 'When do I get paid, and what about travel?',
         answer:
-          'Payouts and travel support are handled manually by the Abqi team for now. There is no payout schedule or ride claim in the app yet — agree payment timing with Abqi before teaching.',
+          'Open Earnings: it shows money from payments admin approved. Request a payout to your Telebirr/CBE and admin sends it, then marks it paid with the reference. For a confirmed in-person lesson, request travel support on the In-person page — admin approves the fare and pays it. Nothing is auto-approved.',
       },
     ],
   },
@@ -155,7 +155,7 @@ export const topQuestionKeys: {
   questionKey: string
   answerKey: string
 }[] = Array.from({ length: 10 }, (_, i) => ({
-    id: `top-${i + 1}`,
-    questionKey: `phase3.help_q${i + 1}`,
-    answerKey: `phase3.help_a${i + 1}`,
-  }))
+  id: `top-${i + 1}`,
+  questionKey: `phase3.help_q${i + 1}`,
+  answerKey: `phase3.help_a${i + 1}`,
+}))

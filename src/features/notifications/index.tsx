@@ -4,6 +4,8 @@ import {
   BadgeCheck,
   Bell,
   BookOpen,
+  Car,
+  GraduationCap,
   CalendarCheck,
   CheckCheck,
   CreditCard,
@@ -36,6 +38,8 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   system: Info,
   verification: BadgeCheck,
   message: MessageSquare,
+  course: GraduationCap,
+  travel: Car,
 }
 
 /** Only in-app paths the database triggers write; anything else is ignored. */
@@ -51,6 +55,11 @@ const KNOWN_LINKS = [
   '/ads',
   '/my-lessons',
   '/messages',
+  '/courses',
+  '/earnings',
+  '/in-person',
+  '/admin/payouts',
+  '/admin/rides',
 ] as const
 
 function NotificationCard({ item }: { item: Notification }) {

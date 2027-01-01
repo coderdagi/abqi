@@ -9,6 +9,7 @@ import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { AttendanceSections } from './index'
 import { InPersonPanel } from './in-person-panel'
+import { TravelPanel } from './travel-panel'
 
 /**
  * Dedicated in-person page: everything for face-to-face lessons in one
@@ -29,7 +30,7 @@ export function InPersonPage() {
   }, [])
 
   const inPersonLessons = bookings.filter(
-    (b) => b.format === 'In person' && b.status === 'confirmed'
+    (b) => b.format === 'In person' && (b.status === 'confirmed' || b.status === 'completed')
   )
 
   return (
@@ -84,6 +85,7 @@ export function InPersonPage() {
                     {b.childName} · {b.date} {b.time}
                   </p>
                   <InPersonPanel booking={b} />
+                  <TravelPanel booking={b} />
                 </div>
               ))
             )}
