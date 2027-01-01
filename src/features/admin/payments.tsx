@@ -17,6 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { AdminHeader, PageMain, StatusBadge } from './components'
+import { CoursePaymentsQueue } from './course-payments'
 
 interface AuditRow {
   id: number
@@ -57,15 +58,20 @@ export function AdminPayments() {
     setStatus(result.error ? 'error' : 'ready')
     const ids = [...new Set(pending.map((b) => b.parentId))]
     if (ids.length > 0) {
-      const { data } = await supabase.from('profiles').select('id, full_name, username').in('id', ids)
+      const { data } = await supabase.from('profiles').select('id, name, username').in('id', ids)
       const names: Record<string, string> = {}
-      for (const row of data ?? []) names[row.id] = row.full_name || row.username || ''
+      for (const row of data ?? []) names[row.id] = row.name || row.username || ''
       setParentNames(names)
     }
     const { data: auditData } = await supabase
       .from('admin_audit_log')
       .select('id, actor_id, action, detail, created_at')
-      .in('action', ['payment_approved', 'payment_rejected'])
+      .in('action', [
+        'payment_approved',
+        'payment_rejected',
+        'course_payment_approved',
+        'course_payment_rejected',
+      ])
       .order('created_at', { ascending: false })
       .limit(20)
     setAudit((auditData as AuditRow[]) ?? [])
@@ -176,6 +182,7 @@ export function AdminPayments() {
             </Table>
           </div>
         )}
+        <CoursePaymentsQueue />
         <div className='rounded-2xl border bg-card p-4'>
           <p className='font-medium'>Recent payment decisions (audit log)</p>
           {audit.length === 0 ? (
@@ -184,7 +191,7 @@ export function AdminPayments() {
             <ul className='mt-2 space-y-1 text-sm text-muted-foreground'>
               {audit.map((row) => (
                 <li key={row.id}>
-                  {new Date(row.created_at).toLocaleString('en-GB')} — {row.action === 'payment_approved' ? 'Approved' : 'Rejected'} ETB {row.detail.amount_etb ?? '?'} · {row.detail.child_name ?? ''} · ref {row.detail.reference ?? '—'}
+                  {new Date(row.created_at).toLocaleString('en-GB')} — {row.action.endsWith('_approved') ? 'Approved' : 'Rejected'} ETB {row.detail.amount_etb ?? '?'} · {row.detail.child_name ?? ''} · ref {row.detail.reference ?? '—'}
                   {row.detail.reason ? ` · reason: ${row.detail.reason}` : ''}
                 </li>
               ))}

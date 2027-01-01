@@ -26,6 +26,7 @@ export const PORTALS: Record<string, Portal> = {
     quickLinks: [
       { label: 'Requests', url: '/requests', icon: Inbox },
       { label: 'My ads', url: '/ads', icon: Megaphone },
+      { label: 'Courses', url: '/courses', icon: GraduationCap },
       { label: 'Verification', url: '/teacher-verification', icon: BadgeCheck },
       { label: 'My Lessons', url: '/my-lessons', icon: Video },
       { label: 'Earnings', url: '/earnings', icon: Wallet },
@@ -37,6 +38,7 @@ export const PORTALS: Record<string, Portal> = {
     quickLinks: [
       { label: 'Find teachers', url: '/teachers', icon: Search },
       { label: 'Course ads', url: '/ads', icon: Megaphone },
+      { label: 'Courses', url: '/courses', icon: GraduationCap },
       { label: 'Bookings', url: '/bookings', icon: CalendarDays },
       { label: 'My Lessons', url: '/my-lessons', icon: Video },
       { label: 'Progress', url: '/progress', icon: TrendingUp },
@@ -60,6 +62,7 @@ export const PORTALS: Record<string, Portal> = {
       { label: 'Overview', url: '/admin', icon: LayoutDashboard },
       { label: 'Teachers', url: '/admin/teachers', icon: BadgeCheck },
       { label: 'Payments', url: '/admin/payments', icon: Wallet },
+      { label: 'Payouts', url: '/admin/payouts', icon: Wallet },
       { label: 'Bookings', url: '/admin/bookings', icon: CalendarDays },
       { label: 'Telegram bot', url: '/admin/telegram', icon: Megaphone },
     ],

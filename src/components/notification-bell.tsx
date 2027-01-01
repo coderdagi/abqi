@@ -4,6 +4,8 @@ import {
   BadgeCheck,
   Bell,
   BookOpen,
+  Car,
+  GraduationCap,
   CalendarCheck,
   CreditCard,
   Info,
@@ -37,6 +39,8 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   system: Info,
   verification: BadgeCheck,
   message: MessageSquare,
+  course: GraduationCap,
+  travel: Car,
 }
 
 function NotificationRow({ item }: { item: Notification }) {
