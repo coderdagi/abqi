@@ -99,6 +99,16 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "destination": "https://kowdvhqbrgpjoslaulhx.supabase.co/storage/v1/object/public/app-releases/abqi-1.3.0.apk",
+      "permanent": false,
+      "source": "/abqi-expo.apk"
+    },
+    {
+      "destination": "https://kowdvhqbrgpjoslaulhx.supabase.co/storage/v1/object/public/app-releases/abqi-1.3.0.apk",
+      "permanent": false,
+      "source": "/abqi.apk"
+    },
+    {
       "destination": "https://abqi.org.et/",
       "has": [
         {

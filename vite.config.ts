@@ -14,7 +14,24 @@ const pkg = JSON.parse(
 // update prompt never fires against a dev server.
 const BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || 'dev'
 
-/** Emit /version.json so open tabs/PWAs can detect a new deploy. */
+/**
+ * Emit /version.json so open tabs/PWAs can detect a new deploy and
+ * the Android app's update button can find the latest APK.
+ * `version`/`build` are the web release; `appVersion`/`versionCode`/
+ * `apkUrl` are the Android release (keep in sync with the Expo app's
+ * app.json + src/config.js on every APK release). The APK itself is
+ * hosted in the public Supabase Storage bucket `app-releases`
+ * (GitHub release upload is not available to automation, and a 60 MB
+ * binary does not belong in this repo / Vercel static output);
+ * /abqi-expo.apk on this site redirects to it (vercel.json).
+ */
+const ANDROID_RELEASE = {
+  appVersion: '1.3.0',
+  versionCode: 4,
+  apkUrl: 'https://abqi.org.et/abqi-expo.apk',
+  notes: 'Abqi Android 1.3.0 — native app with messaging.',
+}
+
 function versionJsonPlugin(): Plugin {
   return {
     name: 'abqi-version-json',
@@ -26,6 +43,7 @@ function versionJsonPlugin(): Plugin {
           name: 'abqi',
           version: pkg.version,
           build: BUILD_ID,
+          ...ANDROID_RELEASE,
         }),
       })
     },
