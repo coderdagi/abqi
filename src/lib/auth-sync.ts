@@ -43,6 +43,7 @@ export async function syncAuthFromApiSession(): Promise<boolean> {
     current.accountNo === String(user.id).slice(0, 8).toUpperCase()
   if (
     sameAccount &&
+    !user.roleChoicePending &&
     current.name === user.name &&
     current.role.join(',') === (user.roles?.length ? user.roles : [user.role]).join(',')
   ) {
@@ -53,12 +54,16 @@ export async function syncAuthFromApiSession(): Promise<boolean> {
   auth.setUser(
     toAuthUser(
       user,
-      // The profile lookup has no onboarding flag here: keep the snapshot's
-      // the same account, otherwise default true (don't force /welcome on
-      // an existing user who is simply signing in on a new device).
-      sameAccount
-        ? (current.onboardingCompleted ?? true)
-        : true
+      // A brand-new Google account must choose Teacher/Student/Parent
+      // first: onboardingCompleted=false sends it to /welcome, where
+      // the role choice is required (no silent learner default).
+      // Otherwise keep the same account's snapshot flag, default true
+      // (don't force /welcome on an existing user on a new device).
+      user.roleChoicePending
+        ? false
+        : sameAccount
+          ? (current.onboardingCompleted ?? true)
+          : true
     )
   )
   return true

@@ -32,6 +32,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { DatePicker } from '@/components/date-picker'
+import { LinkedAccounts } from './linked-accounts'
 
 const languages = LANGS.map((l) => ({ label: `${l.native} (${l.name})`, value: l.code }))
 
@@ -200,6 +201,9 @@ export function AccountForm() {
         />
         <Button type='submit'>Update account</Button>
       </form>
+      <div className='mt-10 border-t pt-8'>
+        <LinkedAccounts />
+      </div>
     </Form>
   )
 }

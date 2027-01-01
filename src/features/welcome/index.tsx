@@ -3,13 +3,16 @@ import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { fetchMe, patchMe, type Me } from '@/lib/me'
+import type { SignupRole } from '@/lib/api-auth'
+import { completeRoleChoice } from '@/lib/google-auth'
+import { RoleChoice } from '@/components/role-choice'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LearnerStep, ParentStep, TeacherStep } from './role-steps'
 
-type Stage = 'loading' | 'splash' | 'role' | 'success'
+type Stage = 'loading' | 'choose-role' | 'splash' | 'role' | 'success'
 type Role = 'learner' | 'parent' | 'teacher'
 
 const ROLE_COPY: Record<
@@ -62,6 +65,9 @@ export function WelcomePage() {
   const auth = useAuthStore((s) => s.auth)
   const [stage, setStage] = useState<Stage>('loading')
   const [me, setMe] = useState<Me | null>(null)
+  const [chosenRoles, setChosenRoles] = useState<SignupRole[]>([])
+  const [savingRoles, setSavingRoles] = useState(false)
+  const [roleError, setRoleError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -69,7 +75,9 @@ export function WelcomePage() {
       .then((result) => {
         if (cancelled) return
         setMe(result)
-        setStage('splash')
+        // Brand-new Google account: role choice comes first and cannot
+        // be skipped (no silent learner default).
+        setStage(result.roleChoicePending ? 'choose-role' : 'splash')
       })
       .catch(() => {
         if (!cancelled) setStage('splash')
@@ -94,6 +102,27 @@ export function WelcomePage() {
     if (auth.user) {
       auth.setUser({ ...auth.user, onboardingCompleted: true })
     }
+  }
+
+  async function saveRoleChoice() {
+    if (chosenRoles.length === 0 || savingRoles) return
+    setSavingRoles(true)
+    setRoleError(null)
+    try {
+      const { roles } = await completeRoleChoice(chosenRoles)
+      setMe((prev) =>
+        prev
+          ? { ...prev, role: roles[0], roles, roleChoicePending: false }
+          : prev
+      )
+      if (auth.user) auth.setUser({ ...auth.user, role: roles })
+      setStage('splash')
+    } catch (err) {
+      setRoleError(
+        err instanceof Error ? err.message : 'Could not save your roles'
+      )
+    }
+    setSavingRoles(false)
   }
 
   async function skipAll() {
@@ -129,6 +158,33 @@ export function WelcomePage() {
             <StepDot active={stage === 'role'} done={stage === 'success'} />
             <span className='h-px w-8 bg-border' />
             <StepDot active={stage === 'success'} done={stage === 'success'} />
+          </div>
+        )}
+
+        {stage === 'choose-role' && (
+          <div className='w-full max-w-md rounded-[2rem] border border-border/60 bg-card/90 p-6 shadow-soft backdrop-blur sm:p-8'>
+            <h1 className='mb-2 text-center font-display text-2xl font-semibold tracking-tight'>
+              Hi {name}, welcome to Abqi!
+            </h1>
+            <p className='mb-5 text-center text-sm text-muted-foreground'>
+              Choose your roles to finish creating your account.
+            </p>
+            <RoleChoice value={chosenRoles} onChange={setChosenRoles} />
+            {roleError && (
+              <p role='alert' className='mt-3 text-center text-sm text-destructive'>
+                {roleError}
+              </p>
+            )}
+            <Button
+              size='lg'
+              variant='brand'
+              className='mt-5 min-h-12 w-full'
+              disabled={chosenRoles.length === 0 || savingRoles}
+              aria-busy={savingRoles}
+              onClick={() => void saveRoleChoice()}
+            >
+              {savingRoles ? 'Saving…' : 'Continue'}
+            </Button>
           </div>
         )}
 

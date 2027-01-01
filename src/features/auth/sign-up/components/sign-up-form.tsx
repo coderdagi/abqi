@@ -15,9 +15,10 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { RoleChoice } from '@/components/role-choice'
 import { TelegramLoginButton } from '@/components/telegram-login-button'
+import { GoogleLoginButton } from '@/components/google-login-button'
 
 /**
- * Telegram-only sign-up. New users MUST choose at least one role —
+ * Telegram / Google sign-up. New users MUST choose at least one role —
  * Teacher, Student and/or Parent (multi-select, nothing pre-selected).
  * Chosen roles are applied server-side: a brand-new account is created
  * with them, an existing account gains any it did not already hold.
@@ -121,12 +122,20 @@ export function SignUpForm({
           onSuccess={handleSuccess}
         />
       )}
+      {/* Google with the roles above pre-chosen (applied on return to
+          /sign-in for a brand-new account; existing accounts keep
+          theirs). Hidden until Google is enabled in Supabase. */}
+      <GoogleLoginButton
+        roles={roles}
+        disabled={roles.length === 0 || busy}
+        label='Create account with Google'
+      />
       <p className='text-center text-sm text-muted-foreground'>
         {roles.length > 0
           ? initData
             ? 'Now tap Create account with Telegram — no password, no email code.'
-            : 'Now tap Log in with Telegram to create your account — no password, no email code.'
-          : 'Choose Teacher, Student or Parent first, then continue with Telegram.'}
+            : 'Now continue with Telegram or Google to create your account — no password, no email code.'
+          : 'Choose Teacher, Student or Parent first, then continue with Telegram or Google.'}
       </p>
     </div>
   )

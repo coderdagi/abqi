@@ -94,6 +94,7 @@ function ProfileLoader({
     phone: me?.phone ?? '',
     avatarUrl: me?.avatarUrl ?? '',
     status: me?.status ?? 'active',
+    roleChoicePending: me?.roleChoicePending ?? false,
     createdAt: me?.createdAt ?? null,
     prefs: me?.prefs ?? {},
   }

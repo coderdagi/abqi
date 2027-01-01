@@ -25,6 +25,8 @@ interface TelegramLoginButtonProps {
   role?: SignupRole
   /** Block sign-in until the caller has a required choice (sign-up). */
   disabled?: boolean
+  /** Settings "Link Telegram": attach to the signed-in account. */
+  link?: boolean
   onSuccess: (result: { user: ApiUser; isNewUser: boolean }) => void
   onError?: (message: string) => void
 }
@@ -58,6 +60,7 @@ export function TelegramLoginButton({
   roles,
   role,
   disabled,
+  link,
   onSuccess,
   onError,
 }: TelegramLoginButtonProps) {
@@ -81,8 +84,8 @@ export function TelegramLoginButton({
   const callbackName = `__abqiTelegramAuth_${reactId}`
 
   // Latest props for callbacks without reloading anything.
-  const handlerRef = useRef({ roles: chosenRoles, onSuccess, onError })
-  handlerRef.current = { roles: chosenRoles, onSuccess, onError }
+  const handlerRef = useRef({ roles: chosenRoles, onSuccess, onError, link })
+  handlerRef.current = { roles: chosenRoles, onSuccess, onError, link }
 
   const finish = useCallback(
     (
@@ -99,7 +102,9 @@ export function TelegramLoginButton({
         handlerRef.current
       setIsLoading(true)
       setAuthError(null)
-      telegramLogin(payload, rolesOverride ?? currentRoles)
+      telegramLogin(payload, rolesOverride ?? currentRoles, {
+        link: handlerRef.current.link,
+      })
         .then((result) => {
           setPendingPayload(null)
           ok(result)
