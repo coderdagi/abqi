@@ -19,3 +19,8 @@ verify_jwt = false
 [functions.telegram-bot-webhook]
 # Telegram calls carry the webhook secret_token header, checked inside.
 verify_jwt = false
+
+[functions.push-notify]
+# Cron calls carry x-push-notify-secret; staff actions carry a staff
+# JWT verified inside the function. No platform JWT gate.
+verify_jwt = false
