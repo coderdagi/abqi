@@ -33,9 +33,7 @@ declare global {
 export function telegramWebApp(): TelegramWebApp | null {
   if (typeof window === 'undefined') return null
   const wa = window.Telegram?.WebApp
-  return wa && typeof wa.initData === 'string' && wa.initData
-    ? wa
-    : null
+  return wa && typeof wa.initData === 'string' && wa.initData ? wa : null
 }
 
 export function isTelegramMiniApp(): boolean {
@@ -64,6 +62,7 @@ const START_PARAM_PATHS: Record<string, string> = {
   admin: '/admin',
   admin_telegram: '/admin/telegram',
   notifications: '/notifications',
+  messages: '/messages',
   reviews: '/reviews',
   in_person: '/in-person',
   sign_in: '/sign-in',
@@ -71,7 +70,9 @@ const START_PARAM_PATHS: Record<string, string> = {
   settings_notifications: '/settings/notifications',
 }
 
-export function startParamToPath(param: string | null | undefined): string | null {
+export function startParamToPath(
+  param: string | null | undefined
+): string | null {
   if (!param || !/^[A-Za-z0-9_-]{1,512}$/.test(param)) return null
   if (START_PARAM_PATHS[param]) return START_PARAM_PATHS[param]
   if (param.startsWith('p-')) {
@@ -79,7 +80,8 @@ export function startParamToPath(param: string | null | undefined): string | nul
       const b64 = param.slice(2).replace(/-/g, '+').replace(/_/g, '/')
       const path = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))
       // Only same-app paths, never an external/open-redirect target.
-      if (/^\/[A-Za-z0-9/_-]*$/.test(path) && !path.startsWith('//')) return path
+      if (/^\/[A-Za-z0-9/_-]*$/.test(path) && !path.startsWith('//'))
+        return path
     } catch {
       return null
     }
@@ -106,7 +108,11 @@ export function applyStartParamRoute() {
   const target = startParamToPath(currentStartParam())
   if (!target || target === window.location.pathname) return
   // Only steer the entry page; never yank a user off a page they opened.
-  if (window.location.pathname !== '/' && window.location.pathname !== '/dashboard') return
+  if (
+    window.location.pathname !== '/' &&
+    window.location.pathname !== '/dashboard'
+  )
+    return
   window.history.replaceState(null, '', target)
 }
 
@@ -133,7 +139,10 @@ export function initTelegramMiniApp() {
       else wa.close()
     }
     const syncBack = () => {
-      if (window.location.pathname === '/' || window.location.pathname === '/dashboard') {
+      if (
+        window.location.pathname === '/' ||
+        window.location.pathname === '/dashboard'
+      ) {
         wa.BackButton.hide()
       } else {
         wa.BackButton.show()

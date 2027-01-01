@@ -174,7 +174,7 @@ account; no demo or sample data anywhere — real data or an honest
   loading skeletons, Terms/Privacy footer links.
 - Owner decisions still open: confirm help@abqi.et is monitored; whether
   @Abqibot is a support inbox or sign-in only; refund time limits/amounts
-  beyond manual agreement; chat/messages, courses, documents, payouts
+  beyond manual agreement; courses, documents, payouts
   remain not connected until built.
 - [x] Teacher verification documents (2026-12-30): teachers complete
   profile info (subjects, grades, bio, area, format, price + price type),
@@ -201,3 +201,13 @@ account; no demo or sample data anywhere — real data or an honest
   holding ID and CV uploaded privately in the bot; /status shows
   missing/pending/verified/rejected. Admin still approves in
   Admin → Teachers — the bot never auto-verifies.
+- [x] Messaging (2027-01-01): one private conversation per booking at
+  `/messages` + `/messages/:id` (web and Telegram Mini App) between the
+  teacher and the learner/parent who booked. Message button on bookings,
+  My Lessons and teacher requests; unread badges in sidebar, mobile More
+  and header; realtime thread with read receipts; block/unblock and
+  report into the staff safety queue; admin/owner read-only oversight,
+  never send as a party. New messages notify in-app + Telegram DM
+  ("New message from …", no message body, Mini App button to the
+  thread), deduped per conversation. Cancelled/declined bookings are
+  closed for messaging.

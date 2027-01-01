@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHero } from '@/components/dashboard/page-hero'
 import { EmptyState, LoadingState } from '@/components/empty-state'
+import { MessageBookingButton } from '@/components/message-booking-button'
 
 type RequestStatus = 'pending' | 'accepted' | 'declined'
 
@@ -123,14 +124,18 @@ function RequestCard({
               <Button variant='outline' onClick={onDecline}>
                 {t('requests.decline')}
               </Button>
+              <MessageBookingButton
+                bookingId={booking.id}
+                bookingStatus={booking.status}
+                label={t('requests.message_learner')}
+              />
             </>
           ) : status === 'accepted' ? (
-            <Button
-              variant='outline'
-              onClick={() => toast.info(t('requests.messaging_not_built'))}
-            >
-              {t('requests.message_learner')}
-            </Button>
+            <MessageBookingButton
+              bookingId={booking.id}
+              bookingStatus={booking.status}
+              label={t('requests.message_learner')}
+            />
           ) : (
             <span className='text-sm text-muted-foreground'>
               {t('requests.you_declined')}

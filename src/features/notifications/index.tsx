@@ -9,6 +9,7 @@ import {
   CreditCard,
   Info,
   Megaphone,
+  MessageSquare,
   Users,
   Wallet,
 } from 'lucide-react'
@@ -34,6 +35,7 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   support: Users,
   system: Info,
   verification: BadgeCheck,
+  message: MessageSquare,
 }
 
 /** Only in-app paths the database triggers write; anything else is ignored. */
@@ -48,19 +50,26 @@ const KNOWN_LINKS = [
   '/admin/teachers',
   '/ads',
   '/my-lessons',
+  '/messages',
 ] as const
 
 function NotificationCard({ item }: { item: Notification }) {
   const { t } = useI18n()
   const markRead = useNotificationsStore((state) => state.markRead)
   const Icon = KIND_ICON[item.kind]
-  const link = KNOWN_LINKS.includes(item.link as (typeof KNOWN_LINKS)[number])
-    ? (item.link as (typeof KNOWN_LINKS)[number])
-    : null
+  const link =
+    item.link && /^\/messages\/[0-9a-f-]{36}$/.test(item.link)
+      ? item.link
+      : KNOWN_LINKS.includes(item.link as (typeof KNOWN_LINKS)[number])
+        ? (item.link as (typeof KNOWN_LINKS)[number])
+        : null
 
   return (
     <Card
-      className={cn('gap-0 p-0', !item.read && 'border-primary/40 bg-primary/5')}
+      className={cn(
+        'gap-0 p-0',
+        !item.read && 'border-primary/40 bg-primary/5'
+      )}
     >
       <CardContent className='flex items-start gap-3 p-4 sm:p-5'>
         <span className='relative mt-0.5 shrink-0'>

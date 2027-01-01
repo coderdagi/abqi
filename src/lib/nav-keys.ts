@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { useMessagesStore } from '@/stores/messages-store'
 import { useI18n } from '@/lib/i18n'
 import { sidebarData } from '@/components/layout/data/sidebar-data'
 import type { NavGroup, NavItem } from '@/components/layout/types'
@@ -93,15 +94,35 @@ function localiseItem(
 /** Sidebar data with every label translated for the current language. */
 export function useSidebarData() {
   const label = useNavLabel()
+  const unreadMessages = useMessagesStore((s) => s.unreadCount)
+  const watchMessages = useMessagesStore((s) => s.watch)
+  useEffect(() => {
+    watchMessages()
+  }, [watchMessages])
   return useMemo(
     () => ({
       ...sidebarData,
       navGroups: sidebarData.navGroups.map((group): NavGroup => ({
         ...group,
         title: label(group.title),
-        items: group.items.map((item) => localiseItem(item, label)),
+        items: group.items.map((item) => {
+          const localised = localiseItem(item, label)
+          // Unread message count rides on the Messages nav item in
+          // whichever portal is active.
+          if (
+            !('items' in localised && localised.items) &&
+            localised.url === '/messages' &&
+            unreadMessages > 0
+          ) {
+            return {
+              ...localised,
+              badge: unreadMessages > 9 ? '9+' : String(unreadMessages),
+            }
+          }
+          return localised
+        }),
       })),
     }),
-    [label]
+    [label, unreadMessages]
   )
 }

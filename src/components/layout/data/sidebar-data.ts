@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   MapPin,
   Megaphone,
+  MessageSquare,
   Radio,
   Search,
   Send,
@@ -22,9 +23,7 @@ import {
   UsersRound,
   Video,
 } from 'lucide-react'
-import {
-  type SidebarData,
-} from '../types'
+import { type SidebarData } from '../types'
 
 /**
  * Nav menus per role (spec §4–7).
@@ -53,6 +52,7 @@ export const sidebarData: SidebarData = {
         { title: 'Find teachers', url: '/teachers', icon: Search },
         { title: 'Course ads', url: '/ads', icon: Megaphone },
         { title: 'Bookings', url: '/bookings', icon: CalendarDays },
+        { title: 'Messages', url: '/messages', icon: MessageSquare },
         { title: 'My Lessons', url: '/my-lessons', icon: Video },
         { title: 'Lessons', url: '/lessons', icon: Video },
         { title: 'In-person', url: '/in-person', icon: MapPin },
@@ -69,6 +69,7 @@ export const sidebarData: SidebarData = {
         { title: 'Find teachers', url: '/teachers', icon: Search },
         { title: 'Course ads', url: '/ads', icon: Megaphone },
         { title: 'Bookings', url: '/bookings', icon: CalendarDays },
+        { title: 'Messages', url: '/messages', icon: MessageSquare },
         { title: 'My Lessons', url: '/my-lessons', icon: Video },
         { title: 'In-person', url: '/in-person', icon: MapPin },
         { title: 'Attendance', url: '/attendance', icon: ClipboardList },
@@ -83,6 +84,7 @@ export const sidebarData: SidebarData = {
       items: [
         { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
         { title: 'Requests', url: '/requests', icon: Inbox },
+        { title: 'Messages', url: '/messages', icon: MessageSquare },
         { title: 'My ads', url: '/ads', icon: Megaphone },
         { title: 'Schedule', url: '/schedule', icon: CalendarDays },
         { title: 'My Lessons', url: '/my-lessons', icon: Video },
@@ -92,7 +94,11 @@ export const sidebarData: SidebarData = {
         { title: 'Attendance', url: '/attendance', icon: ClipboardList },
         { title: 'Reviews', url: '/reviews', icon: Star },
         { title: 'Earnings', url: '/earnings', icon: Coins },
-        { title: 'Verification', url: '/teacher-verification', icon: BadgeCheck },
+        {
+          title: 'Verification',
+          url: '/teacher-verification',
+          icon: BadgeCheck,
+        },
         { title: 'Profile', url: '/settings', icon: UserRound },
       ],
     },
@@ -107,6 +113,7 @@ export const sidebarData: SidebarData = {
         { title: 'Course ads', url: '/ads', icon: Megaphone },
         { title: 'Payments', url: '/admin/payments', icon: CreditCard },
         { title: 'Bookings', url: '/admin/bookings', icon: CalendarDays },
+        { title: 'Messages', url: '/messages', icon: MessageSquare },
         { title: 'In-person', url: '/in-person', icon: MapPin },
         { title: 'Users', url: '/users', icon: UsersRound },
         { title: 'Audit', url: '/admin/audit', icon: History },

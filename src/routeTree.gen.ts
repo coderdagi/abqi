@@ -10,17 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdsRouteImport } from './routes/ads'
-import { Route as AdAdIdRouteImport } from './routes/ad.$adId'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as StudentGuideRouteImport } from './routes/student-guide'
 import { Route as TeacherGuideRouteImport } from './routes/teacher-guide'
-import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
 import { Route as authOtpRouteImport } from './routes/(auth)/otp'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
@@ -37,10 +36,10 @@ import { Route as AuthenticatedLearnRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
+import { Route as AdAdIdRouteImport } from './routes/ad.$adId'
 import { Route as TSlugRouteImport } from './routes/t.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin/audit'
-import { Route as AuthenticatedAdminTelegramRouteImport } from './routes/_authenticated/admin/telegram'
 import { Route as AuthenticatedAdminBookingsRouteImport } from './routes/_authenticated/admin/bookings'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin/payments'
 import { Route as AuthenticatedAdminPayoutsRouteImport } from './routes/_authenticated/admin/payouts'
@@ -48,6 +47,7 @@ import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminRidesRouteImport } from './routes/_authenticated/admin/rides'
 import { Route as AuthenticatedAdminSubjectsRouteImport } from './routes/_authenticated/admin/subjects'
 import { Route as AuthenticatedAdminTeachersRouteImport } from './routes/_authenticated/admin/teachers'
+import { Route as AuthenticatedAdminTelegramRouteImport } from './routes/_authenticated/admin/telegram'
 import { Route as AuthenticatedAppsIndexRouteImport } from './routes/_authenticated/apps/index'
 import { Route as AuthenticatedAttendanceIndexRouteImport } from './routes/_authenticated/attendance/index'
 import { Route as AuthenticatedBookingsIndexRouteImport } from './routes/_authenticated/bookings/index'
@@ -64,6 +64,8 @@ import { Route as AuthenticatedLessonsIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedLiveIndexRouteImport } from './routes/_authenticated/live/index'
 import { Route as AuthenticatedMaterialsIndexRouteImport } from './routes/_authenticated/materials/index'
 import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages/index'
+import { Route as AuthenticatedMessagesConversationIdRouteImport } from './routes/_authenticated/messages/$conversationId'
+import { Route as AuthenticatedMyLessonsIndexRouteImport } from './routes/_authenticated/my-lessons/index'
 import { Route as AuthenticatedNeedsIndexRouteImport } from './routes/_authenticated/needs/index'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
 import { Route as AuthenticatedPaymentsIndexRouteImport } from './routes/_authenticated/payments/index'
@@ -78,10 +80,9 @@ import { Route as AuthenticatedSettingsDisplayRouteImport } from './routes/_auth
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings/notifications'
 import { Route as AuthenticatedSupportIndexRouteImport } from './routes/_authenticated/support/index'
 import { Route as AuthenticatedTasksIndexRouteImport } from './routes/_authenticated/tasks/index'
+import { Route as AuthenticatedTeacherVerificationIndexRouteImport } from './routes/_authenticated/teacher-verification/index'
 import { Route as AuthenticatedTeachersIndexRouteImport } from './routes/_authenticated/teachers/index'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
-import { Route as AuthenticatedMyLessonsIndexRouteImport } from './routes/_authenticated/my-lessons/index'
-import { Route as AuthenticatedTeacherVerificationIndexRouteImport } from './routes/_authenticated/teacher-verification/index'
 import { Route as AuthenticatedVideoClassIndexRouteImport } from './routes/_authenticated/video-class/index'
 import { Route as AuthenticatedVideoClassBookingIdRouteImport } from './routes/_authenticated/video-class/$bookingId'
 
@@ -90,14 +91,8 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -110,11 +105,6 @@ const AdsRoute = AdsRouteImport.update({
   path: '/ads',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdAdIdRoute = AdAdIdRouteImport.update({
-  id: '/ad/$adId',
-  path: '/ad/$adId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -123,6 +113,16 @@ const ContactRoute = ContactRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudentGuideRoute = StudentGuideRouteImport.update({
@@ -135,13 +135,9 @@ const TeacherGuideRoute = TeacherGuideRouteImport.update({
   path: '/teacher-guide',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RefundPolicyRoute = RefundPolicyRouteImport.update({
-  id: '/refund-policy',
-  path: '/refund-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
@@ -225,6 +221,11 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AdAdIdRoute = AdAdIdRouteImport.update({
+  id: '/ad/$adId',
+  path: '/ad/$adId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TSlugRoute = TSlugRouteImport.update({
   id: '/t/$slug',
   path: '/t/$slug',
@@ -238,11 +239,6 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
 const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
-  getParentRoute: () => AuthenticatedAdminRouteRoute,
-} as any)
-const AuthenticatedAdminTelegramRoute = AuthenticatedAdminTelegramRouteImport.update({
-  id: '/telegram',
-  path: '/telegram',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
 const AuthenticatedAdminBookingsRoute =
@@ -284,6 +280,12 @@ const AuthenticatedAdminTeachersRoute =
   AuthenticatedAdminTeachersRouteImport.update({
     id: '/teachers',
     path: '/teachers',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminTelegramRoute =
+  AuthenticatedAdminTelegramRouteImport.update({
+    id: '/telegram',
+    path: '/telegram',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAppsIndexRoute = AuthenticatedAppsIndexRouteImport.update({
@@ -379,6 +381,18 @@ const AuthenticatedMessagesIndexRoute =
     path: '/messages/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMessagesConversationIdRoute =
+  AuthenticatedMessagesConversationIdRouteImport.update({
+    id: '/messages/$conversationId',
+    path: '/messages/$conversationId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMyLessonsIndexRoute =
+  AuthenticatedMyLessonsIndexRouteImport.update({
+    id: '/my-lessons/',
+    path: '/my-lessons/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNeedsIndexRoute = AuthenticatedNeedsIndexRouteImport.update({
   id: '/needs/',
   path: '/needs/',
@@ -461,6 +475,12 @@ const AuthenticatedTasksIndexRoute = AuthenticatedTasksIndexRouteImport.update({
   path: '/tasks/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTeacherVerificationIndexRoute =
+  AuthenticatedTeacherVerificationIndexRouteImport.update({
+    id: '/teacher-verification/',
+    path: '/teacher-verification/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTeachersIndexRoute =
   AuthenticatedTeachersIndexRouteImport.update({
     id: '/teachers/',
@@ -472,29 +492,30 @@ const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
   path: '/users/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedMyLessonsIndexRoute = AuthenticatedMyLessonsIndexRouteImport.update({
-  id: '/my-lessons/',
-  path: '/my-lessons/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedTeacherVerificationIndexRoute = AuthenticatedTeacherVerificationIndexRouteImport.update({
-  id: '/teacher-verification/',
-  path: '/teacher-verification/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedVideoClassIndexRoute = AuthenticatedVideoClassIndexRouteImport.update({
-  id: '/video-class/',
-  path: '/video-class/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedVideoClassBookingIdRoute = AuthenticatedVideoClassBookingIdRouteImport.update({
-  id: '/video-class/$bookingId',
-  path: '/video-class/$bookingId',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedVideoClassIndexRoute =
+  AuthenticatedVideoClassIndexRouteImport.update({
+    id: '/video-class/',
+    path: '/video-class/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVideoClassBookingIdRoute =
+  AuthenticatedVideoClassBookingIdRouteImport.update({
+    id: '/video-class/$bookingId',
+    path: '/video-class/$bookingId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/ads': typeof AdsRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/student-guide': typeof StudentGuideRoute
+  '/teacher-guide': typeof TeacherGuideRoute
+  '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/forgot-password': typeof authForgotPasswordRoute
@@ -502,14 +523,6 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof authSignInRoute
   '/sign-in-2': typeof authSignIn2Route
   '/sign-up': typeof authSignUpRoute
-  '/about': typeof AboutRoute
-  '/ads': typeof AdsRoute
-  '/ad/$adId': typeof AdAdIdRoute
-  '/contact': typeof ContactRoute
-  '/faq': typeof FaqRoute
-  '/student-guide': typeof StudentGuideRoute
-  '/teacher-guide': typeof TeacherGuideRoute
-  '/refund-policy': typeof RefundPolicyRoute
   '/401': typeof errors401Route
   '/403': typeof errors403Route
   '/404': typeof errors404Route
@@ -519,9 +532,9 @@ export interface FileRoutesByFullPath {
   '/learn': typeof AuthenticatedLearnRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/ad/$adId': typeof AdAdIdRoute
   '/t/$slug': typeof TSlugRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
-  '/admin/telegram': typeof AuthenticatedAdminTelegramRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/payouts': typeof AuthenticatedAdminPayoutsRoute
@@ -529,12 +542,15 @@ export interface FileRoutesByFullPath {
   '/admin/rides': typeof AuthenticatedAdminRidesRoute
   '/admin/subjects': typeof AuthenticatedAdminSubjectsRoute
   '/admin/teachers': typeof AuthenticatedAdminTeachersRoute
+  '/admin/telegram': typeof AuthenticatedAdminTelegramRoute
   '/checkin/$sessionId': typeof AuthenticatedCheckinSessionIdRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
+  '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/display': typeof AuthenticatedSettingsDisplayRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/apps/': typeof AuthenticatedAppsIndexRoute
   '/attendance/': typeof AuthenticatedAttendanceIndexRoute
@@ -550,6 +566,7 @@ export interface FileRoutesByFullPath {
   '/live/': typeof AuthenticatedLiveIndexRoute
   '/materials/': typeof AuthenticatedMaterialsIndexRoute
   '/messages/': typeof AuthenticatedMessagesIndexRoute
+  '/my-lessons/': typeof AuthenticatedMyLessonsIndexRoute
   '/needs/': typeof AuthenticatedNeedsIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/payments/': typeof AuthenticatedPaymentsIndexRoute
@@ -560,28 +577,27 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof AuthenticatedSettingsIndexRoute
   '/support/': typeof AuthenticatedSupportIndexRoute
   '/tasks/': typeof AuthenticatedTasksIndexRoute
+  '/teacher-verification/': typeof AuthenticatedTeacherVerificationIndexRoute
   '/teachers/': typeof AuthenticatedTeachersIndexRoute
   '/users/': typeof AuthenticatedUsersIndexRoute
-  '/my-lessons/': typeof AuthenticatedMyLessonsIndexRoute
-  '/teacher-verification/': typeof AuthenticatedTeacherVerificationIndexRoute
   '/video-class/': typeof AuthenticatedVideoClassIndexRoute
-  '/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/ads': typeof AdsRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/student-guide': typeof StudentGuideRoute
+  '/teacher-guide': typeof TeacherGuideRoute
+  '/terms': typeof TermsRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
   '/sign-in': typeof authSignInRoute
   '/sign-in-2': typeof authSignIn2Route
   '/sign-up': typeof authSignUpRoute
-  '/about': typeof AboutRoute
-  '/ads': typeof AdsRoute
-  '/ad/$adId': typeof AdAdIdRoute
-  '/contact': typeof ContactRoute
-  '/faq': typeof FaqRoute
-  '/student-guide': typeof StudentGuideRoute
-  '/teacher-guide': typeof TeacherGuideRoute
-  '/refund-policy': typeof RefundPolicyRoute
   '/401': typeof errors401Route
   '/403': typeof errors403Route
   '/404': typeof errors404Route
@@ -591,9 +607,9 @@ export interface FileRoutesByTo {
   '/learn': typeof AuthenticatedLearnRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/ad/$adId': typeof AdAdIdRoute
   '/t/$slug': typeof TSlugRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
-  '/admin/telegram': typeof AuthenticatedAdminTelegramRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/payouts': typeof AuthenticatedAdminPayoutsRoute
@@ -601,12 +617,15 @@ export interface FileRoutesByTo {
   '/admin/rides': typeof AuthenticatedAdminRidesRoute
   '/admin/subjects': typeof AuthenticatedAdminSubjectsRoute
   '/admin/teachers': typeof AuthenticatedAdminTeachersRoute
+  '/admin/telegram': typeof AuthenticatedAdminTelegramRoute
   '/checkin/$sessionId': typeof AuthenticatedCheckinSessionIdRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
+  '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/display': typeof AuthenticatedSettingsDisplayRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/apps': typeof AuthenticatedAppsIndexRoute
   '/attendance': typeof AuthenticatedAttendanceIndexRoute
@@ -622,6 +641,7 @@ export interface FileRoutesByTo {
   '/live': typeof AuthenticatedLiveIndexRoute
   '/materials': typeof AuthenticatedMaterialsIndexRoute
   '/messages': typeof AuthenticatedMessagesIndexRoute
+  '/my-lessons': typeof AuthenticatedMyLessonsIndexRoute
   '/needs': typeof AuthenticatedNeedsIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
   '/payments': typeof AuthenticatedPaymentsIndexRoute
@@ -632,17 +652,24 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsIndexRoute
   '/support': typeof AuthenticatedSupportIndexRoute
   '/tasks': typeof AuthenticatedTasksIndexRoute
+  '/teacher-verification': typeof AuthenticatedTeacherVerificationIndexRoute
   '/teachers': typeof AuthenticatedTeachersIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
-  '/my-lessons': typeof AuthenticatedMyLessonsIndexRoute
-  '/teacher-verification': typeof AuthenticatedTeacherVerificationIndexRoute
   '/video-class': typeof AuthenticatedVideoClassIndexRoute
-  '/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/about': typeof AboutRoute
+  '/ads': typeof AdsRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/student-guide': typeof StudentGuideRoute
+  '/teacher-guide': typeof TeacherGuideRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
@@ -659,11 +686,9 @@ export interface FileRoutesById {
   '/_authenticated/learn': typeof AuthenticatedLearnRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
-  '/t/$slug': typeof TSlugRoute
-  '/ads': typeof AdsRoute
   '/ad/$adId': typeof AdAdIdRoute
+  '/t/$slug': typeof TSlugRoute
   '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
-  '/_authenticated/admin/telegram': typeof AuthenticatedAdminTelegramRoute
   '/_authenticated/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/payouts': typeof AuthenticatedAdminPayoutsRoute
@@ -671,12 +696,15 @@ export interface FileRoutesById {
   '/_authenticated/admin/rides': typeof AuthenticatedAdminRidesRoute
   '/_authenticated/admin/subjects': typeof AuthenticatedAdminSubjectsRoute
   '/_authenticated/admin/teachers': typeof AuthenticatedAdminTeachersRoute
+  '/_authenticated/admin/telegram': typeof AuthenticatedAdminTelegramRoute
   '/_authenticated/checkin/$sessionId': typeof AuthenticatedCheckinSessionIdRoute
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
+  '/_authenticated/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/_authenticated/settings/display': typeof AuthenticatedSettingsDisplayRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/_authenticated/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/apps/': typeof AuthenticatedAppsIndexRoute
   '/_authenticated/attendance/': typeof AuthenticatedAttendanceIndexRoute
@@ -692,6 +720,7 @@ export interface FileRoutesById {
   '/_authenticated/live/': typeof AuthenticatedLiveIndexRoute
   '/_authenticated/materials/': typeof AuthenticatedMaterialsIndexRoute
   '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
+  '/_authenticated/my-lessons/': typeof AuthenticatedMyLessonsIndexRoute
   '/_authenticated/needs/': typeof AuthenticatedNeedsIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/_authenticated/payments/': typeof AuthenticatedPaymentsIndexRoute
@@ -702,17 +731,24 @@ export interface FileRoutesById {
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
   '/_authenticated/support/': typeof AuthenticatedSupportIndexRoute
   '/_authenticated/tasks/': typeof AuthenticatedTasksIndexRoute
+  '/_authenticated/teacher-verification/': typeof AuthenticatedTeacherVerificationIndexRoute
   '/_authenticated/teachers/': typeof AuthenticatedTeachersIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
-  '/_authenticated/my-lessons/': typeof AuthenticatedMyLessonsIndexRoute
-  '/_authenticated/teacher-verification/': typeof AuthenticatedTeacherVerificationIndexRoute
   '/_authenticated/video-class/': typeof AuthenticatedVideoClassIndexRoute
-  '/_authenticated/video-class/$bookingId': typeof AuthenticatedVideoClassBookingIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/ads'
+    | '/contact'
+    | '/faq'
+    | '/privacy'
+    | '/refund-policy'
+    | '/student-guide'
+    | '/teacher-guide'
+    | '/terms'
     | '/admin'
     | '/settings'
     | '/forgot-password'
@@ -729,11 +765,9 @@ export interface FileRouteTypes {
     | '/learn'
     | '/onboarding'
     | '/welcome'
-    | '/t/$slug'
-    | '/ads'
     | '/ad/$adId'
+    | '/t/$slug'
     | '/admin/audit'
-    | '/admin/telegram'
     | '/admin/bookings'
     | '/admin/payments'
     | '/admin/payouts'
@@ -741,12 +775,15 @@ export interface FileRouteTypes {
     | '/admin/rides'
     | '/admin/subjects'
     | '/admin/teachers'
+    | '/admin/telegram'
     | '/checkin/$sessionId'
     | '/errors/$error'
+    | '/messages/$conversationId'
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/display'
     | '/settings/notifications'
+    | '/video-class/$bookingId'
     | '/admin/'
     | '/apps/'
     | '/attendance/'
@@ -762,6 +799,7 @@ export interface FileRouteTypes {
     | '/live/'
     | '/materials/'
     | '/messages/'
+    | '/my-lessons/'
     | '/needs/'
     | '/notifications/'
     | '/payments/'
@@ -772,15 +810,22 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/support/'
     | '/tasks/'
+    | '/teacher-verification/'
     | '/teachers/'
     | '/users/'
-    | '/my-lessons/'
-    | '/teacher-verification/'
     | '/video-class/'
-    | '/video-class/$bookingId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/ads'
+    | '/contact'
+    | '/faq'
+    | '/privacy'
+    | '/refund-policy'
+    | '/student-guide'
+    | '/teacher-guide'
+    | '/terms'
     | '/forgot-password'
     | '/otp'
     | '/sign-in'
@@ -795,11 +840,9 @@ export interface FileRouteTypes {
     | '/learn'
     | '/onboarding'
     | '/welcome'
-    | '/t/$slug'
-    | '/ads'
     | '/ad/$adId'
+    | '/t/$slug'
     | '/admin/audit'
-    | '/admin/telegram'
     | '/admin/bookings'
     | '/admin/payments'
     | '/admin/payouts'
@@ -807,12 +850,15 @@ export interface FileRouteTypes {
     | '/admin/rides'
     | '/admin/subjects'
     | '/admin/teachers'
+    | '/admin/telegram'
     | '/checkin/$sessionId'
     | '/errors/$error'
+    | '/messages/$conversationId'
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/display'
     | '/settings/notifications'
+    | '/video-class/$bookingId'
     | '/admin'
     | '/apps'
     | '/attendance'
@@ -828,6 +874,7 @@ export interface FileRouteTypes {
     | '/live'
     | '/materials'
     | '/messages'
+    | '/my-lessons'
     | '/needs'
     | '/notifications'
     | '/payments'
@@ -838,16 +885,23 @@ export interface FileRouteTypes {
     | '/settings'
     | '/support'
     | '/tasks'
+    | '/teacher-verification'
     | '/teachers'
     | '/users'
-    | '/my-lessons'
-    | '/teacher-verification'
     | '/video-class'
-    | '/video-class/$bookingId'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/about'
+    | '/ads'
+    | '/contact'
+    | '/faq'
+    | '/privacy'
+    | '/refund-policy'
+    | '/student-guide'
+    | '/teacher-guide'
+    | '/terms'
     | '/_authenticated/admin'
     | '/_authenticated/settings'
     | '/(auth)/forgot-password'
@@ -864,11 +918,9 @@ export interface FileRouteTypes {
     | '/_authenticated/learn'
     | '/_authenticated/onboarding'
     | '/_authenticated/welcome'
-    | '/t/$slug'
-    | '/ads'
     | '/ad/$adId'
+    | '/t/$slug'
     | '/_authenticated/admin/audit'
-    | '/_authenticated/admin/telegram'
     | '/_authenticated/admin/bookings'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/payouts'
@@ -876,12 +928,15 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/rides'
     | '/_authenticated/admin/subjects'
     | '/_authenticated/admin/teachers'
+    | '/_authenticated/admin/telegram'
     | '/_authenticated/checkin/$sessionId'
     | '/_authenticated/errors/$error'
+    | '/_authenticated/messages/$conversationId'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
     | '/_authenticated/settings/display'
     | '/_authenticated/settings/notifications'
+    | '/_authenticated/video-class/$bookingId'
     | '/_authenticated/admin/'
     | '/_authenticated/apps/'
     | '/_authenticated/attendance/'
@@ -897,6 +952,7 @@ export interface FileRouteTypes {
     | '/_authenticated/live/'
     | '/_authenticated/materials/'
     | '/_authenticated/messages/'
+    | '/_authenticated/my-lessons/'
     | '/_authenticated/needs/'
     | '/_authenticated/notifications/'
     | '/_authenticated/payments/'
@@ -907,27 +963,24 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/'
     | '/_authenticated/support/'
     | '/_authenticated/tasks/'
+    | '/_authenticated/teacher-verification/'
     | '/_authenticated/teachers/'
     | '/_authenticated/users/'
-    | '/_authenticated/my-lessons/'
-    | '/_authenticated/teacher-verification/'
     | '/_authenticated/video-class/'
-    | '/_authenticated/video-class/$bookingId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  TermsRoute: typeof TermsRoute
-  PrivacyRoute: typeof PrivacyRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AdsRoute: typeof AdsRoute
-  AdAdIdRoute: typeof AdAdIdRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   StudentGuideRoute: typeof StudentGuideRoute
   TeacherGuideRoute: typeof TeacherGuideRoute
-  RefundPolicyRoute: typeof RefundPolicyRoute
-  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  TermsRoute: typeof TermsRoute
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authOtpRoute: typeof authOtpRoute
   authSignInRoute: typeof authSignInRoute
@@ -938,6 +991,7 @@ export interface RootRouteChildren {
   errors404Route: typeof errors404Route
   errors500Route: typeof errors500Route
   errors503Route: typeof errors503Route
+  AdAdIdRoute: typeof AdAdIdRoute
   TSlugRoute: typeof TSlugRoute
 }
 
@@ -950,18 +1004,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -978,13 +1025,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ad/$adId': {
-      id: '/ad/$adId'
-      path: '/ad/$adId'
-      fullPath: '/ad/$adId'
-      preLoaderRoute: typeof AdAdIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -997,6 +1037,20 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/student-guide': {
@@ -1013,18 +1067,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeacherGuideRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/refund-policy': {
-      id: '/refund-policy'
-      path: '/refund-policy'
-      fullPath: '/refund-policy'
-      preLoaderRoute: typeof RefundPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/forgot-password': {
@@ -1139,6 +1186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/ad/$adId': {
+      id: '/ad/$adId'
+      path: '/ad/$adId'
+      fullPath: '/ad/$adId'
+      preLoaderRoute: typeof AdAdIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/t/$slug': {
       id: '/t/$slug'
       path: '/t/$slug'
@@ -1158,13 +1212,6 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/admin/audit'
       preLoaderRoute: typeof AuthenticatedAdminAuditRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/telegram': {
-      id: '/_authenticated/admin/telegram'
-      path: '/telegram'
-      fullPath: '/admin/telegram'
-      preLoaderRoute: typeof AuthenticatedAdminTelegramRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/bookings': {
@@ -1214,6 +1261,13 @@ declare module '@tanstack/react-router' {
       path: '/teachers'
       fullPath: '/admin/teachers'
       preLoaderRoute: typeof AuthenticatedAdminTeachersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/telegram': {
+      id: '/_authenticated/admin/telegram'
+      path: '/telegram'
+      fullPath: '/admin/telegram'
+      preLoaderRoute: typeof AuthenticatedAdminTelegramRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/apps/': {
@@ -1328,6 +1382,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMessagesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/messages/$conversationId': {
+      id: '/_authenticated/messages/$conversationId'
+      path: '/messages/$conversationId'
+      fullPath: '/messages/$conversationId'
+      preLoaderRoute: typeof AuthenticatedMessagesConversationIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/my-lessons/': {
+      id: '/_authenticated/my-lessons/'
+      path: '/my-lessons'
+      fullPath: '/my-lessons/'
+      preLoaderRoute: typeof AuthenticatedMyLessonsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/needs/': {
       id: '/_authenticated/needs/'
       path: '/needs'
@@ -1426,6 +1494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTasksIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/teacher-verification/': {
+      id: '/_authenticated/teacher-verification/'
+      path: '/teacher-verification'
+      fullPath: '/teacher-verification/'
+      preLoaderRoute: typeof AuthenticatedTeacherVerificationIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/teachers/': {
       id: '/_authenticated/teachers/'
       path: '/teachers'
@@ -1438,20 +1513,6 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users/'
       preLoaderRoute: typeof AuthenticatedUsersIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/my-lessons/': {
-      id: '/_authenticated/my-lessons/'
-      path: '/my-lessons'
-      fullPath: '/my-lessons/'
-      preLoaderRoute: typeof AuthenticatedMyLessonsIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/teacher-verification/': {
-      id: '/_authenticated/teacher-verification/'
-      path: '/teacher-verification'
-      fullPath: '/teacher-verification/'
-      preLoaderRoute: typeof AuthenticatedTeacherVerificationIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/video-class/': {
@@ -1473,7 +1534,6 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAuditRoute: typeof AuthenticatedAdminAuditRoute
-  AuthenticatedAdminTelegramRoute: typeof AuthenticatedAdminTelegramRoute
   AuthenticatedAdminBookingsRoute: typeof AuthenticatedAdminBookingsRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
   AuthenticatedAdminPayoutsRoute: typeof AuthenticatedAdminPayoutsRoute
@@ -1481,13 +1541,13 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminRidesRoute: typeof AuthenticatedAdminRidesRoute
   AuthenticatedAdminSubjectsRoute: typeof AuthenticatedAdminSubjectsRoute
   AuthenticatedAdminTeachersRoute: typeof AuthenticatedAdminTeachersRoute
+  AuthenticatedAdminTelegramRoute: typeof AuthenticatedAdminTelegramRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminAuditRoute: AuthenticatedAdminAuditRoute,
-    AuthenticatedAdminTelegramRoute: AuthenticatedAdminTelegramRoute,
     AuthenticatedAdminBookingsRoute: AuthenticatedAdminBookingsRoute,
     AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
     AuthenticatedAdminPayoutsRoute: AuthenticatedAdminPayoutsRoute,
@@ -1495,6 +1555,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminRidesRoute: AuthenticatedAdminRidesRoute,
     AuthenticatedAdminSubjectsRoute: AuthenticatedAdminSubjectsRoute,
     AuthenticatedAdminTeachersRoute: AuthenticatedAdminTeachersRoute,
+    AuthenticatedAdminTelegramRoute: AuthenticatedAdminTelegramRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }
 
@@ -1535,6 +1596,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedCheckinSessionIdRoute: typeof AuthenticatedCheckinSessionIdRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
+  AuthenticatedMessagesConversationIdRoute: typeof AuthenticatedMessagesConversationIdRoute
+  AuthenticatedVideoClassBookingIdRoute: typeof AuthenticatedVideoClassBookingIdRoute
   AuthenticatedAppsIndexRoute: typeof AuthenticatedAppsIndexRoute
   AuthenticatedAttendanceIndexRoute: typeof AuthenticatedAttendanceIndexRoute
   AuthenticatedBookingsIndexRoute: typeof AuthenticatedBookingsIndexRoute
@@ -1549,6 +1612,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLiveIndexRoute: typeof AuthenticatedLiveIndexRoute
   AuthenticatedMaterialsIndexRoute: typeof AuthenticatedMaterialsIndexRoute
   AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
+  AuthenticatedMyLessonsIndexRoute: typeof AuthenticatedMyLessonsIndexRoute
   AuthenticatedNeedsIndexRoute: typeof AuthenticatedNeedsIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
   AuthenticatedPaymentsIndexRoute: typeof AuthenticatedPaymentsIndexRoute
@@ -1558,12 +1622,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedScheduleIndexRoute: typeof AuthenticatedScheduleIndexRoute
   AuthenticatedSupportIndexRoute: typeof AuthenticatedSupportIndexRoute
   AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
+  AuthenticatedTeacherVerificationIndexRoute: typeof AuthenticatedTeacherVerificationIndexRoute
   AuthenticatedTeachersIndexRoute: typeof AuthenticatedTeachersIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
-  AuthenticatedMyLessonsIndexRoute: typeof AuthenticatedMyLessonsIndexRoute
-  AuthenticatedTeacherVerificationIndexRoute: typeof AuthenticatedTeacherVerificationIndexRoute
   AuthenticatedVideoClassIndexRoute: typeof AuthenticatedVideoClassIndexRoute
-  AuthenticatedVideoClassBookingIdRoute: typeof AuthenticatedVideoClassBookingIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1575,6 +1637,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedCheckinSessionIdRoute: AuthenticatedCheckinSessionIdRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
+  AuthenticatedMessagesConversationIdRoute:
+    AuthenticatedMessagesConversationIdRoute,
+  AuthenticatedVideoClassBookingIdRoute: AuthenticatedVideoClassBookingIdRoute,
   AuthenticatedAppsIndexRoute: AuthenticatedAppsIndexRoute,
   AuthenticatedAttendanceIndexRoute: AuthenticatedAttendanceIndexRoute,
   AuthenticatedBookingsIndexRoute: AuthenticatedBookingsIndexRoute,
@@ -1589,6 +1654,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLiveIndexRoute: AuthenticatedLiveIndexRoute,
   AuthenticatedMaterialsIndexRoute: AuthenticatedMaterialsIndexRoute,
   AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
+  AuthenticatedMyLessonsIndexRoute: AuthenticatedMyLessonsIndexRoute,
   AuthenticatedNeedsIndexRoute: AuthenticatedNeedsIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
   AuthenticatedPaymentsIndexRoute: AuthenticatedPaymentsIndexRoute,
@@ -1598,12 +1664,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedScheduleIndexRoute: AuthenticatedScheduleIndexRoute,
   AuthenticatedSupportIndexRoute: AuthenticatedSupportIndexRoute,
   AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,
+  AuthenticatedTeacherVerificationIndexRoute:
+    AuthenticatedTeacherVerificationIndexRoute,
   AuthenticatedTeachersIndexRoute: AuthenticatedTeachersIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
-  AuthenticatedMyLessonsIndexRoute: AuthenticatedMyLessonsIndexRoute,
-  AuthenticatedTeacherVerificationIndexRoute: AuthenticatedTeacherVerificationIndexRoute,
   AuthenticatedVideoClassIndexRoute: AuthenticatedVideoClassIndexRoute,
-  AuthenticatedVideoClassBookingIdRoute: AuthenticatedVideoClassBookingIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -1611,17 +1676,16 @@ const AuthenticatedRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  TermsRoute: TermsRoute,
-  PrivacyRoute: PrivacyRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AdsRoute: AdsRoute,
-  AdAdIdRoute: AdAdIdRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
+  PrivacyRoute: PrivacyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   StudentGuideRoute: StudentGuideRoute,
   TeacherGuideRoute: TeacherGuideRoute,
-  RefundPolicyRoute: RefundPolicyRoute,
-  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  TermsRoute: TermsRoute,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authOtpRoute: authOtpRoute,
   authSignInRoute: authSignInRoute,
@@ -1632,6 +1696,7 @@ const rootRouteChildren: RootRouteChildren = {
   errors404Route: errors404Route,
   errors500Route: errors500Route,
   errors503Route: errors503Route,
+  AdAdIdRoute: AdAdIdRoute,
   TSlugRoute: TSlugRoute,
 }
 export const routeTree = rootRouteImport
