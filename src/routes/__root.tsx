@@ -8,6 +8,7 @@ import { GroupGate } from '@/components/group-gate'
 import { InstallPrompt } from '@/components/install-app'
 import { NavigationProgress } from '@/components/navigation-progress'
 import { SeoManager } from '@/components/seo-manager'
+import { UpdatePrompt } from '@/components/update-prompt'
 import { GeneralError } from '@/features/errors/general-error'
 import { NotFoundError } from '@/features/errors/not-found-error'
 
@@ -23,6 +24,7 @@ export const Route = createRootRouteWithContext<{
         <Outlet />
         <GroupGate />
         <InstallPrompt />
+        <UpdatePrompt />
         <Toaster duration={5000} />
         {import.meta.env.MODE === 'development' && (
           <>

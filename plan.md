@@ -58,6 +58,21 @@ account; no demo or sample data anywhere — real data or an honest
   verified email links automatically; existing Telegram/manual/owner
   accounts link Google in Settings → Account (same account, no
   duplicate owner).
+- Login return paths (2027-01-01): Expo app opens
+  /sign-in?app_return=abqi://auth-callback and web hands the session
+  back to the app after Telegram/Google/username sign-in (exact
+  whitelist only, survives role choice); Mini App auto-login retries
+  without link on telegram_already_linked instead of dead-ending;
+  Telegram popup has waiting state + blocked/closed fallback (backup
+  button / @Abqibot), Google is a full-page redirect with a blocked-
+  window fallback link in the Mini App. Motion layer: page/tab
+  page-in, login pop-in, button/card micro-feedback, skeleton
+  shimmer — all collapsed by prefers-reduced-motion.
+- PWA updates (2027-01-01): new deploys show "A new Abqi is ready —
+  Update now / Later" (waiting service worker + /version.json build
+  check, throttled); version shown in Settings + landing footer
+  (Abqi 2.3.0); SW caches only hashed assets/images, navigations
+  network-first, version.json/sw.js never cached.
 - Mobile bottom bar with labels, translated through `nav-keys`.
 - Six interface languages with a key-parity test.
 - Booking tabs in plain status groups (Waiting / To pay / Checking /

@@ -138,10 +138,16 @@
 }
 
 /* Plain page background — no aurora wash. */
-@utility aurora { background: var(--background); }
+@utility aurora {
+  background: var(--background);
+}
 /* Solid brand fill / text (kept names for existing callers). */
-@utility bg-brand-gradient { background-color: var(--brand); }
-@utility text-gradient { color: var(--brand); }
+@utility bg-brand-gradient {
+  background-color: var(--brand);
+}
+@utility text-gradient {
+  color: var(--brand);
+}
 
 /* Dotted connector used by the learning-plan timeline */
 @utility dotted-rail {
@@ -398,4 +404,166 @@ html.comfort-comfort {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── Motion layer ────────────────────────────────────────────────────
+   Smooth, physical, quiet: short fades/slides and press feedback.
+   No gradients, no glow, no floating blobs. The global
+   prefers-reduced-motion block above collapses all of this to a
+   near-instant state change. */
+
+@keyframes abqi-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes abqi-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Route / page entrance (auth shell + authenticated outlet wrapper). */
+@utility page-in {
+  animation: abqi-page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Login states appearing in place: role choice, popup-waiting,
+   errors, fallback links — pop, don't jump. */
+@utility pop-in {
+  animation: abqi-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Lists/cards cascade in with a short stagger. */
+@utility stagger-in {
+  & > * {
+    animation: abqi-page-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  & > *:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  & > *:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  & > *:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  & > *:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  & > *:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  & > *:nth-child(n + 7) {
+    animation-delay: 240ms;
+  }
+}
+
+/* Tab panels cross-fade/slide when they become active; triggers ease. */
+[data-slot='tabs-content'][data-state='active'] {
+  animation: abqi-page-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+[data-slot='tabs-trigger'] {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.12s ease;
+}
+[data-slot='tabs-trigger']:active {
+  transform: scale(0.97);
+}
+
+/* Button micro-feedback: gentle lift on real hover, press on tap.
+   (Tailwind classes still own colours/rings.) */
+[data-slot='button'] {
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-slot='button']:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+[data-slot='button']:not(:disabled):active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Cards ease their shadow/position; lift only when interactive. */
+[data-slot='card'] {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  a [data-slot='card']:hover,
+  button [data-slot='card']:hover,
+  a[data-slot='card']:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Skeleton loading: soft shimmer sweep over the existing pulse. */
+[data-slot='skeleton'] {
+  position: relative;
+  overflow: hidden;
+}
+[data-slot='skeleton']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--foreground) 7%, transparent),
+    transparent
+  );
+  animation: abqi-skeleton-sweep 1.6s ease-in-out infinite;
+}
+@keyframes abqi-skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Browser view transitions (back/forward, full navigations) match
+   the in-app page-in timing; reduced-motion collapses them above. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Performance on any device ───────────────────────────────────────
+   Off-screen sections skip rendering until scrolled near; data-saver
+   users get no decorative looping motion; images never cause layout
+   shift once loaded. */
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+@media (prefers-reduced-data: reduce) {
+  .animate-float-slow,
+  [data-slot='skeleton']::after {
+    animation: none;
+  }
+}
+img {
+  max-width: 100%;
 }

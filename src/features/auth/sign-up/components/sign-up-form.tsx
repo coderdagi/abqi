@@ -1,21 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import {
-  telegramLogin,
+  miniAppTelegramLogin,
   toAuthUser,
   type ApiUser,
   type SignupRole,
 } from '@/lib/api-auth'
+import {
+  currentAppReturn,
+  redirectToAppReturnIfRequested,
+} from '@/lib/app-return'
 import { roleLabel } from '@/lib/roles'
 import { miniAppInitData } from '@/lib/telegram-miniapp'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { GoogleLoginButton } from '@/components/google-login-button'
 import { RoleChoice } from '@/components/role-choice'
 import { TelegramLoginButton } from '@/components/telegram-login-button'
-import { GoogleLoginButton } from '@/components/google-login-button'
 
 /**
  * Telegram / Google sign-up. New users MUST choose at least one role —
@@ -41,7 +45,14 @@ export function SignUpForm({
   // Captured once: initData does not change during the page's life.
   const [initData] = useState(() => miniAppInitData())
 
-  function handleSuccess({
+  // Remember a valid ?app_return=abqi://auth-callback (Expo app) so
+  // it survives role choice and the Google redirect; handleSuccess
+  // hands the session back to the app when sign-up finishes.
+  useEffect(() => {
+    currentAppReturn()
+  }, [])
+
+  async function handleSuccess({
     user,
     isNewUser,
   }: {
@@ -58,6 +69,17 @@ export function SignUpForm({
         `Welcome back, ${user.name}! You already have an account — it now has: ${held}.`
       )
     }
+    try {
+      if (await redirectToAppReturnIfRequested()) return
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Sign-in finished, but returning to the Abqi app failed. Please try again.'
+      setError(message)
+      toast.error(message)
+      return
+    }
     navigate({ to: isNewUser ? '/welcome' : '/dashboard', replace: true })
   }
 
@@ -66,8 +88,8 @@ export function SignUpForm({
     setBusy(true)
     setError(null)
     try {
-      const result = await telegramLogin({ init_data: initData }, roles)
-      handleSuccess(result)
+      const result = await miniAppTelegramLogin(initData, roles)
+      await handleSuccess(result)
     } catch (err) {
       setError(
         err instanceof Error
@@ -119,7 +141,7 @@ export function SignUpForm({
         <TelegramLoginButton
           roles={roles}
           disabled={roles.length === 0}
-          onSuccess={handleSuccess}
+          onSuccess={(result) => void handleSuccess(result)}
         />
       )}
       {/* Google with the roles above pre-chosen (applied on return to

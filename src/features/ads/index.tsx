@@ -8,6 +8,7 @@ import {
   Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { uiAds } from '@/assets/ui-ads'
 import { useAuthStore } from '@/stores/auth-store'
 import {
   createAd,
@@ -32,8 +33,12 @@ import {
   validateCustomAddress,
   type CustomAddress,
 } from '@/lib/custom-address'
+import {
+  bannerForSubject,
+  defaultBanners,
+  isDefaultImage,
+} from '@/lib/default-images'
 import { useI18n } from '@/lib/i18n'
-import { bannerForSubject, defaultBanners, isDefaultImage } from '@/lib/default-images'
 import { uploadOwnImage } from '@/lib/image-upload'
 import {
   formatPrice,
@@ -357,8 +362,15 @@ function AdForm({
               onClick={() => setBanner(banner === b.url ? '' : b.url)}
               className={`overflow-hidden rounded-lg ring-offset-2 transition hover:scale-[1.03] ${banner === b.url ? 'ring-2 ring-primary' : ''}`}
             >
-              <img src={b.url} alt={b.label} className='aspect-[4/3] w-full object-cover' loading='lazy' />
-              <span className='block truncate px-1 py-0.5 text-[10px]'>{b.label}</span>
+              <img
+                src={b.url}
+                alt={b.label}
+                className='aspect-[4/3] w-full object-cover'
+                loading='lazy'
+              />
+              <span className='block truncate px-1 py-0.5 text-[10px]'>
+                {b.label}
+              </span>
             </button>
           ))}
         </div>
@@ -540,11 +552,21 @@ export function AdsPage() {
 
   return (
     <main className='mx-auto w-full max-w-6xl space-y-6 p-4 pb-24 sm:p-6'>
-      <header className='space-y-1'>
-        <h1 className='text-3xl font-bold'>Course ads</h1>
-        <p className='text-muted-foreground'>
-          Courses and study help posted by verified Abqi teachers.
-        </p>
+      <header className='flex pop-in items-center justify-between gap-4 overflow-hidden rounded-2xl bg-tint-peach p-5 dark:bg-card'>
+        <div className='space-y-1'>
+          <h1 className='text-3xl font-bold'>Course ads</h1>
+          <p className='text-muted-foreground'>
+            Courses and study help posted by verified Abqi teachers.
+          </p>
+        </div>
+        <img
+          src={uiAds}
+          alt=''
+          aria-hidden
+          loading='lazy'
+          decoding='async'
+          className='hidden w-44 shrink-0 rounded-xl object-cover shadow-soft sm:block'
+        />
       </header>
       <div className='grid gap-2 sm:grid-cols-2 lg:grid-cols-6'>
         <label className='relative lg:col-span-2'>
@@ -627,7 +649,7 @@ export function AdsPage() {
           </Button>
         </div>
       ) : (
-        <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+        <div className='grid stagger-in gap-4 sm:grid-cols-2 lg:grid-cols-3'>
           {filtered.map((ad) => (
             <AdCard key={ad.id} ad={ad} />
           ))}

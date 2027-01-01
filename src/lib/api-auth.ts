@@ -118,13 +118,13 @@ async function toApiUser(user: User): Promise<ApiUser> {
       additionalRoles = data.additional_roles.filter(
         (r): r is string => typeof r === 'string' && Boolean(r)
       )
-    if (typeof data.username === 'string' && data.username) username = data.username
+    if (typeof data.username === 'string' && data.username)
+      username = data.username
     mustChangePassword = data.must_change_password === true
     roleChoicePending =
       (data as { role_choice_pending?: unknown }).role_choice_pending === true
   }
-  const email =
-    user.email && !INTERNAL_EMAIL.test(user.email) ? user.email : ''
+  const email = user.email && !INTERNAL_EMAIL.test(user.email) ? user.email : ''
   const primary = role || 'learner'
   return {
     id: user.id,
@@ -205,11 +205,10 @@ export async function telegramLogin(
     )
   }
 
-  const { data: session, error: verifyError } =
-    await supabase.auth.verifyOtp({
-      token_hash: data.token_hash,
-      type: 'magiclink',
-    })
+  const { data: session, error: verifyError } = await supabase.auth.verifyOtp({
+    token_hash: data.token_hash,
+    type: 'magiclink',
+  })
   if (verifyError || !session.user) {
     throw new ApiAuthError(
       verifyError?.status ?? 401,
@@ -228,6 +227,31 @@ export async function telegramLogin(
   return {
     user,
     isNewUser: Boolean(data.is_new_user),
+  }
+}
+
+/**
+ * Mini App auto sign-in. Tries link-first so a Google/manual session
+ * already in the Mini App gains this Telegram id on the SAME account.
+ * If that Telegram id already belongs to a different Abqi account
+ * (409 telegram_already_linked — e.g. a stale session from another
+ * account), that is not a dead end: retry without link and sign in
+ * as the Telegram account itself. Every other error (role_required,
+ * disabled, unverified, …) keeps its exact message/code.
+ */
+export async function miniAppTelegramLogin(
+  initData: string,
+  roleOrRoles?: SignupRole | SignupRole[]
+): Promise<{ user: ApiUser; isNewUser: boolean }> {
+  try {
+    return await telegramLogin({ init_data: initData }, roleOrRoles, {
+      link: true,
+    })
+  } catch (err) {
+    if (err instanceof ApiAuthError && err.code === 'telegram_already_linked') {
+      return telegramLogin({ init_data: initData }, roleOrRoles)
+    }
+    throw err
   }
 }
 
@@ -256,14 +280,20 @@ export function toAuthUser(user: ApiUser, onboardingCompleted = true) {
 }
 
 /** Username + password login for admin-created accounts. No code/2-step. */
-export async function usernameLogin(username: string, password: string): Promise<ApiUser> {
+export async function usernameLogin(
+  username: string,
+  password: string
+): Promise<ApiUser> {
   const u = username.trim().toLowerCase()
-  if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(u)) throw new ApiAuthError(400, 'Enter a valid username')
+  if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(u))
+    throw new ApiAuthError(400, 'Enter a valid username')
   recordSignInStarted()
   const { data, error } = await supabase.auth.signInWithPassword({
-    email: `${u}@accounts.abqi.org.et`, password,
+    email: `${u}@accounts.abqi.org.et`,
+    password,
   })
-  if (error || !data.user) throw new ApiAuthError(401, 'Wrong username or password')
+  if (error || !data.user)
+    throw new ApiAuthError(401, 'Wrong username or password')
   const user = await toApiUser(data.user)
   recordSignInFinished()
   return user
@@ -271,9 +301,13 @@ export async function usernameLogin(username: string, password: string): Promise
 
 /** Set a new password (first-login forced change) and clear the flag. */
 export async function changeOwnPassword(newPassword: string): Promise<void> {
-  if (newPassword.length < 8) throw new ApiAuthError(400, 'Password must be at least 8 characters')
-  const { data, error } = await supabase.auth.updateUser({ password: newPassword })
-  if (error || !data.user) throw new ApiAuthError(400, error?.message || 'Could not change password')
+  if (newPassword.length < 8)
+    throw new ApiAuthError(400, 'Password must be at least 8 characters')
+  const { data, error } = await supabase.auth.updateUser({
+    password: newPassword,
+  })
+  if (error || !data.user)
+    throw new ApiAuthError(400, error?.message || 'Could not change password')
   const { error: clearError } = await supabase.rpc('complete_password_change')
   if (clearError) throw new ApiAuthError(400, clearError.message)
 }
