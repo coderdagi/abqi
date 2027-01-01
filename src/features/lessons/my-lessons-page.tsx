@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState, LoadingState } from '@/components/empty-state'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { MessageBookingButton } from '@/components/message-booking-button'
 
 const STATUS_LABEL: Record<string, string> = {
   requested: 'Requested',
@@ -61,7 +62,9 @@ export function MyLessonsPage() {
   }, [])
 
   const upcoming = bookings.filter((b) =>
-    ['requested', 'accepted', 'awaiting_verification', 'confirmed'].includes(b.status)
+    ['requested', 'accepted', 'awaiting_verification', 'confirmed'].includes(
+      b.status
+    )
   )
   const past = bookings.filter((b) =>
     ['completed', 'declined', 'cancelled', 'refunded'].includes(b.status)
@@ -82,13 +85,16 @@ export function MyLessonsPage() {
                 <UserRound className='size-4' /> {lesson.childName}
               </span>
               <span className='inline-flex items-center gap-1'>
-                <CalendarDays className='size-4' /> {lesson.date} · {lesson.time}
+                <CalendarDays className='size-4' /> {lesson.date} ·{' '}
+                {lesson.time}
               </span>
               <span>{isOnline ? 'Online video' : 'In person'}</span>
               {!isOnline && lesson.area && <span>{lesson.area}</span>}
             </p>
           </div>
-          <Badge variant={lesson.status === 'confirmed' ? 'default' : 'secondary'}>
+          <Badge
+            variant={lesson.status === 'confirmed' ? 'default' : 'secondary'}
+          >
             {STATUS_LABEL[lesson.status] ?? lesson.status}
           </Badge>
         </div>
@@ -96,20 +102,27 @@ export function MyLessonsPage() {
         <div className='flex flex-wrap gap-2'>
           {canJoinVideo && (
             <Button asChild className='min-h-11'>
-              <Link to='/video-class/$bookingId' params={{ bookingId: lesson.id }}>
+              <Link
+                to='/video-class/$bookingId'
+                params={{ bookingId: lesson.id }}
+              >
                 <Video className='me-1 size-4' /> Join video class
               </Link>
             </Button>
           )}
-          {isOnline && lesson.status !== 'confirmed' && lesson.status !== 'completed' && (
-            <p className='text-sm text-muted-foreground'>
-              Video class opens after the teacher accepts and payment is approved.
-            </p>
-          )}
+          {isOnline &&
+            lesson.status !== 'confirmed' &&
+            lesson.status !== 'completed' && (
+              <p className='text-sm text-muted-foreground'>
+                Video class opens after the teacher accepts and payment is
+                approved.
+              </p>
+            )}
           {!isOnline && lesson.status === 'confirmed' && (
             <Button asChild className='min-h-11'>
               <Link to='/in-person'>
-                <MapPin className='me-1 size-4' /> In-person: address, location, attendance
+                <MapPin className='me-1 size-4' /> In-person: address, location,
+                attendance
               </Link>
             </Button>
           )}
@@ -118,6 +131,10 @@ export function MyLessonsPage() {
               <ClipboardCheck className='me-1 size-4' /> Attendance
             </Link>
           </Button>
+          <MessageBookingButton
+            bookingId={lesson.id}
+            bookingStatus={lesson.status}
+          />
           <Button variant='ghost' asChild className='min-h-11'>
             <Link to='/bookings'>Booking details</Link>
           </Button>
@@ -136,9 +153,9 @@ export function MyLessonsPage() {
               <Video className='size-6' /> My Lessons
             </h1>
             <p className='mt-1 max-w-2xl text-sm text-muted-foreground'>
-              All your lessons on one page. Confirmed online lessons have a
-              Join video class button; in-person lessons open address,
-              location and attendance.
+              All your lessons on one page. Confirmed online lessons have a Join
+              video class button; in-person lessons open address, location and
+              attendance.
             </p>
           </div>
           <div className='flex flex-wrap gap-2'>
@@ -178,7 +195,10 @@ export function MyLessonsPage() {
                     title='No upcoming lessons yet'
                     description='Find a teacher and book a lesson. After the teacher accepts and payment is approved, Join video class appears here.'
                     action={{ label: 'Find a teacher', to: '/teachers' }}
-                    secondaryAction={{ label: 'Go to Bookings', to: '/bookings' }}
+                    secondaryAction={{
+                      label: 'Go to Bookings',
+                      to: '/bookings',
+                    }}
                   />
                 ) : (
                   upcoming.map(renderLesson)
@@ -191,7 +211,9 @@ export function MyLessonsPage() {
                 <CardHeader>
                   <CardTitle>Past lessons</CardTitle>
                 </CardHeader>
-                <CardContent className='space-y-3'>{past.map(renderLesson)}</CardContent>
+                <CardContent className='space-y-3'>
+                  {past.map(renderLesson)}
+                </CardContent>
               </Card>
             )}
           </>

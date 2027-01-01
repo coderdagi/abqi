@@ -31,6 +31,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHero } from '@/components/dashboard/page-hero'
+import { MessageBookingButton } from '@/components/message-booking-button'
 
 type Status = RealBookingStatus
 
@@ -455,6 +456,10 @@ function BookingCard({
         )}
 
         <div className='flex flex-wrap gap-2 border-t pt-3'>
+          <MessageBookingButton
+            bookingId={booking.id}
+            bookingStatus={booking.status}
+          />
           {booking.status === 'completed' && (
             <Button size='sm' asChild>
               <Link to='/lessons'>

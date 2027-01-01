@@ -8,6 +8,7 @@ import {
   CreditCard,
   Info,
   Megaphone,
+  MessageSquare,
   Users,
   Wallet,
 } from 'lucide-react'
@@ -35,6 +36,7 @@ const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   support: Users,
   system: Info,
   verification: BadgeCheck,
+  message: MessageSquare,
 }
 
 function NotificationRow({ item }: { item: Notification }) {
@@ -106,7 +108,7 @@ export function NotificationBell() {
         >
           <Bell className='size-4' />
           {unreadCount > 0 && (
-            <span className='text-destructive-foreground absolute end-0.5 top-0.5 min-w-4 rounded-full bg-destructive px-1 text-[10px] leading-4 font-medium'>
+            <span className='absolute end-0.5 top-0.5 min-w-4 rounded-full bg-destructive px-1 text-[10px] leading-4 font-medium text-destructive-foreground'>
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}

@@ -18,6 +18,7 @@ export type NotificationKind =
   | 'support'
   | 'system'
   | 'verification'
+  | 'message'
 
 export interface AppNotification {
   id: string
@@ -51,6 +52,7 @@ const KINDS: readonly NotificationKind[] = [
   'support',
   'system',
   'verification',
+  'message',
 ]
 
 function fromRow(row: NotificationRow): AppNotification {
@@ -81,7 +83,8 @@ export async function fetchMyNotifications(): Promise<{
     .order('created_at', { ascending: false })
     .limit(100)
   if (error) {
-    if (import.meta.env.DEV) console.error('[supabase] failed to load notifications:', error.message)
+    if (import.meta.env.DEV)
+      console.error('[supabase] failed to load notifications:', error.message)
     return { notifications: [], error: error.message }
   }
   return {

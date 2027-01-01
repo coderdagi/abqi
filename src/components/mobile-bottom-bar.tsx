@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import {
   Baby,
@@ -14,6 +14,7 @@ import {
   Video,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
+import { useMessagesStore } from '@/stores/messages-store'
 import { useNotificationsStore } from '@/stores/notifications-store'
 import { useI18n } from '@/lib/i18n'
 import { navKeyFor } from '@/lib/nav-keys'
@@ -65,6 +66,11 @@ export function MobileBottomBar() {
     return raw === 'user' ? 'learner' : raw
   })
   const unread = useNotificationsStore((s) => s.unreadCount)
+  const unreadMessages = useMessagesStore((s) => s.unreadCount)
+  const watchMessages = useMessagesStore((s) => s.watch)
+  useEffect(() => {
+    watchMessages()
+  }, [watchMessages])
 
   // Welcome is a full-screen flow with its own actions — the bottom bar
   // would cover its main button on phones.
@@ -78,7 +84,12 @@ export function MobileBottomBar() {
         data-mobile-bar
         className='fixed inset-x-0 bottom-0 z-50 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-[transform,opacity] duration-200 ease-out sm:hidden'
       >
-        <ul style={{ gridTemplateColumns: `repeat(${items.length + 1}, minmax(0, 1fr))` }} className='mx-3 grid gap-1 rounded-[1.5rem] border border-border/70 bg-card/90 p-1.5 shadow-float backdrop-blur-xl'>
+        <ul
+          style={{
+            gridTemplateColumns: `repeat(${items.length + 1}, minmax(0, 1fr))`,
+          }}
+          className='mx-3 grid gap-1 rounded-[1.5rem] border border-border/70 bg-card/90 p-1.5 shadow-float backdrop-blur-xl'
+        >
           {items.map((item) => {
             const active =
               item.url === '/dashboard'
@@ -100,7 +111,10 @@ export function MobileBottomBar() {
                   <span className='relative'>
                     <Icon className='size-5' />
                     {item.url === '/notifications' && unread > 0 && (
-                      <span aria-hidden className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground shadow-sm'>
+                      <span
+                        aria-hidden
+                        className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground shadow-sm'
+                      >
                         {unread > 9 ? '9+' : unread}
                       </span>
                     )}
@@ -117,9 +131,19 @@ export function MobileBottomBar() {
               type='button'
               aria-label={t('nav.more')}
               onClick={() => setOpen(true)}
-              className='flex min-h-12 w-full flex-col items-center justify-center gap-1 rounded-[1.1rem] py-2 text-[11px] font-medium text-muted-foreground transition-[background-color,transform] outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.94]'
+              className='relative flex min-h-12 w-full flex-col items-center justify-center gap-1 rounded-[1.1rem] py-2 text-[11px] font-medium text-muted-foreground transition-[background-color,transform] outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.94]'
             >
-              <MoreHorizontal className='size-5' />
+              <span className='relative'>
+                <MoreHorizontal className='size-5' />
+                {unreadMessages > 0 && (
+                  <span
+                    aria-hidden
+                    className='absolute -end-2 -top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground shadow-sm'
+                  >
+                    {unreadMessages > 9 ? '9+' : unreadMessages}
+                  </span>
+                )}
+              </span>
               {t('nav.more')}
             </button>
           </li>

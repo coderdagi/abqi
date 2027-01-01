@@ -5,7 +5,6 @@ import { useAuthStore } from '@/stores/auth-store'
 import { useI18n } from '@/lib/i18n'
 import { useSidebarData } from '@/lib/nav-keys'
 import { inActivePortal, portalForRole } from '@/lib/portals'
-import { PortalSwitcher } from '@/components/portal-switcher'
 import { roleLabel } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import {
@@ -16,6 +15,7 @@ import {
 } from '@/components/ui/sheet'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import type { NavGroup, NavItem } from '@/components/layout/types'
+import { PortalSwitcher } from '@/components/portal-switcher'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
 // Separate portals: only the active role's portal shows here.
@@ -145,6 +145,11 @@ export function MobileMoreSheet({ open, onOpenChange }: MobileMoreSheetProps) {
                         >
                           {item.icon && <item.icon className='size-4' />}
                           {item.title}
+                          {item.badge && (
+                            <span className='ms-auto grid min-w-5 place-items-center rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-semibold text-primary-foreground'>
+                              {item.badge}
+                            </span>
+                          )}
                         </Link>
                       </li>
                     )
