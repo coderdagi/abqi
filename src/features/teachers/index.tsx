@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { uiTeachers } from '@/assets/ui-teachers'
 import { useAuthStore } from '@/stores/auth-store'
 import { useTeachersStore } from '@/stores/teachers-store'
 import { loadBookingPrefs, saveBookingPrefs } from '@/lib/booking-prefs'
@@ -962,7 +963,7 @@ export function TeachersPage() {
 
         {/* Results */}
         {teachersStatus === 'loading' || teachersStatus === 'idle' ? (
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+          <div className='grid stagger-in grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
@@ -985,12 +986,12 @@ export function TeachersPage() {
         ) : results.length === 0 ? (
           <div className='rounded-xl border border-border/70 bg-card p-8 text-center'>
             <img
-              src='/images/brand/empty-state.webp'
+              src={uiTeachers}
               alt=''
               aria-hidden
               loading='lazy'
               decoding='async'
-              className='mx-auto w-40 rounded-xl'
+              className='mx-auto w-56 pop-in rounded-2xl shadow-soft'
             />
             <p className='mt-3 font-display text-lg font-semibold'>
               No teachers match your filters

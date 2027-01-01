@@ -3,21 +3,33 @@ import { useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import {
-  toAuthUser, usernameLogin, changeOwnPassword, telegramLogin,
+  toAuthUser,
+  usernameLogin,
+  changeOwnPassword,
+  miniAppTelegramLogin,
   fetchCurrentUser,
-  ApiAuthError, type ApiUser, type SignupRole,
+  ApiAuthError,
+  type ApiUser,
+  type SignupRole,
 } from '@/lib/api-auth'
 import {
-  completeRoleChoice, googleLogin, isGoogleEnabled, parseGoogleReturn,
+  currentAppReturn,
+  redirectToAppReturnIfRequested,
+} from '@/lib/app-return'
+import {
+  completeRoleChoice,
+  googleLogin,
+  isGoogleEnabled,
+  parseGoogleReturn,
 } from '@/lib/google-auth'
-import { GoogleLoginButton } from '@/components/google-login-button'
+import { useI18n } from '@/lib/i18n'
 import { miniAppInitData } from '@/lib/telegram-miniapp'
 import { cn } from '@/lib/utils'
-import { TelegramLoginButton } from '@/components/telegram-login-button'
-import { RoleChoice } from '@/components/role-choice'
-import { useI18n } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { GoogleLoginButton } from '@/components/google-login-button'
+import { RoleChoice } from '@/components/role-choice'
+import { TelegramLoginButton } from '@/components/telegram-login-button'
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
   redirectTo?: string
@@ -36,7 +48,11 @@ function safeRedirect(redirectTo?: string): string {
  * linked accounts go straight in; a brand-new Google account first
  * chooses Teacher / Student / Parent (multi-select) below.
  */
-export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormProps) {
+export function UserAuthForm({
+  className,
+  redirectTo,
+  ...props
+}: UserAuthFormProps) {
   const navigate = useNavigate()
   const { t } = useI18n()
   const { auth } = useAuthStore()
@@ -52,15 +68,33 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
   const [chosenRoles, setChosenRoles] = useState<SignupRole[]>([])
   const [newPassword, setNewPassword] = useState('')
   const [googleError, setGoogleError] = useState<string | null>(null)
-  const [googlePendingUser, setGooglePendingUser] =
-    useState<ApiUser | null>(null)
+  const [googlePendingUser, setGooglePendingUser] = useState<ApiUser | null>(
+    null
+  )
   const googleTried = useRef(false)
 
-  function finish(user: ApiUser, isNewUser = false) {
+  async function finish(user: ApiUser, isNewUser = false) {
     auth.setUser(toAuthUser(user, !isNewUser))
     auth.resetAccessToken()
     toast.success(`Welcome${isNewUser ? '' : ' back'}, ${user.name}!`)
-    navigate({ to: isNewUser ? '/welcome' : safeRedirect(redirectTo), replace: true })
+    // Expo app sign-in (?app_return=abqi://auth-callback): hand the
+    // session back to the app instead of navigating on the web. This
+    // runs after role choice / password change, so a brand-new user
+    // still chooses roles first, then returns to the app.
+    try {
+      if (await redirectToAppReturnIfRequested()) return
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : 'Sign-in finished, but returning to the Abqi app failed. Please try again.'
+      )
+      return
+    }
+    navigate({
+      to: isNewUser ? '/welcome' : safeRedirect(redirectTo),
+      replace: true,
+    })
   }
 
   async function miniAppLogin(roles?: SignupRole[]) {
@@ -68,15 +102,11 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
     if (!initData) return
     setMiniAppState('signing-in')
     try {
-      // link: if a Google/manual session already exists in the Mini
-      // App, attach this Telegram id to that same account instead of
-      // creating a duplicate. No session = normal Telegram sign-in.
-      const { user, isNewUser } = await telegramLogin(
-        { init_data: initData },
-        roles,
-        { link: true }
-      )
-      finish(user, isNewUser)
+      // Link-first (attach to an existing Google/manual session), but
+      // a 409 telegram_already_linked from a stale different session
+      // retries without link and signs in as the Telegram account.
+      const { user, isNewUser } = await miniAppTelegramLogin(initData, roles)
+      await finish(user, isNewUser)
     } catch (err) {
       if (err instanceof ApiAuthError && err.code === 'role_required') {
         setMiniAppState('choose-role')
@@ -95,6 +125,8 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
   }
 
   useEffect(() => {
+    // Remember a valid ?app_return=abqi://auth-callback for finish().
+    currentAppReturn()
     if (miniAppTried.current) return
     miniAppTried.current = true
     if (miniAppInitData()) void miniAppLogin()
@@ -152,7 +184,7 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
             await completeRoleChoice(ret.roles)
             const refreshed = await fetchCurrentUser()
             if (refreshed) {
-              finish(refreshed, true)
+              await finish(refreshed, true)
               return
             }
           } catch {
@@ -168,7 +200,7 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
         navigate({ to: '/settings/account', replace: true })
         return
       }
-      finish(user)
+      await finish(user)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -180,7 +212,7 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
       await completeRoleChoice(chosenRoles)
       const refreshed = await fetchCurrentUser()
       setGooglePendingUser(null)
-      finish(refreshed ?? googlePendingUser, true)
+      await finish(refreshed ?? googlePendingUser, true)
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : 'Could not save your roles'
@@ -190,11 +222,12 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
   }
 
   async function onUsernameLogin(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true)
+    e.preventDefault()
+    setBusy(true)
     try {
       const user = await usernameLogin(username, password)
       if (user.mustChangePassword) setPendingUser(user)
-      else finish(user)
+      else await finish(user)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Sign-in failed')
     }
@@ -202,13 +235,17 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
   }
 
   async function onChangePassword(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true)
+    e.preventDefault()
+    setBusy(true)
     try {
       await changeOwnPassword(newPassword)
       toast.success('Password changed')
-      if (pendingUser) finish({ ...pendingUser, mustChangePassword: false })
+      if (pendingUser)
+        await finish({ ...pendingUser, mustChangePassword: false })
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not change password')
+      toast.error(
+        err instanceof Error ? err.message : 'Could not change password'
+      )
     }
     setBusy(false)
   }
@@ -223,16 +260,30 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
           <label htmlFor='new-password' className='text-sm font-medium'>
             New password
           </label>
-          <Input id='new-password' type='password' placeholder='New password (min 8 characters)'
+          <Input
+            id='new-password'
+            type='password'
+            placeholder='New password (min 8 characters)'
             className='min-h-11'
-            value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
-            autoComplete='new-password' required minLength={8}
-            aria-describedby='new-password-hint' />
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            autoComplete='new-password'
+            required
+            minLength={8}
+            aria-describedby='new-password-hint'
+          />
           <p id='new-password-hint' className='text-xs text-muted-foreground'>
             At least 8 characters.
           </p>
         </div>
-        <Button type='submit' className='min-h-11' disabled={busy} aria-busy={busy}>{busy ? 'Saving…' : 'Set password and continue'}</Button>
+        <Button
+          type='submit'
+          className='min-h-11'
+          disabled={busy}
+          aria-busy={busy}
+        >
+          {busy ? 'Saving…' : 'Set password and continue'}
+        </Button>
       </form>
     )
   }
@@ -242,16 +293,16 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
       {googleError && (
         <p
           role='alert'
-          className='rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-center text-sm'
+          className='pop-in rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-center text-sm'
         >
           {googleError}
         </p>
       )}
       {googlePendingUser && (
-        <div className='grid gap-3 rounded-lg border p-4'>
+        <div className='grid pop-in gap-3 rounded-lg border p-4'>
           <p className='text-center text-sm font-medium'>
-            Welcome, {googlePendingUser.name}! New to Abqi — choose your
-            roles to finish creating your account.
+            Welcome, {googlePendingUser.name}! New to Abqi — choose your roles
+            to finish creating your account.
           </p>
           <RoleChoice value={chosenRoles} onChange={setChosenRoles} />
           <Button
@@ -266,22 +317,21 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
         </div>
       )}
       {miniAppState === 'signing-in' && (
-        <p className='rounded-lg border p-4 text-center text-sm'>
+        <p className='pop-in rounded-lg border p-4 text-center text-sm'>
           Signing you in with Telegram…
         </p>
       )}
       {miniAppState === 'unavailable' && (
-        <p className='rounded-lg border p-4 text-center text-sm text-muted-foreground'>
-          Telegram Mini App sign-in is not switched on yet. Open
-          abqi.org.et in your browser to sign in, or use the username
-          below.
+        <p className='pop-in rounded-lg border p-4 text-center text-sm text-muted-foreground'>
+          Telegram Mini App sign-in is not switched on yet. Open abqi.org.et in
+          your browser to sign in, or use the username below.
         </p>
       )}
       {miniAppState === 'choose-role' && (
-        <div className='grid gap-3 rounded-lg border p-4'>
+        <div className='grid pop-in gap-3 rounded-lg border p-4'>
           <p className='text-center text-sm font-medium'>
-            New to Abqi — choose your roles to create your account.
-            Already have an account? Chosen roles are added to it.
+            New to Abqi — choose your roles to create your account. Already have
+            an account? Chosen roles are added to it.
           </p>
           <RoleChoice value={chosenRoles} onChange={setChosenRoles} />
           <Button
@@ -298,7 +348,7 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
           path — the OAuth popup fails there, so never render it. */}
       {!inMiniApp && (
         <TelegramLoginButton
-          onSuccess={({ user, isNewUser }) => finish(user, isNewUser)}
+          onSuccess={({ user, isNewUser }) => void finish(user, isNewUser)}
         />
       )}
       {/* Google: hidden until the provider is enabled in Supabase and
@@ -306,12 +356,13 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
           browser (Google blocks embedded WebViews). */}
       <GoogleLoginButton />
       <p className='text-center text-sm text-muted-foreground'>
-        One tap with Telegram or Google — no password, no email code.
-        Already have an Abqi account? Sign in with Telegram first, then
-        link Google in Settings so both open the same account.
+        One tap with Telegram or Google — no password, no email code. Already
+        have an Abqi account? Sign in with Telegram first, then link Google in
+        Settings so both open the same account.
       </p>
       <div className='flex items-center gap-3 text-xs text-muted-foreground'>
-        <span className='h-px flex-1 bg-border' /> or use the username the admin gave you
+        <span className='h-px flex-1 bg-border' /> or use the username the admin
+        gave you
         <span className='h-px flex-1 bg-border' />
       </div>
       <form onSubmit={onUsernameLogin} className='grid gap-3'>
@@ -319,17 +370,38 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
           <label htmlFor='username' className='text-sm font-medium'>
             Username
           </label>
-          <Input id='username' placeholder='Username' className='min-h-11' value={username}
-            onChange={(e) => setUsername(e.target.value)} autoComplete='username' required />
+          <Input
+            id='username'
+            placeholder='Username'
+            className='min-h-11'
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete='username'
+            required
+          />
         </div>
         <div className='grid gap-1.5'>
           <label htmlFor='password' className='text-sm font-medium'>
             Password
           </label>
-          <Input id='password' type='password' placeholder='Password' className='min-h-11' value={password}
-            onChange={(e) => setPassword(e.target.value)} autoComplete='current-password' required />
+          <Input
+            id='password'
+            type='password'
+            placeholder='Password'
+            className='min-h-11'
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete='current-password'
+            required
+          />
         </div>
-        <Button type='submit' variant='outline' className='min-h-11' disabled={busy} aria-busy={busy}>
+        <Button
+          type='submit'
+          variant='outline'
+          className='min-h-11'
+          disabled={busy}
+          aria-busy={busy}
+        >
           {busy ? 'Signing in…' : 'Sign in with username'}
         </Button>
       </form>

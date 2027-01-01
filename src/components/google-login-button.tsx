@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { SignupRole } from '@/lib/api-auth'
+import { currentAppReturn } from '@/lib/app-return'
 import { googleLogin, isGoogleEnabled } from '@/lib/google-auth'
 import {
   miniAppInitData,
@@ -55,50 +56,79 @@ export function GoogleLoginButton({
   label = 'Continue with Google',
 }: GoogleLoginButtonProps) {
   const [busy, setBusy] = useState(false)
+  // Mini App external-browser URL when both openLink and window.open
+  // were blocked: a real link the user taps is never popup-blocked.
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null)
   if (!isGoogleEnabled()) return null
 
   async function onClick() {
     if (busy || disabled) return
+    // Preserve ?app_return=abqi://auth-callback across the redirect.
+    currentAppReturn()
+    setFallbackUrl(null)
     setBusy(true)
     try {
       if (miniAppInitData()) {
         const url = new URL('/sign-in', window.location.origin)
         url.searchParams.set('provider', 'google')
         if (roles?.length) url.searchParams.set('roles', roles.join(','))
-        if (!openExternalFromMiniApp(url.toString())) {
-          window.open(url.toString(), '_blank', 'noopener')
+        const opened =
+          openExternalFromMiniApp(url.toString()) ||
+          window.open(url.toString(), '_blank', 'noopener') !== null
+        if (opened) {
+          toast.info(
+            'Google sign-in opened in your browser. Finish there, then come back to Telegram.'
+          )
+        } else {
+          setFallbackUrl(url.toString())
+          toast.error(
+            'Your browser blocked the Google sign-in window. Tap the link below to open it.'
+          )
         }
-        toast.info(
-          'Google sign-in opened in your browser. Finish there, then come back to Telegram.'
-        )
         setBusy(false)
         return
       }
       await googleLogin(roles)
-      // Full-page redirect to Google — busy stays on.
+      // Full-page redirect to Google (not a popup, so popup blockers
+      // cannot stop it) — busy stays on while the page unloads. If we
+      // are somehow still here after 15s, reset with a clear error
+      // instead of a permanently spinning button.
+      window.setTimeout(() => {
+        setBusy(false)
+        toast.error(
+          'Google sign-in did not open. Please try again, or use Telegram.'
+        )
+      }, 15_000)
     } catch (err) {
       setBusy(false)
-      toast.error(
-        err instanceof Error ? err.message : 'Google sign-in failed'
-      )
+      toast.error(err instanceof Error ? err.message : 'Google sign-in failed')
     }
   }
 
   return (
-    <Button
-      type='button'
-      variant='outline'
-      className='min-h-11 w-full gap-2.5 bg-background font-medium'
-      disabled={busy || disabled}
-      aria-busy={busy}
-      onClick={() => void onClick()}
-    >
-      {busy ? (
-        <Loader2 className='size-5 animate-spin' aria-hidden />
-      ) : (
-        <GoogleMark className='size-5' />
-      )}
-      {busy ? 'Opening Google…' : label}
-    </Button>
+    <div className='grid gap-2'>
+      <Button
+        type='button'
+        variant='outline'
+        className='min-h-11 w-full gap-2.5 bg-background font-medium'
+        disabled={busy || disabled}
+        aria-busy={busy}
+        onClick={() => void onClick()}
+      >
+        {busy ? (
+          <Loader2 className='size-5 animate-spin' aria-hidden />
+        ) : (
+          <GoogleMark className='size-5' />
+        )}
+        {busy ? 'Opening Google…' : label}
+      </Button>
+      {fallbackUrl ? (
+        <Button asChild variant='outline' className='min-h-11 w-full'>
+          <a href={fallbackUrl} target='_blank' rel='noreferrer'>
+            Open Google sign-in in browser
+          </a>
+        </Button>
+      ) : null}
+    </div>
   )
 }

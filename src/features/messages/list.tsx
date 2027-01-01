@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { MessageSquare, Search } from 'lucide-react'
+import { uiMessages } from '@/assets/ui-messages'
 import { useMessagesStore } from '@/stores/messages-store'
 import { formatDate, formatTime, useI18n, type Lang } from '@/lib/i18n'
 import {
@@ -141,6 +142,7 @@ export function MessagesPage() {
         {status === 'ready' && conversations.length === 0 && (
           <EmptyState
             icon={MessageSquare}
+            image={uiMessages}
             title={t('msg.empty_title')}
             description={t('msg.empty_desc')}
             action={{ label: t('nav.bookings'), to: '/bookings' }}

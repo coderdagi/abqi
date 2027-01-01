@@ -1,11 +1,5 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
-import {
-  Link,
-} from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -15,22 +9,14 @@ import {
   Receipt,
   ShieldCheck,
 } from 'lucide-react'
-import {
-  LogoMark,
-} from '@/assets/logo'
-import {
-  useI18n,
-} from '@/lib/i18n'
+import { LogoMark } from '@/assets/logo'
+import { uiHome } from '@/assets/ui-home'
 import { useAuthStore } from '@/stores/auth-store'
-import {
-  openInstallSteps,
-} from '@/lib/pwa'
-import {
-  cn,
-} from '@/lib/utils'
-import {
-  Button,
-} from '@/components/ui/button'
+import { useI18n } from '@/lib/i18n'
+import { openInstallSteps } from '@/lib/pwa'
+import { cn } from '@/lib/utils'
+import { versionLabel } from '@/lib/version'
+import { Button } from '@/components/ui/button'
 import {
   Sheet,
   SheetContent,
@@ -38,20 +24,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import {
-  LanguageSwitcher,
-} from '@/components/language-switcher'
+import { LanguageSwitcher } from '@/components/language-switcher'
 import { SkipToMain } from '@/components/skip-to-main'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { ShareAbqiButton } from '@/features/info'
-import {
-  ThemeToggle,
-} from '@/components/theme-toggle'
-import {
-  Faq,
-  Rail,
-  Reveal,
-  SectionHeading,
-} from './components'
+import { Faq, Rail, Reveal, SectionHeading } from './components'
 import {
   faqs,
   footerColumns,
@@ -128,9 +105,7 @@ export function LandingPage() {
         <div
           className={cn(
             'mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-full border px-3 py-2 transition-shadow sm:px-4',
-            scrolled
-              ? 'border-border/70 bg-card'
-              : 'border-border/60 bg-card'
+            scrolled ? 'border-border/70 bg-card' : 'border-border/60 bg-card'
           )}
         >
           <Link to='/' className='flex items-center gap-2.5'>
@@ -182,13 +157,15 @@ export function LandingPage() {
       </nav>
 
       {/* ── Hero ─────────────────────────────────────────────────── */}
-      <section id='content' tabIndex={-1} className='relative mx-3 mt-3 overflow-hidden rounded-xl border border-border bg-card sm:mx-5'>
-
+      <section
+        id='content'
+        tabIndex={-1}
+        className='relative mx-3 mt-3 overflow-hidden rounded-xl border border-border bg-card sm:mx-5'
+      >
         <div className='relative mx-auto grid max-w-6xl gap-7 px-4 pt-8 pb-10 sm:gap-12 sm:px-8 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:py-20'>
           <div>
             <div className='inline-flex items-center gap-3 rounded-full border border-border/70 bg-card py-1 ps-1 pe-3.5'>
               <span className='flex items-center gap-1 text-xs font-semibold'>
-                
                 <span className='font-normal text-muted-foreground'>
                   {t('landing.rating_families')}
                 </span>
@@ -254,7 +231,14 @@ export function LandingPage() {
                 className='w-full rounded-xl object-cover sm:rounded-xl'
               />
             </div>
-
+            <img
+              src={uiHome}
+              alt=''
+              aria-hidden
+              loading='lazy'
+              decoding='async'
+              className='animate-float-slow absolute -bottom-6 -left-4 hidden w-36 rounded-2xl border-4 border-card object-cover shadow-float sm:block'
+            />
           </div>
         </div>
       </section>
@@ -269,7 +253,6 @@ export function LandingPage() {
                 key={`${item}-${index}`}
                 className='inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-3 py-1.5 text-[0.7rem] font-medium whitespace-nowrap text-muted-foreground sm:gap-2 sm:px-3.5 sm:text-xs'
               >
-                
                 {label}
               </span>
             )
@@ -390,7 +373,9 @@ export function LandingPage() {
                     <p className='font-display text-[0.8rem] leading-tight font-semibold tracking-tight sm:text-sm'>
                       {subjectLabel(card.name, t)}
                     </p>
-                    <p className='mt-0.5 text-[0.68rem] text-muted-foreground sm:text-xs'>{t('landing.stat.teachers')}</p>
+                    <p className='mt-0.5 text-[0.68rem] text-muted-foreground sm:text-xs'>
+                      {t('landing.stat.teachers')}
+                    </p>
                   </div>
                   <span className='grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground'>
                     <ArrowUpRight className='size-3.5' />
@@ -403,9 +388,24 @@ export function LandingPage() {
       </section>
 
       {/* ── Teachers ─ */}
-      <section id='teachers' className='scroll-mt-28 bg-muted/30 py-10 sm:py-14'>
+      <section
+        id='teachers'
+        className='scroll-mt-28 bg-muted/30 py-10 sm:py-14'
+      >
         <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
-          <SectionHeading eyebrow={t('landing.sec_teachers_eyebrow')} title={t('landing.sec_teachers_title')} description={t('landing.sec_teachers_desc')} actions={<Button asChild><Link to={teachersTo}>{t('landing.sec_teachers_cta')} <ArrowRight className='size-4' /></Link></Button>} />
+          <SectionHeading
+            eyebrow={t('landing.sec_teachers_eyebrow')}
+            title={t('landing.sec_teachers_title')}
+            description={t('landing.sec_teachers_desc')}
+            actions={
+              <Button asChild>
+                <Link to={teachersTo}>
+                  {t('landing.sec_teachers_cta')}{' '}
+                  <ArrowRight className='size-4' />
+                </Link>
+              </Button>
+            }
+          />
         </div>
       </section>
 
@@ -759,6 +759,7 @@ export function LandingPage() {
               <Download className='size-3.5 text-brand' />
               {t('install.menu_row')}
             </button>
+            <p className='mt-3 text-xs text-muted-foreground'>{versionLabel}</p>
           </div>
           {footerColumns.map((column) => (
             <div key={column.titleKey}>
@@ -769,8 +770,7 @@ export function LandingPage() {
                     <Link
                       to={
                         !signedIn &&
-                        (link.to === '/teachers' ||
-                          link.to === '/help-center')
+                        (link.to === '/teachers' || link.to === '/help-center')
                           ? '/sign-up'
                           : link.to
                       }

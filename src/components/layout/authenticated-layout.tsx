@@ -1,14 +1,14 @@
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useLocation } from '@tanstack/react-router'
 import { getCookie } from '@/lib/cookies'
 import { cn } from '@/lib/utils'
 import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import { ImpersonationBanner } from '@/components/impersonation-banner'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { MobileBottomBar } from '@/components/mobile-bottom-bar'
 import { PrefsSync } from '@/components/prefs-sync'
 import { SkipToMain } from '@/components/skip-to-main'
-import { ImpersonationBanner } from '@/components/impersonation-banner'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -16,6 +16,7 @@ type AuthenticatedLayoutProps = {
 
 export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
+  const pathname = useLocation({ select: (l) => l.pathname })
   return (
     <SearchProvider>
       <LayoutProvider>
@@ -46,7 +47,10 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
               aria-hidden
               className='pointer-events-none absolute inset-0 -z-10 app-veil'
             />
-            {children ?? <Outlet />}
+            {/* Keyed by route so each page/tab eases in (page-in). */}
+            <div key={pathname} className='page-in'>
+              {children ?? <Outlet />}
+            </div>
             <MobileBottomBar />
           </SidebarInset>
         </SidebarProvider>

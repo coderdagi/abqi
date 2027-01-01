@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { Sparkles, Star } from 'lucide-react'
 import { LogoMark } from '@/assets/logo'
+import { uiLogin } from '@/assets/ui-login'
 import { useI18n } from '@/lib/i18n'
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { SkipToMain } from '@/components/skip-to-main'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 type AuthLayoutProps = {
   children: React.ReactNode
@@ -50,6 +51,13 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             </span>
           </Link>
 
+          <img
+            src={uiLogin}
+            alt=''
+            aria-hidden
+            decoding='async'
+            className='mx-auto max-h-[38svh] w-auto pop-in rounded-[1.75rem] object-cover shadow-float'
+          />
           <div className='max-w-sm'>
             <p className='inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/70 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase backdrop-blur'>
               <Sparkles className='size-3.5 text-brand' />{' '}
@@ -78,14 +86,25 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       </aside>
 
       {/* Form panel */}
-      <main id='content' tabIndex={-1} className='aurora flex min-h-svh items-center justify-center px-4 py-12 sm:px-8'>
-        <div className='w-full max-w-[26rem]'>
+      <main
+        id='content'
+        tabIndex={-1}
+        className='flex min-h-svh items-center justify-center px-4 py-12 aurora sm:px-8'
+      >
+        <div className='w-full max-w-[26rem] page-in'>
           <Link to='/' className='mb-8 flex items-center gap-2.5 lg:hidden'>
             <LogoMark className='size-10' />
             <span className='font-display text-lg font-semibold tracking-tight'>
               Abqi
             </span>
           </Link>
+          <img
+            src={uiLogin}
+            alt=''
+            aria-hidden
+            decoding='async'
+            className='mb-5 h-28 w-full pop-in rounded-[1.25rem] object-cover object-[50%_30%] shadow-soft lg:hidden'
+          />
           {children}
         </div>
       </main>

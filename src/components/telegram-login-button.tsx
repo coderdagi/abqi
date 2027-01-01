@@ -9,10 +9,10 @@ import {
   type SignupRole,
   type TelegramAuthPayload,
 } from '@/lib/api-auth'
-import { Button } from '@/components/ui/button'
-import { RoleChoice } from '@/components/role-choice'
 import { recordSignInStarted } from '@/lib/funnel'
 import { miniAppInitData } from '@/lib/telegram-miniapp'
+import { Button } from '@/components/ui/button'
+import { RoleChoice } from '@/components/role-choice'
 
 /** Deep link that opens Abqi inside @Abqibot (no OAuth popup needed). */
 export const ABQI_BOT_SIGN_IN_URL = 'https://t.me/Abqibot?startapp=sign_in'
@@ -69,6 +69,12 @@ export function TelegramLoginButton({
   const clientId = telegramClientId()
   const legacyRef = useRef<HTMLDivElement>(null)
   const [isLoading, setIsLoading] = useState(false)
+  // OIDC popup is open and we are waiting for its callback. Guards
+  // double-taps (two popups) and drives the watchdog below: a blocked
+  // or closed popup never calls back, so without this the user is
+  // left staring at a button that appears to do nothing.
+  const [isOpening, setIsOpening] = useState(false)
+  const popupWatchdog = useRef<number | null>(null)
   const [oidcReady, setOidcReady] = useState(false)
   const [useLegacy, setUseLegacy] = useState(!clientId)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -87,19 +93,29 @@ export function TelegramLoginButton({
   const handlerRef = useRef({ roles: chosenRoles, onSuccess, onError, link })
   handlerRef.current = { roles: chosenRoles, onSuccess, onError, link }
 
+  const clearPopupWatchdog = useCallback(() => {
+    if (popupWatchdog.current !== null) {
+      window.clearTimeout(popupWatchdog.current)
+      popupWatchdog.current = null
+    }
+    setIsOpening(false)
+  }, [])
+
   const finish = useCallback(
     (
       payload:
-        | { id_token: string }
-        | { init_data: string }
-        | TelegramAuthPayload,
+        { id_token: string } | { init_data: string } | TelegramAuthPayload,
       rolesOverride?: SignupRole[]
     ) => {
       // Aggregate counter only; throttled so the OIDC tap below and
       // this payload can never double-count one attempt.
       recordSignInStarted()
-      const { roles: currentRoles, onSuccess: ok, onError: fail } =
-        handlerRef.current
+      clearPopupWatchdog()
+      const {
+        roles: currentRoles,
+        onSuccess: ok,
+        onError: fail,
+      } = handlerRef.current
       setIsLoading(true)
       setAuthError(null)
       telegramLogin(payload, rolesOverride ?? currentRoles, {
@@ -124,11 +140,12 @@ export function TelegramLoginButton({
         })
         .finally(() => setIsLoading(false))
     },
-    []
+    [clearPopupWatchdog]
   )
 
   const onOidcResult = useCallback(
     (data: OidcResult) => {
+      clearPopupWatchdog()
       if (!data?.id_token) {
         const message =
           data?.error || 'Telegram sign-in failed. Please try again.'
@@ -138,7 +155,7 @@ export function TelegramLoginButton({
       }
       finish({ id_token: data.id_token })
     },
-    [finish]
+    [finish, clearPopupWatchdog]
   )
 
   // Load the OIDC library once; the visible button below is already in the
@@ -234,7 +251,7 @@ export function TelegramLoginButton({
           {isLoading ? 'Signing you in…' : 'Continue with Telegram'}
         </Button>
         {pendingPayload ? (
-          <div className='grid w-full max-w-sm gap-2'>
+          <div className='grid w-full max-w-sm pop-in gap-2'>
             <p className='text-center text-sm text-muted-foreground'>
               You are new to Abqi. Choose your roles to create your account:
             </p>
@@ -254,7 +271,7 @@ export function TelegramLoginButton({
           </div>
         ) : null}
         {authError ? (
-          <div className='grid max-w-sm gap-2 text-center'>
+          <div className='grid max-w-sm pop-in gap-2 text-center'>
             <p className='text-sm text-destructive'>{authError}</p>
             <Button
               type='button'
@@ -285,9 +302,10 @@ export function TelegramLoginButton({
   }
 
   const openOidc = () => {
+    if (isOpening || isLoading || disabled) return
     recordSignInStarted()
-    const api = (window as { Telegram?: { Login?: TelegramLoginApi } })
-      .Telegram?.Login
+    const api = (window as { Telegram?: { Login?: TelegramLoginApi } }).Telegram
+      ?.Login
     if (!api) {
       setLoadError(
         'Telegram login is still loading or was blocked. ' +
@@ -297,8 +315,22 @@ export function TelegramLoginButton({
       return
     }
     try {
+      setAuthError(null)
+      setIsOpening(true)
       api.open(onOidcResult)
+      // Blocked/closed popup = no callback ever. After 3 minutes
+      // (enough for phone + code entry) surface a clear error with
+      // Try again / backup button / @Abqibot instead of silence.
+      popupWatchdog.current = window.setTimeout(() => {
+        popupWatchdog.current = null
+        setIsOpening(false)
+        const message =
+          'Telegram popup did not finish — it may have been blocked or closed. Allow popups for abqi.org.et and try again, use the backup button, or open @Abqibot.'
+        setAuthError(message)
+        handlerRef.current.onError?.(message)
+      }, 180_000)
     } catch {
+      setIsOpening(false)
       const message = 'Telegram sign-in could not open. Please try again.'
       setAuthError(message)
       handlerRef.current.onError?.(message)
@@ -312,7 +344,8 @@ export function TelegramLoginButton({
           type='button'
           className='tg-auth-button'
           onClick={openOidc}
-          disabled={isLoading || disabled}
+          disabled={isLoading || isOpening || disabled}
+          aria-busy={isOpening || isLoading}
           aria-label='Sign in with Telegram'
           style={{
             background: '#119af5',
@@ -326,7 +359,11 @@ export function TelegramLoginButton({
             opacity: disabled ? 0.5 : 1,
           }}
         >
-          {oidcReady ? 'Log in with Telegram' : 'Loading Telegram…'}
+          {isOpening
+            ? 'Waiting for Telegram popup…'
+            : oidcReady
+              ? 'Log in with Telegram'
+              : 'Loading Telegram…'}
         </button>
       ) : null}
       {useLegacy ? (
@@ -334,15 +371,11 @@ export function TelegramLoginButton({
           ref={legacyRef}
           aria-label='Log in with Telegram'
           aria-disabled={disabled || undefined}
-          style={
-            disabled
-              ? { opacity: 0.5, pointerEvents: 'none' }
-              : undefined
-          }
+          style={disabled ? { opacity: 0.5, pointerEvents: 'none' } : undefined}
         />
       ) : null}
       {pendingPayload ? (
-        <div className='grid w-full max-w-sm gap-2'>
+        <div className='grid w-full max-w-sm pop-in gap-2'>
           <p className='text-center text-sm text-muted-foreground'>
             You are new to Abqi. Choose your roles to create your account:
           </p>
@@ -362,7 +395,7 @@ export function TelegramLoginButton({
         </div>
       ) : null}
       {authError ? (
-        <div className='grid max-w-sm gap-2 text-center' role='alert'>
+        <div className='grid max-w-sm pop-in gap-2 text-center' role='alert'>
           <p className='text-sm text-destructive'>
             Authentication failed. {authError}
           </p>
@@ -376,6 +409,21 @@ export function TelegramLoginButton({
             >
               Try again
             </Button>
+            {!useLegacy ? (
+              <Button
+                type='button'
+                variant='outline'
+                className='min-h-11'
+                disabled={isLoading || disabled}
+                onClick={() => {
+                  clearPopupWatchdog()
+                  setAuthError(null)
+                  setUseLegacy(true)
+                }}
+              >
+                Use backup button
+              </Button>
+            ) : null}
             <Button asChild variant='outline' className='min-h-11'>
               <a href={ABQI_BOT_SIGN_IN_URL} target='_blank' rel='noreferrer'>
                 Open @Abqibot
@@ -388,7 +436,7 @@ export function TelegramLoginButton({
         </div>
       ) : null}
       {loadError ? (
-        <div className='grid max-w-sm gap-2 text-center'>
+        <div className='grid max-w-sm pop-in gap-2 text-center'>
           <p className='text-sm text-destructive'>{loadError}</p>
           <Button asChild variant='outline' className='min-h-11'>
             <a href={ABQI_BOT_SIGN_IN_URL} target='_blank' rel='noreferrer'>
@@ -397,9 +445,15 @@ export function TelegramLoginButton({
           </Button>
         </div>
       ) : null}
-      {isLoading ? (
-        <p className='flex items-center gap-2 text-sm text-muted-foreground'>
-          <Loader2 className='size-4 animate-spin' /> Signing you in…
+      {isLoading || isOpening ? (
+        <p
+          className='flex items-center gap-2 text-sm text-muted-foreground'
+          role='status'
+        >
+          <Loader2 className='size-4 animate-spin' />{' '}
+          {isLoading
+            ? 'Signing you in…'
+            : 'Finish in the Telegram popup — keep this page open.'}
         </p>
       ) : null}
     </div>

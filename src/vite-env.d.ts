@@ -16,3 +16,7 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** Baked in by vite.config.ts define (package.json version + build id). */
+declare const __ABQI_VERSION__: string
+declare const __ABQI_BUILD__: string

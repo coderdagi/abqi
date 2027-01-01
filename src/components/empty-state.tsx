@@ -47,6 +47,7 @@ function ActionButton({
  */
 export function EmptyState({
   icon: Icon,
+  image,
   title,
   description,
   action,
@@ -57,6 +58,8 @@ export function EmptyState({
   children,
 }: {
   icon?: LucideIcon
+  /** Colourful illustration (ui-crops) shown instead of the icon. */
+  image?: string
   title: string
   description?: string
   action?: EmptyStateAction
@@ -79,9 +82,28 @@ export function EmptyState({
         className
       )}
     >
-      <div aria-hidden='true' className={cn('grid size-14 place-items-center rounded-full', tone === 'error' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground')}>
-        <ShownIcon className='size-6' />
-      </div>
+      {image ? (
+        <img
+          src={image}
+          alt=''
+          aria-hidden
+          loading='lazy'
+          decoding='async'
+          className='max-h-44 w-auto pop-in rounded-2xl object-cover shadow-soft'
+        />
+      ) : (
+        <div
+          aria-hidden='true'
+          className={cn(
+            'grid size-14 place-items-center rounded-full',
+            tone === 'error'
+              ? 'bg-destructive/10 text-destructive'
+              : 'bg-muted text-muted-foreground'
+          )}
+        >
+          <ShownIcon className='size-6' />
+        </div>
+      )}
       <p className='mt-3 text-base font-semibold'>{title}</p>
       {description && (
         <p className='mt-1 max-w-md text-sm leading-6 text-muted-foreground'>

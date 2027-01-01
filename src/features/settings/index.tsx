@@ -1,5 +1,6 @@
 import { Link, Outlet } from '@tanstack/react-router'
 import { Monitor, Bell, Palette, Sparkles, Wrench, UserCog } from 'lucide-react'
+import { versionLabel } from '@/lib/version'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ConfigDrawer } from '@/components/config-drawer'
@@ -78,6 +79,16 @@ export function Settings() {
             <Outlet />
           </div>
         </div>
+        <p className='mt-10 text-xs text-muted-foreground'>
+          {versionLabel} ·{' '}
+          <a
+            href='/version.json'
+            className='underline-offset-4 hover:underline'
+          >
+            Release info
+          </a>{' '}
+          · Help 0995270894
+        </p>
       </Main>
     </>
   )
