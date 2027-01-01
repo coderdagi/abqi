@@ -5,8 +5,8 @@ in plain words, without help — and can always see the next step.
 Live site: abqi.org.et. Help phone: **0995270894** (tap to call wherever
 it is shown). Help email: help@abqi.et.
 
-Rules that do not change: sign-in is Telegram or the username/password an
-admin gave you (no email code, no 2-step); payment is approved manually
+Rules that do not change: sign-in is Telegram, Google, or the
+username/password an admin gave you (no email code, no 2-step); payment is approved manually
 by admin/owner only (never auto-approved); there is one fixed owner
 account; no demo or sample data anywhere — real data or an honest
 "not connected / nothing here yet" message.
@@ -50,6 +50,14 @@ account; no demo or sample data anywhere — real data or an honest
 ## What already helps (keep it)
 
 - Telegram one-tap sign-in; username/password for admin-created accounts.
+- Google sign-in (2027-01-01, code live, button hidden until the owner
+  enables the Google provider in Supabase + VITE_GOOGLE_ENABLED=true —
+  docs/google-auth.md): web, Mini App (device browser) and Expo app
+  (abqi://auth-callback). New Google users must choose
+  Teacher/Student/Parent (multi-select, no silent default); same
+  verified email links automatically; existing Telegram/manual/owner
+  accounts link Google in Settings → Account (same account, no
+  duplicate owner).
 - Mobile bottom bar with labels, translated through `nav-keys`.
 - Six interface languages with a key-parity test.
 - Booking tabs in plain status groups (Waiting / To pay / Checking /

@@ -22,6 +22,8 @@ export interface Me {
   phone: string
   avatarUrl: string
   status: string
+  /** Brand-new Google account that has not chosen roles yet. */
+  roleChoicePending: boolean
   createdAt: string | null
   prefs: Record<string, unknown>
 }
@@ -34,6 +36,7 @@ interface ProfileRow {
   additional_roles?: string[] | null
   phone: string | null
   avatar_url?: string | null
+  role_choice_pending?: boolean | null
   created_at: string
   prefs: Record<string, unknown> | null
 }
@@ -53,6 +56,7 @@ function fromRow(row: ProfileRow): Me {
     phone: row.phone ?? '',
     avatarUrl: avatarOrDefault(row.avatar_url, row.id),
     status: 'active',
+    roleChoicePending: row.role_choice_pending === true,
     createdAt: row.created_at,
     prefs: row.prefs ?? {},
   }

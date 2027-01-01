@@ -1,7 +1,8 @@
 /**
- * Auth client — Telegram-only, on Supabase Auth (project `abqi-production`).
+ * Auth client — Telegram, Google and admin-given username/password,
+ * on Supabase Auth (project `abqi-production`).
  *
- * There is no email/password/code path anymore. The official Telegram Login
+ * There is no email-code path. Google lives in src/lib/google-auth.ts. The official Telegram Login
  * Widget returns a signed payload; the `telegram-auth` Edge Function verifies
  * it with the bot token (server secret), finds/creates the Supabase user and
  * returns a one-time token_hash; `verifyOtp` turns that into a real Supabase
@@ -34,6 +35,8 @@ export interface ApiUser {
   roles: string[]
   username?: string
   mustChangePassword?: boolean
+  /** Brand-new Google account that has not chosen Teacher/Student/Parent yet. */
+  roleChoicePending?: boolean
 }
 
 /** Signed payload from the official Telegram Login Widget callback. */
@@ -89,13 +92,25 @@ async function toApiUser(user: User): Promise<ApiUser> {
   let role = typeof meta.role === 'string' && meta.role ? meta.role : ''
   let additionalRoles: string[] = []
   // Profile row is the source of truth for name/role; metadata is fallback.
-  const { data } = await supabase
+  let { data } = await supabase
     .from('profiles')
-    .select('name, role, additional_roles, username, must_change_password')
+    .select(
+      'name, role, additional_roles, username, must_change_password, role_choice_pending'
+    )
     .eq('id', user.id)
     .maybeSingle()
+  if (!data) {
+    // Pre-migration fallback (role_choice_pending column missing).
+    const retry = await supabase
+      .from('profiles')
+      .select('name, role, additional_roles, username, must_change_password')
+      .eq('id', user.id)
+      .maybeSingle()
+    data = retry.data as typeof data
+  }
   let username: string | undefined
   let mustChangePassword = false
+  let roleChoicePending = false
   if (data) {
     if (typeof data.name === 'string' && data.name) name = data.name
     if (typeof data.role === 'string' && data.role) role = data.role
@@ -105,6 +120,8 @@ async function toApiUser(user: User): Promise<ApiUser> {
       )
     if (typeof data.username === 'string' && data.username) username = data.username
     mustChangePassword = data.must_change_password === true
+    roleChoicePending =
+      (data as { role_choice_pending?: unknown }).role_choice_pending === true
   }
   const email =
     user.email && !INTERNAL_EMAIL.test(user.email) ? user.email : ''
@@ -117,6 +134,7 @@ async function toApiUser(user: User): Promise<ApiUser> {
     roles: [...new Set([primary, ...additionalRoles])],
     username,
     mustChangePassword,
+    roleChoicePending,
   }
 }
 
@@ -145,7 +163,8 @@ interface TelegramAuthResponse {
  */
 export async function telegramLogin(
   payload: TelegramAuthPayload | { id_token: string } | { init_data: string },
-  roleOrRoles?: SignupRole | SignupRole[]
+  roleOrRoles?: SignupRole | SignupRole[],
+  options?: { link?: boolean }
 ): Promise<{ user: ApiUser; isNewUser: boolean }> {
   const roles = roleOrRoles
     ? [...new Set(Array.isArray(roleOrRoles) ? roleOrRoles : [roleOrRoles])]
@@ -156,6 +175,9 @@ export async function telegramLogin(
       body: {
         ...payload,
         ...(roles.length ? { roles, role: roles[0] } : {}),
+        // Settings "Link Telegram": attach this Telegram id to the
+        // signed-in (e.g. Google) account instead of switching accounts.
+        ...(options?.link ? { link: true } : {}),
       },
     }
   )

@@ -22,6 +22,14 @@
  * identifier for Supabase Auth only. It is not a mailbox, is never shown as
  * a contact email, and no mail is ever sent to it.
  *
+ * Account linking (Google alongside Telegram): with { link: true } and a
+ * valid signed-in session (Authorization header), this Telegram id is
+ * attached to THAT account (e.g. a Google account) instead of creating
+ * or switching to a separate one. If the Telegram id already belongs to
+ * a different account, linking is refused (409) — accounts are never
+ * silently merged, and the single owner account is never duplicated.
+ * The profile's real email/name/avatar (from Google) are preserved.
+ *
  * Deploy: supabase functions deploy telegram-auth --no-verify-jwt
  *         (verify_jwt = false is also set in supabase/config.toml; the
  *         Telegram HMAC is the credential, checked below before any admin
@@ -265,6 +273,20 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 
+  // Explicit link intent (Settings "Link Telegram", or Mini App sign-in
+  // with an existing Google/manual session). The anon key alone is not
+  // a session: getUser() only succeeds for a real user JWT.
+  const linkIntent = body.link === true
+  let callerId: string | null = null
+  if (linkIntent) {
+    const authHeader = req.headers.get('authorization') ?? ''
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim()
+    if (token) {
+      const { data: caller } = await admin.auth.getUser(token)
+      callerId = caller?.user?.id ?? null
+    }
+  }
+
   const telegramId = payload.id
   const internalEmail = `tg${telegramId}@telegram.abqi.org.et`
   const displayName = [payload.first_name, payload.last_name]
@@ -284,6 +306,19 @@ Deno.serve(async (req: Request) => {
     return json(origin, 403, { error: 'This account is disabled. Call 0995270894.' })
   }
   if (linkedProfile?.id) userId = linkedProfile.id as string
+
+  if (linkIntent && callerId) {
+    if (userId && userId !== callerId) {
+      return json(origin, 409, {
+        error:
+          'This Telegram account is already linked to a different Abqi account. Sign out and sign in with Telegram to use that account, or call 0995270894.',
+        code: 'telegram_already_linked',
+      })
+    }
+    // Attach to the signed-in account (Google/manual/owner): no new
+    // account, no role choice needed, roles stay as they are.
+    userId = callerId
+  }
 
   // New users must choose Teacher or Student (Parent also accepted,
   // multi-select via roles[]) before any account is created. Existing
@@ -343,19 +378,32 @@ Deno.serve(async (req: Request) => {
   //    gains nothing -- owner is primary-only -- and 'admin' is
   //    granted by the owner only, never here). New users: primary =
   //    role (or first of roles[]), additional_roles = the rest.
-  const profileFields: Record<string, unknown> = {
-    id: userId,
-    email: internalEmail,
-    name: displayName,
-    telegram_id: telegramId,
-    telegram_username: payload.username ?? null,
-    avatar_url: payload.photo_url ?? null,
-  }
   const { data: existingProfile } = await admin
     .from('profiles')
-    .select('id, role, additional_roles, teacher_slug')
+    .select(
+      'id, role, additional_roles, teacher_slug, email, name, avatar_url, role_choice_pending'
+    )
     .eq('id', userId)
     .maybeSingle()
+  const internalEmailPattern =
+    /^(tg\d+@telegram|[^@]+@accounts)\.abqi\.org\.et$/i
+  const profileFields: Record<string, unknown> = {
+    id: userId,
+    telegram_id: telegramId,
+    telegram_username: payload.username ?? null,
+  }
+  // Never overwrite a real (Google) email/name/avatar with Telegram
+  // placeholders; fill them only when missing/internal.
+  if (
+    !existingProfile?.email ||
+    internalEmailPattern.test(existingProfile.email as string)
+  ) {
+    profileFields.email = internalEmail
+  }
+  if (!existingProfile?.name) profileFields.name = displayName
+  if (!existingProfile?.avatar_url && payload.photo_url) {
+    profileFields.avatar_url = payload.photo_url
+  }
   const heldRoles = (row: { role?: unknown; additional_roles?: unknown } | null) =>
     row?.role
       ? [row.role as string,
@@ -365,6 +413,13 @@ Deno.serve(async (req: Request) => {
     profileFields.role = role
     profileFields.additional_roles = requestedRoles.filter((r) => r !== role)
     isNewUser = true
+  } else if (existingProfile?.id && requestedRoles.length > 0
+      && existingProfile.role_choice_pending) {
+    // Google account still choosing roles, now linking Telegram with
+    // roles chosen: apply them as the account's roles.
+    profileFields.role = requestedRoles[0]
+    profileFields.additional_roles = requestedRoles.slice(1)
+    profileFields.role_choice_pending = false
   } else if (existingProfile?.id && requestedRoles.length > 0
       && existingProfile.role !== 'owner') {
     const held = heldRoles(existingProfile)
@@ -412,10 +467,13 @@ Deno.serve(async (req: Request) => {
   }
 
   // 4) One-time session token. No email is sent by generateLink.
+  // Use the account's real auth email (a linked Google account keeps
+  // its Gmail address; Telegram-only accounts use the internal one).
+  const { data: authUser } = await admin.auth.admin.getUserById(userId)
   const { data: link, error: linkError } =
     await admin.auth.admin.generateLink({
       type: 'magiclink',
-      email: internalEmail,
+      email: authUser?.user?.email ?? internalEmail,
     })
   const tokenHash = link?.properties?.hashed_token
   if (linkError || !tokenHash) {
@@ -485,6 +543,7 @@ Deno.serve(async (req: Request) => {
   return json(origin, 200, {
     token_hash: tokenHash,
     is_new_user: isNewUser,
+    linked: Boolean(linkIntent && callerId && callerId === userId),
     group_member: groupMember,
     group_url: 'https://t.me/abqiet',
     user: {

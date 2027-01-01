@@ -13,6 +13,7 @@ interface TelegramWebApp {
   ready: () => void
   expand: () => void
   close: () => void
+  openLink?: (url: string, options?: { try_instant_view?: boolean }) => void
   setHeaderColor?: (color: string) => void
   setBackgroundColor?: (color: string) => void
   BackButton: {
@@ -42,6 +43,19 @@ export function isTelegramMiniApp(): boolean {
 
 export function miniAppInitData(): string | null {
   return telegramWebApp()?.initData ?? null
+}
+
+/**
+ * Open a URL in the device browser from inside the Mini App. Google
+ * OAuth refuses embedded WebViews, so Google sign-in must leave the
+ * Mini App this way (Telegram opens a browser/Custom Tab, where Google
+ * sign-in is allowed) and finish on abqi.org.et/sign-in.
+ */
+export function openExternalFromMiniApp(url: string): boolean {
+  const wa = telegramWebApp()
+  if (!wa?.openLink) return false
+  wa.openLink(url)
+  return true
 }
 
 /**
